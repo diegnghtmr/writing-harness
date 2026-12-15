@@ -79,6 +79,13 @@ Los dos rombos del final son la diferencia entre un linter y un gate. **Un error
 no se entrega.** Una advertencia sí, si quien escribe puede decir por qué el
 contexto la justifica; señalan lo que ninguna regla decide sola.
 
+**Solo bloquea una falta objetiva:** un carácter invisible, un artefacto de
+chatbot, una falta normativa o una pérdida de datos. La frecuencia de un rasgo
+de estilo avisa, y su regla lleva `calibracion: 'provisional'` hasta que sus
+umbrales salgan de P5 y P95 sobre un corpus humano del género: una sola
+aparición no prueba nada. La raya es la única excepción de casa y sigue
+bloqueando. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
+
 | Capa | Qué decide | Cuántas |
 |---|---|---|
 | **Entrada** | Qué modo, qué tono y cómo se entrega el texto. No es una capa: no declara ninguna regla propia | 1 |

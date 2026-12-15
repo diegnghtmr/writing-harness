@@ -402,10 +402,40 @@ Si ninguna clase de regla existente sirve, se agrega una clase. Están en
 `src/rules.ts` como variantes de la unión `Rule`, y `assertRules` comprueba la
 forma de cada una antes de usarla.
 
+### La severidad
+
 **La severidad se elige con cuidado.** Un error no se entrega. Una advertencia
-sí, si quien escribe puede decir por qué el contexto la justifica. La convención
-de este repositorio es que una cifra prestada o una que admite lectura literal
-avisa, y solo bloquea lo que la prosa declara con su propio número.
+sí, si quien escribe puede decir por qué el contexto la justifica.
+
+La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test.ts`:
+
+1. **Solo es `error` una falta objetiva.** Son cuatro clases: un carácter
+   invisible o un homoglifo, un artefacto de chatbot, una falta normativa y una
+   pérdida de datos. Una regla nueva que bloquea tiene que caer en una de las
+   cuatro, y se declara en `ERRORES_DECLARADOS` de `evals/severidad.ts` con su
+   motivo.
+2. **La frecuencia de un rasgo de estilo es `warning` provisional.** Una sola
+   aparición de un giro no prueba nada, y una cifra prestada o una que admite
+   lectura literal no puede impedir una entrega. La regla lleva
+   `calibracion: 'provisional'` hasta que sus umbrales salgan de P5 y P95 sobre
+   un corpus humano del género. Entonces pasa a `calibrada`. El campo es
+   opcional y `assertRules` rechaza cualquier otro valor. Las reglas de estilo
+   que hoy son provisionales están en `PROVISIONALES`.
+3. **La raya es la única excepción de casa.** `no-raya` conserva `error` porque
+   es una prohibición declarada y determinista de este repositorio, no una norma
+   de la RAE ni una prueba de que un texto sea de IA. Una prohibición de casa
+   nueva no se agrega como `error`: se discute primero, y si se acepta, se
+   cambia esta política.
+
+`ERRORES_PENDIENTES` lista los errores que todavía no encajan en ninguna de las
+tres piezas, cada uno con la unidad que lo resuelve. La lista solo puede
+encoger: un error nuevo fuera de las dos listas falla, y un pendiente que ya no
+es `error` obliga a sacarlo.
+
+El canario de `severidad.test.ts` rompe la política a propósito sobre copias de
+las reglas, y cada ruptura tiene que fallar: una regla de estilo vuelta a
+`error`, una provisional sin su marca, un artefacto de chatbot o la raya
+rebajados a `warning`, y un error nuevo sin motivo.
 
 
 ## Retirar una skill

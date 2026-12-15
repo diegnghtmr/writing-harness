@@ -11,6 +11,20 @@
 // las dos representaciones divergen, que es exactamente el bicho que ya nos
 // mordió con la raya y con el punto y coma.
 
+/**
+ * Qué tan firme es la cifra o la lista que sostiene una regla.
+ *
+ * La política de severidad es esta: solo es `error` una falta objetiva, es
+ * decir un carácter invisible, un artefacto de chatbot, una falta normativa o
+ * una pérdida de datos. La frecuencia de un rasgo de estilo es `warning`, y
+ * mientras sus umbrales no salgan de P5 y P95 sobre un corpus humano por género
+ * lleva `calibracion: 'provisional'`. Una sola aparición de un giro no prueba
+ * nada, y una cifra prestada no puede impedir una entrega. La raya es la única
+ * excepción de casa y conserva `error`. `evals/severidad.ts` hace cumplir la
+ * política y `CONTRIBUTING.md` la explica.
+ */
+export type Calibracion = 'provisional' | 'calibrada';
+
 export type Severity = 'error' | 'warning';
 
 /**
@@ -86,6 +100,11 @@ export const DOMINIO_POR_CLASE = {
 type Common = {
   id: string;
   severity: Severity;
+  /**
+   * Si los umbrales de la regla ya salieron de un corpus humano por género.
+   * Sin marca, la regla no lo declara. `assertRules` rechaza otro valor.
+   */
+  calibracion?: Calibracion;
   message: string;
   /** Qué hacer en su lugar. Va en la salida, porque señalar sin arreglar no sirve. */
   fix: string;
@@ -777,6 +796,7 @@ export const BASE_RULES: Rule[] = [
     id: 'punto-y-coma-abusado',
     kind: 'pattern-ratio',
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: /;/u,
     // Se cuentan oraciones que lo llevan, no apariciones. La diferencia
     // importa: una enumeración de miembros con comas internas acumula quince
@@ -804,7 +824,8 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'andamiaje-vacio',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'es importante destacar que',
       'es importante señalar que',
@@ -828,7 +849,8 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'aperturas-de-molde',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'en la actualidad',
       'hoy en día',
@@ -2693,7 +2715,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'inflacion-de-significancia',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'juega un papel crucial',
       'juega un papel fundamental',
@@ -2717,6 +2740,7 @@ const SENALES_IA: Rule[] = [
     // exacta en un texto concreto. El catálogo los llama «palabras a vigilar»,
     // no prohibidas.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'rico patrimonio cultural',
       'vibrante',
@@ -2737,7 +2761,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'atribuciones-vagas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'los expertos señalan',
       'los expertos creen',
@@ -2755,7 +2780,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'secciones-de-molde',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'a pesar de sus logros',
       'pese a estos desafíos',
@@ -2771,6 +2797,7 @@ const SENALES_IA: Rule[] = [
     id: 'vocabulario-de-ia',
     kind: 'pattern-density',
     severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo es explícito: «No están prohibidas de forma absoluta, pero su
     // acumulación es una firma. Cuando veas varias en un mismo pasaje». Por eso
     // se mide por párrafo y por términos distintos, no por aparición suelta.
@@ -2815,6 +2842,7 @@ const SENALES_IA: Rule[] = [
     // Advertencia: «constituye» y «representa» tienen usos legítimos que solo
     // el contexto distingue. La regla señala, no sentencia.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases(['se erige como', 'se posiciona como', 'funge como', 'se alza como']),
     message: 'Evitación de la cópula: rodea un «es» simple con una construcción recargada.',
     fix: 'Usar «es» o «tiene». La galería es el espacio del colectivo y tiene cuatro salas.',
@@ -2825,6 +2853,7 @@ const SENALES_IA: Rule[] = [
     id: 'abstraccion-comodin',
     kind: 'forbidden-pattern',
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'diversos aspectos',
       'múltiples factores',
@@ -2887,7 +2916,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'frases-de-relleno',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'con el fin de lograr esto',
       'debido al hecho de que',
@@ -2906,6 +2936,7 @@ const SENALES_IA: Rule[] = [
     // Advertencia: «en realidad» y «en el fondo» aparecen sueltos en prosa
     // legítima. El delator es el racimo, no la aparición.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'la verdadera pregunta es',
       'en el fondo',
@@ -2921,7 +2952,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'senalizacion',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'vamos a explorar',
       'desglosemos esto',
@@ -2937,7 +2969,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'notoriedad-y-cobertura',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'ha sido reseñado en numerosos medios',
       'cuenta con una amplia presencia en redes',
@@ -2954,7 +2987,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'exceso-de-atenuacion',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'podría posiblemente',
       'posiblemente podría',
@@ -2973,7 +3007,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'conclusiones-positivas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'el futuro es prometedor',
       'vienen tiempos emocionantes',
@@ -2991,6 +3026,7 @@ const SENALES_IA: Rule[] = [
     id: 'pasiva-mecanica',
     kind: 'pattern-ratio',
     severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo no prohíbe la pasiva refleja: dice que el español académico
     // la usa con naturalidad y que el defecto es «su uso mecánico y repetido en
     // cada oración». El umbral traduce ese «en cada oración» a dos tercios, y
@@ -3006,7 +3042,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'gerundios-apilados',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El delator es la posición: el gerundio colgado tras una coma, al final de
     // la oración, para añadir hondura falsa. Uno de estos verbos al inicio de
     // una oración es prosa normal y queda fuera.
@@ -3021,6 +3058,7 @@ const SENALES_IA: Rule[] = [
     id: 'paralelismos-negativos',
     kind: 'forbidden-pattern',
     severity: 'warning',
+    calibracion: 'provisional',
     // «no solo… sino también» tiene usos legítimos. El catálogo habla de abuso,
     // así que la regla señala y no sentencia.
     pattern: /\bno\s+solo\b[^.?!]{0,80}\bsino\b|\bno\s+se\s+trata\s+de\b[^.?!]{0,80}\bsino\b/giu,
@@ -3032,7 +3070,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'staccato',
     kind: 'short-sentence-run',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El SKILL.md fija los dos números: «no encadenar más de dos oraciones
     // cortas» y «oraciones breves de seis a diez palabras».
     shortWords: 10,
@@ -3049,7 +3088,8 @@ const SENALES_IA: Rule[] = [
     // la cadena de breves y esta impide la cadena de largas.
     id: 'humanizar-varia-longitud',
     kind: 'sentence-length-spread',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     shortWords: 10,
     longWords: 25,
     minSentences: 6,
@@ -3075,6 +3115,7 @@ const SENALES_IA: Rule[] = [
     id: 'humanizar-uniformidad-larga',
     kind: 'long-sentence-run',
     severity: 'warning',
+    calibracion: 'provisional',
     longWords: 25,
     maxRun: 3,
     message: 'Cadena de oraciones largas: fundir no es alargarlo todo.',
@@ -3085,7 +3126,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'apertura-de-etiqueta',
     kind: 'paragraph-opening',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     maxWords: 10,
     // La cópula con sustantivo abstracto es la continuación más previsible que
     // existe. El catálogo lo llama «perplejidad mínima».
@@ -3098,7 +3140,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'aperturas-retoricas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo incluye «Mira» en la lista. Queda fuera a propósito: como
     // palabra suelta es un verbo corriente y marcaría media prosa legítima.
     // Una regla que grita en falso deja de leerse.
@@ -3164,6 +3207,9 @@ export function assertRules(rules: Rule[] = allRules()): void {
   for (const r of rules) {
     if (seen.has(r.id)) throw new Error(`regla duplicada: ${r.id}`);
     seen.add(r.id);
+    if (r.calibracion !== undefined && r.calibracion !== 'provisional' && r.calibracion !== 'calibrada') {
+      throw new Error(`la regla ${r.id} declara una calibracion que no existe: ${String(r.calibracion)}`);
+    }
     if (r.checklist.length === 0) {
       throw new Error(`la regla ${r.id} no reclama ningún ítem de checklist`);
     }
