@@ -212,15 +212,17 @@ coinciden (`signal-cluster`).
 
 `signal-cluster` es la única regla que bloquea por coincidencia. Cada señal de
 estilo suelta es una advertencia, porque una sola aparición no prueba nada. Con
-dos señales distintas en el mismo texto el aviso se refuerza, y con tres el
-verificador sale con 1. La medida es una ventana deslizante de 3 párrafos consecutivos (provisional),
-no el documento entero: tres señales lejanas no se combinan. Es la
+dos señales distintas en el mismo pasaje el aviso se refuerza, y con tres el
+verificador sale con 1. El pasaje es una ventana deslizante de 3 párrafos
+consecutivos (tamaño provisional), no el documento entero: tres señales lejanas
+no se combinan. Las señales que miden el documento entero, como la falta de
+contraste de longitud, no tienen pasaje y no cuentan en ninguna ventana. Es la
 excepción declarada de la política de severidad y sus umbrales son provisionales:
 un bloqueo del racimo puede ser un falso positivo, y la salida lo dice y lista
 las señales para que una persona lo revise. Las frecuencias de documento
-(conectores, dos puntos, dispersión de oración) también son provisionales; las
-que la investigación no acompaña con cifra solo cuentan, y `--conteos` las
-imprime sin producir hallazgos.
+(conectores, dos puntos, dispersión de oración) también son provisionales y no
+exigen una muestra mínima que la investigación no da; las que no acompaña con
+cifra solo cuentan, y `--conteos` las imprime sin producir hallazgos.
 
 `must-contain` es el reverso de todas las demás. Un tono no se define solo por lo
 que prohíbe: `fonda-writing` exige interpelación, preguntas retóricas y voz

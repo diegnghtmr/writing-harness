@@ -450,8 +450,9 @@ export type LengthSpreadRule = Common & {
  * párrafos 1, 5 y 9 no se combinan. Si el texto tiene menos párrafos que la
  * ventana, la ventana es el texto entero. Una misma regla repetida veinte veces
  * cuenta una vez. Una señal que se mide sobre el documento y no tiene lugar
- * propio (como `humanizar-varia-longitud`) cuenta donde el hallazgo la ubica,
- * que es el primer párrafo.
+ * propio (como `humanizar-varia-longitud`, que es una estadística global) no
+ * pertenece a ningún pasaje y no cuenta en ninguna ventana: su propio aviso
+ * sigue donde estaba, pero no completa un racimo local.
  *
  * Con `reforzarEn` señales el aviso sube a «reforzado» y sigue siendo
  * `warning`. Con `bloquearEn` o más, el hallazgo es `error`, y por eso `severity`
@@ -489,9 +490,12 @@ export const MEDIDAS_DE_DOCUMENTO: readonly MedidaDeDocumento[] = [
 /**
  * Una frecuencia medida sobre el documento entero, siempre provisional.
  *
- * Con `max` es un techo y avisa al superarlo. Sin `max` solo cuenta: la
- * investigación dice «calibrar» y no da cifra, y una cifra inventada no puede
- * ni avisar. Esas reglas informan el recuento y nunca producen un hallazgo.
+ * Con `max` es un techo y avisa al superar su valor (el techo mismo no avisa).
+ * Sin `max` solo cuenta: la investigación dice «calibrar» y no da cifra, y una
+ * cifra inventada no puede ni avisar. Esas reglas informan el recuento y nunca
+ * producen un hallazgo. Las filas R de la investigación no dan ninguna muestra
+ * mínima, así que no hay pisos de palabras, párrafos ni oraciones sacados de
+ * ella.
  *
  * Unidades: `dos-puntos` y `conectores`, por cada mil palabras;
  * `parrafos-con-conector`, fracción de párrafos de prosa de 0 a 1;
@@ -502,7 +506,11 @@ export type DocumentFrequencyRule = Common & {
   kind: 'document-frequency';
   medida: MedidaDeDocumento;
   max?: number;
-  /** Piso de muestra: palabras en las medidas por mil palabras, párrafos o oraciones en las demás. */
+  /**
+   * Piso de cordura, no de investigación: entero positivo que evita medir sobre
+   * una muestra degenerada (1 de 1 párrafo es el 100 %; una dispersión necesita
+   * 2 oraciones). Se cuenta en palabras, párrafos u oraciones según la medida.
+   */
   minimo: number;
   /** El inventario declarado de conectores. Solo las dos medidas de conectores. Flags `g` y `u`. */
   inventario?: RegExp;
@@ -776,8 +784,8 @@ const MARCAS_PENINSULARES = [
 /**
  * El inventario declarado de conectores que miden las reglas de frecuencia (R50 y
  * R52). Son los trece de `conectores-de-molde-seguidos`, que el catálogo ya
- * declara como de molde, y no se amplía con una lista nueva: `evals/` comprueba
- * que las dos listas no se separen.
+ * declara como de molde. Es la única lista: el patrón de `conectores-de-molde-seguidos`
+ * y el inventario de las frecuencias salen de ella.
  */
 export const CONECTORES_DE_MOLDE = [
   'además',
@@ -1410,8 +1418,9 @@ export const BASE_RULES: Rule[] = [
     // no se arranca dos veces seguidas con un conector formal. Por eso el techo
     // de racha es 1: se marca a partir de la segunda.
     maxRun: 1,
-    pattern:
-      /^(?:además|asimismo|por otro lado|por su parte|en este sentido|cabe destacar que|cabe señalar que|por consiguiente|de igual manera|de igual forma|en consecuencia|no obstante|sin embargo)\b/iu,
+    // Sale de la misma lista que el inventario de las reglas de frecuencia, para
+    // que las dos no se separen.
+    pattern: new RegExp(`^(?:${CONECTORES_DE_MOLDE.join('|')})\\b`, 'iu'),
     message: 'Conectores de molde al inicio de oraciones consecutivas, o el mismo conector abriendo oraciones en párrafos contiguos.',
     fix: 'Variar el conector, moverlo dentro de la oración o suprimirlo. Muchas transiciones son implícitas: la oración siguiente retoma un término de la anterior.',
     source: 'spanish-writing §10.4',
@@ -1688,7 +1697,7 @@ export const BASE_RULES: Rule[] = [
     medida: 'dos-puntos',
     severity: 'warning',
     calibracion: 'provisional',
-    minimo: 400,
+    minimo: 1,
     message: 'Frecuencia de dos puntos y de rótulos en negrita con dos puntos, por cada mil palabras.',
     fix: 'Informativo: sin umbral hasta calibrar P95 sobre un corpus humano del género.',
     source: 'spanish-writing §6.2',
@@ -1703,16 +1712,15 @@ export const BASE_RULES: Rule[] = [
   {
     // C28 (R52). La densidad de conectores del inventario declarado. La cifra es
     // la provisional del consolidado: 25 por cada mil palabras, pendiente de P95.
-    // 400 palabras es la ventana de la medición que respalda la dispersión
-    // (Moyano-Moreno 2026) y sirve de piso de muestra: por debajo, un solo
-    // conector inclina la densidad.
-    id: 'conector-repetido-en-documento',
+    // R52 no da muestra mínima y no se inventa una: el piso de 1 palabra solo
+    // evita dividir por cero.
+    id: 'densidad-de-conectores',
     kind: 'document-frequency',
     medida: 'conectores',
     severity: 'warning',
     calibracion: 'provisional',
     max: 25,
-    minimo: 400,
+    minimo: 1,
     inventario: frases(CONECTORES_DE_MOLDE),
     message: 'Densidad de conectores de molde por encima de la provisional de 25 por cada mil palabras.',
     fix: 'Quitar los conectores que no dicen nada nuevo: muchas transiciones son implícitas porque la oración siguiente retoma un término de la anterior.',
@@ -1725,15 +1733,15 @@ export const BASE_RULES: Rule[] = [
   {
     // C28 (R50). El 30 % es el provisional del consolidado. No choca con el piso
     // de 16 % de `triangulacion-parrafo-encadenado`: la banda de trabajo de ese
-    // tono queda por debajo de este techo. Seis párrafos es el mismo piso de
-    // muestra que esa regla.
+    // tono queda por debajo de este techo. R50 no da muestra mínima: el piso de 2
+    // párrafos no sale de la investigación y solo evita que 1 de 1 sea el 100 %.
     id: 'parrafos-que-abren-con-conector',
     kind: 'document-frequency',
     medida: 'parrafos-con-conector',
     severity: 'warning',
     calibracion: 'provisional',
     max: 0.3,
-    minimo: 6,
+    minimo: 2,
     inventario: frases(CONECTORES_DE_MOLDE),
     message: 'Más del 30 % de los párrafos abre con un conector de molde y coma.',
     fix: 'Dejar el conector solo en los párrafos que de verdad cambian de rumbo y abrir los demás con el asunto.',
@@ -1752,7 +1760,8 @@ export const BASE_RULES: Rule[] = [
     medida: 'dispersion-de-oracion',
     severity: 'warning',
     calibracion: 'provisional',
-    minimo: 10,
+    // Una desviación necesita al menos 2 oraciones. No es un piso de investigación.
+    minimo: 2,
     message: 'Dispersión de la longitud de oración del documento.',
     fix: 'Informativo: se compara contra la banda del género cuando haya P5. No es un objetivo de escritura.',
     source: 'humanizar-espanol, patrón 32',
@@ -3773,9 +3782,13 @@ function assertFrecuencia(r: DocumentFrequencyRule): void {
   if (r.severity !== 'warning' || r.calibracion !== 'provisional') {
     throw new Error(`la regla ${r.id} es una frecuencia de documento: warning y provisional hasta calibrar`);
   }
-  if (r.minimo < 1) throw new Error(`la regla ${r.id} necesita un piso de muestra`);
+  if (!Number.isInteger(r.minimo) || r.minimo < 1) {
+    throw new Error(`la regla ${r.id} necesita un piso de muestra que sea un entero positivo`);
+  }
   if (r.max !== undefined) {
-    if (r.max <= 0) throw new Error(`la regla ${r.id} necesita un techo mayor que cero`);
+    if (!Number.isFinite(r.max) || r.max <= 0) {
+      throw new Error(`la regla ${r.id} necesita un techo finito y mayor que cero`);
+    }
     if (r.medida === 'parrafos-con-conector' && r.max > 1) {
       throw new Error(`la regla ${r.id} mide una fracción: el techo va entre 0 y 1`);
     }

@@ -450,9 +450,12 @@ Cada señal suelta sigue siendo `warning`.
   según D3: «en el mismo pasaje». Si el texto tiene menos de 3 párrafos, la
   ventana es el texto entero. Se reporta la peor ventana, y el hallazgo nombra
   el rango de párrafos y las señales que contiene. Tres señales en los párrafos
-  1, 5 y 9 no se combinan. Una señal que se mide sobre el documento y no tiene
-  lugar propio (`humanizar-varia-longitud`) cuenta en el párrafo donde el
-  hallazgo la ubica, el primero. El tamaño de la ventana es provisional (D1),
+  1, 5 y 9 no se combinan. **Las señales globales no cuentan en ninguna
+  ventana.** Una regla que mide el documento entero (`humanizar-varia-longitud`
+  y toda regla de clase de documento: banda, media, dispersión, proporciones,
+  `must-contain`, `document-frequency`) no tiene pasaje: su hallazgo cae en la
+  línea 1 por convención y contarlo allí completaba racimos falsos. Su propio
+  aviso sigue donde estaba. El tamaño de la ventana es provisional (D1),
   igual que el 2 y el 3: se calibra con P5 y P95, no a ojo.
 - **Qué cuenta como señal.** Las filas C2 a C9 de `PROVISIONALES`, que son
   `SENALES_DEL_RACIMO`. `violaciones` comprueba las dos direcciones: un
@@ -462,22 +465,28 @@ Cada señal suelta sigue siendo `warning`.
   `SENALES_DEL_RACIMO`, y las dos pruebas lo exigen juntas.
 - **`assertRules` la comprueba.** Rechaza un racimo que no bloquea, que no es
   provisional, que refuerza desde menos de 2, que bloquea con menos señales que
-  las que bastan para reforzar, que declara una ventana menor que 1, que repite una señal, que tiene menos señales
-  que el umbral, o que cuenta una señal inexistente o que no es `warning`.
+  las que bastan para reforzar, que declara una ventana menor que 1, que repite una señal, que tiene menos
+  señales que el umbral, o que cuenta una señal inexistente o que no es `warning`.
 - **Es la excepción `agregado`** de `ERRORES_DECLARADOS`, y solo una regla de esta
   clase puede tenerlo.
 
 **`document-frequency`.** Una medida sobre el documento entero. Son
-`dos-puntos-frecuentes` (C27), `conector-repetido-en-documento` y
+`dos-puntos-frecuentes` (C27), `densidad-de-conectores` y
 `parrafos-que-abren-con-conector` (C28) y `dispersion-de-oracion` (C29), todas
-`warning` con `calibracion: 'provisional'`. Con `max` avisa al superarlo. **Sin
+`warning` con `calibracion: 'provisional'`. Con `max` avisa al superarlo: igualarlo no avisa, y el valor se imprime con la
+precisión que haga falta para que pasarse nunca se lea como el techo. **Sin
 `max` solo cuenta**: la investigación dice «calibrar» y no da cifra, y una cifra
 inventada no puede ni avisar. Esas dos no producen hallazgo nunca; su recuento se
 imprime con `node src/cli.ts <archivo> --conteos`, que no cambia el código de
 salida. Las cifras vienen del consolidado y no se cambian sin un corpus: 25
 conectores por cada mil palabras y 30 % de párrafos que abren con conector y
-coma. `minimo` es un piso de muestra, no un umbral: 400 palabras (la ventana de
-la medición de dispersión) o 6 párrafos.
+coma. **No hay pisos de muestra sacados de la investigación**: las filas R no
+dan ninguna, así que no se exigen 400 palabras, 6 párrafos ni 10 oraciones, y
+tampoco se excluye el primer párrafo ni los breves del denominador. `minimo` es
+solo un piso de cordura (entero positivo que `assertRules` comprueba): 1 palabra
+en los conteos de dos puntos y de densidad, 2 párrafos en la proporción de
+aperturas (para que 1 de 1 no sea el 100 %) y 2 oraciones en la dispersión. No
+sale de ningún corpus.
 
 `ERRORES_PENDIENTES` lista los errores que todavía no encajan en ninguna de las
 tres piezas, cada uno con la unidad que lo resuelve. La lista solo puede

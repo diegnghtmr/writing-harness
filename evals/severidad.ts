@@ -97,7 +97,7 @@ export const PROVISIONALES: Record<string, string> = {
   'punto-y-coma-abusado': 'C26',
   // U5: frecuencias de documento. Dos puntos y dispersión solo cuentan.
   'dos-puntos-frecuentes': 'C27',
-  'conector-repetido-en-documento': 'C28',
+  'densidad-de-conectores': 'C28',
   'parrafos-que-abren-con-conector': 'C28',
   'dispersion-de-oracion': 'C29',
   // U4: el diccionario o la variedad pueden recoger el giro, o el verbo y la

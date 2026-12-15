@@ -119,7 +119,8 @@ describe('C11: el racimo escala por señales distintas', () => {
   test('un texto de menos de 3 párrafos es una sola ventana', () => {
     const f = racimo(`${A} ${B} ${C}`);
     assert.equal(f[0]?.severity, 'error');
-    assert.match(f[0]!.message, /párrafo 1 /u);
+    assert.match(f[0]!.message, /En el párrafo 1 coinciden \d señales distintas/u);
+    assert.doesNotMatch(f[0]!.message, /En los párrafo/u);
   });
 
   test('un texto de 2 párrafos es una sola ventana de 2', () => {
@@ -145,6 +146,51 @@ describe('C11: el racimo escala por señales distintas', () => {
   test('el único error de un texto de señales sueltas es el racimo', () => {
     const errores = check(`${A}\n\n${B}\n\n${C}`, humanizar).filter((f) => f.severity === 'error');
     assert.deepEqual(errores.map((f) => f.rule), ['racimo-de-senales']);
+  });
+
+  const REPRO = [
+    'Los expertos creen que la lluvia seguirá.',
+    'Sin más preámbulo, revisemos el mapa.',
+    'La alcaldía envió dos camiones.',
+    'Los vecinos revisaron el puente.',
+    'El colegio abrió sus puertas.',
+    'El mercado cerró al mediodía.',
+  ];
+  const errores = (t: string) => check(t, humanizar).filter((f) => f.severity === 'error').map((f) => f.rule);
+
+  test('una señal global no completa un racimo local (B1)', () => {
+    // Dos señales locales en los párrafos 1 y 2 y la señal global de
+    // `humanizar-varia-longitud`, que es una estadística del documento y no
+    // tiene pasaje. Con la global contada en el párrafo 1 eran tres y bloqueaba.
+    const delante = REPRO.join('\n\n');
+    const detras = [...REPRO.slice(2), ...REPRO.slice(0, 2)].join('\n\n');
+    for (const t of [delante, detras]) {
+      assert.deepEqual(errores(t), []);
+      assert.ok(
+        check(t, humanizar).some((f) => f.rule === 'humanizar-varia-longitud'),
+        'la señal global conserva su propio aviso',
+      );
+    }
+    assert.equal(racimo(delante)[0]?.severity, 'warning');
+    assert.match(racimo(delante)[0]!.message, /coinciden 2 señales distintas/u);
+  });
+
+  test('el CLI sale con 0 ante el texto con una señal global (B1)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'racimo-'));
+    const archivo = join(dir, 't.txt');
+    writeFileSync(archivo, REPRO.join('\n\n'), 'utf8');
+    const r = spawnSync('node', [join(REPO_ROOT, 'src', 'cli.ts'), archivo, '--pasada', 'humanizar'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout);
+  });
+
+  test('señales en los párrafos 2 a 4 entre párrafos neutros: un solo error en «2 a 4» que releva al aviso de 2', () => {
+    const n = RELLENO_VARIADO;
+    const t = [n, A, B, C, n, n].join('\n\n');
+    const f = racimo(t);
+    assert.equal(f.length, 1);
+    assert.equal(f[0]!.severity, 'error');
+    assert.match(f[0]!.message, /En los párrafos 2 a 4 coinciden 3 señales distintas/u);
+    assert.equal(check(t, humanizar).filter((x) => x.severity === 'error').length, 1);
   });
 
   test('CANARIO: quitar una señal del conteo hace fallar la prueba de 3 señales', () => {
@@ -234,8 +280,15 @@ function conConectores(total: number, k: number): string {
 const reglaDe = (id: string) => BASE_RULES.find((r) => r.id === id) as DocumentFrequencyRule;
 const dispara = (t: string, id: string) => check(t).filter((f) => f.rule === id);
 
+/** Un texto de exactamente `total` palabras con `k` conectores del inventario, en una sola oración. */
+function conDensidad(total: number, k: number): string {
+  const palabras = Array.from({ length: total }, (_, i) => (i % 2 === 0 && i / 2 < k ? 'además' : 'casa'));
+  return palabras.join(' ');
+}
+
 describe('C28 (R52): densidad de conectores del documento', () => {
-  const regla = reglaDe('conector-repetido-en-documento');
+  const regla = reglaDe('densidad-de-conectores');
+  const densidad = (total: number, k: number) => dispara(conDensidad(total, k), 'densidad-de-conectores');
 
   test('la cifra es la provisional del consolidado: 25 por cada mil palabras', () => {
     assert.equal(regla.max, 25);
@@ -243,21 +296,30 @@ describe('C28 (R52): densidad de conectores del documento', () => {
     assert.equal(regla.calibracion, 'provisional');
   });
 
-  test('dispara por encima de la cifra', () => {
-    // 36 oraciones con 13 conectores: unas 25,6 por cada mil palabras.
-    const f = dispara(conConectores(36, 13), 'conector-repetido-en-documento');
+  test('10 conectores en 370 palabras (27 por mil) avisan: no hay piso de 400 palabras', () => {
+    const f = densidad(370, 10);
     assert.equal(f.length, 1);
-    assert.equal(f[0]!.severity, 'warning');
-    assert.match(f[0]!.message, /Hay 13 conectores en \d+ palabras, 25,\d por cada mil/u);
+    assert.match(f[0]!.message, /Hay 10 conectores en 370 palabras, 27,0 por cada mil/u);
   });
 
-  test('calla por debajo de la cifra', () => {
-    // 12 conectores: unas 23,6 por cada mil palabras.
-    assert.deepEqual(dispara(conConectores(36, 12), 'conector-repetido-en-documento'), []);
+  test('11 conectores en 399 palabras avisan', () => {
+    assert.equal(densidad(399, 11).length, 1);
   });
 
-  test('calla por debajo del piso de muestra aunque la densidad sea enorme', () => {
-    assert.deepEqual(dispara(conConectores(6, 6), 'conector-repetido-en-documento'), []);
+  test('10 conectores en 400 palabras (25 exactos) no avisan', () => {
+    assert.deepEqual(densidad(400, 10), []);
+  });
+
+  test('R2-001: pasarse del techo nunca se imprime igual que el techo', () => {
+    // 21 en 839 son 25,03 por mil: con un decimal se leería «25,0», el techo.
+    const f = densidad(839, 21);
+    assert.equal(f.length, 1);
+    assert.match(f[0]!.message, /25,03 por cada mil/u);
+    assert.doesNotMatch(f[0]!.message, /25,0 por cada mil/u);
+  });
+
+  test('un texto vacío no mide nada y no falla', () => {
+    assert.deepEqual(dispara('', 'densidad-de-conectores'), []);
   });
 
   test('el inventario es el de conectores-de-molde-seguidos', () => {
@@ -279,11 +341,10 @@ describe('C28 (R52): densidad de conectores del documento', () => {
 
 describe('C28 (R50): proporción de párrafos que abren con conector y coma', () => {
   const regla = reglaDe('parrafos-que-abren-con-conector');
-  /** `n` párrafos de prosa; los `k` últimos abren con «Además,». El primero no cuenta. */
-  const parrafos = (n: number, k: number) =>
-    Array.from({ length: n }, (_, i) =>
-      i >= n - k ? 'Además, la casa tiene una puerta verde y una ventana grande al fondo.' : LLANA,
-    ).join('\n\n');
+  /** `n` párrafos; los `k` primeros (el primero incluido) abren con «Además,». */
+  const parrafos = (n: number, k: number, cuerpo = 'la casa tiene una puerta verde y una ventana grande al fondo.') =>
+    Array.from({ length: n }, (_, i) => (i < k ? `Además, ${cuerpo}` : `Entonces ${cuerpo}`)).join('\n\n');
+  const R50 = 'parrafos-que-abren-con-conector';
 
   test('la cifra es la provisional del consolidado: 30 %', () => {
     assert.equal(regla.max, 0.3);
@@ -291,27 +352,40 @@ describe('C28 (R50): proporción de párrafos que abren con conector y coma', ()
     assert.equal(regla.calibracion, 'provisional');
   });
 
-  test('dispara por encima del 30 %', () => {
-    // 10 párrafos, 9 candidatos, 3 abren con conector: 33 %.
-    const f = dispara(parrafos(10, 3), 'parrafos-que-abren-con-conector');
+  test('3 de 10 son exactamente el 30 % y no avisan: solo pasar del 30 % avisa', () => {
+    assert.deepEqual(dispara(parrafos(10, 3), R50), []);
+  });
+
+  test('4 de 10 avisan, con el primer párrafo dentro del denominador', () => {
+    const f = dispara(parrafos(10, 4), R50);
     assert.equal(f.length, 1);
-    assert.match(f[0]!.message, /3 de 9 párrafos abren con conector y coma, 33 %/u);
+    assert.match(f[0]!.message, /4 de 10 párrafos abren con conector y coma, 40 %/u);
   });
 
-  test('calla por debajo del 30 %', () => {
-    // 2 de 9: 22 %.
-    assert.deepEqual(dispara(parrafos(10, 2), 'parrafos-que-abren-con-conector'), []);
+  test('los párrafos de menos de 10 palabras cuentan', () => {
+    const f = dispara(parrafos(10, 4, 'llovió ayer.'), R50);
+    assert.equal(f.length, 1);
+    assert.match(f[0]!.message, /4 de 10 párrafos/u);
   });
 
-  test('calla con menos párrafos que el piso de muestra', () => {
-    assert.deepEqual(dispara(parrafos(5, 4), 'parrafos-que-abren-con-conector'), []);
+  test('un solo párrafo no se mide: el piso de cordura es de 2 y no sale de la investigación', () => {
+    assert.deepEqual(dispara(parrafos(1, 1), R50), []);
+    assert.equal(dispara(parrafos(2, 1), R50).length, 1);
+    assert.equal(regla.minimo, 2);
+  });
+
+  test('R2-001: pasarse del 30 % nunca se imprime como 30 %', () => {
+    // 31 de 103 son el 30,097 %.
+    const f = dispara(parrafos(103, 31), R50);
+    assert.equal(f.length, 1);
+    assert.match(f[0]!.message, /31 de 103 párrafos abren con conector y coma, 30,1 %/u);
   });
 
   test('el conector sin coma no cuenta como apertura de párrafo', () => {
     const sin = Array.from({ length: 10 }, (_, i) =>
       i >= 5 ? 'Además la casa tiene una puerta verde y una ventana grande al fondo.' : LLANA,
     ).join('\n\n');
-    assert.deepEqual(dispara(sin, 'parrafos-que-abren-con-conector'), []);
+    assert.deepEqual(dispara(sin, R50), []);
   });
 });
 
@@ -353,9 +427,18 @@ describe('C27 y C29: sin cifra en la investigación, solo cuentan', () => {
     assert.equal(c!.texto, 'Desviación típica 2,0 y coeficiente de variación 0,33 sobre 10 oraciones');
   });
 
-  test('conteos avisa cuando la muestra no alcanza', () => {
-    const c = conteos('Hoy llueve.').find((x) => x.regla === 'dos-puntos-frecuentes');
+  test('B2: los recuentos informan también en un texto corto', () => {
+    const t = 'La cita quedó clara: ir mañana. Vuelvo pronto.';
+    const dos = conteos(t).find((x) => x.regla === 'dos-puntos-frecuentes');
+    assert.match(dos!.texto, /^Hay 1 dos puntos en 8 palabras/u);
+    const disp = conteos(t).find((x) => x.regla === 'dispersion-de-oracion');
+    assert.match(disp!.texto, /sobre 2 oraciones$/u);
+  });
+
+  test('la dispersión necesita al menos 2 oraciones', () => {
+    const c = conteos('Hoy llueve.').find((x) => x.regla === 'dispersion-de-oracion');
     assert.equal(c!.texto, 'muestra insuficiente');
+    assert.equal(reglaDe('dispersion-de-oracion').minimo, 2);
   });
 
   test('CANARIO: una frecuencia sin techo con un techo inventado hace fallar assertRules si es dispersión', () => {
@@ -375,13 +458,17 @@ describe('assertRules rechaza una frecuencia de documento mal armada', () => {
   const MALAS: [string, string, Partial<DocumentFrequencyRule>, RegExp][] = [
     ['medida inexistente', 'dos-puntos-frecuentes', { medida: 'inventada' as never }, /medida que no existe/u],
     ['severidad error', 'dos-puntos-frecuentes', { severity: 'error' }, /warning y provisional/u],
-    ['sin calibracion', 'conector-repetido-en-documento', { calibracion: undefined }, /warning y provisional/u],
-    ['techo cero', 'conector-repetido-en-documento', { max: 0 }, /mayor que cero/u],
+    ['sin calibracion', 'densidad-de-conectores', { calibracion: undefined }, /warning y provisional/u],
+    ['techo cero', 'densidad-de-conectores', { max: 0 }, /mayor que cero/u],
     ['fracción mayor que 1', 'parrafos-que-abren-con-conector', { max: 1.5 }, /entre 0 y 1/u],
-    ['conectores sin inventario', 'conector-repetido-en-documento', { inventario: undefined }, /no declara su inventario/u],
-    ['inventario sin flag g', 'conector-repetido-en-documento', { inventario: /además/iu }, /flags g y u/u],
+    ['conectores sin inventario', 'densidad-de-conectores', { inventario: undefined }, /no declara su inventario/u],
+    ['inventario sin flag g', 'densidad-de-conectores', { inventario: /además/iu }, /flags g y u/u],
     ['inventario que la medida no usa', 'dos-puntos-frecuentes', { inventario: /además/giu }, /no lo usa/u],
     ['sin piso de muestra', 'dos-puntos-frecuentes', { minimo: 0 }, /piso de muestra/u],
+    ['piso de muestra fraccionario', 'dos-puntos-frecuentes', { minimo: 1.5 }, /piso de muestra/u],
+    ['piso de muestra NaN', 'dos-puntos-frecuentes', { minimo: Number.NaN }, /piso de muestra/u],
+    ['techo NaN', 'densidad-de-conectores', { max: Number.NaN }, /mayor que cero/u],
+    ['techo infinito', 'densidad-de-conectores', { max: Number.POSITIVE_INFINITY }, /mayor que cero/u],
   ];
   for (const [nombre, id, cambio, mensaje] of MALAS) {
     test(`CANARIO: ${nombre} falla`, () => {
@@ -406,6 +493,14 @@ describe('--conteos', () => {
     assert.match(con.stdout, /Conteos \(informativos, sin umbral\):/u);
     assert.match(con.stdout, /dos-puntos-frecuentes: Hay 40 dos puntos/u);
     assert.match(con.stdout, /dispersion-de-oracion: /u);
+  });
+
+  test('B3: --conteos con --enrutar sale con 2 y lo dice en stderr, en los dos órdenes', () => {
+    for (const args of [['--conteos', '--enrutar', 'comunidadAfectada'], ['--enrutar', 'comunidadAfectada', '--conteos']]) {
+      const r = spawnSync('node', [join(REPO_ROOT, 'src', 'cli.ts'), ...args], { encoding: 'utf8' });
+      assert.equal(r.status, 2, args.join(' '));
+      assert.match(r.stderr, /--conteos/u);
+    }
   });
 
   test('sin la opción la salida no cambia', () => {

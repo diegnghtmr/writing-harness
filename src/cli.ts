@@ -149,6 +149,11 @@ function enrutar(lista: string): void {
 }
 
 function parse(argv: string[]): { files: string[]; tone?: string; pasadas: string[]; contar: boolean } {
+  // --enrutar no mide ningún texto, así que unirlo a --conteos no tiene sentido.
+  // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
+  if (argv.includes('--enrutar') && argv.includes('--conteos')) {
+    throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
   let tone: string | undefined;
