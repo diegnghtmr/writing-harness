@@ -232,8 +232,8 @@ describe('qué extrae cada categoría', () => {
 
   test('unidades: la cifra pegada a su unidad, con o sin espacio', () => {
     const x = e('Midió 15 km, pesó 7kg, subió un 7 % y costó $ 40 y 20 USD en tres años.');
-    assert.deepEqual(x.unidades, ['15 km', '7kg', '7 %', '$ 40', '20 USD']);
-    assert.deepEqual(x.numeros, ['tres']);
+    assert.deepEqual(x.unidades, ['15 km', '7kg', '7 %', '$ 40', '20 USD', 'tres años']);
+    assert.deepEqual(x.numeros, []);
   });
 
   test('nombres propios: mayúscula a mitad de oración, un conector corta la racha, y siglas', () => {
@@ -311,6 +311,67 @@ describe('la documentación enuncia la opción y la política', () => {
 
   test('CONTRIBUTING.md documenta la excepción comparativa', () => {
     assert.match(leer('CONTRIBUTING.md'), /ERRORES_COMPARATIVOS/u);
+  });
+});
+
+describe('correcciones de la revisión nativa (A–G)', () => {
+  const malo = (rees: string, orig: string) => {
+    const r = contra(rees, orig);
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, /fidelidad-de-datos/u);
+  };
+  const limpio = (rees: string, orig: string) => {
+    const r = contra(rees, orig);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.doesNotMatch(r.out, /fidelidad-de-datos/u);
+  };
+
+  test('A: un segundo --contra sale con 2 antes de leer nada', () => {
+    const r = corre([archivo('Hola.'), '--contra', join(dir, 'no-existe.txt'), '--contra', archivo('Hola.')]);
+    assert.equal(r.code, 2);
+    assert.match(r.err, /--contra/u);
+    assert.equal(r.out, '');
+  });
+
+  test('B: --contra con --enrutar sale con 2 en los dos órdenes, sin enrutar', () => {
+    for (const args of [['--contra', 'x.txt', '--enrutar', 'comunidadAfectada'], ['--enrutar', 'comunidadAfectada', '--contra', 'x.txt']]) {
+      const r = corre(args);
+      assert.equal(r.code, 2);
+      assert.match(r.err, /--contra/u);
+      assert.equal(r.out, '');
+    }
+  });
+
+  test('C: el signo unario se conserva y el rango no se confunde', () => {
+    malo('Hizo −5 °C.', 'Hizo 5 °C.');
+    malo('Hizo 5 °C.', 'Hizo -5 °C.');
+    malo('Cayó 3 %.', 'Cayó -3 %.');
+    limpio('Hizo −5 °C.', 'Hizo −5 °C.');
+    limpio('Cuesta de 5-10 pesos.', 'Cuesta de 5-10 pesos.');
+    malo('Cuesta de 5-11 pesos.', 'Cuesta de 5-10 pesos.');
+  });
+
+  test('D: los identificadores alfanuméricos coinciden en extracción y búsqueda', () => {
+    limpio('El sensor mide CO2.', 'El sensor mide CO2.');
+    limpio('Cumple ISO9001.', 'Cumple ISO9001.');
+    malo('El sensor mide CO3.', 'El sensor mide CO2.');
+  });
+
+  test('E: un cardinal compuesto es una sola expresión', () => {
+    const x = extraer('Llegaron dos mil tres personas.');
+    assert.deepEqual([...x.numeros, ...x.unidades], ['dos mil tres personas']);
+    malo('Llegaron tres mil dos personas.', 'Llegaron dos mil tres personas.');
+  });
+
+  test('F: la palabra que abre la oración no se pega al nombre', () => {
+    limpio('Ana Pérez llegó.', 'Llegó Ana Pérez.');
+    malo('Llegó Ana Gómez.', 'Llegó Ana Pérez.');
+  });
+
+  test('G: la cantidad escrita con letra lleva su unidad', () => {
+    malo('La ruta mide tres metros.', 'La ruta mide tres kilómetros.');
+    malo('La ruta mide tres.', 'La ruta mide tres kilómetros.');
+    limpio('La ruta mide tres kilómetros.', 'La ruta mide tres kilómetros.');
   });
 });
 

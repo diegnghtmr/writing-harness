@@ -80,7 +80,8 @@ const HUECO = '\u0001';
  * se leería como una sola cifra. Una cifra pegada a una letra («3D», «H2O»,
  * «COVID19») es una sigla, no una cantidad, y no se extrae.
  */
-const NUM = '(?:\\d{1,3}(?:[\\u00a0\\u202f]\\d{3})+|\\d+)(?:[.,]\\d+)*';
+// El signo unario va con la cifra, salvo tras letra o dígito: «5-10» es un rango.
+const NUM = '[-−]?(?:\\d{1,3}(?:[\\u00a0\\u202f]\\d{3})+|\\d+)(?:[.,]\\d+)*';
 
 const MES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre';
 
@@ -105,10 +106,12 @@ const FECHAS = [
  * letra que sea también palabra o letra de uso común (A, B, V, W): «5 A la
  * derecha» no es una corriente.
  */
-const UNIDAD =
-  '%|‰|°C|°F|°|km/h|m/s|km²|m²|km|cm|mm|kg|mg|ml|Hz|kHz|MHz|GHz|KB|MB|GB|TB|kW|USD|EUR|COP|MXN|€|m|g|t|l|h|s|' +
+const UNIDAD_PALABRA =
   'por ciento|euros?|dólar(?:es)?|pesos|metros?|kilómetros?|kilogramos?|gramos?|litros?|toneladas?|horas?|' +
   'minutos?|segundos?|días?|semanas?|meses|años?|siglos?|millones|millón|billones|mil|personas|habitantes|puntos|veces';
+const UNIDAD =
+  '%|‰|°C|°F|°|km/h|m/s|km²|m²|km|cm|mm|kg|mg|ml|Hz|kHz|MHz|GHz|KB|MB|GB|TB|kW|USD|EUR|COP|MXN|€|m|g|t|l|h|s|' +
+  UNIDAD_PALABRA;
 
 /** Cantidad con unidad: la cifra con la unidad pegada o a un espacio. */
 const CANTIDADES = [
@@ -130,7 +133,11 @@ const CARDINALES = [
   'doscientos|doscientas|trescientos|trescientas|cuatrocientos|cuatrocientas|quinientos|quinientas|seiscientos|seiscientas|setecientos|setecientas|ochocientos|ochocientas|novecientos|novecientas',
   'mil|millón|millones',
 ].join('|');
-const NUMEROS_EN_LETRA = new RegExp(`(?<![\\p{L}])(?:${CARDINALES})(?![\\p{L}])`, 'giu');
+// Un cardinal compuesto («dos mil tres», «treinta y cinco») es una sola expresión.
+const CARDSEQ = `(?:${CARDINALES})(?:${ESP}+(?:y${ESP}+)?(?:${CARDINALES}))*`;
+const NUMEROS_EN_LETRA = new RegExp(`(?<![\\p{L}])${CARDSEQ}(?![\\p{L}])`, 'giu');
+// Cantidad escrita con letra y su unidad de palabra: «tres kilómetros».
+const CANTIDAD_EN_LETRA = new RegExp(`(?<![\\p{L}])${CARDSEQ}${ESP}+(?:${UNIDAD_PALABRA})${NO_SIGUE}`, 'giu');
 
 /**
  * Cita: lo que va entre comillas latinas, inglesas o rectas. Se compara el
@@ -142,24 +149,12 @@ const NUMEROS_EN_LETRA = new RegExp(`(?<![\\p{L}])(?:${CARDINALES})(?![\\p{L}])`
  */
 const CITAS = [/«([^»]*)»/gu, /“([^”]*)”/gu, /"([^"\n]*)"/gu];
 
-/** La primera palabra de una oración empieza en mayúscula por posición, no por ser nombre. */
-const FUNCIONALES = new Set(
-  (
-    'el la los las un una unos unas lo al del de en con por para sin sobre entre desde hasta hacia según durante ' +
-    'mediante tras ante bajo contra y e o u ni pero sino aunque mientras cuando como si que no sí también además ' +
-    'así entonces luego ahora hoy ayer mañana aquí allí allá este esta estos estas ese esa esos esas aquel aquella ' +
-    'nuestro nuestra su sus mi tu cada todo todos toda todas otro otra otros otras algunos algunas muchos muchas ' +
-    'pocos varios tanto más menos muy ya aún todavía incluso solo sólo quizá quizás tal cual quien quienes donde ' +
-    'cuyo es son fue era hay ha han se me te le les nos os pues porque cuanto cuanta cuantos cuantas sea ser'
-  ).split(' '),
-);
-
 /** Abreviaturas de tratamiento: el punto que las cierra no termina la oración. */
 const TRATAMIENTOS = new Set(
   ['Dr', 'Dra', 'Sr', 'Sra', 'Srta', 'Prof', 'Profa', 'Ing', 'Lic', 'Arq', 'Gral', 'Cnel', 'Cap', 'Sto', 'Sta', 'Mons', 'Fr', 'Excmo', 'Ilmo'],
 );
 
-const PALABRA = "\\p{Lu}[\\p{L}'’-]*(?<![-'’])";
+const PALABRA = "\\p{Lu}[\\p{L}\\p{N}'’-]*(?<![-'’])";
 /**
  * Nombre propio: una racha de palabras en mayúscula seguidas, con solo espacio
  * entre ellas. Un conector en minúscula («de», «de la») CORTA la racha: «Banco
@@ -241,24 +236,18 @@ export const extraer: Extractor = (original) => {
   };
 
   todo.fechas = paso(FECHAS);
-  todo.unidades = paso(CANTIDADES);
+  todo.unidades = paso([...CANTIDADES, CANTIDAD_EN_LETRA]);
   todo.numeros = paso([NUMEROS, NUMEROS_EN_LETRA]);
 
   for (const { m, i } of recoge(t, NOMBRES).hallazgos) {
     let tokens = m[0].split(/[ \t ]+/u);
     if (abreOracion(t, i)) {
-      const primera = tokens[0] as string;
-      const sigla = /^\p{Lu}{2,}$/u.test(primera);
-      if (!sigla) {
-        const minuscula = primera.toLowerCase();
-        // La primera palabra se descarta si es una palabra común: de la lista, o
-        // si el mismo texto la trae también en minúscula. Un nombre solo, al
-        // abrir oración, no se distingue de una palabra común y no se extrae:
-        // se busca igual en el otro texto cuando aparece en otro sitio.
-        const comun =
-          FUNCIONALES.has(minuscula) || new RegExp(`(?<![\\p{L}])${minuscula}(?![\\p{L}])`, 'u').test(t);
+      // Una palabra que abre la oración no es parte del nombre que le sigue
+      // («Llegó Ana Pérez» contra «Ana Pérez llegó»), y un nombre solo, al abrir
+      // oración, no se distingue de una palabra común: no se extrae.
+      if (!/^\p{Lu}{2,}$/u.test(tokens[0] as string)) {
         if (tokens.length === 1) continue;
-        if (comun) tokens = tokens.slice(1);
+        tokens = tokens.slice(1);
       }
     }
     if (tokens.length > 0) todo.nombres.push(tokens.join(' '));
@@ -271,7 +260,7 @@ const CLAVES: Record<keyof Extraccion, (s: string) => string> = {
   numeros: (s) => s.toLowerCase(),
   // «7 %» y «7%», «15 km» y «15km»: el espacio entre la cifra y la unidad no es un dato.
   fechas: (s) => s.replace(/\s+/gu, '').toLowerCase(),
-  unidades: (s) => s.replace(/\s+/gu, ''),
+  unidades: (s) => (/^\p{L}/u.test(s) ? s.toLowerCase() : s).replace(/\s+/gu, ''),
   // Se comparan buscando el nombre en el otro texto, no con la lista del otro:
   // ver `buscaNombre`.
   nombres: (s) => s,

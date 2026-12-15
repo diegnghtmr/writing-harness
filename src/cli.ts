@@ -181,6 +181,9 @@ function parse(argv: string[]): {
   if (argv.includes('--enrutar') && argv.includes('--conteos')) {
     throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
   }
+  if (argv.includes('--enrutar') && argv.includes('--contra')) {
+    throw new Error('--contra compara un texto con su original y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
   let tone: string | undefined;
@@ -216,6 +219,7 @@ function parse(argv: string[]): {
     } else if (arg === '--contra') {
       const valor = argv[++i];
       if (valor === undefined || valor.startsWith('--')) throw new Error('--contra necesita la ruta del texto original');
+      if (contra !== undefined) throw new Error('--contra se da una sola vez: compara con un solo original');
       contra = valor;
     } else if (arg === '--help' || arg === '-h') {
       console.log(USAGE);
