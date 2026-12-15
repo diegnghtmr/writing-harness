@@ -905,6 +905,19 @@ describe('capa de pasada', () => {
     assert.equal(f.filter((x) => x.rule === 'avisos-de-corte').length, 2);
   });
 
+  test('una fuente identificada no es un aviso de corte', () => {
+    const f = check('Según la información disponible en el registro civil, la boda tuvo lugar en mayo.');
+    assert.equal(f.filter((x) => x.severity === 'error').length, 0);
+    assert.equal(f.filter((x) => x.rule === 'avisos-de-corte').length, 0);
+  });
+
+  test('un aviso de corte de conocimiento sí bloquea', () => {
+    const f = check('Hasta mi última actualización, el puente seguía en obras.');
+    const errores = f.filter((x) => x.severity === 'error');
+    assert.equal(errores.length, 1);
+    assert.equal(errores[0]!.rule, 'avisos-de-corte');
+  });
+
   test('lo dudoso se marca como advertencia, no como error', () => {
     const f = check('El museo se erige como referencia en el ámbito.');
     const copula = f.find((x) => x.rule === 'evitacion-de-copula');

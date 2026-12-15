@@ -261,8 +261,10 @@ que ninguna capa de encima puede contradecirla, y eso incluye a las pasadas.
 `ANTI_SLOP`, no en `PASADAS`: no se pide, no releva nada y `--pasada anti-slop`
 no existe. `assertDominios` rechaza que traiga una regla de ritmo, porque una
 regla de ritmo siempre encendida pelearía con cualquier tono que pida otro.
-Antes el catálogo entero era de la pasada y un texto con «juega un papel
-crucial» pasaba limpio mientras nadie pidiera humanizar.
+Antes el catálogo entero era de la pasada, y las señales que solo ese catálogo
+conocía no se medían mientras nadie pidiera humanizar. La frase «juega un papel crucial»
+ya avisaba por `calcos-del-ingles`; ahora avisa además como inflación de
+significancia.
 
 **El racimo corre con la base.** `racimo-de-senales` sigue declarado en
 `BASE_RULES`, y cuenta las señales que corren: las del anti-slop siempre, las de

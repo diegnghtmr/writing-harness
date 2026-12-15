@@ -3332,7 +3332,11 @@ const SENALES_DE_ANTI_SLOP: Rule[] = [
     severity: 'error',
     pattern: frases([
       'hasta mi última actualización',
-      'según la información disponible',
+      // Solo el aviso de corte. «Según la información disponible en el registro
+      // civil» nombra una fuente y es una atribución legítima, no un resto del chatbot.
+      'según la información disponible hasta',
+      'según mis datos de entrenamiento',
+      'mi fecha de corte',
       'aunque los detalles son escasos',
       'mantiene un perfil bajo',
       'prefiere mantener su vida privada',
@@ -3629,6 +3633,21 @@ export type CapaSiempre = {
   rules: Rule[];
 };
 
+/**
+ * Las reglas de ritmo, por id: las que solo corren con la pasada `humanizar`.
+ * Es la única lista de cuáles son. `assertDominios` la usa para impedir que una
+ * esté en `ANTI_SLOP`, y los tests, para comprobar que la lista y la pasada
+ * dicen lo mismo. No se deduce de la clase: `aperturas-retoricas` es un patrón
+ * prohibido como cualquiera del anti-slop y solo su id lo distingue.
+ */
+export const IDS_DE_RITMO: ReadonlySet<string> = new Set([
+  'staccato',
+  'humanizar-varia-longitud',
+  'humanizar-uniformidad-larga',
+  'apertura-de-etiqueta',
+  'aperturas-retoricas',
+]);
+
 export const ANTI_SLOP: CapaSiempre = {
   id: 'anti-slop',
   skill: 'anti-slop-espanol',
@@ -3913,7 +3932,7 @@ export function assertDominios(): void {
     if (r.gobierna !== undefined) {
       throw new Error(`la regla ${r.id} del anti-slop no puede declarar dominio: no releva ni la relevan`);
     }
-    if (dominioDe(r.kind) !== undefined) {
+    if (IDS_DE_RITMO.has(r.id) || dominioDe(r.kind) !== undefined) {
       throw new Error(
         `la regla ${r.id} del anti-slop es de clase ${r.kind}, que es ritmo. ` +
           'El anti-slop corre siempre y el ritmo es de la pasada humanizar.',

@@ -86,10 +86,17 @@ describe('la tabla de impacto', () => {
     }
   });
 
-  test('la pasada alcanza solo a humanizar', () => {
-    const c = delArnes('skills/humanizar-espanol/references/patrones-de-ia.md');
+  test('el catálogo que quedó en humanizar alcanza solo a humanizar', () => {
+    const c = delArnes('skills/humanizar-espanol/references/que-preservar.md');
     assert.equal(c.efecto, 'una');
     assert.equal(c.variante, 'humanizar');
+  });
+
+  test('el catálogo de patrones de anti-slop alcanza a todas, con el motivo de su fila', () => {
+    const c = delArnes('skills/anti-slop-espanol/references/patrones-de-ia.md');
+    assert.equal(c.efecto, 'todas');
+    assert.equal(c.variante, null);
+    assert.equal(c.motivo, motivoDe('skills/anti-slop-espanol/**'));
   });
 
   test('lo que solo juzga pide volver a juzgar, sin correr ningún agente', () => {

@@ -63,7 +63,9 @@ carga cuando el usuario lo pide con esas palabras (sección 4).
 | Situación | Acción |
 | --- | --- |
 | El texto trae una fórmula del catálogo una sola vez | Se avisa y se decide por el contexto: a veces es la palabra exacta (sección 2) |
-| Coinciden varias señales distintas en pocos párrafos | Se reescribe ese pasaje, no solo la palabra marcada (sección 2) |
+| Una sola señal en el texto | Es una advertencia: se decide por el contexto (sección 2) |
+| Dos señales distintas dentro de una ventana de 3 párrafos consecutivos | La advertencia se refuerza: se revisa ese pasaje y se decide si queda (sección 2) |
+| Tres señales distintas dentro de una ventana de 3 párrafos consecutivos | Bloquea: se reescribe ese pasaje, no solo la palabra marcada (sección 2) |
 | El texto trae una frase de chatbot, un aviso de corte o un halago servil | Se borra: no es estilo sino un resto del canal (sección 2) |
 | Al corregir, la fórmula está en el original del usuario | Se señala y se propone la alternativa, sin rehacer el texto (sección 3) |
 | Al redactar, el tono pide una fórmula que el catálogo marca | Gana la base y esta capa decide si queda como advertencia (sección 4) |
@@ -126,11 +128,12 @@ nada: «fascinante» puede ser la palabra exacta, y «cabe destacar que» puede
 estar en una cita. Por eso se avisa y se decide por el contexto.
 
 **La coincidencia sí pesa.** Una señal suelta es una advertencia; varias señales
-distintas en un mismo pasaje son una firma. Cuando coinciden tres señales
-distintas en pocos párrafos seguidos, el pasaje se reescribe antes de entregar,
+distintas en un mismo pasaje son una firma. Cuando coinciden 3 señales
+distintas dentro de una ventana de 3 párrafos consecutivos, el pasaje se reescribe antes de entregar,
 empezando por la señal más fuerte y sin sustituir una por otra: cambiar «juega
 un papel crucial» por «es fundamental» no quita la inflación, la mueve. Dos
-señales refuerzan el aviso, pero todavía no bloquean. El umbral es provisional:
+señales distintas en esa misma ventana refuerzan el aviso, pero todavía no
+bloquean. El umbral es provisional:
 sale de una cifra prestada y no de un corpus de textos humanos del mismo género,
 así que una persona debe revisarlo antes de dar el pasaje por malo.
 

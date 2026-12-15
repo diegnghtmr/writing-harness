@@ -22,14 +22,14 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { check, relevadas, rulesFor } from '../src/check.ts';
 import * as reglas from '../src/rules.ts';
-import { DOMINIO_POR_CLASE, PASADAS, PASADA_IDS } from '../src/rules.ts';
+import { ANTI_SLOP, DOMINIO_POR_CLASE, IDS_DE_RITMO, PASADAS, PASADA_IDS } from '../src/rules.ts';
 import { REPO_ROOT, SKILLS_DIR, declarations, skillNames } from '../src/skills.ts';
 
 const CLI = join(REPO_ROOT, 'src', 'cli.ts');
 
 /** La capa de anti-slop, leída por nombre para que su ausencia sea un fallo y no un error de carga. */
-const antiSlop = () => (reglas as unknown as { ANTI_SLOP?: { id: string; skill: string; rules: reglas.Rule[] } }).ANTI_SLOP;
-const reglasDeAntiSlop = () => antiSlop()?.rules ?? [];
+const antiSlop = () => ANTI_SLOP;
+const reglasDeAntiSlop = () => ANTI_SLOP.rules;
 const ids = (rs: readonly { id: string }[]) => rs.map((r) => r.id);
 
 /** Una oración que dispara una sola señal de anti-slop, y la regla que la dispara. */
@@ -45,14 +45,8 @@ const UNA_SENAL: [string, string][] = [
   ['gerundios-apilados', 'La obra usa azules, destacando la costa.'],
 ];
 
-/** Las reglas de ritmo, que son lo único que conserva la pasada. */
-const RITMO = [
-  'staccato',
-  'humanizar-varia-longitud',
-  'humanizar-uniformidad-larga',
-  'apertura-de-etiqueta',
-  'aperturas-retoricas',
-];
+/** Las reglas de ritmo, que son lo único que conserva la pasada: la lista única de `src/rules.ts`. */
+const RITMO = [...IDS_DE_RITMO];
 
 const STACCATO = 'Llegó tarde. Se fue pronto. Nadie habló. Todo siguió igual que ayer en la casa grande del pueblo.';
 
@@ -121,16 +115,17 @@ describe('el anti-slop corre siempre, sin pedir nada', () => {
     assert.ok(check(texto).some((x) => x.rule === 'atribuciones-vagas'), 'la capa no quedó restaurada');
   });
 
-  test('CANARIO: una regla de ritmo dentro del anti-slop la rechaza assertDominios', () => {
-    const capa = antiSlop();
-    assert.ok(capa, 'falta ANTI_SLOP en src/rules.ts');
-    const ritmo = PASADAS.humanizar!.rules.find((r) => r.id === 'staccato')!;
+  test('CANARIO: cada regla de ritmo dentro del anti-slop la rechaza assertDominios', () => {
+    const ritmo = PASADAS.humanizar!.rules;
+    assert.deepEqual(ritmo.map((r) => r.id).sort(), [...RITMO].sort());
     assert.doesNotThrow(() => reglas.assertDominios());
-    capa.rules.push(ritmo);
-    try {
-      assert.throws(() => reglas.assertDominios(), /anti-slop/u);
-    } finally {
-      capa.rules.pop();
+    for (const regla of ritmo) {
+      ANTI_SLOP.rules.push(regla);
+      try {
+        assert.throws(() => reglas.assertDominios(), /anti-slop/u, regla.id);
+      } finally {
+        ANTI_SLOP.rules.pop();
+      }
     }
     assert.doesNotThrow(() => reglas.assertDominios());
   });
