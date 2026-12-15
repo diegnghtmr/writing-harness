@@ -61,6 +61,10 @@ un tono (sección 5).
 - El contenido se conserva: mismos párrafos y mismas ideas, sin añadir ni
   quitar información (secciones 6 y 8).
 - No se inventan datos ni citas (sección 4).
+- Las cifras, fechas, unidades, nombres propios y citas del original quedan
+  idénticas: ninguna cambia, se pierde ni se agrega (secciones 6 y 8).
+- El detector es un diagnóstico y no una meta: como máximo dos rondas de
+  diagnóstico, y tras la segunda se entrega sea cual sea el puntaje (sección 6).
 - No se encadenan más de dos oraciones cortas: con tres o más seguidas, se
   funde la mayoría y queda una suelta para el contraste (secciones 4 y 6).
 - Ningún párrafo abre con una frase corta de etiqueta, y menos en serie; la
@@ -171,10 +175,12 @@ modelo tiende a elegir la continuación más probable, y eso produce texto
 demasiado «esperable». La prosa humana escoge a veces la palabra menos obvia
 pero más exacta, da un giro inesperado, rompe la línea recta de lo previsible.
 
-La variabilidad de ráfaga, o burstiness, mide la oscilación en la longitud y la
-estructura de las oraciones. Quien escribe a mano alterna frases breves con
-frases largas y cambia el ritmo; la máquina produce oraciones de longitud pareja
-y transiciones intercambiables.
+La variabilidad de ráfaga, o burstiness, mide cuánto varía el texto de una
+oración a otra: en longitud y estructura, y también en perplejidad. Quien
+escribe a mano alterna frases breves con frases largas, cambia el ritmo y pasa
+de lo llano a lo particular; la máquina produce oraciones de longitud pareja,
+transiciones intercambiables y un nivel de previsibilidad casi constante. Esta es
+la única definición: el resto de la skill usa el término con este sentido.
 
 El reconocimiento de patrones aprendidos cubre el resto: fórmulas de apertura y
 cierre, conectores genéricos, estructuras de tres elementos, paralelismos
@@ -241,9 +247,9 @@ estadística del idioma.
 
 Un matiz que la documentación de GPTZero deja explícito y que conviene
 aprovechar: la perplejidad se calcula por oración (qué tan probable es que una IA
-eligiera exactamente esas palabras), y la variabilidad de ráfaga mide cuánto
-varía esa perplejidad a lo largo del texto, porque los modelos escriben con un
-nivel de «IA-idad» muy constante. De ahí se sigue el error que estanca a un texto
+eligiera exactamente esas palabras), y la variabilidad de ráfaga, la de la
+sección 3, recoge cuánto varía esa perplejidad a lo largo del texto, porque los
+modelos escriben con un nivel de «IA-idad» muy constante. De ahí se sigue el error que estanca a un texto
 ya reescrito en torno al 50 %: subir la perplejidad de forma uniforme, dejándolo
 todo igual de pulido o igual de literario, vuelve a ser constante, solo que en
 otro nivel. Lo que el detector lee como humano es la varianza. Haz convivir, a
@@ -391,6 +397,22 @@ destruye justo lo que hace humano a un texto.
 Cuarto, reescribe la versión final atendiendo a todo lo anterior. Solo es
 definitiva cuando pasa las cinco comprobaciones del paso anterior, no antes.
 
+Si dispones de un detector que puntúe el texto por párrafo, el puntaje es un
+diagnóstico, no una meta: sirve para saber qué párrafos reescribir primero y
+nada más. El ciclo admite como máximo dos rondas de diagnóstico y reescritura.
+Dicho de otro modo, tras la segunda se entrega el texto aunque el puntaje no haya
+bajado, y nunca se sigue hasta que el número baje: perseguir la métrica produce
+el parafraseo uniforme que los propios detectores marcan. Tampoco se reescriben
+los párrafos de método ni de datos porque un detector los marque. El puntaje es
+una señal estadística y no una prueba de autoría, y así se dice cuando se
+informa.
+
+Antes de entregar, coteja el texto con el original: cada cifra, fecha, unidad,
+nombre propio y cita aparece idéntica, sin cambios, sin pérdidas y sin datos
+nuevos. Una diferencia en cualquiera de ellas es un daño y no un matiz de
+estilo, y se deshace aunque el texto suene menos humano. Los párrafos también se
+conservan, en el mismo número y el mismo orden.
+
 Conserva siempre el contenido del original: si el borrador sostiene cinco
 párrafos y tres ideas, la versión humanizada sostiene esos mismos cinco párrafos
 y esas mismas tres ideas. Cambia la forma, no el fondo.
@@ -427,7 +449,8 @@ los del original, y nada más.
 ## 8. Lista de verificación antes de entregar
 
 Antes de entregar el texto humanizado, verifica que se conserva intacto el
-contenido del original, sin añadir ni quitar información; que la longitud de las
+contenido del original, sin añadir ni quitar información, y que cada cifra,
+fecha, unidad, nombre propio y cita coincide con la del original; que la longitud de las
 oraciones varía de verdad, con contraste entre breves y largas, y que también
 varía la de los párrafos; que no quedan tres o más oraciones cortas y
 declarativas encadenadas (la cadena de «frases-remate» con muchos puntos

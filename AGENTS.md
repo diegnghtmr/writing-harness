@@ -114,7 +114,7 @@ en este repositorio no es una excepción, es el caso más común, y es justo el
 que un agente se saltó razonando que fuera de acá el verificador no hacía falta.
 
 ```bash
-node src/cli.ts <archivo> --tono <id> [--pasada humanizar]
+node src/cli.ts <archivo> --tono <id> [--pasada humanizar] [--contra <original>]
 ```
 
 Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
@@ -125,7 +125,8 @@ anterior corresponde. Las dos opciones aceptan también el nombre de la skill:
 
 El catálogo de señales de IA corre siempre, como avisos: es el anti-slop
 (`anti-slop-espanol`). Una señal suelta no bloquea, y un artefacto de chatbot, un
-aviso de corte y el tono servil son las excepciones objetivas que sí bloquean.
+aviso de corte y el tono servil son las excepciones objetivas que sí bloquean,
+y también un dato de la reescritura que no coincide con el original (`--contra`).
 Cuando coinciden tres señales distintas en el mismo pasaje, el racimo bloquea; las
 cuatro señales de ritmo de ese cálculo, en cambio, solo corren con la pasada.
 
@@ -134,6 +135,31 @@ largas, la apertura de etiqueta, las aperturas retóricas y el contraste de
 longitud. No corre solo, igual que la skill: `humanizar-espanol` se activa
 únicamente cuando se pide con esas palabras. Correrlo siempre impondría un ritmo
 a quien no lo pidió, y relevaría el que su tono declara.
+
+`--contra <original>` compara una reescritura con su original y se usa sola o
+junto a `--pasada humanizar`. Es la salvaguarda de fidelidad (C30): del original
+extrae por patrones, sin modelo y sin GPU, las cifras, las fechas, las
+cantidades con su unidad, los nombres propios y las citas, y exige que la
+reescritura los traiga idénticos. Cualquier cambio, pérdida o invención de
+alguno de ellos es `fidelidad-de-datos`, un `error` que sale con 1: es una
+pérdida de datos, la cuarta de las faltas objetivas de la política de
+severidad. Una reescritura fiel sale con 0. Un original que falta, que no es
+UTF-8 o que está vacío sale con 2 y no mide nada. Con `--contra` se mide una sola
+reescritura. Cada categoría se define así:
+
+| Categoría | Qué se extrae | Lo que no ve |
+|---|---|---|
+| Cifras | Dígitos con separador de miles o decimal (`1.200`, `35,5`) y cardinales con letra de «dos» en adelante | «un», «una» y «uno»; una cifra pegada a una letra (`3D`); miles con espacio común |
+| Fechas | Día y mes, con año o sin él; mes y año; ISO; numérica con barra, guion o punto; siglos en romanos | Un año suelto (es una cifra); un mes con mayúscula |
+| Unidades | Una cifra con su unidad de una lista cerrada: `%`, `km`, `kg`, monedas y palabras de medida; el espacio intermedio no cuenta | Una unidad fuera de la lista, o escrita de otra forma (`km` contra `kilómetros`) |
+| Nombres propios | Palabras seguidas en mayúscula a mitad de oración y siglas; un conector en minúscula corta la racha | Un nombre solo al abrir oración, que no se distingue de una palabra común: se busca igual si aparece en otro sitio del otro texto |
+| Citas | El contenido entre comillas latinas, inglesas o rectas; la jerarquía de comillas no cuenta, la puntuación final tampoco | Las comillas simples |
+
+No se cuentan apariciones, no se juzga si un cambio mejora el texto y un dato
+escrito con otras palabras («mil doscientos» por `1.200`) se señala: la forma se
+conserva. Además, si la reescritura tiene otro número de párrafos que el
+original, avisa `parrafos-conservados` (D12), provisional, porque fundir dos
+párrafos puede ser legítimo.
 
 Sale con 1 si hay errores. Un texto con errores no se entrega. Las advertencias
 no frenan la entrega: señalan lo que solo el contexto decide.
@@ -179,6 +205,11 @@ El ciclo es este:
 son dos, y está escrito para quien tenga un motivo y lo diga en voz alta, pero el
 valor por defecto es una. La diferencia entre los dos números no es un descuido:
 `evals/detector.ts` la explica y un gate la sostiene.
+
+El diagnóstico con el detector tiene un tope de dos rondas (D11), y la skill lo
+exige. El verificador no cuenta rondas: esa parte depende de que quien reescribe
+obedezca la skill. Lo que el verificador sí hace es comprobar al final, con
+`--contra`, que la reescritura no perdió ni inventó datos.
 
 Cuatro cosas que no se hacen acá, y las cuatro por el mismo motivo:
 
@@ -631,6 +662,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
 | `src/rules.ts` | Las 107 reglas como datos, sin comportamiento y sin build |
 | `src/check.ts` | Compone las capas y mide |
+| `src/fidelidad.ts` | Compara una reescritura con su original (`--contra`): cifras, fechas, unidades, nombres propios y citas. No es una regla de `src/rules.ts` |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |
 | `src/corpus.ts`, `src/mediciones.ts` | El registro del corpus borrado. No se editan a mano |
 | `evals/` | Los gates. Cada uno falla en las dos direcciones |

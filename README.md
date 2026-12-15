@@ -190,7 +190,16 @@ conjunto de reglas, y vive una sola vez, en `src/rules.ts`.
 
 ```bash
 node src/cli.ts documento.txt --tono camus
+node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
 ```
+
+`--contra <original>` compara una reescritura con su texto de origen y bloquea si
+cambió, perdió o inventó una cifra, una fecha, una cantidad con su unidad, un
+nombre propio o una cita (`fidelidad-de-datos`, salida 1). La extracción es por
+patrones en CPU, sin modelo, y cada categoría está definida en
+[AGENTS.md](AGENTS.md). Un original que falta o no es UTF-8 sale con 2. Esta
+regla compara dos textos, así que no está entre las 107 de `src/rules.ts`; vive
+en `src/fidelidad.ts`.
 
 ```bash
 node --test "evals/*.test.ts"
@@ -204,6 +213,7 @@ producto. En las skills no.
 | `src/rules.ts` | Las 107 reglas como objetos planos y tipados, sin comportamiento |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
+| `src/fidelidad.ts` | Compara una reescritura con su original: las reglas `fidelidad-de-datos` y `parrafos-conservados` |
 | `src/cli.ts` | Sale con 1 si hay errores y con 2 si no pudo usar la entrada, para encadenarlo en un hook o en CI |
 | `src/corpus.ts` | La huella del corpus con el que se construyeron las skills |
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
