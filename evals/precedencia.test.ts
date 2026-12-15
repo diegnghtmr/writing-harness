@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { check, relevadas, rulesFor } from '../src/check.ts';
 import {
+  ANTI_SLOP,
   BASE_RULES,
   DOMINIO_POR_CLASE,
   PASADAS,
@@ -154,10 +155,15 @@ describe('caso 1: sin pasada, el tono manda entero', () => {
 });
 
 describe('caso 2: pasada sin tono, no hay a quién relevar', () => {
-  test('corren la base y la pasada, y nada más', () => {
+  test('corren la base, el anti-slop y la pasada, y nada más', () => {
     const puestas = ids(rulesFor(undefined, ['humanizar']));
-    // Sin tono no hay registro, así que las reglas que lo exigen no corren.
-    const esperadas = [...ids(BASE_RULES.filter((r) => r.registros === undefined)), ...ids(PASADAS.humanizar?.rules ?? [])];
+    // Sin tono no hay registro, así que las reglas que lo exigen no corren. El
+    // anti-slop corre siempre: no lo trae la pasada, y por eso no se releva.
+    const esperadas = [
+      ...ids(BASE_RULES.filter((r) => r.registros === undefined)),
+      ...ids(ANTI_SLOP.rules),
+      ...ids(PASADAS.humanizar?.rules ?? []),
+    ];
     assert.deepEqual([...puestas].sort(), [...esperadas].sort());
   });
 

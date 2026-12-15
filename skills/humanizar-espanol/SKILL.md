@@ -23,10 +23,12 @@ metadata:
 esta pasada corre sobre sus reglas y nunca las sustituye.
 Si «redactar-espanol» no está cargada, se carga también: ella decide si hay
 tono y cómo se entrega el texto.
-Después se leen enteras sus dos referencias, antes de tocar el texto:
-`references/patrones-de-ia.md`, el catálogo con que empieza el flujo de la
-sección 6, y `references/que-preservar.md`, que decide qué no se corrige. Esta
-skill sin ellas es un resumen, y con un resumen no se identifica cada patrón.
+Si «anti-slop-espanol» no está cargada, se carga también: es la capa que corre
+siempre, y su catálogo es el que esta pasada lleva a fondo.
+Después se leen enteros, antes de tocar el texto, el catálogo de esa skill,
+`references/patrones-de-ia.md`, con que empieza el flujo de la sección 6, y
+`references/que-preservar.md` de esta, que decide qué no se corrige. Esta skill
+sin ellos es un resumen, y con un resumen no se identifica cada patrón.
 
 Tu tarea es reescribir un texto para que deje de parecer producido por una
 máquina y recupere las marcas de la escritura humana, sin alterar lo que el
@@ -106,8 +108,8 @@ de los cambios, si se pide, va después del texto y separado de él (sección 9)
 
 ### Referencias
 
-- `references/patrones-de-ia.md`: catálogo completo de señales de escritura de
-  IA en español, numeradas y con ejemplos; se lee entero antes de cada
+- El catálogo de señales de escritura de IA, `references/patrones-de-ia.md` de
+  «anti-slop-espanol»: numeradas y con ejemplos; se lee entero antes de cada
   reescritura, porque el flujo empieza por identificar sus patrones (sección 6).
 - `references/que-preservar.md`: guía de falsos positivos y de señales humanas
   que conviene preservar; se lee entero antes de la auditoría, para no
@@ -191,8 +193,8 @@ corresponden a las dos magnitudes que mide el detector, y conviene atender a las
 dos: variar el ritmo sube la variabilidad de ráfaga, pero si no se sube también
 la perplejidad léxica el texto se estanca en torno a dos tercios de probabilidad
 de IA, como mostró la prueba real que motivó esta versión. El catálogo detallado
-de patrones está en `references/patrones-de-ia.md`, con ejemplos de antes y
-después. Léelo entero antes de reescribir, siempre: el flujo de la sección 6
+de patrones está en `references/patrones-de-ia.md` de «anti-slop-espanol», con
+ejemplos de antes y después. Léelo entero antes de reescribir, siempre: el flujo de la sección 6
 empieza por identificar en el texto cada patrón que recoge, y eso no se hace de
 memoria.
 
@@ -328,6 +330,11 @@ Son obligatorias y nunca se sacrifican en nombre de la «naturalidad».
 Humanizar no es introducir errores: un texto «mal escrito a propósito» no
 engaña a nadie y arruina el trabajo del autor.
 
+La capa «anti-slop-espanol» corre siempre, haya o no pedido de humanizar, y
+esta pasada la suma: lo que esa capa señala como advertencia, esta pasada lo
+reescribe a fondo, y el ritmo es solo de esta. No hay que repetir en la
+reescritura lo que la capa ya cubre; hay que leer su catálogo entero.
+
 Esta skill no es un tono. Es una pasada que se ejecuta sobre un texto ya
 redactado, y solo cuando el usuario la pide de forma explícita. No sustituye
 a la skill de tono. Lo único que le está permitido sobrescribir es el ritmo:
@@ -342,7 +349,8 @@ Sigue este ciclo de borrador, auditoría y versión final. Es el procedimiento q
 mejor resultado da, porque la primera reescritura casi nunca elimina todos los
 tells.
 
-Primero, lee entero `references/patrones-de-ia.md`, después lee el texto e
+Primero, lee entero `references/patrones-de-ia.md` de «anti-slop-espanol»,
+después lee el texto e
 identifica en él cada patrón del catálogo. Si el usuario aporta una muestra de
 su propia escritura, analízala antes de reescribir y ajusta la voz a la suya, no
 a una voz genérica.
@@ -452,10 +460,11 @@ claramente separados. El texto humanizado, por sí solo, es la respuesta.
 
 ## Archivos de referencia
 
-`references/patrones-de-ia.md`: catálogo completo de señales de escritura de IA
-en español, numeradas y con ejemplos de antes y después. Se lee entero antes de
-cada reescritura, porque el primer paso del flujo (sección 6) es identificar sus
-patrones en el texto.
+El catálogo, `references/patrones-de-ia.md`, ya no vive en esta skill sino en
+«anti-slop-espanol»: son las señales de escritura de IA en español, numeradas y
+con ejemplos de antes y después. Se lee entero antes de cada reescritura,
+porque el primer paso del flujo (sección 6) es identificar sus patrones en el
+texto.
 
 `references/que-preservar.md`: guía de falsos positivos (qué NO marcar como IA) y
 de señales de escritura humana que conviene preservar. Se lee entero antes de la

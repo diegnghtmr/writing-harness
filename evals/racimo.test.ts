@@ -134,8 +134,16 @@ describe('C11: el racimo escala por señales distintas', () => {
     assert.equal(reglaDeRacimo().calibracion, 'provisional');
   });
 
-  test('sin la pasada, las señales de la pasada no corren y no suman', () => {
-    assert.deepEqual(check(`${A}\n\n${B}\n\n${C}`).filter((f) => f.rule === 'racimo-de-senales'), []);
+  test('sin la pasada, las señales de anti-slop corren y suman; las de ritmo, no', () => {
+    // Antes de U6 el catálogo entero era de la pasada, y sin pedirla el racimo
+    // no veía nada. Ahora sus señales no rítmicas corren con la base y el racimo
+    // las cuenta. Las de ritmo siguen siendo de la pasada: sin pedirla no corren
+    // y no suman (C4). La cuenta con ritmo está en `anti-slop.test.ts`.
+    const f = check(`${A}\n\n${B}\n\n${C}`).filter((x) => x.rule === 'racimo-de-senales');
+    assert.equal(f.length, 1);
+    assert.equal(f[0]!.severity, 'error');
+    const ritmo = ['staccato', 'humanizar-varia-longitud', 'apertura-de-etiqueta', 'aperturas-retoricas'];
+    assert.ok(!ritmo.some((id) => f[0]!.message.includes(id)));
   });
 
   test('el hallazgo cae en la primera señal que coincide', () => {

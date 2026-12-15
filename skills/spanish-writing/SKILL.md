@@ -138,6 +138,8 @@ libertad creativa que el contexto permita.
 ## 3. Enrutamiento de tono
 
 Las reglas de las secciones 2 y 4 a 13 se aplican siempre, haya tono o no.
+Junto a ellas corre siempre «anti-slop-espanol», que reúne los patrones de
+escritura automática y los señala como advertencia; no es un tono ni se pide.
 Encima de ellas va como mucho una skill de tono. Esta base no la elige: si
 corresponde un tono, y cuál, lo decide «redactar-espanol».
 
@@ -175,7 +177,8 @@ pasada gana en su dominio y el tono conserva todo lo demás.
 De momento hay una sola pasada y gobierna una sola cosa: `humanizar-espanol`
 gobierna el ritmo de la oración. Quien pide humanizar acepta ese criterio
 rítmico por encima del que traiga el tono, y por eso las longitudes de oración
-del tono se retiran mientras esa pasada corre.
+del tono se retiran mientras esa pasada corre. «anti-slop-espanol» no cuenta
+como pasada: no se pide, no releva nada y siempre se suma.
 
 El párrafo no se retira. Sobre él, esa pasada dice que su longitud va «también
 variada» y no da ninguna cifra, así que no tiene con qué relevar el techo que el

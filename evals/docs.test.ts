@@ -144,7 +144,7 @@ describe('el README dice lo que el código mide', () => {
     const exactos = conProsa.filter((d) => d.medido === d.prosa).length;
     const minutosVivos = Object.keys(MINUTOS).filter((s) => vive(s)).length;
     const pares: [number, RegExp, string][] = [
-      [skillNames().length, /(\p{L}+) skills en tres capas/u, 'skills'],
+      [skillNames().length, /(\p{L}+) skills en cuatro capas/u, 'skills'],
       // Las dos salen de la misma oración de §Enrutamiento, que las enuncia
       // juntas: «Once de los trece reconstruyen la forma de exponer de un
       // autor concreto».
@@ -235,14 +235,14 @@ describe('AGENTS.md dice lo que el código mide', () => {
     // rama que no coincidió.
     afirma(AGENTS, /(\d+)(?: exigen juicio| solo las pone)/gu, criterio, 'AGENTS, criterio');
     afirma(AGENTS, /cubre (\d+) de las/gu, cubiertas, 'AGENTS, cubiertas');
-    // La cifra de patrones de `humanizar-espanol` se mueve cada vez que crece su
+    // La cifra de patrones de `anti-slop-espanol` se mueve cada vez que crece su
     // catálogo de `references/`, y era la única de este párrafo que no leía
     // ningún gate: se escribió a mano y envejeció con el primer patrón nuevo.
     afirma(
       AGENTS,
       /sus (\d+) patrones/gu,
-      declarations('humanizar-espanol').filter((d) => d.origen === 'patron').length,
-      'AGENTS, patrones de humanizar',
+      declarations('anti-slop-espanol').filter((d) => d.origen === 'patron').length,
+      'AGENTS, patrones de anti-slop',
     );
     afirma(AGENTS, /Las (\d+) reglas como datos/gu, reglas.length, 'AGENTS, reglas');
     afirma(AGENTS, /(\d+) corpus, \d+ archivos/gu, CORPUS.length, 'AGENTS, corpus');

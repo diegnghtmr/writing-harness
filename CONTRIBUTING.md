@@ -432,6 +432,31 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    nueva no se agrega como `error`: se discute primero, y si se acepta, se
    cambia esta política.
 
+### El anti-slop y la pasada de humanizar
+
+El catálogo de señales de IA es de `anti-slop-espanol`, que corre siempre junto a
+la base (D4), y `humanizar-espanol` conserva solo el ritmo. Son dos listas en
+`src/rules.ts`: `ANTI_SLOP`, que no es una pasada y por eso no está en `PASADAS`,
+y la pasada `humanizar`. `rulesFor` pone la primera siempre, y la segunda solo
+cuando se pide.
+
+Una señal nueva del catálogo sigue este camino:
+
+1. Se mira si es ritmo. Una clase de `DOMINIO_POR_CLASE`, una racha, una apertura
+   de párrafo o una apertura retórica (C4) es de la pasada. Todo lo demás es del
+   anti-slop.
+2. Entra a la lista que le toca, citando `anti-slop-espanol, patrón N` en
+   `source`: el catálogo vive una sola vez, en `references/patrones-de-ia.md` de
+   esa skill, aunque la regla sea de la pasada.
+3. `assertDominios` lo vigila en las dos direcciones: el anti-slop no puede traer
+   una regla de ritmo ni declarar `gobierna`, y la pasada que releva el ritmo
+   de oración tiene que acotarlo por los dos lados.
+4. Si es una de las señales del racimo (filas C2 a C9), va también a
+   `PROVISIONALES` y a `SENALES_DEL_RACIMO`.
+
+`humanizar-espanol` ya no declara patrones. Lo que lleva a fondo está en el
+catálogo de otra skill, y su «Antes de seguir» manda a leerlo.
+
 ### El racimo y las frecuencias de documento
 
 Dos clases de regla agregan medidas, y las dos son provisionales: `signal-cluster`
@@ -461,6 +486,10 @@ Cada señal suelta sigue siendo `warning`.
   `SENALES_DEL_RACIMO`. `violaciones` comprueba las dos direcciones: un
   `warning` de esas filas que no esté en la lista, o una señal que no sea de
   esas filas, falla.
+- **Cuándo corre.** El racimo sigue declarado en `BASE_RULES` y corre siempre, y
+  cuenta las señales que corren: las del anti-slop siempre y las de ritmo solo
+  con la pasada. Es la decisión de U6: sus señales no rítmicas están siempre
+  encendidas, así que la coincidencia de tres bloquea sin pedir `--pasada`.
 - **Una señal nueva.** Se agrega a `PROVISIONALES` con su fila C y a
   `SENALES_DEL_RACIMO`, y las dos pruebas lo exigen juntas.
 - **`assertRules` la comprueba.** Rechaza un racimo que no bloquea, que no es
@@ -540,9 +569,9 @@ La leen `evals/puerta.test.ts`, `evals/enrutamiento.test.ts`,
 `evals/entrega.test.ts`, que exige que el paso 5 diga dónde va el texto;
 `src/cli.ts` la nombra a través de `ENTRADA`, declarada en `src/skills.ts`.
 
-Renombrarla no es mover un directorio. Hay que cambiar `ENTRADA`, los catorce
-bloques «Antes de seguir» de los tonos y de `humanizar-espanol` que la cargan
-por nombre, y el párrafo de `spanish-writing` que redirige a ella. Lo que
+Renombrarla no es mover un directorio. Hay que cambiar `ENTRADA`, los bloques
+«Antes de seguir» de los tonos, de `anti-slop-espanol` y de `humanizar-espanol`
+que la cargan por nombre, y el párrafo de `spanish-writing` que redirige a ella. Lo que
 quede después de esos cambios lo encuentra `rg -n redactar-espanol`.
 
 

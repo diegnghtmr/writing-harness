@@ -162,14 +162,14 @@ describe('cada regla cita una sección que existe', () => {
       ['seccion-inexistente', 'camus-writing §99'],
       ['subseccion-inexistente', 'camus-writing §99.1'],
       ['skill-inexistente', 'inventada-writing §1'],
-      ['patron-inexistente', 'humanizar-espanol, patrón 999'],
+      ['patron-inexistente', 'anti-slop-espanol, patrón 999'],
       ['compuesta-con-una-rota', 'spanish-writing §5.5 y §99.9'],
     ];
     for (const [id, source] of casos) {
       assert.equal(citasRotas([{ id, source }]).length, 1, `${source} tenía que caer`);
     }
     // Y las buenas de cada forma no caen.
-    for (const source of ['camus-writing §5.1', 'humanizar-espanol, patrón 32', 'spanish-writing §5.5 y §5.6']) {
+    for (const source of ['camus-writing §5.1', 'anti-slop-espanol, patrón 32', 'spanish-writing §5.5 y §5.6']) {
       assert.deepEqual(citasRotas([{ id: 'buena', source }]), [], source);
     }
   });
@@ -238,20 +238,26 @@ describe('el techo de cobertura está declarado', () => {
     assert.equal(cuenta('delegado'), 0);
   });
 
-  test('humanizar tiene 32 de sus 39 patrones cubiertos', () => {
-    const suyos = declarations('humanizar-espanol');
+  test('anti-slop tiene 32 de sus 39 patrones cubiertos', () => {
+    // El catálogo se movió de `humanizar-espanol` a `anti-slop-espanol` y se
+    // movió entero: las cifras son las mismas.
+    const suyos = declarations('anti-slop-espanol');
     const cubiertos = suyos.filter((d) => claimed.has(itemKey(d.skill, d.item)));
     assert.equal(suyos.length, 39);
     assert.equal(cubiertos.length, 32);
   });
 
   test('todas las skills aportan al recuento', () => {
-    assert.equal(skillNames().length, 16);
-    // La base, la pasada y la entrada no son tonos. Los demás sí, y el
-    // verificador tiene que aceptarlos todos o la tabla de enrutamiento miente.
+    assert.equal(skillNames().length, 17);
+    // La base, el anti-slop, la pasada y la entrada no son tonos. Los demás sí,
+    // y el verificador tiene que aceptarlos todos o la tabla de enrutamiento
+    // miente.
     assert.deepEqual(
       skillNames()
-        .filter((n) => n !== 'spanish-writing' && n !== 'humanizar-espanol' && n !== ENTRADA)
+        .filter(
+          (n) =>
+            n !== 'spanish-writing' && n !== 'anti-slop-espanol' && n !== 'humanizar-espanol' && n !== ENTRADA,
+        )
         .sort(),
       TONE_IDS.map((t) => TONES[t]!.skill).sort(),
     );
@@ -263,13 +269,16 @@ describe('el techo de cobertura está declarado', () => {
     assert.deepEqual(declarations(ENTRADA), []);
   });
 
-  test('humanizar-espanol ya no queda fuera del gate', () => {
+  test('anti-slop-espanol no queda fuera del gate, y humanizar-espanol ya no declara nada', () => {
     // Declara sus reglas en el catálogo de `references/`, no en una lista
     // numerada del SKILL.md. Leer solo el SKILL.md la dejaba invisible: era la
-    // skill con más reglas y aportaba cero al recuento.
-    const decl = declarations('humanizar-espanol');
+    // skill con más reglas y aportaba cero al recuento. El catálogo se movió con
+    // sus 39 patrones, y la pasada que lo tenía quedó sin declaraciones propias:
+    // lleva a fondo lo que el catálogo enuncia, no lo enuncia otra vez.
+    const decl = declarations('anti-slop-espanol');
     assert.equal(decl.filter((d) => d.origen === 'checklist').length, 0);
     assert.equal(decl.filter((d) => d.origen === 'patron').length, 39);
+    assert.deepEqual(declarations('humanizar-espanol'), []);
   });
 
   test('ninguna skill trae raya ni guion largo, salvo las dos que la enuncian', () => {
@@ -279,8 +288,8 @@ describe('el techo de cobertura está declarado', () => {
     // tragaba y el guardián pasaba sin comprobar nada.
     //
     // Las dos excepciones son las que tienen que mostrar el carácter que
-    // prohíben: la base lo enuncia en su §6.6 y el catálogo de señales de IA
-    // lo lista como patrón.
+    // prohíben: la base lo enuncia en su §6.6 y la pasada de humanizar lo cita
+    // en su auditoría. El catálogo vive en `references/`, que este test no lee.
     const enuncian = new Set(['spanish-writing', 'humanizar-espanol']);
     const conRaya = skillNames()
       .filter((n) => !enuncian.has(n))
@@ -296,7 +305,7 @@ describe('el techo de cobertura está declarado', () => {
     const raya = allRules().find((r) => r.id === 'no-raya');
     assert.deepEqual(
       raya?.checklist.map((c) => c.skill).sort(),
-      ['humanizar-espanol', 'spanish-writing'],
+      ['anti-slop-espanol', 'spanish-writing'],
     );
   });
 });

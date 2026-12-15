@@ -1,6 +1,6 @@
 # writing-harness
 
-Dieciséis skills de redacción en español y un verificador que mide si un texto las
+Diecisiete skills de redacción en español y un verificador que mide si un texto las
 cumple. Trece de esas skills son tonos. Las skills son prosa que se lee; el
 verificador es un programa que cuenta. Lo que hace útil al conjunto es que las
 dos mitades declaran las mismas reglas y un gate las obliga a no contradecirse.
@@ -99,8 +99,12 @@ Se leen además siempre, en este orden:
 - `skills/redactar-espanol/SKILL.md`, que ya decidió el modo, el tono y la
   entrega en el paso 1.
 - `skills/spanish-writing/SKILL.md`, la base, que rige en todos los casos.
+- `skills/anti-slop-espanol/SKILL.md` y su catálogo
+  `references/patrones-de-ia.md`, que rigen siempre junto a la base: no se
+  piden ni se desactivan.
 - `skills/humanizar-espanol/SKILL.md`, solo si el usuario pidió humanizar con
-  esas palabras.
+  esas palabras. Lleva a fondo el ritmo y se apoya en el catálogo de
+  `anti-slop-espanol`, que se lee entero igual.
 
 ## 4. Verificar
 
@@ -113,16 +117,23 @@ que un agente se saltó razonando que fuera de acá el verificador no hacía fal
 node src/cli.ts <archivo> --tono <id> [--pasada humanizar]
 ```
 
-Sin `--tono` corre solo la capa normativa, que rige siempre. Con `--tono` añade
-las longitudes y el ritmo de ese registro. El tono se elige con la lista de
+Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
+`--tono` se añaden las longitudes y el ritmo de ese registro. El tono se elige con la lista de
 enrutamiento de `redactar-espanol`, que termina en `camus` cuando ningún paso
 anterior corresponde. Las dos opciones aceptan también el nombre de la skill:
 `camus-writing` vale por `camus`, y `humanizar-espanol` por `humanizar`.
 
-`--pasada humanizar` añade el catálogo de señales de IA. No corre solo, igual
-que la skill: `humanizar-espanol` se activa únicamente cuando se pide con esas
-palabras. Correrlo siempre marcaría como defecto cosas que en un texto concreto
-son la palabra exacta.
+El catálogo de señales de IA corre siempre, como avisos: es el anti-slop
+(`anti-slop-espanol`). Una señal suelta no bloquea, y un artefacto de chatbot, un
+aviso de corte y el tono servil son las excepciones objetivas que sí bloquean.
+Cuando coinciden tres señales distintas en el mismo pasaje, el racimo bloquea; las
+cuatro señales de ritmo de ese cálculo, en cambio, solo corren con la pasada.
+
+`--pasada humanizar` añade solo el ritmo: la racha de breves, la uniformidad de
+largas, la apertura de etiqueta, las aperturas retóricas y el contraste de
+longitud. No corre solo, igual que la skill: `humanizar-espanol` se activa
+únicamente cuando se pide con esas palabras. Correrlo siempre impondría un ritmo
+a quien no lo pidió, y relevaría el que su tono declara.
 
 Sale con 1 si hay errores. Un texto con errores no se entrega. Las advertencias
 no frenan la entrega: señalan lo que solo el contexto decide.
@@ -201,8 +212,9 @@ argumenta una persona no lo mide ninguna clase de regla que exista hoy.
 
 Las skills declaran de dos maneras y las dos cuentan: ítems numerados `N. ¿…?`
 en las listas del `SKILL.md`, y patrones `### N. Título` en los catálogos de
-`references/`. `humanizar-espanol` declara solo de la segunda manera, con sus
-39 patrones.
+`references/`. `anti-slop-espanol` declara solo de la segunda manera, con sus
+39 patrones. `humanizar-espanol` ya no declara ninguno: su catálogo se movió y
+la pasada lleva a fondo lo que ese catálogo enuncia.
 
 `evals/cobertura.ts` los tiene listados uno por uno. Salir con 0 significa que
 el texto pasó las reglas mecanizables, no que esté bien escrito. Esa segunda
@@ -230,13 +242,14 @@ skill es la forma de hacerla.
 Esta parte no es un procedimiento. Es lo que hay que entender para que las dos
 partes de arriba tengan sentido, y lo que hay que respetar en el modo mejorar.
 
-## Las tres capas
+## Las cuatro capas
 
 | Capa | Qué decide | Cuándo corre |
 |---|---|---|
 | Base | Qué es correcto en español | Siempre |
+| Anti-slop | Qué patrones de escritura automática se evitan | Siempre, casi todo como aviso |
 | Tono | Cómo suena | Una al redactar, ninguna al corregir |
-| Pasada | Qué se le hace a un texto ya escrito | Solo si el usuario la pide |
+| Pasada | Qué se le hace a un texto ya escrito: el ritmo | Solo si el usuario la pide |
 
 `redactar-espanol` no es una capa: no declara ninguna regla propia; decide si
 corre un tono y cuál.
@@ -244,10 +257,22 @@ corre un tono y cuál.
 Se componen en `rulesFor`. La base nunca cede nada: `spanish-writing` §3.1 dice
 que ninguna capa de encima puede contradecirla, y eso incluye a las pasadas.
 
+**El anti-slop no es una pasada.** Corre siempre (D4) y por eso vive en
+`ANTI_SLOP`, no en `PASADAS`: no se pide, no releva nada y `--pasada anti-slop`
+no existe. `assertDominios` rechaza que traiga una regla de ritmo, porque una
+regla de ritmo siempre encendida pelearía con cualquier tono que pida otro.
+Antes el catálogo entero era de la pasada y un texto con «juega un papel
+crucial» pasaba limpio mientras nadie pidiera humanizar.
+
+**El racimo corre con la base.** `racimo-de-senales` sigue declarado en
+`BASE_RULES`, y cuenta las señales que corren: las del anti-slop siempre, las de
+ritmo solo con la pasada. Con tres señales distintas de anti-slop en un pasaje
+bloquea sin pedir nada.
+
 ## Una pasada releva al tono en lo que gobierna
 
-Las capas se componen en `rulesFor`. La base siempre, el tono si se pidió, las
-pasadas si se pidieron. Lo que no era cierto hasta hace poco es la última parte:
+Las capas se componen en `rulesFor`. La base y el anti-slop siempre, el tono si
+se pidió, las pasadas si se pidieron. Lo que no era cierto hasta hace poco es la última parte:
 una pasada puede retirar reglas del tono.
 
 Cada regla de tono declara qué dominio gobierna, y `DOMINIO_POR_CLASE` es la
@@ -600,7 +625,8 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/redactar-espanol/` | La skill de entrada. Decide el modo, el tono y la entrega; no es una capa |
 | `skills/spanish-writing/` | La base. Rige siempre |
 | `skills/<id>-writing/` | Un tono |
-| `skills/humanizar-espanol/` | La pasada. Solo si el usuario la pide |
+| `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
+| `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
 | `src/rules.ts` | Las 106 reglas como datos, sin comportamiento y sin build |
 | `src/check.ts` | Compone las capas y mide |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |

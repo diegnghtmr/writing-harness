@@ -845,7 +845,7 @@ export const BASE_RULES: Rule[] = [
       },
       // El catálogo de señales de IA la declara por su cuenta. Es la misma
       // prohibición, y esta regla la hace cumplir para las dos.
-      { skill: 'humanizar-espanol', item: 'La raya (—) calcada del inglés: elimínala' },
+      { skill: 'anti-slop-espanol', item: 'La raya (—) calcada del inglés: elimínala' },
     ],
   },
   // Los portadores invisibles son el único defecto del catálogo que no se
@@ -889,7 +889,7 @@ export const BASE_RULES: Rule[] = [
       },
       // El catálogo de señales de IA lo declara por su cuenta, igual que la
       // raya. Una prohibición, una regla, dos skills que la enuncian.
-      { skill: 'humanizar-espanol', item: 'Caracteres invisibles: bórralos' },
+      { skill: 'anti-slop-espanol', item: 'Caracteres invisibles: bórralos' },
     ],
   },
   {
@@ -974,7 +974,7 @@ export const BASE_RULES: Rule[] = [
     // caso bueno.
     //
     // El techo sale de medir el §6.7 contra prosa que lo usa bien: el
-    // catálogo de `humanizar-espanol` va en 0,066 y esta base en 0,003. Un
+    // catálogo de `anti-slop-espanol` va en 0,066 y esta base en 0,003. Un
     // quinto deja sitio de sobra y solo se alcanza cuando el signo dejó de
     // separar y se volvió pausa decorativa. Por ser un número elegido y no
     // declarado por la RAE, avisa en vez de bloquear.
@@ -1012,7 +1012,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §11.7',
     checklist: [
       { skill: 'spanish-writing', item: '¿El vocabulario evita las palabras y expresiones prohibidas?' },
-      { skill: 'humanizar-espanol', item: 'Andamiaje vacío' },
+      { skill: 'anti-slop-espanol', item: 'Andamiaje vacío' },
     ],
   },
   {
@@ -1034,7 +1034,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §11.8',
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
-      { skill: 'humanizar-espanol', item: 'Aperturas de molde' },
+      { skill: 'anti-slop-espanol', item: 'Aperturas de molde' },
     ],
   },
   {
@@ -1060,7 +1060,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §11.5',
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
-      { skill: 'humanizar-espanol', item: 'Cierres anunciados' },
+      { skill: 'anti-slop-espanol', item: 'Cierres anunciados' },
       { skill: 'fonda-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
         skill: 'catedra-writing',
@@ -1374,7 +1374,7 @@ export const BASE_RULES: Rule[] = [
         skill: 'spanish-writing',
         item: '¿Los encabezados usan mayúscula solo en la primera palabra y en los nombres propios?',
       },
-      { skill: 'humanizar-espanol', item: 'Mayúsculas de título en encabezados' },
+      { skill: 'anti-slop-espanol', item: 'Mayúsculas de título en encabezados' },
     ],
   },
   {
@@ -1400,8 +1400,8 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §12.1',
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay markdown, asteriscos ni negritas?' },
-      { skill: 'humanizar-espanol', item: 'Abuso de negrita' },
-      { skill: 'humanizar-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
+      { skill: 'anti-slop-espanol', item: 'Abuso de negrita' },
+      { skill: 'anti-slop-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
       // catedra lo repite en su propia lista. Es la misma prohibición. fonda
       // dejó de repetirlo al reescribirse, porque duplicaba el ítem 10 de la
       // base, así que ahí no queda nada que reclamar.
@@ -1426,7 +1426,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §10.4',
     checklist: [
       { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
-      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+      { skill: 'anti-slop-espanol', item: 'Conectores de molde al inicio de oración' },
       // La mitad de este ítem la hace cumplir esta regla y la otra mitad
       // `triangulacion-conectores-variados`: aquella exige el repertorio ancho
       // y esta impide encadenar dos del mismo molde. El ítem pide las dos cosas
@@ -1465,7 +1465,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §12.1',
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay emojis ni hashtags?' },
-      { skill: 'humanizar-espanol', item: 'Emojis' },
+      { skill: 'anti-slop-espanol', item: 'Emojis' },
     ],
   },
   {
@@ -1687,8 +1687,8 @@ export const BASE_RULES: Rule[] = [
     ventana: 3,
     message: 'Coinciden varias señales de estilo distintas en el mismo texto.',
     fix: 'Reescribir donde coinciden, empezando por la señal más fuerte, sin sustituir una por otra. Ninguna por sí sola prueba nada: lo que pesa es la coincidencia.',
-    source: 'humanizar-espanol, patrón 7',
-    checklist: [{ skill: 'humanizar-espanol', item: 'Vocabulario de IA en español' }],
+    source: 'anti-slop-espanol, patrón 7',
+    checklist: [{ skill: 'anti-slop-espanol', item: 'Vocabulario de IA en español' }],
   },
   {
     // C27. R34 dice «calibrar» y no da cifra: solo cuenta, y no produce hallazgo.
@@ -1706,7 +1706,7 @@ export const BASE_RULES: Rule[] = [
         skill: 'spanish-writing',
         item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
       },
-      { skill: 'humanizar-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
+      { skill: 'anti-slop-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
     ],
   },
   {
@@ -1727,7 +1727,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §10.4',
     checklist: [
       { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
-      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+      { skill: 'anti-slop-espanol', item: 'Conectores de molde al inicio de oración' },
     ],
   },
   {
@@ -1748,7 +1748,7 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §10.4',
     checklist: [
       { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
-      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+      { skill: 'anti-slop-espanol', item: 'Conectores de molde al inicio de oración' },
     ],
   },
   {
@@ -1764,8 +1764,8 @@ export const BASE_RULES: Rule[] = [
     minimo: 2,
     message: 'Dispersión de la longitud de oración del documento.',
     fix: 'Informativo: se compara contra la banda del género cuando haya P5. No es un objetivo de escritura.',
-    source: 'humanizar-espanol, patrón 32',
-    checklist: [{ skill: 'humanizar-espanol', item: 'Efectismo manufacturado, staccato y aforismos' }],
+    source: 'anti-slop-espanol, patrón 32',
+    checklist: [{ skill: 'anti-slop-espanol', item: 'Efectismo manufacturado, staccato y aforismos' }],
   },
 ];
 
@@ -3132,20 +3132,27 @@ export const TONES: Record<string, Tone> = {
 export const TONE_IDS = Object.keys(TONES);
 
 // ---------------------------------------------------------------------------
-// Capa de pasada: opcional, se pide de forma explícita.
+// Capa de anti-slop: corre siempre, junto a la base, sin pedir nada.
 //
-// El catálogo de señales de IA pertenece a `humanizar-espanol`, que no es un
-// tono sino una pasada sobre un texto ya redactado. Por eso estas reglas no
-// corren solas: el verificador las aplica con `--pasada humanizar`, igual que
-// la skill solo se activa cuando el usuario la pide con esas palabras.
+// El catálogo de señales de IA pertenece a `anti-slop-espanol` (D4: «siempre,
+// humanizar es cuando usamos el arnés completo de humanizar»). Vivía entero en
+// la pasada `humanizar`, así que «juega un papel crucial» pasaba limpio
+// mientras nadie pidiera humanizar. Ahora sus reglas no rítmicas corren con la
+// base, casi todas como aviso provisional: una sola aparición no prueba nada.
+//
+// No es una pasada. Una pasada se pide, puede relevar al tono y se cuenta entre
+// `PASADAS`; esta capa no se pide, no releva nada y no está en `PASADAS`, así
+// que `--pasada anti-slop` no existe. Tampoco puede traer ritmo: lo declara
+// `assertDominios`, porque una regla de ritmo siempre encendida pelearía con
+// cualquier tono que pidiera otro.
 //
 // Cada regla cita el patrón del catálogo que hace cumplir. Las listas están
-// tomadas literalmente de `references/patrones-de-ia.md`.
+// tomadas literalmente de `references/patrones-de-ia.md`, que se movió con ellas.
 // ---------------------------------------------------------------------------
 
-const p = (n: string): ChecklistRef[] => [{ skill: 'humanizar-espanol', item: n }];
+const p = (n: string): ChecklistRef[] => [{ skill: 'anti-slop-espanol', item: n }];
 
-const SENALES_IA: Rule[] = [
+const SENALES_DE_ANTI_SLOP: Rule[] = [
   {
     id: 'inflacion-de-significancia',
     kind: 'forbidden-pattern',
@@ -3164,7 +3171,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Inflación de significancia: infla la importancia de un detalle.',
     fix: 'Decir qué hizo, cuándo y con qué efecto. Si el instituto se fundó en 1989, eso es el dato.',
-    source: 'humanizar-espanol, patrón 1',
+    source: 'anti-slop-espanol, patrón 1',
     checklist: p('Inflación de significancia, legado y tendencias amplias'),
   },
   {
@@ -3189,7 +3196,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Lenguaje promocional: pierde el tono neutro.',
     fix: 'Sustituir por lo que se puede comprobar. En vez de «vibrante enclave», decir qué tiene.',
-    source: 'humanizar-espanol, patrón 4',
+    source: 'anti-slop-espanol, patrón 4',
     checklist: p('Lenguaje promocional o publicitario'),
   },
   {
@@ -3208,7 +3215,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Atribución vaga: adjudica una opinión a una autoridad sin nombre.',
     fix: 'Nombrar la fuente con año y obra, o suprimir la afirmación.',
-    source: 'humanizar-espanol, patrón 5',
+    source: 'anti-slop-espanol, patrón 5',
     checklist: p('Atribuciones vagas y comodines'),
   },
   {
@@ -3224,7 +3231,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Sección de molde: el apartado formulaico de retos con repunte optimista.',
     fix: 'Decir qué pasó y cuándo. El tráfico aumentó tras abrir tres parques en 2015.',
-    source: 'humanizar-espanol, patrón 6',
+    source: 'anti-slop-espanol, patrón 6',
     checklist: p('Secciones de molde «Retos y perspectivas futuras»'),
   },
   {
@@ -3267,7 +3274,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Acumulación de vocabulario de IA en un mismo párrafo.',
     fix: 'Reescribir con vocabulario llano y preciso. Una de estas palabras no dice nada; tres seguidas son una firma.',
-    source: 'humanizar-espanol, patrón 7',
+    source: 'anti-slop-espanol, patrón 7',
     checklist: p('Vocabulario de IA en español'),
   },
   {
@@ -3280,7 +3287,7 @@ const SENALES_IA: Rule[] = [
     pattern: frases(['se erige como', 'se posiciona como', 'funge como', 'se alza como']),
     message: 'Evitación de la cópula: rodea un «es» simple con una construcción recargada.',
     fix: 'Usar «es» o «tiene». La galería es el espacio del colectivo y tiene cuatro salas.',
-    source: 'humanizar-espanol, patrón 8',
+    source: 'anti-slop-espanol, patrón 8',
     checklist: p('Evitación de la cópula «ser» o «estar»'),
   },
   {
@@ -3298,7 +3305,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Abstracción comodín: nombra una categoría en vez del concepto.',
     fix: 'Sustituir por los conceptos concretos. La interacción social depende de la confianza y la reciprocidad.',
-    source: 'humanizar-espanol, patrón 18',
+    source: 'anti-slop-espanol, patrón 18',
     checklist: p('Abstracción comodín'),
   },
   {
@@ -3316,7 +3323,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Artefacto de conversación: texto de respuesta de chatbot pegado como contenido.',
     fix: 'Suprimirlo. El contenido empieza donde empieza el contenido.',
-    source: 'humanizar-espanol, patrón 24',
+    source: 'anti-slop-espanol, patrón 24',
     checklist: p('Artefactos de conversación con el chatbot'),
   },
   {
@@ -3334,7 +3341,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Aviso de corte o relleno especulativo: disfraza una conjetura de hecho.',
     fix: 'Decir qué no se sabe, o suprimir la frase. Nunca inventar el relleno.',
-    source: 'humanizar-espanol, patrón 25',
+    source: 'anti-slop-espanol, patrón 25',
     checklist: p('Avisos de corte de conocimiento y relleno especulativo'),
   },
   {
@@ -3344,7 +3351,7 @@ const SENALES_IA: Rule[] = [
     pattern: frases(['excelente pregunta', 'gran pregunta', 'es un punto magnífico', 'punto magnífico']),
     message: 'Tono servil: adula al lector en vez de responderle.',
     fix: 'Ir al punto. Los factores económicos que mencionas son pertinentes acá.',
-    source: 'humanizar-espanol, patrón 26',
+    source: 'anti-slop-espanol, patrón 26',
     checklist: p('Tono servil o adulador'),
   },
   {
@@ -3361,7 +3368,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Frase de relleno: dice con seis palabras lo que se dice con una.',
     fix: '«Debido al hecho de que llovía» es «porque llovía». «Tiene la capacidad de procesar» es «puede procesar».',
-    source: 'humanizar-espanol, patrón 27',
+    source: 'anti-slop-espanol, patrón 27',
     checklist: p('Frases de relleno'),
   },
   {
@@ -3380,7 +3387,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Tropo de autoridad: simula cortar el ruido para llegar a una verdad profunda.',
     fix: 'Decir la cosa sin ceremonia. Lo que sigue a estas fórmulas suele ser un punto corriente.',
-    source: 'humanizar-espanol, patrón 30',
+    source: 'anti-slop-espanol, patrón 30',
     checklist: p('Tropos de autoridad persuasiva'),
   },
   {
@@ -3397,7 +3404,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Señalización: anuncia lo que va a hacer en lugar de hacerlo.',
     fix: 'Hacerlo. En vez de «vamos a explorar cómo funciona el caché», explicar cómo funciona.',
-    source: 'humanizar-espanol, patrón 31',
+    source: 'anti-slop-espanol, patrón 31',
     checklist: p('Señalización y anuncios'),
   },
   {
@@ -3415,7 +3422,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Énfasis indebido en notoriedad: enumera medios y prestigio sin contexto.',
     fix: 'Sustituir por lo que dijo, dónde y cuándo. «En una entrevista de 2024 en El País sostuvo que…».',
-    source: 'humanizar-espanol, patrón 2',
+    source: 'anti-slop-espanol, patrón 2',
     checklist: p('Énfasis indebido en notoriedad y cobertura mediática'),
   },
   {
@@ -3435,7 +3442,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Exceso de atenuación: dos o tres capas de duda sobre la misma afirmación.',
     fix: 'Dejar una sola. «La política puede afectar a los resultados».',
-    source: 'humanizar-espanol, patrón 28',
+    source: 'anti-slop-espanol, patrón 28',
     checklist: p('Exceso de atenuación'),
   },
   {
@@ -3453,7 +3460,7 @@ const SENALES_IA: Rule[] = [
     ]),
     message: 'Conclusión positiva genérica: un repunte optimista que no dice nada.',
     fix: 'Sustituir por el hecho concreto. «La empresa prevé abrir dos sedes más el año próximo».',
-    source: 'humanizar-espanol, patrón 29',
+    source: 'anti-slop-espanol, patrón 29',
     checklist: p('Conclusiones positivas genéricas'),
   },
   {
@@ -3470,7 +3477,7 @@ const SENALES_IA: Rule[] = [
     minSentences: 4,
     message: 'Pasiva e impersonal en cadena.',
     fix: 'Alternar con la voz activa donde aclare quién hace qué. «Se observó un incremento al analizar los datos».',
-    source: 'humanizar-espanol, patrón 13',
+    source: 'anti-slop-espanol, patrón 13',
     checklist: p('Pasiva e impersonal mecánico excesivos'),
   },
   {
@@ -3485,7 +3492,7 @@ const SENALES_IA: Rule[] = [
       /,\s*(?:destacando|reflejando|subrayando|contribuyendo a|consolidándose como|posicionándose como)\b|,\s*lo que pone de manifiesto\b/giu,
     message: 'Gerundio apilado: cuelga un participio de presente para simular profundidad.',
     fix: 'Cortar la oración y decir quién hace qué. «La obra usa azules y verdes. El arquitecto los eligió para evocar la costa».',
-    source: 'humanizar-espanol, patrón 3',
+    source: 'anti-slop-espanol, patrón 3',
     checklist: p('Gerundios apilados que simulan profundidad'),
   },
   {
@@ -3498,9 +3505,26 @@ const SENALES_IA: Rule[] = [
     pattern: /\bno\s+solo\b[^.?!]{0,80}\bsino\b|\bno\s+se\s+trata\s+de\b[^.?!]{0,80}\bsino\b/giu,
     message: 'Paralelismo negativo: la construcción «no solo… sino» usada como molde.',
     fix: 'Afirmar directamente. «El ritmo intenso refuerza el tono agresivo de la canción».',
-    source: 'humanizar-espanol, patrón 9',
+    source: 'anti-slop-espanol, patrón 9',
     checklist: p('Paralelismos negativos y negaciones de cola'),
   },
+];
+
+// ---------------------------------------------------------------------------
+// Capa de pasada: opcional, se pide de forma explícita.
+//
+// `humanizar-espanol` no es un tono ni un catálogo: es una pasada sobre un texto
+// ya redactado, y solo conserva el ritmo. Por eso estas reglas no corren solas:
+// el verificador las aplica con `--pasada humanizar`, igual que la skill solo se
+// activa cuando el usuario la pide con esas palabras (D4, D10).
+//
+// Los patrones 32, 33 y 37 que las enuncian viven en el catálogo de
+// `anti-slop-espanol`, que es donde se movió: un hecho vive una sola vez. Aquí
+// van las cinco señales que describen el ritmo (C4); el resto del catálogo
+// corre siempre.
+// ---------------------------------------------------------------------------
+
+const RITMO_DE_HUMANIZAR: Rule[] = [
   {
     id: 'staccato',
     kind: 'short-sentence-run',
@@ -3512,7 +3536,7 @@ const SENALES_IA: Rule[] = [
     maxRun: 2,
     message: 'Racha de oraciones cortas seguidas.',
     fix: 'Fundir la mayoría en una o dos oraciones largas con subordinación, y dejar una breve suelta para el contraste.',
-    source: 'humanizar-espanol, patrón 32',
+    source: 'anti-slop-espanol, patrón 32',
     checklist: p('Efectismo manufacturado, staccato y aforismos'),
   },
   {
@@ -3529,7 +3553,7 @@ const SENALES_IA: Rule[] = [
     minSentences: 6,
     message: 'Sin contraste de longitud: la pasada exige alternancia, no una banda nueva.',
     fix: 'Dejar breves de seis a diez palabras junto a largas de veinticinco o más. Fundir no es alargarlo todo.',
-    source: 'humanizar-espanol, patrón 32',
+    source: 'anti-slop-espanol, patrón 32',
     checklist: p('Efectismo manufacturado, staccato y aforismos'),
   },
   {
@@ -3554,7 +3578,7 @@ const SENALES_IA: Rule[] = [
     maxRun: 3,
     message: 'Cadena de oraciones largas: fundir no es alargarlo todo.',
     fix: 'Dejar caer una breve. El catálogo pide contraste, y una sucesión de largas es tan de fábrica como una de cortas.',
-    source: 'humanizar-espanol, patrón 32',
+    source: 'anti-slop-espanol, patrón 32',
     checklist: p('Efectismo manufacturado, staccato y aforismos'),
   },
   {
@@ -3568,7 +3592,7 @@ const SENALES_IA: Rule[] = [
     pattern: /\b(?:es|son|era|eran|fue|fueron|será|serán|consiste en|se define como)\b/iu,
     message: 'Apertura de etiqueta: el párrafo abre con una frase corta y declarativa con cópula.',
     fix: 'Entrar en marcha: con una subordinada, un dato o una oración media que ya desarrolle la idea. Si hace falta una frase corta, va dentro del párrafo.',
-    source: 'humanizar-espanol, patrón 37',
+    source: 'anti-slop-espanol, patrón 37',
     checklist: p('Apertura corta de etiqueta'),
   },
   {
@@ -3582,10 +3606,29 @@ const SENALES_IA: Rule[] = [
     pattern: frases(['seamos sinceros', 'la verdad es que', 'el caso es que', 'honestamente']),
     message: 'Apertura retórica: falsa confidencia para fabricar cercanía.',
     fix: 'Decir la cosa sin preámbulo. «Que valga la pena depende de cuánto lo uses».',
-    source: 'humanizar-espanol, patrón 33',
+    source: 'anti-slop-espanol, patrón 33',
     checklist: p('Aperturas retóricas conversacionales'),
   },
 ];
+
+/**
+ * La capa que corre siempre, junto a la base.
+ *
+ * Tiene la forma de una pasada sin su `anula`: nunca releva nada. Se declara
+ * aparte y no dentro de `PASADAS` porque lo que define a una pasada es que se
+ * pide, y esta no se pide.
+ */
+export type CapaSiempre = {
+  id: string;
+  skill: string;
+  rules: Rule[];
+};
+
+export const ANTI_SLOP: CapaSiempre = {
+  id: 'anti-slop',
+  skill: 'anti-slop-espanol',
+  rules: SENALES_DE_ANTI_SLOP,
+};
 
 export type Pasada = {
   id: string;
@@ -3609,7 +3652,7 @@ export const PASADAS: Record<string, Pasada> = {
   humanizar: {
     id: 'humanizar',
     skill: 'humanizar-espanol',
-    rules: SENALES_IA,
+    rules: RITMO_DE_HUMANIZAR,
     // `humanizar-espanol` §4: «variar el ritmo, y es la estrategia decisiva.
     // También es el punto donde esta skill se aparta de camus-writing».
     // `camus-writing` §3.1 dice lo mismo desde el otro lado.
@@ -3627,6 +3670,7 @@ export const PASADA_IDS = Object.keys(PASADAS);
 export function allRules(): Rule[] {
   return [
     ...BASE_RULES,
+    ...ANTI_SLOP.rules,
     ...Object.values(TONES).flatMap((t) => t.rules),
     ...Object.values(PASADAS).flatMap((p2) => p2.rules),
   ];
@@ -3854,6 +3898,21 @@ export function assertDominios(): void {
       if (suyo === undefined && r.gobierna !== undefined) {
         throw new Error(`la regla ${r.id} de ${tono.id} declara un dominio y su clase no gobierna ninguno`);
       }
+    }
+  }
+
+  // El anti-slop corre siempre. Una regla de ritmo en él se aplicaría también a
+  // quien nunca pidió humanizar, y pelearía con el tono que pida otro ritmo:
+  // es exactamente lo que la pasada existe para decidir cuando se pide.
+  for (const r of ANTI_SLOP.rules) {
+    if (r.gobierna !== undefined) {
+      throw new Error(`la regla ${r.id} del anti-slop no puede declarar dominio: no releva ni la relevan`);
+    }
+    if (dominioDe(r.kind) !== undefined) {
+      throw new Error(
+        `la regla ${r.id} del anti-slop es de clase ${r.kind}, que es ritmo. ` +
+          'El anti-slop corre siempre y el ritmo es de la pasada humanizar.',
+      );
     }
   }
 
