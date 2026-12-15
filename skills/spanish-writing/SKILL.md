@@ -364,6 +364,10 @@ Referencia: Nueva gramática (RAE y ASALE, 2009), § 7.14.
 
 ### 5.5. Calcos semánticos: sustituir
 
+Un calco se sustituye salvo que el diccionario académico o el diccionario de
+dudas lo recojan con ese sentido en la variedad del texto. Ante la duda se
+consulta y se deja lo que admiten.
+
 Incorrecto: Hacer sentido. → Correcto: Tener sentido.
 Preferible: Postularse a un trabajo, antes que «Aplicar para un trabajo». Este
 último es calco de «to apply for», pero no se corrige cuando el diccionario
@@ -420,6 +424,25 @@ Antes de enumeraciones: Tres factores: clima, suelo y agua.
 Antes de citas textuales: El autor afirma: «...»
 Después de dos puntos, minúscula (salvo citas directas o nombres propios).
 
+Los dos puntos cierran una oración completa o un elemento que anuncia lo que
+viene («los siguientes», «lo siguiente», «tres factores»). No se escriben:
+
+Tras una preposición o «como», que parten el complemento.
+Incorrecto: El informe trata de: salud, empleo y vivienda.
+Correcto: El informe trata de salud, empleo y vivienda.
+Correcto: El informe trata de los temas siguientes: salud, empleo y vivienda.
+
+Entre el verbo y su complemento, si nada anuncia lo que sigue.
+Incorrecto: Los factores son: clima, suelo y agua.
+Correcto: Los factores son clima, suelo y agua.
+Correcto: Los factores son los siguientes: clima, suelo y agua.
+
+Uno solo por oración, el que anuncia o cita. Detrás va minúscula, con cuatro
+excepciones: una cita directa, un nombre propio, una fórmula fija y el saludo
+de una carta, que pasa a línea nueva y empieza con mayúscula:
+Estimado cliente:
+La entrega llegó hoy.
+
 ### 6.3. Comillas
 
 Orden de uso según la gramática: primero van las latinas y las demás solo
@@ -434,18 +457,29 @@ Las comillas inglesas no están prohibidas. Lo que no se hace es abrir con ellas
 el primer nivel ni usarlas sueltas, sin angulares que las contengan. Si un texto
 no necesita citar dentro de una cita, no hay inglesas ni simples.
 
-Los signos de puntuación van fuera de las comillas de cierre.
-Correcto: «Esto es un ejemplo».
-Incorrecto: «Esto es un ejemplo.»
+Los signos de puntuación (punto, coma, punto y coma y dos puntos) van fuera de
+las comillas de cierre, sean angulares, inglesas o rectas.
+Correcto: «Esto es un ejemplo»; luego, «otro».
+Incorrecto: «Esto es un ejemplo.» / «Esto es un ejemplo;»
+El punto de «etc.» es de la abreviatura y se queda dentro: «libros, revistas, etc.»
 
 Referencia: Ortografía (RAE y ASALE, 2010), § 3.4.8.
 
 ### 6.4. Puntos suspensivos
 
-Siempre tres puntos, nunca más ni menos.
+Siempre tres puntos, nunca más ni menos. El carácter único «…» vale por los
+tres; lo que no se hace es sumarle puntos.
 Indican interrupción, duda o enumeración incompleta.
+Van pegados a la palabra anterior y no llevan espacio antes.
+Correcto: Llegó tarde...
+Incorrecto: Llegó tarde.... / Llegó tarde.. / Llegó tarde ...
 Si preceden a una oración, esta comienza con mayúscula:
 Llegó tarde... No importó a nadie.
+
+«Etc.» ya deja abierta la enumeración y no se escribe con puntos suspensivos
+detrás. El punto de «etc.» es el de la abreviatura, y no se duplica.
+Correcto: libros, revistas, etc.
+Incorrecto: libros, revistas, etc...
 
 ### 6.5. Signos dobles (interrogación, exclamación)
 
@@ -961,6 +995,8 @@ añade las suyas.
     fuera del texto (al reescribir)?
 29. ¿Lo que la forma del tono pidió y el original no traía se armó con material
     del original y quedó declarado (al reescribir)?
+30. ¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?
+31. ¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?
 
 
 ## 15. Fuentes normativas de referencia

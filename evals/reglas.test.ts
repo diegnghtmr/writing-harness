@@ -284,7 +284,7 @@ describe('capa base', () => {
   });
 
   test('la capa base corre sin elegir tono', () => {
-    assert.equal(rulesFor().length, 26);
+    assert.equal(rulesFor().length, 32);
   });
 
   test('el español peninsular se marca sin elegir tono y en todos los tonos', () => {
@@ -1102,7 +1102,7 @@ describe('los mensajes del verificador', () => {
 });
 
 describe('alineación de la prosa de la base con las decisiones D5, D7 y D9', () => {
-  test('«aplicar para» avisa, no bloquea, y el resto de los calcos sigue bloqueando', () => {
+  test('«aplicar para» avisa, no bloquea, y el resto de los calcos avisa también (C22)', () => {
     const f = check('Voy a aplicar para una beca.');
     const r = f.filter((x) => x.rule === 'aplicar-para');
     assert.equal(r.length, 1);
@@ -1111,7 +1111,7 @@ describe('alineación de la prosa de la base con las decisiones D5, D7 y D9', ()
     assert.deepEqual(f.filter((x) => x.severity === 'error'), []);
     assert.equal(
       check('Eso hace sentido.').find((x) => x.rule === 'calcos-del-ingles')?.severity,
-      'error',
+      'warning',
     );
   });
 

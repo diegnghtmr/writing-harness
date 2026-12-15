@@ -31,6 +31,11 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
   'punto-y-coma-espaciado': 'normativa',
   'signos-de-apertura': 'normativa',
   'puntuacion-dentro-de-comillas': 'normativa',
+  // U4 (C23, C24): faltas de la Ortografía que el patrón decide por la forma.
+  'puntos-suspensivos': 'normativa',
+  'puntos-suspensivos-espaciados': 'normativa',
+  'etc-con-puntos-suspensivos': 'normativa',
+  'dos-puntos-tras-preposicion': 'normativa',
   'comillas-de-primer-nivel': 'normativa',
   'haber-impersonal': 'normativa',
   'mayusculas-de-calendario': 'normativa',
@@ -46,7 +51,6 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
  */
 export const ERRORES_PENDIENTES: Record<string, string> = {
   // Unidades que ya tienen su fila C.
-  'calcos-del-ingles': 'U4 (C22)',
   'numeros-en-espanol': 'U8 (C31)',
   'mayusculas-de-titulo': 'U8 (C31)',
   'markdown-en-entrega': 'U8 (C31)',
@@ -87,6 +91,11 @@ export const PROVISIONALES: Record<string, string> = {
   'paralelismos-negativos': 'C9',
   'pasiva-mecanica': 'C10',
   'punto-y-coma-abusado': 'C26',
+  // U4: el diccionario o la variedad pueden recoger el giro, o el verbo y la
+  // mayúscula pueden ser una pausa o un nombre propio que ninguna lista ve.
+  'calcos-del-ingles': 'C22',
+  'dos-puntos-tras-verbo': 'C23',
+  'mayuscula-tras-dos-puntos': 'C23',
   // U3: se regulan por posición, por registro y entre párrafos, no por palabra.
   'cierres-anunciados': 'C12',
   'consecutivos-cultos-por-registro': 'C14',

@@ -953,12 +953,138 @@ export const BASE_RULES: Rule[] = [
     id: 'puntuacion-dentro-de-comillas',
     kind: 'forbidden-pattern',
     severity: 'error',
-    pattern: /[.,]»/gu,
+    // Cubre las tres clases de comilla de cierre y los cuatro signos que van
+    // fuera: punto, coma, punto y coma y dos puntos. Dos casos no se marcan. El
+    // punto de «etc.» es de la abreviatura y no de la oración (K15), y los tres
+    // puntos de una cita truncada son de la cita. La comilla recta solo cuenta
+    // como de cierre si lo que sigue es un espacio o un signo: pegada a una
+    // letra, abre, y marcarla sería un falso positivo.
+    pattern: /(?<!\.\.|\betc)[.,;:][»”]|(?<!\.\.|\betc)[.,;:]"(?=[\s).,;:]|$)/gmu,
     message: 'La puntuación va fuera de las comillas de cierre.',
-    fix: 'Correcto: «Esto es un ejemplo». Incorrecto: «Esto es un ejemplo.»',
+    fix: 'Correcto: «Esto es un ejemplo». Incorrecto: «Esto es un ejemplo.» El punto de «etc.» sí se queda dentro, porque es de la abreviatura.',
     source: 'spanish-writing §6.3',
     checklist: [
       { skill: 'spanish-writing', item: '¿La puntuación va fuera de las comillas de cierre?' },
+    ],
+  },
+  {
+    id: 'puntos-suspensivos',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Tres puntos, ni dos ni cuatro. El carácter «…» vale por los tres y se
+    // acepta; lo que no se acepta es sumarle puntos. Un rango entre cifras
+    // («1..10») y una ruta relativa («../») llevan dos puntos y no son esto.
+    pattern: /(?<![\d./])\.{2}(?![\d./])|\.{4,}|…[.…]|\.…/gu,
+    message: 'Los puntos suspensivos son exactamente tres, nunca dos ni cuatro o más.',
+    fix: 'Escribir «...» o «…», sin sumar un punto: «Llegó tarde...» y no «Llegó tarde....».',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'puntos-suspensivos-espaciados',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Mira hacia atrás por una palabra y un espacio. Tras una coma («uno, dos,
+    // ...»), tras un signo de apertura o al comienzo de la línea el espacio no
+    // sobra, y por eso no se marca.
+    pattern: /(?<=[\p{L}\p{N}][ \t]+)(?:\.{3}(?!\.)|…)/gu,
+    message: 'Los puntos suspensivos van pegados a la palabra anterior.',
+    fix: 'Quitar el espacio: «Llegó tarde...» y no «Llegó tarde ...».',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'etc-con-puntos-suspensivos',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // «Etc.» ya cierra la enumeración. Los puntos suspensivos dicen lo mismo, y
+    // escribir los dos repite la abreviatura.
+    pattern: /\betc\.{2,}|\betc\.?…/gu,
+    message: '«Etc.» no lleva puntos suspensivos: la abreviatura ya deja la enumeración abierta.',
+    fix: 'Dejar uno solo: «libros, revistas, etc.» o «libros, revistas...», sin sumar «etc.» a los puntos.',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'dos-puntos-tras-preposicion',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Una preposición o «como» pegada a los dos puntos no puede cerrar una
+    // oración: el complemento queda partido. La preposición solo cuenta si
+    // alguna palabra la precede en la línea, porque «De:» y «Para:» al
+    // comienzo de una línea son etiquetas de encabezado. Tampoco se marca la letra suelta
+    // de una opción cuando la precede el sustantivo que la rotula («opción a:»).
+    pattern:
+      /(?<=[\p{L},][ \t]+)(?<!\b(?:opción|caso|tipo|grupo|plan|clase|punto|parte|versión|figura|tabla|anexo|apartado|inciso|sección)[ \t]+)\b(?:a|ante|bajo|con|contra|de|del|desde|durante|en|entre|hacia|hasta|mediante|para|por|según|sin|sobre|tras|al|como)(?=:)/gu,
+    message: 'Dos puntos tras una preposición o «como»: parten el complemento del resto de la oración.',
+    fix: 'Quitar los dos puntos («trata de salud, empleo y vivienda»), o completar la oración con un anunciador antes de ellos («trata de los temas siguientes: salud, empleo y vivienda»).',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+    ],
+  },
+  {
+    id: 'dos-puntos-tras-verbo',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia y no error. Que un verbo copulativo o de contenido cierre la
+    // oración con dos puntos es lo que la Ortografía desaconseja, pero no se
+    // puede decir con una lista de formas si ahí hay una pausa discursiva que
+    // el texto quiere. Los verbos de habla («dijo:», «afirma:») no están en la
+    // lista, porque ante una cita los dos puntos son lo correcto.
+    pattern:
+      /(?<=\p{L}[ \t]+)\b(?:es|son|era|eran|fue|fueron|será|serán|sería|serían|está|están|estaba|estaban|estuvo|incluye|incluyen|incluía|incluían|contiene|contienen|consta|constan|compone|componen|comprende|comprenden|forman|tiene|tienen|hay|hubo|había|existe|existen|requiere|requieren|necesita|necesitan)(?=:)/gu,
+    message:
+      'Dos puntos entre el verbo y su complemento. Sin un elemento que anuncie («los siguientes», «lo siguiente», «tres factores»), el verbo queda separado de lo que completa.',
+    fix: 'Quitar los dos puntos («los factores son clima, suelo y agua»), o anunciar la enumeración antes de ellos («los factores son los siguientes: clima, suelo y agua»).',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+    ],
+  },
+  {
+    id: 'mayuscula-tras-dos-puntos',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia: tras dos puntos va minúscula salvo cita, nombre propio,
+    // fórmula o saludo epistolar, y ninguna regla distingue un nombre propio de
+    // una palabra común. Por eso solo se marcan las palabras gramaticales, que
+    // no son nombre propio. Los dos puntos al final de la línea (el saludo de
+    // una carta) y los que abren una cita angular quedan fuera por cómo está
+    // escrito el patrón.
+    pattern:
+      /(?<=\p{Ll}:[ \t]+)(?:El|La|Los|Las|Un|Una|Unos|Unas|Lo|Se|Es|Son|Y|O|Que|Si|No|En|De|Del|Al|Con|Por|Para|Sin|Su|Sus|Mi|Tu|Este|Esta|Estos|Estas|Ese|Esa|Eso|Esto|Cuando|Como|Hay|Ya|Pero)(?![\p{L}\p{N}])/gu,
+    message: 'Mayúscula tras dos puntos. Detrás va minúscula, salvo una cita, un nombre propio, una fórmula o el saludo de una carta.',
+    fix: 'Pasar a minúscula la palabra que sigue a los dos puntos: «hay una razón: la lluvia no paró».',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
     ],
   },
   {
@@ -978,7 +1104,12 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'calcos-del-ingles',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia y no error (C22). Son calcos reconocidos, pero un diccionario
+    // o la variedad del texto pueden recoger alguno con el sentido de que se
+    // trate, y entonces es correcto. La lista decide por la forma, no por el
+    // sentido, así que avisa.
     pattern: frases([
       'hacer sentido',
       'hace sentido',
@@ -992,8 +1123,9 @@ export const BASE_RULES: Rule[] = [
       'juegan un papel',
       'jugó un papel',
     ]),
-    message: 'Calco del inglés.',
-    fix: '«Tener sentido», «para lograr», «en estas circunstancias», «desempeñar un papel».',
+    message:
+      'Calco del inglés. Se deja si el diccionario académico o el diccionario de dudas lo recoge con ese sentido en la variedad del texto; si no, se sustituye.',
+    fix: 'Salvo que lo recoja el diccionario con ese sentido: «tener sentido», «para lograr», «en estas circunstancias», «desempeñar un papel».',
     source: 'spanish-writing §5.5 y §5.6',
     checklist: [{ skill: 'spanish-writing', item: '¿No hay calcos del inglés?' }],
   },

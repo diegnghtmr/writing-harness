@@ -46,7 +46,7 @@ node src/cli.ts <archivo> [--tono <id>]          # medir; sin --tono al corregir
 ```
 
 El paso que más se salta es leer entera la skill del tono elegido, y es el
-que hace la diferencia: el verificador cubre 110 de las 302 declaraciones que
+que hace la diferencia: el verificador cubre 112 de las 304 declaraciones que
 hacen las skills. Las otras 192 solo las pone quien leyó la skill.
 
 ## 2. Elegir el tono, si corresponde
@@ -191,7 +191,7 @@ cambia. Lo que se pierde es la medición, no la entrega.
 
 ## 6. Lo que el verificador no ve
 
-De las 302 declaraciones que hacen las skills, **192 exigen juicio sobre el
+De las 304 declaraciones que hacen las skills, **192 exigen juicio sobre el
 contenido** y ninguna regla las va a cubrir. Cosas como si se conservó toda la
 información del original, si una analogía está desarrollada o solo mencionada,
 o si una expresión es la colocación más previsible del tema.
@@ -601,7 +601,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/spanish-writing/` | La base. Rige siempre |
 | `skills/<id>-writing/` | Un tono |
 | `skills/humanizar-espanol/` | La pasada. Solo si el usuario la pide |
-| `src/rules.ts` | Las 95 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 101 reglas como datos, sin comportamiento y sin build |
 | `src/check.ts` | Compone las capas y mide |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |
 | `src/corpus.ts`, `src/mediciones.ts` | El registro del corpus borrado. No se editan a mano |
