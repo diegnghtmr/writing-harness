@@ -812,6 +812,7 @@ export const SENALES_DEL_RACIMO = [
   'atribuciones-vagas',
   'secciones-de-molde',
   'frases-de-relleno',
+  'relleno-especulativo',
   'senalizacion',
   'notoriedad-y-cobertura',
   'exceso-de-atenuacion',
@@ -3330,20 +3331,36 @@ const SENALES_DE_ANTI_SLOP: Rule[] = [
     id: 'avisos-de-corte',
     kind: 'forbidden-pattern',
     severity: 'error',
+    // Solo el aviso de corte de un modelo. «Según la información disponible en el
+    // registro civil» nombra una fuente, y «mi fecha de corte» a secas es la del
+    // banco o la de la tarjeta: ninguna de las dos es un resto del chatbot.
+    pattern: new RegExp(
+      `${frases([
+        'hasta mi última actualización',
+        'según la información disponible hasta',
+        'según mis datos de entrenamiento',
+        'mi fecha de corte de conocimiento',
+      ]).source}|(?<!\\p{L})mi\\s+última\\s+actualización(?:,|\\s+(?:de\\s+(?:conocimiento|datos)|es|fue|llega|data|se\\s+detiene)(?!\\p{L}))`,
+      'giu',
+    ),
+    message: 'Aviso de corte de conocimiento: texto de respuesta de chatbot pegado como contenido.',
+    fix: 'Suprimirlo. Si el dato puede estar vencido, decir de qué fecha es y quién lo da.',
+    source: 'anti-slop-espanol, patrón 25',
+    checklist: p('Avisos de corte de conocimiento y relleno especulativo'),
+  },
+  {
+    id: 'relleno-especulativo',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
-      'hasta mi última actualización',
-      // Solo el aviso de corte. «Según la información disponible en el registro
-      // civil» nombra una fuente y es una atribución legítima, no un resto del chatbot.
-      'según la información disponible hasta',
-      'según mis datos de entrenamiento',
-      'mi fecha de corte',
       'aunque los detalles son escasos',
       'mantiene un perfil bajo',
       'prefiere mantener su vida privada',
       'probablemente creció en',
       'se cree que',
     ]),
-    message: 'Aviso de corte o relleno especulativo: disfraza una conjetura de hecho.',
+    message: 'Relleno especulativo: disfraza una conjetura de hecho.',
     fix: 'Decir qué no se sabe, o suprimir la frase. Nunca inventar el relleno.',
     source: 'anti-slop-espanol, patrón 25',
     checklist: p('Avisos de corte de conocimiento y relleno especulativo'),
@@ -3352,12 +3369,12 @@ const SENALES_DE_ANTI_SLOP: Rule[] = [
     id: 'tono-servil',
     kind: 'forbidden-pattern',
     severity: 'error',
-    // Solo al abrir una oración: así abre la respuesta el chatbot que adula
-    // («¡Excelente pregunta!», «Es una gran pregunta.»). En medio de una
-    // oración la frase es un sintagma corriente: «La gran pregunta sigue sin
-    // respuesta» no adula a nadie, y esta capa corre siempre.
+    // Solo al abrir una oración y solo si el elogio cierra: así abre la
+    // respuesta el chatbot que adula («¡Excelente pregunta!», «Es una gran
+    // pregunta.»). Con un complemento detrás («un punto magnífico para observar
+    // las aves») es un sintagma corriente, y esta capa corre siempre.
     pattern:
-      /(?:^|(?<=[.!?…]\s+)|(?<=\n))[¡¿]?(?:qué\s+|es\s+una?\s+|muy\s+)?(?:excelente\s+pregunta|gran\s+pregunta|punto\s+magnífico)\b/giu,
+      /(?:^|(?<=[.!?…]\s+)|(?<=\n))[¡¿]?(?:(?:esa|esta)\s+es\s+una?\s+|qué\s+|es\s+una?\s+|muy\s+)?(?:excelente\s+pregunta|gran\s+pregunta|punto\s+magnífico)(?=\s*(?:[!.,…?]|$))/giu,
     message: 'Tono servil: adula al lector en vez de responderle.',
     fix: 'Ir al punto. Los factores económicos que mencionas son pertinentes acá.',
     source: 'anti-slop-espanol, patrón 26',

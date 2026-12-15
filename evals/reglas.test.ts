@@ -902,7 +902,8 @@ describe('capa de pasada', () => {
 
   test('el relleno especulativo se marca', () => {
     const f = check('Se cree que mantiene un perfil bajo.');
-    assert.equal(f.filter((x) => x.rule === 'avisos-de-corte').length, 2);
+    assert.equal(f.filter((x) => x.rule === 'relleno-especulativo').length, 2);
+    assert.equal(f.filter((x) => x.severity === 'error').length, 0);
   });
 
   test('una fuente identificada no es un aviso de corte', () => {

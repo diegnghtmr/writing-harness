@@ -629,7 +629,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/<id>-writing/` | Un tono |
 | `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
-| `src/rules.ts` | Las 106 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 107 reglas como datos, sin comportamiento y sin build |
 | `src/check.ts` | Compone las capas y mide |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |
 | `src/corpus.ts`, `src/mediciones.ts` | El registro del corpus borrado. No se editan a mano |

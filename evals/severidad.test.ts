@@ -24,6 +24,7 @@ const UNA_VEZ: Record<string, string> = {
   'atribuciones-vagas': 'Los expertos señalan que el precio subió.',
   'secciones-de-molde': 'De cara al futuro, la empresa abrirá una sede.',
   'frases-de-relleno': 'Cerró debido al hecho de que llovía.',
+  'relleno-especulativo': 'Se cree que el puente es del siglo XIX.',
   senalizacion: 'Vamos a explorar cómo funciona el caché.',
   'notoriedad-y-cobertura': 'El autor goza de gran prestigio.',
   'exceso-de-atenuacion': 'La medida podría posiblemente servir.',

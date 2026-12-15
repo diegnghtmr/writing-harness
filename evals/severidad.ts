@@ -80,6 +80,7 @@ export const PROVISIONALES: Record<string, string> = {
   'atribuciones-vagas': 'C2',
   'secciones-de-molde': 'C2',
   'frases-de-relleno': 'C2',
+  'relleno-especulativo': 'C2',
   senalizacion: 'C2',
   'notoriedad-y-cobertura': 'C2',
   'exceso-de-atenuacion': 'C2',
