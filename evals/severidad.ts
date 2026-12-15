@@ -183,7 +183,7 @@ export function violaciones(rules: readonly Rule[]): string[] {
  */
 export const ERRORES_COMPARATIVOS: Record<string, Motivo> = {
   // C30: cambiar, perder o inventar una cifra, una fecha, una unidad, un nombre
-  // propio o una cita es una pérdida de datos, y la política (D2) la cuenta
+  // propio a mitad de oración o el contenido de una cita es una pérdida de datos, y la política (D2) la cuenta
   // entre las cuatro faltas objetivas.
   'fidelidad-de-datos': 'datos',
 };
@@ -195,6 +195,9 @@ export const ERRORES_COMPARATIVOS: Record<string, Motivo> = {
  */
 export const PROVISIONALES_COMPARATIVAS: Record<string, string> = {
   'parrafos-conservados': 'D12',
+  // D2: lo que depende de una heurística ambigua (un nombre que solo abre
+  // oración, la atribución de una cita) avisa; solo lo objetivo bloquea.
+  'fidelidad-dudosa': 'D2',
 };
 
 /** Lo que una colección de reglas comparativas incumple de la política. */

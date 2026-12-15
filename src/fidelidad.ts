@@ -46,6 +46,16 @@ export const REGLAS_COMPARATIVAS: Record<string, ReglaComparativa> = {
     severity: 'error',
     source: 'humanizar-espanol, sección 6',
   },
+  // D2: solo las faltas objetivas bloquean. Lo que depende de una heurística
+  // ambigua avisa: un nombre que solo abre oración (la terminación «-ó» o la
+  // palabra común pueden clasificarlo mal) y quién dice una cita (el nombre más
+  // cercano es una suposición). Se reporta, no se descarta.
+  'fidelidad-dudosa': {
+    id: 'fidelidad-dudosa',
+    severity: 'warning',
+    calibracion: 'provisional',
+    source: 'humanizar-espanol, sección 6',
+  },
   // D12 conserva el número de párrafos. La propuesta no le da severidad, así que
   // avisa como provisional: fundir dos párrafos puede ser un arreglo legítimo.
   'parrafos-conservados': {
@@ -62,6 +72,12 @@ export type Extraccion = {
   fechas: string[];
   unidades: string[];
   nombres: string[];
+  /**
+   * Candidatos a nombre cuya clasificación es ambigua: una palabra suelta que
+   * solo aparece al abrir oración, o que la heurística de verbo descartó.
+   * No están en `nombres`: se comparan aparte y solo avisan.
+   */
+  dudosos: string[];
   citas: string[];
   /** «nombre → cita»: cada cita con el nombre propio que la precede en su oración. */
   atribuciones: string[];
@@ -293,7 +309,7 @@ const esSigla = (s: string) => /^\p{Lu}{2,}$/u.test(s);
 
 export const extraer: Extractor = (original, vocabulario) => {
   const { text } = enNfc(original);
-  const todo: Extraccion = { numeros: [], fechas: [], unidades: [], nombres: [], citas: [], atribuciones: [] };
+  const todo: Extraccion = { numeros: [], fechas: [], unidades: [], nombres: [], dudosos: [], citas: [], atribuciones: [] };
   let t = normalizaAbreviaturas(text);
 
   // Cada categoría se lee sobre lo que las anteriores dejaron: lo citado no
@@ -326,7 +342,8 @@ export const extraer: Extractor = (original, vocabulario) => {
 
   // Los identificadores van antes que las cifras, o «NSR-10» y «NSR-20» dejarían
   // las mismas piezas sueltas y un intercambio de sufijos pasaría limpio.
-  const candidatos: { i: number; fin: number; v: string }[] = [];
+  const candidatos: { i: number; fin: number; v: string; inicial?: boolean }[] = [];
+  const descartados: string[] = [];
   for (const { i, m } of recoge(t, IDENTIFICADOR).hallazgos) candidatos.push({ i, fin: i + m[0].length, v: m[0] });
   t = recoge(t, IDENTIFICADOR).texto;
 
@@ -341,7 +358,11 @@ export const extraer: Extractor = (original, vocabulario) => {
     let tramo: { s: string; i: number }[] = [];
     const vuelca = () => {
       const ultimo = tramo[tramo.length - 1];
-      if (ultimo !== undefined) candidatos.push({ i: (tramo[0] as { i: number }).i, fin: ultimo.i + ultimo.s.length, v: tramo.map((x) => x.s).join(' ') });
+      if (ultimo !== undefined) {
+        // Una palabra suelta que abre la oración es ambigua: puede ser un nombre o una palabra común.
+        const suelta = tramo.length === 1 && tramo[0] === toks[0] && inicial && !esSigla(ultimo.s);
+        candidatos.push({ i: (tramo[0] as { i: number }).i, fin: ultimo.i + ultimo.s.length, v: tramo.map((x) => x.s).join(' '), inicial: suelta });
+      }
       tramo = [];
     };
     toks.forEach((tk, n) => {
@@ -349,14 +370,25 @@ export const extraer: Extractor = (original, vocabulario) => {
       // Una palabra común corta la racha: la que abre la oración si es funcional o
       // verbo («Llegó Ana Pérez»), y cualquiera cuya minúscula está en alguno de
       // los dos textos («Informe Anual» contra «Informe anual»). Una sigla nunca.
-      const comun = !esSigla(tk.s) && ((vocabulario?.has(min) ?? false) || (n === 0 && inicial && esComun(min)));
+      const enVocabulario = vocabulario?.has(min) ?? false;
+      const comun = !esSigla(tk.s) && (enVocabulario || (n === 0 && inicial && esComun(min)));
+      // Descartada solo por su terminación («Barceló»), sin estar en la lista ni en
+      // minúscula en ningún texto: la heurística puede haberse equivocado.
+      if (comun && n === 0 && inicial && !enVocabulario && !COMUNES.has(min)) descartados.push(tk.s);
       if (comun) vuelca();
       else tramo.push(tk);
     });
     vuelca();
   }
   candidatos.sort((a, b) => a.i - b.i);
-  todo.nombres = candidatos.map((c) => c.v);
+  // Una palabra que solo abre oración (en este texto) no bloquea: pasa a `dudosos`.
+  const aMitad = new Set(candidatos.filter((c) => c.inicial !== true).map((c) => c.v.toLowerCase()));
+  const dudosos = new Map<string, string>();
+  for (const v of [...candidatos.filter((c) => c.inicial === true).map((c) => c.v), ...descartados]) {
+    if (!aMitad.has(v.toLowerCase()) && !dudosos.has(v.toLowerCase())) dudosos.set(v.toLowerCase(), v);
+  }
+  todo.nombres = candidatos.filter((c) => c.inicial !== true || aMitad.has(c.v.toLowerCase())).map((c) => c.v);
+  todo.dudosos = [...dudosos.values()];
 
   // Cada cita con el nombre propio más cercano que la precede en su oración.
   for (const c of citas) {
@@ -411,6 +443,7 @@ const CLAVES: Record<keyof Extraccion, (s: string) => string> = {
   // Se comparan buscando el nombre en el otro texto, no con la lista del otro:
   // ver `buscaNombre`.
   nombres: (s) => s.toLowerCase(),
+  dudosos: (s) => s.toLowerCase(),
   citas: (s) => s,
   atribuciones: (s) => s.toLowerCase(),
 };
@@ -420,6 +453,7 @@ const ETIQUETA: Record<keyof Extraccion, string> = {
   fechas: 'la fecha',
   unidades: 'la cantidad con unidad',
   nombres: 'el nombre propio',
+  dudosos: 'el posible nombre',
   citas: 'la cita',
   atribuciones: 'la atribución',
 };
@@ -495,8 +529,45 @@ export function compararConOriginal(original: string, reescritura: string, extra
     source: regla.source,
   });
 
+  const dudosa = REGLAS_COMPARATIVAS['fidelidad-dudosa'] as ReglaComparativa;
+  const FIX_DUDOSO = 'Si es un nombre o un dato, devuélvelo como en el original; si es una palabra común, ignora el aviso.';
+  const faltaDudoso = (item: string): Finding => ({
+    rule: dudosa.id,
+    severity: dudosa.severity,
+    line: 1,
+    column: 1,
+    excerpt: primera,
+    message: `Falta en la reescritura «${item}», que en el original solo aparece al abrir una oración: puede ser un nombre propio o una palabra común.`,
+    fix: FIX_DUDOSO,
+    source: dudosa.source,
+  });
+  const sobraDudoso = (item: string): Finding => ({
+    rule: dudosa.id,
+    severity: dudosa.severity,
+    ...donde(item),
+    message: `La reescritura trae «${item}» al abrir una oración y el original no lo tiene: puede ser un nombre propio inventado o una palabra común.`,
+    fix: FIX_DUDOSO,
+    source: dudosa.source,
+  });
+
   for (const cat of Object.keys(CLAVES) as (keyof Extraccion)[]) {
     if (cat === 'atribuciones') continue;
+    if (cat === 'dudosos') {
+      // Se busca en el otro texto sin mirar la mayúscula: la palabra puede haber pasado a otra posición.
+      const vistosD = new Set<string>();
+      for (const item of xo.dudosos ?? []) {
+        if (vistosD.has(item.toLowerCase())) continue;
+        vistosD.add(item.toLowerCase());
+        if (!patronDe(item).test(rn)) findings.push(faltaDudoso(item));
+      }
+      const nuevosD = new Set<string>();
+      for (const item of xr.dudosos ?? []) {
+        if (nuevosD.has(item.toLowerCase())) continue;
+        nuevosD.add(item.toLowerCase());
+        if (!patronDe(item).test(on)) findings.push(sobraDudoso(item));
+      }
+      continue;
+    }
     const clave = CLAVES[cat];
     const listaO = xo[cat] ?? [];
     const listaR = xr[cat] ?? [];
@@ -550,13 +621,14 @@ export function compararConOriginal(original: string, reescritura: string, extra
   for (const [q, nombresO] of pO) {
     const nombresR = pR.get(q);
     if (nombresR === undefined || [...nombresO].some((n) => nombresR.has(n))) continue;
+    // El nombre más cercano es una suposición: cambiar de dueño avisa, no bloquea.
     findings.push({
-      rule: regla.id,
-      severity: regla.severity,
+      rule: dudosa.id,
+      severity: dudosa.severity,
       ...donde(q),
-      message: `La cita «${q}» pasó de ${[...nombresO].map((n) => `«${n}»`).join(', ')} a ${[...nombresR].map((n) => `«${n}»`).join(', ')}.`,
-      fix: `Devuelve la cita «${q}» a quien la dice en el original.`,
-      source: regla.source,
+      message: `La cita «${q}» parece haber pasado de ${[...nombresO].map((n) => `«${n}»`).join(', ')} a ${[...nombresR].map((n) => `«${n}»`).join(', ')}; la atribución se deduce del nombre más cercano.`,
+      fix: `Comprueba que la cita «${q}» sigue siendo de quien la dice en el original.`,
+      source: dudosa.source,
     });
   }
 

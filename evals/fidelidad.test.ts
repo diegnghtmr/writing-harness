@@ -241,9 +241,10 @@ describe('qué extrae cada categoría', () => {
     assert.deepEqual(x.nombres, ['Gabriel García Márquez', 'Banco', 'República', 'OMS']);
   });
 
-  test('nombres propios: la palabra común que abre la oración no es nombre; un nombre solo, sí', () => {
+  test('nombres propios: la palabra común que abre la oración no es nombre; un nombre solo, ambiguo', () => {
     const x = e('Además, Ana llegó. Según Ana Pérez, todo salió bien. Bogotá es grande.');
-    assert.deepEqual(x.nombres, ['Ana', 'Ana Pérez', 'Bogotá']);
+    assert.deepEqual(x.nombres, ['Ana', 'Ana Pérez']);
+    assert.deepEqual(x.dudosos, ['Bogotá'], 'una palabra que solo abre oración se reporta aparte, no se descarta');
   });
 
   test('citas: lo que va entre comillas latinas, inglesas o rectas, sin el signo de cierre', () => {
@@ -270,6 +271,21 @@ describe('la política de severidad cubre las reglas comparativas', () => {
     assert.equal(r?.severity, 'warning');
     assert.equal(r?.calibracion, 'provisional');
     assert.ok('parrafos-conservados' in PROVISIONALES_COMPARATIVAS);
+  });
+
+  test('fidelidad-dudosa es un aviso provisional', () => {
+    const r = REGLAS_COMPARATIVAS['fidelidad-dudosa'];
+    assert.equal(r?.severity, 'warning');
+    assert.equal(r?.calibracion, 'provisional');
+    assert.ok('fidelidad-dudosa' in PROVISIONALES_COMPARATIVAS);
+    assert.ok(!('fidelidad-dudosa' in ERRORES_COMPARATIVOS));
+  });
+
+  test('canario: subir fidelidad-dudosa a error rompe la política', () => {
+    const copia = Object.values(REGLAS_COMPARATIVAS).map((r) =>
+      r.id === 'fidelidad-dudosa' ? { ...r, severity: 'error' as const } : r,
+    );
+    assert.ok(violacionesComparativas(copia).some((v) => v.includes('fidelidad-dudosa')));
   });
 
   test('ninguna violación', () => {
@@ -307,6 +323,7 @@ describe('la documentación enuncia la opción y la política', () => {
     for (const c of ['Cifras', 'Fechas', 'Unidades', 'Nombres propios', 'Citas']) assert.match(t, new RegExp(`\\| ${c} \\|`, 'u'));
     assert.match(t, /sale con 2 y no mide nada/u);
     assert.match(t, /parrafos-conservados/u);
+    assert.match(t, /fidelidad-dudosa/u);
   });
 
   test('CONTRIBUTING.md documenta la excepción comparativa', () => {
@@ -398,15 +415,22 @@ describe('falsos positivos y negativos de la revisión T9 (1–15)', () => {
     limpio('Hizo treinta y un viajes.', 'Hizo treinta y un viajes.');
   });
 
-  test('3: las citas intercambiadas entre dos nombres bloquean', () => {
-    const r = malo('Según Luis, «sí». Según Ana, «no».', 'Según Ana, «sí». Según Luis, «no».');
+  test('3: las citas intercambiadas entre dos nombres avisan, no bloquean (D2)', () => {
+    const r = contra('Según Luis, «sí». Según Ana, «no».', 'Según Ana, «sí». Según Luis, «no».');
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /warning {2}fidelidad-dudosa/u);
+    assert.doesNotMatch(r.out, /fidelidad-de-datos/u);
     assert.match(r.out, /sí/u);
     limpio('Según Ana, «sí». Según Luis, «no».', 'Según Ana, «sí». Según Luis, «no».');
     limpio('Ana dijo «sí». Luis, «no».', 'Según Ana, «sí». Según Luis, «no».');
   });
 
-  test('4: un nombre solo al abrir la oración bloquea, una palabra común no', () => {
-    malo('Pereira creció.', 'Armenia creció.');
+  test('4: un nombre solo al abrir la oración avisa, una palabra común no', () => {
+    const r = contra('Pereira creció este año.', 'Armenia creció este año.');
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /warning {2}fidelidad-dudosa/u);
+    assert.match(r.out, /Armenia/u);
+    assert.doesNotMatch(r.out, /fidelidad-de-datos/u);
     limpio('Hubo calma.', 'Hoy hubo calma.');
     limpio('El equipo avanzó rápido.', 'Rápido avanzó el equipo.');
   });
@@ -486,6 +510,63 @@ describe('falsos positivos y negativos de la revisión T9 (1–15)', () => {
     assert.ok(extraer('Cumple NSR-10 y ABC-20.').nombres.includes('NSR-10'));
     malo('Cumple NSR-20 y ABC-10.', 'Cumple NSR-10 y ABC-20.');
     limpio('Cumple NSR-10 y ABC-20.', 'Cumple NSR-10 y ABC-20.');
+  });
+});
+
+describe('fidelidad-dudosa: lo ambiguo avisa y no bloquea (D2)', () => {
+  const dudosa = (rees: string, orig: string) => {
+    const r = contra(rees, orig);
+    assert.equal(r.code, 0, `${orig} → ${rees}\n${r.out}${r.err}`);
+    assert.doesNotMatch(r.out, /error {2}/u);
+    assert.doesNotMatch(r.out, /fidelidad-de-datos/u);
+    return r;
+  };
+
+  test('un nombre que solo abre oración y que la heurística del verbo descartaba se reporta', () => {
+    const r = dudosa('Se firmó el acta.', 'Barceló firmó el acta.');
+    assert.match(r.out, /warning {2}fidelidad-dudosa/u);
+    assert.match(r.out, /«Barceló»/u);
+  });
+
+  test('un nombre nuevo solo al abrir la oración también avisa', () => {
+    const r = dudosa('Barceló firmó el acta.', 'Se firmó el acta.');
+    assert.match(r.out, /warning {2}fidelidad-dudosa/u);
+    assert.match(r.out, /«Barceló»/u);
+  });
+
+  test('la atribución de una cita que cambia de nombre avisa', () => {
+    const r = dudosa('Ana le dijo a Luis: «Sí».', 'A Luis le dijo Ana: «Sí».');
+    assert.match(r.out, /warning {2}fidelidad-dudosa/u);
+  });
+
+  test('una palabra común que abre la oración y cambia de palabra no bloquea', () => {
+    dudosa('Coches circulaban por la avenida.', 'Automóviles circulaban por la avenida.');
+  });
+
+  test('el mismo texto, con los mismos nombres al abrir oración, no avisa', () => {
+    const t = 'Barceló firmó el acta. Armenia creció este año.';
+    const r = contra(t, t);
+    assert.equal(r.code, 0);
+    assert.match(r.out, /sin hallazgos/u);
+  });
+
+  test('un nombre que también aparece a mitad de oración sigue bloqueando', () => {
+    const r = contra('Se firmó el acta.', 'Barceló firmó el acta. Lo dijo Barceló.');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, /error {2}fidelidad-de-datos/u);
+  });
+
+  test('un nombre dentro de una racha al abrir oración sigue bloqueando', () => {
+    const r = contra('Pedro Pérez anunció el plan.', 'Juan Pérez anunció el plan.');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, /error {2}fidelidad-de-datos/u);
+  });
+
+  test('una cifra y una cita alterada siguen bloqueando aunque haya avisos', () => {
+    const r = contra('Se firmó el acta por 12 USD: «no».', 'Barceló firmó el acta por 10 USD: «sí».');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, /fidelidad-dudosa/u);
+    assert.match(r.out, /error {2}fidelidad-de-datos/u);
   });
 });
 

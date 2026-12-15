@@ -195,7 +195,10 @@ node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
 
 `--contra <original>` compara una reescritura con su texto de origen y bloquea si
 cambió, perdió o inventó una cifra, una fecha, una cantidad con su unidad, un
-nombre propio o una cita (`fidelidad-de-datos`, salida 1). Se compara el valor
+nombre propio o una cita (`fidelidad-de-datos`, salida 1). Lo que depende de
+una heurística ambigua solo avisa (`fidelidad-dudosa`, provisional, salida 0):
+un nombre que únicamente aparece al abrir una oración y un cambio en quién dice
+una cita. Se compara el valor
 de una cifra (`1.200` es `1200`), el nombre sin mirar la mayúscula, las
 abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
 contra un original con contenido también sale con 1. La extracción es por
@@ -216,7 +219,7 @@ producto. En las skills no.
 | `src/rules.ts` | Las 107 reglas como objetos planos y tipados, sin comportamiento |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
-| `src/fidelidad.ts` | Compara una reescritura con su original: las reglas `fidelidad-de-datos` y `parrafos-conservados` |
+| `src/fidelidad.ts` | Compara una reescritura con su original: las reglas `fidelidad-de-datos`, `fidelidad-dudosa` y `parrafos-conservados` |
 | `src/cli.ts` | Sale con 1 si hay errores y con 2 si no pudo usar la entrada, para encadenarlo en un hook o en CI |
 | `src/corpus.ts` | La huella del corpus con el que se construyeron las skills |
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
