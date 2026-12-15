@@ -32,8 +32,9 @@ const ORGANIZACION = String.raw`${APELLIDO}(?:\s+(?:(?:de|del|la|las|los|y|e|par
 /** El año de una cita o de una referencia, o cualquiera de las formas de «sin fecha». */
 const ANIO = String.raw`(?:\d{4}[a-z]?|s\.\s?f\.|n\.\s?d\.|s\/f|S\.\s?F\.)`;
 const SEPARADOR_DE_AUTORES = String.raw`(?:,\s*|\s+y\s+|\s+e\s+|\s+&\s+)`;
+const ET_AL = String.raw`(?:et\s+al\.|\*et\s+al\.\*|_et\s+al\._)`;
 const AUTORES_AL_FINAL = new RegExp(
-  `${NOMBRE}(?:${SEPARADOR_DE_AUTORES}${NOMBRE})*(?:,?\\s+[*_]?et\\s+al\\.[*_]?)?\\s*$`,
+  `${NOMBRE}(?:${SEPARADOR_DE_AUTORES}${NOMBRE})*(?:,?\\s+${ET_AL})?\\s*$`,
   'u',
 );
 const LOCALIZADOR = /(?:\bpp?\.|\bpárrs?\.|\bsecc?\.|\bcap\.|\bfig\.|\bdiap\.|\bmin\.|\d{1,2}:\d{2}|§)/iu;
@@ -92,8 +93,8 @@ type Referencia = {
   /** El apellido del primer autor, o el nombre de la organización. */
   primero: string;
   primeroNormal: string;
-  /** Palabras normalizadas del primer apellido. */
-  palabras: string[];
+  /** Apellidos normalizados de los autores individuales; vacío si es corporativo. */
+  apellidos: string[];
   /** Cuántos autores individuales declara; 0 si es una organización o no se pudo leer. */
   n: number;
   /** Autores antes y después de los puntos suspensivos, si los trae. */
@@ -103,6 +104,17 @@ type Referencia = {
 const INICIALES = /,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*/gu;
 const FECHA_DE_REFERENCIA = /\(\s*(\d{4}[a-z]?|s\.\s?f\.|n\.\s?d\.|s\/f)\s*(?:,[^)]*)?\)/u;
 const INICIO_DE_ENTRADA = /^\s*(?:[-*+]\s+|\d+\.\s+)?\p{L}/u;
+
+function apellidosDeReferencia(autores: string): string[] {
+  const out: string[] = [];
+  let desde = 0;
+  for (const m of autores.matchAll(INICIALES)) {
+    const trozo = autores.slice(desde, m.index).replace(/^[\s,.…&]+/u, '').replace(/^(?:y|e)\s+/iu, '').trim();
+    if (trozo !== '') out.push(normalizar(trozo));
+    desde = (m.index as number) + m[0].length;
+  }
+  return out;
+}
 
 function leerReferencia(offset: number, texto: string): Referencia {
   const f = FECHA_DE_REFERENCIA.exec(texto);
@@ -121,7 +133,7 @@ function leerReferencia(offset: number, texto: string): Referencia {
     autores,
     primero,
     primeroNormal: normalizar(primero),
-    palabras: normalizar(primero).split(' ').filter(Boolean),
+    apellidos: n > 0 ? apellidosDeReferencia(autores) : [],
     n,
     elipsis: corte === null ? null : { antes: n1, despues: n2 },
   };
@@ -138,8 +150,10 @@ function leerReferencias(text: string, sec: Seccion | null): Referencia[] {
       out.push({ offset: -1, texto: '' });
       continue;
     }
-    const abre = INICIO_DE_ENTRADA.test(linea) && FECHA_DE_REFERENCIA.test(linea);
+    const esItem = /^\s*(?:[-*+]|\d+\.)\s+/u.test(linea);
     const previa = out.at(-1);
+    const previaSinFecha = previa !== undefined && previa.offset !== -1 && !FECHA_DE_REFERENCIA.test(previa.texto);
+    const abre = INICIO_DE_ENTRADA.test(linea) && FECHA_DE_REFERENCIA.test(linea) && (!previaSinFecha || esItem);
     if (!abre && previa !== undefined && previa.offset !== -1) {
       previa.texto += ` ${linea.trim()}`;
     } else {
@@ -154,7 +168,7 @@ type Cita = {
   forma: 'parentetica' | 'narrativa';
   autores: string[];
   etAl: boolean;
-  /** El último apellido del primer autor, normalizado. */
+  /** El nombre completo de los autores de la cita, normalizado. */
   primero: string;
   /** La sigla, si el autor es una. */
   sigla: string | null;
@@ -190,7 +204,7 @@ type Analisis = {
   definiciones: Definicion[];
 };
 
-function leerAutores(crudo: string): { autores: string[]; etAl: boolean; sigla: string | null; definida: string | null } {
+function leerAutores(crudo: string): { autores: string[]; completo: string; etAl: boolean; sigla: string | null; definida: string | null } {
   // Las marcas de cursiva de Markdown no son parte del nombre: `Pérez *et al.*`.
   let t = crudo.replace(/[*_]/gu, '').trim();
   const corchete = /\[([^\]]+)\]/u.exec(t);
@@ -203,12 +217,7 @@ function leerAutores(crudo: string): { autores: string[]; etAl: boolean; sigla: 
   });
   const autores = resto.split(/\s*(?:,|\s+y\s+|\s+e\s+|\s+&\s+)\s*/u).map((s) => s.trim()).filter(Boolean);
   const sigla = autores.length === 1 && /^[A-ZÁÉÍÓÚÑ0-9]{2,10}$/u.test(autores[0] as string) ? (autores[0] as string) : null;
-  return { autores, etAl, sigla, definida };
-}
-
-function ultimaPalabra(autores: string[]): string {
-  const primero = autores[0] ?? '';
-  return normalizar(primero).split(' ').filter(Boolean).at(-1) ?? '';
+  return { autores, completo: resto.trim(), etAl, sigla, definida };
 }
 
 const PREFIJO = /^(?:véase|ver|cf\.|p\.\s?ej\.|por\s+ejemplo|e\.\s?g\.|como\s+se\s+cit[óo]\s+en|citado\s+en)\s+/iu;
@@ -240,12 +249,14 @@ function analizar(text: string, protegido: Protegido): Analisis {
     if (a.autores.length === 0) return;
     const { anio, sufijo } = claveDeAnio(c.anio.replace(/\s+/gu, ' '));
     let autores = a.autores;
+    let completo = a.completo;
     let sigla = a.sigla;
     if (a.definida !== null) {
-      definiciones.push({ sigla: a.definida, nombre: autores.join(' '), offset: c.offset });
+      definiciones.push({ sigla: a.definida, nombre: completo, offset: c.offset });
     } else if (sigla !== null && c.nombreDeLaSigla !== null) {
       definiciones.push({ sigla, nombre: c.nombreDeLaSigla, offset: c.offset });
       autores = [c.nombreDeLaSigla];
+      completo = c.nombreDeLaSigla;
       sigla = null;
     }
     citas.push({
@@ -253,7 +264,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
       forma: c.forma,
       autores,
       etAl: a.etAl,
-      primero: ultimaPalabra(autores),
+      primero: normalizar(completo),
       sigla,
       anio,
       sufijo,
@@ -406,7 +417,7 @@ function etAlEscritura(text: string, protegido: Protegido): Hallazgo[] {
     [/(?<!\p{L})et\.\s*al(?!\p{L})\.?/giu, 'Se escribe «et al.», sin punto tras «et».'],
     [/(?<!\p{L})et\s+al(?![\p{L}.])/giu, 'Falta el punto de «et al.».'],
     [
-      new RegExp(`${APELLIDO}\\s+(?:y|e|&)\\s+${APELLIDO}\\s+et\\s+al\\.`, 'gu'),
+      new RegExp(`${APELLIDO}\\s+(?:y|e|&)\\s+${APELLIDO}\\s+${ET_AL}`, 'gu'),
       '«et al.» sustituye a dos o más autores: con dos autores van los dos apellidos y sin «et al.».',
     ],
   ];
@@ -426,15 +437,30 @@ function esperado(n: number): string {
   return n >= 3 ? 'et al.' : n === 2 ? 'dos apellidos' : 'un apellido';
 }
 
-/** Las entradas que corresponden a una cita: mismo primer apellido y mismo año. */
-function entradasDe(c: Cita, a: Analisis): Referencia[] {
-  let nombre = c.sigla === null ? null : normalizar(a.definiciones.find((d) => d.sigla === c.sigla)?.nombre ?? '');
-  if (nombre === '') nombre = null;
-  return a.referencias.filter((r) => {
-    if (r.anio !== c.anio) return false;
-    if (c.sigla !== null) return r.primeroNormal === normalizar(c.sigla) || (nombre !== null && r.primeroNormal === nombre);
-    return r.palabras.includes(c.primero);
-  });
+const apellidoCoincide = (citado: string, ref: string) =>
+  citado === ref || (!citado.includes(' ') && ref.split(' ').includes(citado));
+
+function coincideIndividual(c: Cita, r: Referencia, sufijo: boolean): boolean {
+  const lista = c.autores.map(normalizar);
+  if (r.n === 0 || lista.length === 0 || lista.length > r.apellidos.length) return false;
+  const [p, refP] = [lista[0] as string, r.apellidos[0] as string];
+  const ok0 = sufijo ? p.endsWith(` ${refP}`) && !p.slice(0, -(refP.length + 1)).includes(' ') : apellidoCoincide(p, refP);
+  return ok0 && lista.slice(1).every((a, i) => apellidoCoincide(a, r.apellidos[i + 1] as string));
+}
+
+/** Las entradas que corresponden a una cita: identidad completa y mismo año. */
+function entradasDe(c: Cita, a: Analisis, soloExactas = false): Referencia[] {
+  const mismoAnio = a.referencias.filter((r) => r.anio === c.anio);
+  if (c.sigla !== null) {
+    const nombre = normalizar(a.definiciones.find((d) => d.sigla === c.sigla)?.nombre ?? '');
+    return mismoAnio.filter((r) => r.primeroNormal === normalizar(c.sigla as string) || (nombre !== '' && r.primeroNormal === nombre));
+  }
+  const exactas = mismoAnio.filter((r) => (r.n === 0 ? r.primeroNormal === c.primero : coincideIndividual(c, r, false)));
+  if (exactas.length > 0 || soloExactas || c.forma !== 'narrativa') return exactas;
+  const narr = mismoAnio.filter((r) => (r.n === 0 ? c.primero.endsWith(` ${r.primeroNormal}`) : coincideIndividual(c, r, true)));
+  if (narr.length <= 1) return narr;
+  const max = Math.max(...narr.map((r) => r.primeroNormal.length));
+  return narr.filter((r) => r.primeroNormal.length === max);
 }
 
 function citasNumeroDeAutores(text: string, protegido: Protegido): Hallazgo[] {
@@ -442,10 +468,10 @@ function citasNumeroDeAutores(text: string, protegido: Protegido): Hallazgo[] {
   const out: Hallazgo[] = [];
   for (const c of a.citas) {
     if (c.sinEntrada || c.sigla !== null || c.numeroIncierto) continue;
-    const con = entradasDe(c, a).filter((r) => r.n > 0);
+    const con = entradasDe(c, a, true);
     // Dos obras que se abrevian igual se citan con más apellidos (R59), y esa
     // forma es correcta aunque no sea la más corta: no es de esta comprobación.
-    if (con.length !== 1) continue;
+    if (con.length !== 1 || con[0]!.n === 0) continue;
     const formas = new Set(con.map((r) => esperado(r.n)));
     if (formas.size !== 1) continue;
     const debe = [...formas][0] as string;

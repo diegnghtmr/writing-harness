@@ -487,6 +487,50 @@ describe('cada comprobación de APA dispara en su muestra y calla en la suya', (
     assert.deepEqual(check(t, APA).filter((f) => f.rule.startsWith('apa-')), []);
     assert.deepEqual(check(t, APA).filter((f) => f.severity === 'error'), []);
   });
+
+  test('R3-1: una cita corporativa no choca con un apellido individual del mismo año', () => {
+    const t =
+      'El informe (Universidad de Valencia, 2020) coincide con el estudio (Valencia y López, 2020).\n\nReferencias\n\nUniversidad de Valencia. (2020). Informe anual. Editorial.\n\nValencia, A., y López, B. (2020). Estudio. Editorial.';
+    assert.deepEqual(check(t, APA).filter((f) => f.rule.startsWith('apa-')), []);
+    const ambigua =
+      'El informe (Valencia, 2020) resume los datos.\n\nReferencias\n\nValencia. (2020). Informe. Editorial.\n\nValencia, A., y López, B. (2020). Estudio. Editorial.';
+    assert.deepEqual(de(ambigua, 'apa-citas-numero-de-autores'), []);
+  });
+
+  test('R3-2: una referencia partida en varias líneas da el mismo resultado que en una sola', () => {
+    const envuelve = (lista: string[], cola: string) =>
+      `Referencias\n\n${lista.slice(0, 6).join(', ')},\n${lista.slice(6, 12).join(', ')},\n${lista.slice(12).join(', ')}${cola}`;
+    const valida19 = autoresN(19);
+    const colaValida = `, … ${autoresN(21)[20]} (2020). Título. Editorial.`;
+    assert.deepEqual(de(`Referencias\n\n${valida19.join(', ')}${colaValida}`, 'apa-autores-en-referencia'), []);
+    assert.deepEqual(de(envuelve(valida19, colaValida), 'apa-autores-en-referencia'), []);
+    const invalida21 = autoresN(21);
+    const colaInvalida = ' (2020). Título. Editorial.';
+    const linea = de(`Referencias\n\n${invalida21.join(', ')}${colaInvalida}`, 'apa-autores-en-referencia');
+    const envuelta = de(envuelve(invalida21, colaInvalida), 'apa-autores-en-referencia');
+    assert.equal(linea.length, 1);
+    assert.deepEqual(envuelta.map((f) => [f.severity, f.message]), linea.map((f) => [f.severity, f.message]));
+  });
+
+  test('R3-3: «Pérez y López et al.» falla en redonda, con asteriscos y con guiones bajos', () => {
+    for (const etAl of ['et al.', '*et al.*', '_et al._']) {
+      const f = de(`Lo demostraron Pérez y López ${etAl} (2020) y López (2019).\n\n${REFS_3}`, 'apa-et-al-escritura');
+      assert.equal(f.length, 1, etAl);
+      assert.equal(f[0]?.severity, 'error', etAl);
+    }
+  });
+
+  test('PRESERVE: citas correctas corporativa, de uno, dos y tres autores con et al. no dan errores de APA', () => {
+    const muestras = [
+      'El informe (Organización Mundial de la Salud [OMS], 2020) lo confirma (OMS, 2020).\n\nReferencias\n\nOrganización Mundial de la Salud. (2020). Informe. Editorial.',
+      'El análisis (López, 2019) es claro.\n\nReferencias\n\nLópez, B. (2019). Otro título. Editorial.',
+      'El estudio (Valencia y López, 2020) es claro.\n\nReferencias\n\nValencia, A., y López, B. (2020). Estudio. Editorial.',
+      ...['et al.', '*et al.*', '_et al._'].map((e) => `Lo dicen Pérez ${e} (2020) y López (2019).\n\n${REFS_3}`),
+    ];
+    for (const t of muestras) {
+      assert.deepEqual(check(t, APA).filter((f) => f.rule.startsWith('apa-') && f.severity === 'error'), [], t.slice(0, 70));
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------
