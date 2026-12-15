@@ -265,6 +265,11 @@ comportamiento, y cita en `source` la sección de la skill que la enuncia y en
 Toda regla de ritmo declara su `gobierna` o `assertDominios` la caza. Toda regla
 tiene que reclamar al menos un ítem que exista de verdad.
 
+Todo tono declara su `registro` (`formal` o `divulgacion`), o `assertRegistros`
+lo rechaza. Las reglas de la base que llevan `registros` solo corren en los
+tonos de ese registro: así «por ende» avisa en divulgación y no en un texto
+formal.
+
 **Una regla que nadie puede incumplir no es una regla.** Hay un gate que le pasa
 a cada tono un texto plano de doce oraciones iguales y exige que diga algo: un
 tono mudo reparte texto entre skills que dan todas el mismo veredicto.

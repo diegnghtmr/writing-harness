@@ -57,6 +57,19 @@ function frases(lista: readonly string[]): RegExp {
 }
 
 /**
+ * Para quién suena un tono, cuando eso decide si una palabra es legítima.
+ *
+ * `divulgacion` es lo que la categoría del mismo nombre explica a alguien que no
+ * es del oficio (fonda, dotcsv, bettatech, freddy y fonseca). `formal` es todo
+ * lo demás: lo que se escribe para un lector que espera el registro culto. Un
+ * consecutivo como «por ende» es léxico propio del segundo y voz impostada en el
+ * primero, y esa es la única decisión que hoy lee este campo.
+ */
+export type Registro = 'formal' | 'divulgacion';
+
+export const REGISTROS: readonly Registro[] = ['formal', 'divulgacion'];
+
+/**
  * Aspecto del texto que una regla gobierna, cuando otra capa puede relevarla.
  *
  * Existe uno solo y basta para lo que hay que resolver. `camus-writing` §3.1
@@ -120,6 +133,14 @@ type Common = {
    * volvería a pedir lo contrario que ella.
    */
   gobierna?: Dominio;
+  /**
+   * Solo corre cuando el tono pedido declara uno de estos registros.
+   *
+   * Sin tono no corre: corregir no aplica ningún tono y la forma ya es de su
+   * autor, así que no hay registro del que opinar. Se declara en la base y no en
+   * cada tono para que la regla viva una sola vez y `allRules` la vea.
+   */
+  registros?: readonly Registro[];
 };
 
 /** Un patrón que no debe aparecer en el texto entregado. */
@@ -138,6 +159,15 @@ export type PatternRule = Common & {
    * nombra las excepciones una por una y no toca nada más.
    */
   excepciones?: readonly string[];
+  /**
+   * Dónde del texto cuenta una coincidencia. Sin declararlo, en cualquier parte.
+   *
+   * `cierre` la acota a la primera oración del último párrafo, que es donde el
+   * cierre se anuncia, y a la última oración del texto, que es donde se cierra.
+   * La misma fórmula a mitad de un argumento es balance y no se marca. El
+   * defecto era regular por palabra algo que solo existe por posición.
+   */
+  posicion?: 'cierre';
 };
 
 /** Un techo de palabras por oración. Pertenece a la capa de tono. */
@@ -306,6 +336,12 @@ export type SentenceStartRunRule = Common & {
   /** Se prueba contra el inicio de cada oración. Sin flag `g`. */
   pattern: RegExp;
   maxRun: number;
+  /**
+   * Además de la racha dentro del párrafo, avisa cuando el mismo conector abre
+   * una oración en dos párrafos contiguos. `spanish-writing` §10.4 y el ítem 14
+   * de su lista lo prometían y la medición solo miraba oraciones consecutivas.
+   */
+  entreParrafos?: boolean;
 };
 
 /** Párrafos que abren con una etiqueta breve. Es el patrón 37. */
@@ -421,6 +457,8 @@ export type Tone = {
   id: string;
   /** Carpeta de la skill que lo declara. */
   skill: string;
+  /** Para quién suena el tono. Lo leen las reglas con `registros`. */
+  registro: Registro;
   rules: Rule[];
 };
 
@@ -871,7 +909,11 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'cierres-anunciados',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Por posición y no por palabra (D5). «En suma» no está: es válida en
+    // cualquier posición, y la regla no la mide.
+    posicion: 'cierre',
     pattern: frases([
       'en conclusión',
       'para concluir',
@@ -882,7 +924,7 @@ export const BASE_RULES: Rule[] = [
       'en definitiva',
       'resumiendo',
     ]),
-    message: 'Cierre anunciado: declara que cierra en vez de cerrar.',
+    message: 'Cierre anunciado: la fórmula abre el último párrafo o cierra el texto para declarar que cierra.',
     fix: 'El último párrafo cierra por su contenido. Retomar la idea central sin anunciarse.',
     source: 'spanish-writing §11.5',
     checklist: [
@@ -1106,14 +1148,16 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'conectores-de-molde-seguidos',
     kind: 'sentence-start-run',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    entreParrafos: true,
     // El catálogo lo dice de las «oraciones consecutivas», y la base repite que
     // no se arranca dos veces seguidas con un conector formal. Por eso el techo
     // de racha es 1: se marca a partir de la segunda.
     maxRun: 1,
     pattern:
       /^(?:además|asimismo|por otro lado|por su parte|en este sentido|cabe destacar que|cabe señalar que|por consiguiente|de igual manera|de igual forma|en consecuencia|no obstante|sin embargo)\b/iu,
-    message: 'Conectores de molde al inicio de oraciones consecutivas.',
+    message: 'Conectores de molde al inicio de oraciones consecutivas, o el mismo conector abriendo oraciones en párrafos contiguos.',
     fix: 'Variar el conector, moverlo dentro de la oración o suprimirlo. Muchas transiciones son implícitas: la oración siguiente retoma un término de la anterior.',
     source: 'spanish-writing §10.4',
     checklist: [
@@ -1127,6 +1171,22 @@ export const BASE_RULES: Rule[] = [
         skill: 'triangulacion-writing',
         item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
       },
+    ],
+  },
+  {
+    id: 'consecutivos-cultos-por-registro',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Solo en divulgación (D6). En un registro formal «por consiguiente» y «por
+    // ende» son léxico propio y se usan con libertad.
+    registros: ['divulgacion'],
+    pattern: frases(['por consiguiente', 'por ende']),
+    message: 'Consecutivo culto en un registro de divulgación: suena impostado.',
+    fix: 'Usar «por tanto», «así que», o una oración que muestre la consecuencia sin conector.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
     ],
   },
   {
@@ -1396,6 +1456,7 @@ export const TONES: Record<string, Tone> = {
   camus: {
     id: 'camus',
     skill: 'camus-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'oracion-maxima',
@@ -1453,6 +1514,7 @@ export const TONES: Record<string, Tone> = {
   fonda: {
     id: 'fonda',
     skill: 'fonda-writing',
+    registro: 'divulgacion',
     rules: [
       // Fonda es el único tono que se define por lo que exige y no por lo que
       // prohíbe. Sin `must-contain` sus tres ítems eran incomprobables.
@@ -1537,6 +1599,7 @@ export const TONES: Record<string, Tone> = {
   catedra: {
     id: 'catedra',
     skill: 'catedra-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'coloquialismos',
@@ -1607,6 +1670,7 @@ export const TONES: Record<string, Tone> = {
   freddy: {
     id: 'freddy',
     skill: 'freddy-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §6.4: «Una de cada tres oraciones debe caer entre tres y diez
@@ -1640,6 +1704,7 @@ export const TONES: Record<string, Tone> = {
   fonseca: {
     id: 'fonseca',
     skill: 'fonseca-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §4.1: «El 52,6 % de las oraciones queda por debajo de 15 palabras».
@@ -1687,6 +1752,7 @@ export const TONES: Record<string, Tone> = {
   dotcsv: {
     id: 'dotcsv',
     skill: 'dotcsv-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §6.4: «La oración breve, de menos de 10 palabras, cierra el tramo y
@@ -1737,6 +1803,7 @@ export const TONES: Record<string, Tone> = {
   han: {
     id: 'han',
     skill: 'han-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'han-oracion-maxima',
@@ -1908,6 +1975,7 @@ export const TONES: Record<string, Tone> = {
   bettatech: {
     id: 'bettatech',
     skill: 'bettatech-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §10: «Las medias por archivo van de 20,4 a 26,3, una banda muy
@@ -1972,6 +2040,7 @@ export const TONES: Record<string, Tone> = {
   schiavenato: {
     id: 'schiavenato',
     skill: 'schiavenato-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'schiavenato-relleno-oral',
@@ -2040,6 +2109,7 @@ export const TONES: Record<string, Tone> = {
   atenas: {
     id: 'atenas',
     skill: 'atenas-writing',
+    registro: 'formal',
     rules: [
       variaLongitud(
         'atenas-varia-longitud',
@@ -2052,6 +2122,7 @@ export const TONES: Record<string, Tone> = {
   solitario: {
     id: 'solitario',
     skill: 'solitario-writing',
+    registro: 'formal',
     rules: [
       {
         // §7.4 mide dos veces y las dos coinciden en esto: el 30,2 % de las
@@ -2091,6 +2162,7 @@ export const TONES: Record<string, Tone> = {
   'adria-sola': {
     id: 'adria-sola',
     skill: 'adria-sola-writing',
+    registro: 'formal',
     rules: [
       {
         // §4.1: «El 57,5 % queda en 14 o menos», y la proporción por archivo va
@@ -2326,6 +2398,7 @@ export const TONES: Record<string, Tone> = {
   triangulacion: {
     id: 'triangulacion',
     skill: 'triangulacion-writing',
+    registro: 'formal',
     rules: [
       {
         // §4.1: «El 34,3 % de las oraciones del corpus supera las treinta
@@ -3210,6 +3283,14 @@ export function assertRules(rules: Rule[] = allRules()): void {
     if (r.calibracion !== undefined && r.calibracion !== 'provisional' && r.calibracion !== 'calibrada') {
       throw new Error(`la regla ${r.id} declara una calibracion que no existe: ${String(r.calibracion)}`);
     }
+    for (const reg of r.registros ?? []) {
+      if (!REGISTROS.includes(reg)) {
+        throw new Error(`la regla ${r.id} declara el registro ${String(reg)}, que no existe`);
+      }
+    }
+    if (r.kind === 'forbidden-pattern' && r.posicion !== undefined && r.posicion !== 'cierre') {
+      throw new Error(`la regla ${r.id} declara una posicion que no existe: ${String(r.posicion)}`);
+    }
     if (r.checklist.length === 0) {
       throw new Error(`la regla ${r.id} no reclama ningún ítem de checklist`);
     }
@@ -3289,6 +3370,24 @@ export function assertRules(rules: Rule[] = allRules()): void {
     }
     if (r.kind === 'long-sentence-run' && r.maxRun < 1) {
       throw new Error(`la regla ${r.id} tiene que tolerar al menos una oración larga`);
+    }
+  }
+}
+
+/**
+ * Todo tono declara su registro, y el que declara existe.
+ *
+ * Una regla con `registros` se decide por ese campo, y un tono sin él quedaría
+ * fuera de todas sin que nada lo dijera: «por ende» pasaría en silencio en un
+ * tono de divulgación. Falla con el nombre del tono, que es lo que hay que
+ * corregir.
+ */
+export function assertRegistros(): void {
+  for (const tono of Object.values(TONES)) {
+    if (!REGISTROS.includes(tono.registro)) {
+      throw new Error(
+        `el tono ${tono.id} declara el registro ${String(tono.registro)}, que no existe. Disponibles: ${REGISTROS.join(', ')}`,
+      );
     }
   }
 }

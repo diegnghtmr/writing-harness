@@ -712,8 +712,8 @@ De cierre: por último, finalmente, para terminar.
 
 ### 10.4. Reglas de uso
 
-Usar variedad dentro de cada categoría. No repetir el mismo conector en
-párrafos consecutivos.
+Usar variedad dentro de cada categoría. No repetir el mismo conector al abrir
+oraciones en párrafos consecutivos.
 
 Puntuación con conectores:
 Al inicio de oración: conector + coma. «Sin embargo, los resultados...»
@@ -728,10 +728,10 @@ No arrancar oraciones consecutivas con un conector formal. La cadena
 Muchas transiciones pueden ser implícitas: la oración siguiente retoma un
 término de la anterior, y eso basta.
 
-«Por consiguiente» y «por ende» son consecutivos cultos. En un registro formal
-se usan con libertad. En divulgación o en un registro cercano suenan impostados,
-y ahí conviene preferir «por tanto» o una oración que muestre la consecuencia
-sin conector.
+«Por consiguiente» y «por ende» son consecutivos cultos. El registro lo fija el
+tono: en uno formal se usan con libertad, y en uno de divulgación o cercano
+suenan impostados, y ahí conviene preferir «por tanto» o una oración que
+muestre la consecuencia sin conector.
 
 Qué conectores favorece cada tono lo decide la skill de tono.
 

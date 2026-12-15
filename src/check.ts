@@ -58,7 +58,12 @@ export function rulesFor(tone?: string, pasadas: readonly string[] = []): Rule[]
   });
 
   const relevados = new Set<Dominio>(activas.flatMap((p) => p.anula));
-  const out = [...BASE_RULES];
+  const registro = tone === undefined ? undefined : TONES[tone]?.registro;
+  // Una regla con `registros` solo corre si el tono pedido declara uno de ellos.
+  // Sin tono, no hay registro del que opinar.
+  const out = BASE_RULES.filter(
+    (r) => r.registros === undefined || (registro !== undefined && r.registros.includes(registro)),
+  );
 
   if (tone !== undefined) {
     const t = TONES[tone];
@@ -117,6 +122,15 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
   const protegido = (i: number) => protegidas.some(([a, b]) => i >= a && i < b);
 
 
+  // Dónde cae un cierre (D5): la primera oración del último párrafo, donde se
+  // anuncia, y la última oración del texto, donde se cierra. Lo demás es mitad
+  // de texto y la misma fórmula ahí es balance.
+  const ultimoParrafo = splitParagraphs(text).at(-1);
+  const zonasDeCierre = [ultimoParrafo?.sentences[0], ultimoParrafo?.sentences.at(-1)].flatMap((o) =>
+    o === undefined ? [] : [[o.offset, o.offset + o.text.length] as const],
+  );
+  const enCierre = (i: number) => zonasDeCierre.some(([a, b]) => i >= a && i < b);
+
   for (const rule of rules) {
     if (rule.kind === 'forbidden-pattern') {
       // La regex es compartida y lleva flag g, así que su lastIndex es estado.
@@ -126,7 +140,11 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       while ((m = re.exec(text)) !== null) {
         // Las excepciones se comparan respetando mayúsculas, que es lo único
         // que separa la sigla «TI» del pronombre «ti».
-        if (protegido(m.index) || rule.excepciones?.includes(m[0])) {
+        if (
+          protegido(m.index) ||
+          rule.excepciones?.includes(m[0]) ||
+          (rule.posicion === 'cierre' && !enCierre(m.index))
+        ) {
           if (m[0] === '') re.lastIndex++;
           continue;
         }
@@ -161,6 +179,10 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     openingRules.length > 0;
 
   if (necesitaParrafos) {
+    // El conector con que abrió oraciones el párrafo anterior, por regla, para
+    // la medición entre párrafos contiguos. Un párrafo sin ninguno la reinicia:
+    // contiguo quiere decir sin nada en medio.
+    const abiertosAntes = new Map<string, Set<string>>();
     for (const paragraph of splitParagraphs(text)) {
       for (const sentence of paragraph.sentences) {
         for (const rule of lengthRules) {
@@ -265,7 +287,10 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       for (const rule of startRules) {
         let racha = 0;
         let inicio = paragraph.offset;
+        const abiertos = new Map<string, number>();
         for (const s of paragraph.sentences) {
+          const conector = rule.pattern.exec(s.text)?.[0]?.toLowerCase();
+          if (conector !== undefined && !abiertos.has(conector)) abiertos.set(conector, s.offset);
           if (rule.pattern.test(s.text)) {
             if (racha === 0) inicio = s.offset;
             racha++;
@@ -282,6 +307,22 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
               source: rule.source,
             });
           }
+        }
+        if (rule.entreParrafos) {
+          const antes = abiertosAntes.get(rule.id);
+          for (const [conector, offset] of abiertos) {
+            if (antes?.has(conector)) {
+              findings.push({
+                rule: rule.id,
+                severity: rule.severity,
+                ...at(offset),
+                message: `${rule.message} «${conector}» abre oraciones en este párrafo y en el anterior.`,
+                fix: rule.fix,
+                source: rule.source,
+              });
+            }
+          }
+          abiertosAntes.set(rule.id, new Set(abiertos.keys()));
         }
       }
 

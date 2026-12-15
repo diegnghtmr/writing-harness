@@ -601,7 +601,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/spanish-writing/` | La base. Rige siempre |
 | `skills/<id>-writing/` | Un tono |
 | `skills/humanizar-espanol/` | La pasada. Solo si el usuario la pide |
-| `src/rules.ts` | Las 94 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 95 reglas como datos, sin comportamiento y sin build |
 | `src/check.ts` | Compone las capas y mide |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |
 | `src/corpus.ts`, `src/mediciones.ts` | El registro del corpus borrado. No se editan a mano |

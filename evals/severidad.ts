@@ -46,8 +46,6 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
  */
 export const ERRORES_PENDIENTES: Record<string, string> = {
   // Unidades que ya tienen su fila C.
-  'cierres-anunciados': 'U3 (C12)',
-  'conectores-de-molde-seguidos': 'U3 (C15)',
   'calcos-del-ingles': 'U4 (C22)',
   'numeros-en-espanol': 'U8 (C31)',
   'mayusculas-de-titulo': 'U8 (C31)',
@@ -89,6 +87,10 @@ export const PROVISIONALES: Record<string, string> = {
   'paralelismos-negativos': 'C9',
   'pasiva-mecanica': 'C10',
   'punto-y-coma-abusado': 'C26',
+  // U3: se regulan por posición, por registro y entre párrafos, no por palabra.
+  'cierres-anunciados': 'C12',
+  'consecutivos-cultos-por-registro': 'C14',
+  'conectores-de-molde-seguidos': 'C15',
   // Ya eran warning y no tenían marca. Sus listas salen del catálogo y no de un
   // corpus humano, así que C1 las deja igual de provisionales.
   'lenguaje-promocional': 'C1',

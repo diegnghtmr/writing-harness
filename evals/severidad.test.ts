@@ -180,8 +180,8 @@ describe('canario: romper la política tiene que fallar', () => {
   });
 
   test('un pendiente que ya no es error obliga a sacarlo de la lista', () => {
-    const v = violaciones(cambia('cierres-anunciados', { severity: 'warning' }));
-    assert.ok(v.some((m) => m.startsWith('cierres-anunciados:')), v.join('\n'));
+    const v = violaciones(cambia('calcos-del-ingles', { severity: 'warning' }));
+    assert.ok(v.some((m) => m.startsWith('calcos-del-ingles:')), v.join('\n'));
   });
 });
 
