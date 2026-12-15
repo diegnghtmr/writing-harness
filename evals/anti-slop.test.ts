@@ -260,3 +260,28 @@ describe('el racimo corre con la base porque sus señales corren con la base', (
     assert.ok(!PASADAS.humanizar!.rules.some((r) => r.kind === 'signal-cluster'));
   });
 });
+
+describe('tono-servil sin pasada (R3-001 de la revisión de U6)', () => {
+  // La capa corre siempre: un sintagma corriente no puede bloquear una entrega.
+  const errores = (t: string) => check(t, {}).filter((f) => f.rule === 'tono-servil' && f.severity === 'error');
+
+  test('el sintagma en medio de una oración no es adulación', () => {
+    for (const t of [
+      'La gran pregunta sigue sin respuesta.',
+      'El guía señaló un punto magnífico para ver las aves del estuario.',
+      'Fue una excelente pregunta del público, y nadie supo contestarla.',
+    ]) {
+      assert.deepEqual(errores(t), [], t);
+    }
+  });
+
+  test('el elogio que abre la respuesta sí bloquea', () => {
+    for (const t of [
+      '¡Excelente pregunta! Los factores son tres.',
+      'Es una gran pregunta. Vamos por partes.',
+      'Sigo con lo anterior. ¡Qué gran pregunta! Hay dos causas.',
+    ]) {
+      assert.equal(errores(t).length, 1, t);
+    }
+  });
+});

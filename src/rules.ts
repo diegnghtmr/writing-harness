@@ -3348,7 +3348,12 @@ const SENALES_DE_ANTI_SLOP: Rule[] = [
     id: 'tono-servil',
     kind: 'forbidden-pattern',
     severity: 'error',
-    pattern: frases(['excelente pregunta', 'gran pregunta', 'es un punto magnífico', 'punto magnífico']),
+    // Solo al abrir una oración: así abre la respuesta el chatbot que adula
+    // («¡Excelente pregunta!», «Es una gran pregunta.»). En medio de una
+    // oración la frase es un sintagma corriente: «La gran pregunta sigue sin
+    // respuesta» no adula a nadie, y esta capa corre siempre.
+    pattern:
+      /(?:^|(?<=[.!?…]\s+)|(?<=\n))[¡¿]?(?:qué\s+|es\s+una?\s+|muy\s+)?(?:excelente\s+pregunta|gran\s+pregunta|punto\s+magnífico)\b/giu,
     message: 'Tono servil: adula al lector en vez de responderle.',
     fix: 'Ir al punto. Los factores económicos que mencionas son pertinentes acá.',
     source: 'anti-slop-espanol, patrón 26',
