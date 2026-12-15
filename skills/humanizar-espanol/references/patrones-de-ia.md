@@ -246,7 +246,13 @@ Fix: empieza por lo concreto del asunto, no por una generalidad de calendario.
 ### 16. Cierres anunciados
 
 Palabras a vigilar: «En conclusión,», «En resumen,», «En síntesis,», «Para
-finalizar,», «En definitiva,».
+finalizar,», «En definitiva,», cuando abren el último párrafo o la última
+sección para anunciar que se cierra y repetir lo dicho.
+
+Lo que delata el patrón es la posición y la redundancia, no la palabra. Las
+mismas fórmulas a mitad de texto, o con función de balance dentro de un
+argumento, no son este patrón, y «En suma» no se toca: es válida en cualquier
+posición mientras recapitule algo que el lector necesite.
 
 Fix: el último párrafo debe cerrar por su contenido, no por anunciar que cierra.
 

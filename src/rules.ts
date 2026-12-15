@@ -647,7 +647,7 @@ export const BASE_RULES: Rule[] = [
     // Raya, semirraya y el doble guion que la imita. El guion simple entre
     // palabras («teórico-práctico») es legítimo y queda fuera a propósito.
     pattern: /[—–]|(?<![\p{L}\d-])--(?![\p{L}\d-])/gu,
-    message: 'La raya y el guion largo están prohibidos en todo tono y todo género.',
+    message: 'La raya y el guion largo están prohibidos por estilo de la casa, en todo tono y todo género. No es una norma de la RAE.',
     fix: 'Sustituir por punto y oración nueva, coma para un inciso breve, dos puntos para una explicación, o paréntesis.',
     source: 'spanish-writing §6.6',
     checklist: [
@@ -842,7 +842,7 @@ export const BASE_RULES: Rule[] = [
     fix: 'Empezar por lo concreto. Si el dato es de 2019, decir 2019.',
     source: 'spanish-writing §11.8',
     checklist: [
-      { skill: 'spanish-writing', item: '¿No hay introducciones ni cierres genéricos?' },
+      { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'humanizar-espanol', item: 'Aperturas de molde' },
     ],
   },
@@ -864,7 +864,7 @@ export const BASE_RULES: Rule[] = [
     fix: 'El último párrafo cierra por su contenido. Retomar la idea central sin anunciarse.',
     source: 'spanish-writing §11.5',
     checklist: [
-      { skill: 'spanish-writing', item: '¿No hay introducciones ni cierres genéricos?' },
+      { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'humanizar-espanol', item: 'Cierres anunciados' },
       { skill: 'fonda-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
@@ -920,10 +920,6 @@ export const BASE_RULES: Rule[] = [
       'hace sentido',
       'hacen sentido',
       'hizo sentido',
-      'aplicar para',
-      'aplicó para',
-      'aplicaron para',
-      'aplicaré para',
       'en orden de',
       'bajo circunstancias',
       'bajo estas circunstancias',
@@ -933,8 +929,22 @@ export const BASE_RULES: Rule[] = [
       'jugó un papel',
     ]),
     message: 'Calco del inglés.',
-    fix: '«Tener sentido», «postularse a», «para lograr», «en estas circunstancias», «desempeñar un papel».',
+    fix: '«Tener sentido», «para lograr», «en estas circunstancias», «desempeñar un papel».',
     source: 'spanish-writing §5.5 y §5.6',
+    checklist: [{ skill: 'spanish-writing', item: '¿No hay calcos del inglés?' }],
+  },
+  {
+    id: 'aplicar-para',
+    kind: 'forbidden-pattern',
+    // Advertencia y no error: «aplicar para» es calco de «to apply for», pero
+    // el diccionario académico puede recogerlo con ese sentido, y entonces es
+    // correcto. Decidirlo depende de la variedad y del sentido, no de la forma.
+    severity: 'warning',
+    pattern: frases(['aplicar para', 'aplicó para', 'aplicaron para', 'aplicaré para']),
+    message:
+      '«Aplicar para» es calco de «to apply for» cuando significa «solicitar»; es correcto si el diccionario académico lo recoge con ese sentido en la variedad del texto, y no lo es si solo quiere decir «emplear».',
+    fix: 'Si el sentido es «solicitar un puesto o una beca», valorar «postularse a». Si lo recoge el diccionario, dejarlo.',
+    source: 'spanish-writing §5.5',
     checklist: [{ skill: 'spanish-writing', item: '¿No hay calcos del inglés?' }],
   },
   {
@@ -1048,7 +1058,7 @@ export const BASE_RULES: Rule[] = [
     fix: 'El primer nivel son las angulares « ». Las inglesas quedan para el segundo, anidadas dentro de aquellas.',
     source: 'spanish-writing §6.3',
     checklist: [
-      { skill: 'spanish-writing', item: '¿Las comillas son angulares « » como primer nivel?' },
+      { skill: 'spanish-writing', item: '¿Las comillas son angulares « » como primer nivel, con las inglesas solo anidadas dentro?' },
     ],
   },
   {

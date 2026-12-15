@@ -167,7 +167,7 @@ export const SIN_REGLA: { skill: string; origen: Origen; item: string; estado: E
   { skill: 'solitario-writing', origen: 'checklist', item: "¿La crítica va contra la proposición y contra la práctica, sin insulto, sin atribución de motivos y sin diagnóstico de la persona?", estado: 'criterio' },
   { skill: 'solitario-writing', origen: 'checklist', item: "¿El cierre remata en la consecuencia, sin recapitular, sin anunciarse como cierre y sin pedirle nada al lector?", estado: 'criterio' },
   { skill: 'spanish-writing', origen: 'checklist', item: "¿No hay coma entre sujeto y predicado (salvo inciso)?", estado: 'criterio' },
-  { skill: 'spanish-writing', origen: 'checklist', item: "¿No hay gerundios de posterioridad ni especificativos incorrectos?", estado: 'criterio' },
+  { skill: 'spanish-writing', origen: 'checklist', item: "¿Los gerundios son de simultaneidad o anterioridad, o de una posterioridad inmediata que la norma admite?", estado: 'criterio' },
   { skill: 'spanish-writing', origen: 'checklist', item: "¿Se conserva toda la información original (al reescribir)?", estado: 'criterio' },
   { skill: 'spanish-writing', origen: 'checklist', item: "¿No se añadió información nueva (al reescribir)?", estado: 'criterio' },
   { skill: 'spanish-writing', origen: 'checklist', item: "¿Se conservó todo término técnico, glosado en su primera aparición?", estado: 'criterio' },
