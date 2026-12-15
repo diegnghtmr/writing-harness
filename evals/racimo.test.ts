@@ -507,3 +507,28 @@ describe('--conteos', () => {
     assert.doesNotMatch(correr().stdout, /Conteos/u);
   });
 });
+
+describe('varios avisos globales con tono y pasada', () => {
+  // Regresión de la verificación independiente de U5: tres avisos de documento
+  // a la vez (densidad, aperturas y uniformidad) no pueden sumarse a las dos
+  // señales locales del primer pasaje para bloquear.
+  test('no completan un racimo local', () => {
+    const texto = [
+      'Además, los expertos creen que lloverá.',
+      'Sin embargo, en este momento no llueve.',
+      'Además, sopla viento.',
+      'El tren salió.',
+      'Ya llegaron.',
+      'Regresamos mañana.',
+    ].join('\r\n\r\n');
+    const f = check(texto, { tone: 'camus', pasadas: ['humanizar'] });
+    for (const id of ['densidad-de-conectores', 'parrafos-que-abren-con-conector', 'humanizar-varia-longitud']) {
+      assert.ok(f.some((x) => x.rule === id && x.severity === 'warning'), id);
+    }
+    const r = f.filter((x) => x.rule === 'racimo-de-senales');
+    assert.equal(r.length, 1);
+    assert.equal(r[0]!.severity, 'warning');
+    assert.match(r[0]!.message, /2 señales distintas: atribuciones-vagas, frases-de-relleno/u);
+    assert.deepEqual(f.filter((x) => x.severity === 'error'), []);
+  });
+});
