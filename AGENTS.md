@@ -144,16 +144,16 @@ reescritura los traiga idénticos. Cualquier cambio, pérdida o invención de
 alguno de ellos es `fidelidad-de-datos`, un `error` que sale con 1: es una
 pérdida de datos, la cuarta de las faltas objetivas de la política de
 severidad. Una reescritura fiel sale con 0. Un original que falta, que no es
-UTF-8 o que está vacío sale con 2 y no mide nada. Con `--contra` se mide una sola
+UTF-8 o que está vacío sale con 2 y no mide nada; una reescritura vacía contra un original con contenido sale con 1. Con `--contra` se mide una sola
 reescritura. Cada categoría se define así:
 
 | Categoría | Qué se extrae | Lo que no ve |
 |---|---|---|
-| Cifras | Dígitos con separador de miles o decimal (`1.200`, `35,5`) y cardinales con letra de «dos» en adelante | «un», «una» y «uno»; una cifra pegada a una letra (`3D`); miles con espacio común |
-| Fechas | Día y mes, con año o sin él; mes y año; ISO; numérica con barra, guion o punto; siglos en romanos | Un año suelto (es una cifra); un mes con mayúscula |
-| Unidades | Una cifra con su unidad de una lista cerrada: `%`, `km`, `kg`, monedas y palabras de medida; el espacio intermedio no cuenta | Una unidad fuera de la lista, o escrita de otra forma (`km` contra `kilómetros`) |
-| Nombres propios | Palabras seguidas en mayúscula a mitad de oración y siglas; un conector en minúscula corta la racha | Un nombre solo al abrir oración, que no se distingue de una palabra común: se busca igual si aparece en otro sitio del otro texto |
-| Citas | El contenido entre comillas latinas, inglesas o rectas; la jerarquía de comillas no cuenta, la puntuación final tampoco | Las comillas simples |
+| Cifras | Dígitos con separador de miles o decimal (`1.200`, `35,5`) y cardinales con letra de «dos» en adelante, incluido «treinta y un». Se compara el valor: `1.200`, `1200` y `1 200` (espacio común, duro o fino) son el mismo dato, y `−5` es `-5`. Un guion entre dos cifras es un rango, no un signo | «un», «una» y «uno» sueltos; una cifra pegada a una letra (`3D`); una cifra contra su escritura con letra («mil doscientos»), que se señala |
+| Fechas | Día y mes, con año o sin él; mes y año; ISO; numérica con barra, guion o punto; siglos en romanos. El mes se compara sin mirar la mayúscula | Un año suelto (es una cifra) |
+| Unidades | Una cifra con una medida o una moneda de una lista cerrada: `%`, `km`, `kg`, `USD`, horas, días, años; el espacio intermedio no cuenta. Los sustantivos contables («personas», «veces») no son unidad: «12 personas» y «12 asistentes» son la misma cifra | Una unidad fuera de la lista, o escrita de otra forma (`km` contra `kilómetros`) |
+| Nombres propios | Palabras seguidas en mayúscula y siglas; un conector en minúscula corta la racha; un identificador con sufijo (`NSR-10`) es una pieza. Un nombre está si aparece en el otro texto, sin mirar la mayúscula; una palabra cuya minúscula aparece en alguno de los dos textos no es nombre. La primera palabra de una oración se descarta solo si es funcional o verbo; una sola palabra al abrir oración es nombre si no aparece en minúscula. Las abreviaturas (`Dr.`, `Sra.`, `EE. UU.`) valen su expansión y nunca son nombre | Una palabra común que abre la oración y que no está en la lista ni aparece en minúscula |
+| Citas | El contenido entre comillas latinas, inglesas o rectas, también anidadas; la jerarquía de comillas no cuenta, la puntuación final tampoco. Cada cita se empareja con el nombre que la precede en su oración, y dos citas que cambian de dueño se señalan | Las comillas simples; una cita sin nombre delante |
 
 No se cuentan apariciones, no se juzga si un cambio mejora el texto y un dato
 escrito con otras palabras («mil doscientos» por `1.200`) se señala: la forma se

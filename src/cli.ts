@@ -105,11 +105,16 @@ contra su texto original, y suma la regla fidelidad-de-datos, que bloquea.
 Del original extrae por patrones, sin modelo ni GPU, estas categorías, y exige
 que la reescritura las traiga idénticas y no traiga otras:
   cifras           dígitos con separador de miles o decimal (1.200, 35,5) y
-                   cardinales escritos con letra, de «dos» en adelante
+                   cardinales escritos con letra, de «dos» en adelante; se
+                   compara el valor: 1.200, 1200 y 1 200 son el mismo dato
   fechas           día y mes, mes y año, ISO, numérica y siglos en romanos
-  unidades         cifra con su unidad de una lista cerrada (7 %, 15 km, 20 USD)
-  nombres propios  palabras en mayúscula a mitad de oración, y siglas
-  citas            lo que va entre comillas latinas, inglesas o rectas
+  unidades         cifra con una medida o moneda de una lista cerrada (7 %,
+                   15 km, 20 USD); los sustantivos contables no cuentan
+  nombres propios  palabras en mayúscula, siglas e identificadores como NSR-10;
+                   sin mirar la mayúscula, y con las abreviaturas (Dr., EE. UU.)
+                   iguales a su expansión
+  citas            lo que va entre comillas latinas, inglesas o rectas, y quién
+                   las dice cuando un nombre las precede en la oración
 Cualquier cambio, pérdida o invención es un error y sale con 1. Una reescritura
 fiel sale con 0. Un original que falta, no es UTF-8 o está vacío sale con 2, sin
 medir nada. Con --contra solo se mide un texto. Además avisa, como parrafos-

@@ -195,7 +195,10 @@ node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
 
 `--contra <original>` compara una reescritura con su texto de origen y bloquea si
 cambió, perdió o inventó una cifra, una fecha, una cantidad con su unidad, un
-nombre propio o una cita (`fidelidad-de-datos`, salida 1). La extracción es por
+nombre propio o una cita (`fidelidad-de-datos`, salida 1). Se compara el valor
+de una cifra (`1.200` es `1200`), el nombre sin mirar la mayúscula, las
+abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
+contra un original con contenido también sale con 1. La extracción es por
 patrones en CPU, sin modelo, y cada categoría está definida en
 [AGENTS.md](AGENTS.md). Un original que falta o no es UTF-8 sale con 2. Esta
 regla compara dos textos, así que no está entre las 107 de `src/rules.ts`; vive

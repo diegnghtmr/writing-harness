@@ -63,11 +63,18 @@ export type Extraccion = {
   unidades: string[];
   nombres: string[];
   citas: string[];
+  /** «nombre → cita»: cada cita con el nombre propio que la precede en su oración. */
+  atribuciones: string[];
 };
 
-export type Extractor = (texto: string) => Extraccion;
+/**
+ * `vocabulario` son las palabras que aparecen en minúscula en cualquiera de los
+ * dos textos: una palabra en mayúscula cuya forma en minúscula está ahí no es un
+ * nombre. Un extractor que lo ignora sigue siendo válido.
+ */
+export type Extractor = (texto: string, vocabulario?: ReadonlySet<string>) => Extraccion;
 
-const ESP = '[ \\u00a0\\u202f]';
+const ESP = '[ \\u00a0\\u202f\\u2009]';
 const NO_LETRA = '(?<![\\p{L}\\p{N}])';
 const NO_SIGUE = '(?![\\p{L}\\p{N}])';
 
@@ -81,7 +88,9 @@ const HUECO = '\u0001';
  * «COVID19») es una sigla, no una cantidad, y no se extrae.
  */
 // El signo unario va con la cifra, salvo tras letra o dígito: «5-10» es un rango.
-const NUM = '[-−]?(?:\\d{1,3}(?:[\\u00a0\\u202f]\\d{3})+|\\d+)(?:[.,]\\d+)*';
+// Miles con espacio (común, duro, fino): «1 200» es 1200. Solo con un primer grupo de
+// uno a tres dígitos y grupos de tres exactos: «en 2024 300 personas» son dos cifras.
+const NUM = '[-−]?(?:\\d{1,3}(?:[ \\u00a0\\u202f\\u2009]\\d{3})+|\\d+)(?:[.,]\\d+)*';
 
 const MES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre';
 
@@ -98,20 +107,24 @@ const FECHAS = [
   `${NO_LETRA}\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}${NO_SIGUE}`,
   `${NO_LETRA}\\d{1,2}\\.\\d{1,2}\\.\\d{4}${NO_SIGUE}`,
   `(?<![\\p{L}])siglos?${ESP}+[IVXLCDM]+${NO_SIGUE}`,
-].map((p) => new RegExp(p, 'gu'));
+].map((p, k) => new RegExp(p, k < 2 ? 'giu' : 'gu')); // los meses se comparan sin mirar la mayúscula; «siglo» no (mil ≠ M-I-L)
 
 /**
  * Unidad: lista cerrada. Símbolos del SI y de uso común, monedas, y palabras de
- * medida que acompañan a una cifra. Se dejó fuera cualquier símbolo de una sola
+ * medida que acompañan a una cifra. No hay sustantivos contables («personas»,
+ * «veces», «puntos»): «12 personas» y «12 asistentes» son el mismo dato y solo la
+ * cifra cuenta. Se dejó fuera cualquier símbolo de una sola
  * letra que sea también palabra o letra de uso común (A, B, V, W): «5 A la
  * derecha» no es una corriente.
  */
 const UNIDAD_PALABRA =
   'por ciento|euros?|dólar(?:es)?|pesos|metros?|kilómetros?|kilogramos?|gramos?|litros?|toneladas?|horas?|' +
-  'minutos?|segundos?|días?|semanas?|meses|años?|siglos?|millones|millón|billones|mil|personas|habitantes|puntos|veces';
+  'minutos?|segundos?|días?|semanas?|meses|años?|siglos?|billones';
+// «mil», «millón» y «millones» son cardinales: con letra ya van dentro de la expresión numérica.
+const UNIDAD_MILES = 'millones|millón|mil';
 const UNIDAD =
   '%|‰|°C|°F|°|km/h|m/s|km²|m²|km|cm|mm|kg|mg|ml|Hz|kHz|MHz|GHz|KB|MB|GB|TB|kW|USD|EUR|COP|MXN|€|m|g|t|l|h|s|' +
-  UNIDAD_PALABRA;
+  UNIDAD_PALABRA + '|' + UNIDAD_MILES;
 
 /** Cantidad con unidad: la cifra con la unidad pegada o a un espacio. */
 const CANTIDADES = [
@@ -128,13 +141,14 @@ const NUMEROS = new RegExp(`${NO_LETRA}${NUM}${NO_SIGUE}`, 'gu');
  */
 const CARDINALES = [
   'cero|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciséis|diecisiete|dieciocho|diecinueve',
-  'veinte|veintiuno|veintiuna|veintidós|veintitrés|veinticuatro|veinticinco|veintiséis|veintisiete|veintiocho|veintinueve',
+  'veinte|veintiuno|veintiuna|veintiún|veintidós|veintitrés|veinticuatro|veinticinco|veintiséis|veintisiete|veintiocho|veintinueve',
   'treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento',
   'doscientos|doscientas|trescientos|trescientas|cuatrocientos|cuatrocientas|quinientos|quinientas|seiscientos|seiscientas|setecientos|setecientas|ochocientos|ochocientas|novecientos|novecientas',
   'mil|millón|millones',
 ].join('|');
 // Un cardinal compuesto («dos mil tres», «treinta y cinco») es una sola expresión.
-const CARDSEQ = `(?:${CARDINALES})(?:${ESP}+(?:y${ESP}+)?(?:${CARDINALES}))*`;
+// «un», «una» y «uno» solo cuentan cuando cierran un compuesto con «y»: «treinta y un».
+const CARDSEQ = `(?:${CARDINALES})(?:${ESP}+(?:y${ESP}+)?(?:${CARDINALES}))*(?:${ESP}+y${ESP}+(?:un|uno|una)(?![\\p{L}]))?`;
 const NUMEROS_EN_LETRA = new RegExp(`(?<![\\p{L}])${CARDSEQ}(?![\\p{L}])`, 'giu');
 // Cantidad escrita con letra y su unidad de palabra: «tres kilómetros».
 const CANTIDAD_EN_LETRA = new RegExp(`(?<![\\p{L}])${CARDSEQ}${ESP}+(?:${UNIDAD_PALABRA})${NO_SIGUE}`, 'giu');
@@ -147,12 +161,75 @@ const CANTIDAD_EN_LETRA = new RegExp(`(?<![\\p{L}])${CARDSEQ}${ESP}+(?:${UNIDAD_
  * simples no se leen: el apóstrofo las vuelve ambiguas. Una comilla recta sin
  * pareja en su línea no se extrae.
  */
-const CITAS = [/«([^»]*)»/gu, /“([^”]*)”/gu, /"([^"\n]*)"/gu];
+const CITA_RECTA = /"([^"\n]*)"/gu;
 
-/** Abreviaturas de tratamiento: el punto que las cierra no termina la oración. */
-const TRATAMIENTOS = new Set(
-  ['Dr', 'Dra', 'Sr', 'Sra', 'Srta', 'Prof', 'Profa', 'Ing', 'Lic', 'Arq', 'Gral', 'Cnel', 'Cap', 'Sto', 'Sta', 'Mons', 'Fr', 'Excmo', 'Ilmo'],
+/**
+ * Las comillas curvas y latinas se leen con una pila, porque se anidan:
+ * `“Dijo «hola» ayer”` y `«Dijo “hola” ayer»` son la misma cita con la
+ * jerarquía invertida. Cada par da una cita, con las comillas de dentro
+ * quitadas; la más externa tapa su texto para que no se lea otra vez.
+ */
+function citasCurvas(t: string): { i: number; fin: number; v: string; externa: boolean }[] {
+  const pila: number[] = [];
+  const pares: { i: number; fin: number; v: string; externa: boolean }[] = [];
+  for (let k = 0; k < t.length; k++) {
+    const c = t[k] as string;
+    if (c === '«' || c === '“') pila.push(k);
+    else if ((c === '»' || c === '”') && pila.length > 0) {
+      const i = pila.pop() as number;
+      pares.push({ i, fin: k + 1, v: limpiaCita(t.slice(i + 1, k)), externa: true });
+    }
+  }
+  // Externa es la que ninguna otra contiene: una comilla que no cierra no las vuelve internas.
+  for (const p of pares) p.externa = !pares.some((q) => q !== p && q.i < p.i && q.fin > p.fin);
+  return pares;
+}
+
+const limpiaCita = (c: string) => colapsa(c.replace(/[«»“”"‘’]/gu, '')).replace(/[.,;]+$/u, '');
+
+/**
+ * Abreviaturas conocidas: valen lo que su expansión y nunca son un nombre. Se
+ * expanden antes de extraer, así que «Dr. Pérez» y «doctor Pérez» coinciden y
+ * el punto de «Dr.» no cierra la oración.
+ */
+const TRATAMIENTOS: Record<string, string> = {
+  Dr: 'doctor', Dra: 'doctora', Sr: 'señor', Sra: 'señora', Srta: 'señorita', Prof: 'profesor', Profa: 'profesora',
+  Ing: 'ingeniero', Lic: 'licenciado', Arq: 'arquitecto', Gral: 'general', Cnel: 'coronel', Sto: 'santo', Sta: 'santa',
+  Mons: 'monseñor', Fr: 'fray', Excmo: 'excelentísimo', Ilmo: 'ilustrísimo',
+};
+const RE_TRATAMIENTO = new RegExp(`(?<![\\p{L}\\p{N}])(${Object.keys(TRATAMIENTOS).join('|')})\\.`, 'gu');
+const RE_EEUU = /(?<![\p{L}\p{N}])EE\.?[ \t\u00a0]*UU(\.)?(?![\p{L}\p{N}])/gu;
+
+export function normalizaAbreviaturas(t: string): string {
+  return t
+    .replace(RE_EEUU, (m, punto: string | undefined, off: number) => {
+      // Si el punto de «UU.» también cerraba la oración, se conserva como cierre.
+      const cierra = punto !== undefined && /^(?:[ \t\u00a0]*(?:\n|$)|[ \t\u00a0]+\p{Lu})/u.test(t.slice(off + m.length));
+      return `Estados Unidos${cierra ? '.' : ''}`;
+    })
+    .replace(RE_TRATAMIENTO, (_m, a: string) => TRATAMIENTOS[a] as string);
+}
+
+/** Palabras que abren oración sin ser nombre: funcionales y los verbos más comunes. */
+const COMUNES = new Set(
+  (
+    'el la los las lo un una unos unas al del a ante bajo con contra de desde durante en entre hacia hasta mediante para por según sin sobre tras ' +
+    'y e o u ni pero sino aunque porque pues que como cuando donde mientras si cuyo cuya ' +
+    'además también tampoco entonces ahora hoy ayer mañana luego después antes siempre nunca ya aún aun todavía así bien mal muy más menos casi ' +
+    'solo sólo quizá quizás acaso aquí allí ahí acá allá cerca lejos pronto tarde temprano apenas incluso asimismo igualmente finalmente ' +
+    'inicialmente actualmente recientemente primero segundo tercero luego mismo misma tal tan ' +
+    'yo tú vos él ella ello nosotros nosotras vosotros vosotras ellos ellas me te se nos os le les mi tu su mis tus sus nuestro nuestra nuestros nuestras ' +
+    'este esta esto estos estas ese esa eso esos esas aquel aquella aquello aquellos aquellas ' +
+    'todo toda todos todas algo alguien alguno alguna algunos algunas ninguno ninguna nadie nada cada otro otra otros otras mucho mucha muchos muchas ' +
+    'poco poca pocos pocas varios varias tanto tanta tantos tantas ambos ambas cualquier ' +
+    'qué quién quiénes cuál cuáles cuánto cuánta cuántos cuántas cómo dónde cuándo quien ' +
+    'es son era eran fue fueron será serán sería está están estaba estaban estuvo hay había hubo habrá ha han he has hemos ' +
+    'tiene tienen tenía tuvo hizo hace hacen dijo dice dicen puede pueden debe deben va van iba ve ven vio dio da dan sabe saben ' +
+    'ser estar haber tener hacer decir poder deber ir ver dar saber hubiera hay'
+  ).split(/\s+/u),
 );
+/** Una forma verbal por su terminación: «Llegó», «Cerramos», «Anunciaron». */
+const esComun = (min: string) => COMUNES.has(min) || (min.length >= 5 && /(?:ó|aron|ieron|aba|aban|amos|ará|erá|irá|arán|erán|irán)$/u.test(min));
 
 const PALABRA = "\\p{Lu}[\\p{L}\\p{N}'’-]*(?<![-'’])";
 /**
@@ -198,32 +275,44 @@ function abreOracion(t: string, i: number): boolean {
   }
   if (salto || j < 0) return true;
   const c = t[j] as string;
-  if (c === '.') {
-    // «Dr. Pérez»: el punto de una abreviatura no cierra la oración.
-    const antes = /(\p{L}+)$/u.exec(t.slice(Math.max(0, j - 8), j))?.[1] ?? '';
-    return !TRATAMIENTOS.has(antes);
-  }
-  return /[!?…]/u.test(c);
+  // Las abreviaturas conocidas ya se expandieron: cualquier punto cierra la oración.
+  return /[.!?…]/u.test(c);
 }
 
-export const extraer: Extractor = (original) => {
+/** Identificador con sufijo («NSR-10», «ISO-9001»): una sola pieza, no una sigla y una cifra. */
+const IDENTIFICADOR = new RegExp(`${NO_LETRA}\\p{Lu}{2,}(?:-\\d+)+${NO_SIGUE}`, 'gu');
+
+/** Las palabras que aparecen en minúscula en alguno de los textos. */
+export function vocabularioDe(...textos: string[]): Set<string> {
+  const v = new Set<string>();
+  for (const t of textos) for (const m of normalizaAbreviaturas(t).matchAll(/(?<![\p{L}])\p{Ll}+(?![\p{L}])/gu)) v.add(m[0]);
+  return v;
+}
+
+const esSigla = (s: string) => /^\p{Lu}{2,}$/u.test(s);
+
+export const extraer: Extractor = (original, vocabulario) => {
   const { text } = enNfc(original);
-  const todo: Extraccion = { numeros: [], fechas: [], unidades: [], nombres: [], citas: [] };
-  let t = text;
+  const todo: Extraccion = { numeros: [], fechas: [], unidades: [], nombres: [], citas: [], atribuciones: [] };
+  let t = normalizaAbreviaturas(text);
 
   // Cada categoría se lee sobre lo que las anteriores dejaron: lo citado no
   // cuenta como cifra ni como nombre, una fecha no se cuenta otra vez como cifra
   // y una cantidad no deja su número suelto.
   const citas: { i: number; v: string }[] = [];
-  for (const re of CITAS) {
-    const r = recoge(t, re);
+  const curvas = citasCurvas(t);
+  for (const c of curvas) if (c.v !== '') citas.push({ i: c.i, v: c.v });
+  for (const c of curvas.filter((x) => x.externa)) t = t.slice(0, c.i) + HUECO.repeat(c.fin - c.i) + t.slice(c.fin);
+  {
+    const r = recoge(t, CITA_RECTA);
     t = r.texto;
     for (const { i, m } of r.hallazgos) {
-      const v = colapsa((m[1] as string).replace(/[«»“”"‘’]/gu, '')).replace(/[.,;]+$/u, '');
+      const v = limpiaCita(m[1] as string);
       if (v !== '') citas.push({ i, v });
     }
   }
-  todo.citas = citas.sort((a, b) => a.i - b.i).map((c) => c.v);
+  citas.sort((a, b) => a.i - b.i);
+  todo.citas = citas.map((c) => c.v);
 
   const paso = (res: RegExp[]): string[] => {
     const hallados: { i: number; v: string }[] = [];
@@ -235,36 +324,95 @@ export const extraer: Extractor = (original) => {
     return hallados.sort((a, b) => a.i - b.i).map((h) => h.v);
   };
 
+  // Los identificadores van antes que las cifras, o «NSR-10» y «NSR-20» dejarían
+  // las mismas piezas sueltas y un intercambio de sufijos pasaría limpio.
+  const candidatos: { i: number; fin: number; v: string }[] = [];
+  for (const { i, m } of recoge(t, IDENTIFICADOR).hallazgos) candidatos.push({ i, fin: i + m[0].length, v: m[0] });
+  t = recoge(t, IDENTIFICADOR).texto;
+
   todo.fechas = paso(FECHAS);
   todo.unidades = paso([...CANTIDADES, CANTIDAD_EN_LETRA]);
   todo.numeros = paso([NUMEROS, NUMEROS_EN_LETRA]);
 
   for (const { m, i } of recoge(t, NOMBRES).hallazgos) {
-    let tokens = m[0].split(/[ \t ]+/u);
-    if (abreOracion(t, i)) {
-      // Una palabra que abre la oración no es parte del nombre que le sigue
-      // («Llegó Ana Pérez» contra «Ana Pérez llegó»), y un nombre solo, al abrir
-      // oración, no se distingue de una palabra común: no se extrae.
-      if (!/^\p{Lu}{2,}$/u.test(tokens[0] as string)) {
-        if (tokens.length === 1) continue;
-        tokens = tokens.slice(1);
-      }
-    }
-    if (tokens.length > 0) todo.nombres.push(tokens.join(' '));
+    const toks: { s: string; i: number }[] = [];
+    for (const k of m[0].matchAll(/[^ \t ]+/gu)) toks.push({ s: k[0], i: i + (k.index as number) });
+    const inicial = abreOracion(t, i);
+    let tramo: { s: string; i: number }[] = [];
+    const vuelca = () => {
+      const ultimo = tramo[tramo.length - 1];
+      if (ultimo !== undefined) candidatos.push({ i: (tramo[0] as { i: number }).i, fin: ultimo.i + ultimo.s.length, v: tramo.map((x) => x.s).join(' ') });
+      tramo = [];
+    };
+    toks.forEach((tk, n) => {
+      const min = tk.s.toLowerCase();
+      // Una palabra común corta la racha: la que abre la oración si es funcional o
+      // verbo («Llegó Ana Pérez»), y cualquiera cuya minúscula está en alguno de
+      // los dos textos («Informe Anual» contra «Informe anual»). Una sigla nunca.
+      const comun = !esSigla(tk.s) && ((vocabulario?.has(min) ?? false) || (n === 0 && inicial && esComun(min)));
+      if (comun) vuelca();
+      else tramo.push(tk);
+    });
+    vuelca();
+  }
+  candidatos.sort((a, b) => a.i - b.i);
+  todo.nombres = candidatos.map((c) => c.v);
+
+  // Cada cita con el nombre propio más cercano que la precede en su oración.
+  for (const c of citas) {
+    let previo: (typeof candidatos)[number] | undefined;
+    for (const n of candidatos) if (n.fin <= c.i) previo = n;
+    if (previo === undefined || /[.!?…\n]/u.test(t.slice(previo.fin, c.i))) continue;
+    todo.atribuciones.push(`${previo.v} → ${c.v}`);
   }
   return todo;
 };
 
+/**
+ * El valor de una cifra: «1.200», «1200» y «1 200» son el mismo dato. El punto
+ * con tres dígitos tras él es de miles («1.200»); con otra cantidad, decimal
+ * («35.5»). La coma es decimal salvo que se repita. El signo se conserva, y el
+ * menos de U+2212 es el mismo que el guion.
+ */
+export function claveNumero(s: string): string {
+  const negativo = /^[-−]/u.test(s);
+  let c = s.replace(/^[-−]/u, '').replace(/[    ]/gu, '');
+  const punto = c.split('.').length - 1;
+  const coma = c.split(',').length - 1;
+  let entera: string;
+  let decimal = '';
+  if (punto > 0 && coma > 0) {
+    const sep = c.lastIndexOf('.') > c.lastIndexOf(',') ? '.' : ',';
+    const otro = sep === '.' ? ',' : '.';
+    c = c.split(otro).join('');
+    [entera, decimal = ''] = c.split(sep) as [string, string?];
+  } else if (punto > 0) {
+    if (punto > 1 || /^[1-9]\d{0,2}\.\d{3}$/u.test(c)) entera = c.split('.').join('');
+    else [entera, decimal = ''] = c.split('.') as [string, string?];
+  } else if (coma > 1) {
+    entera = c.split(',').join('');
+  } else {
+    [entera, decimal = ''] = c.split(',') as [string, string?];
+  }
+  entera = entera.replace(/^0+(?=\d)/u, '');
+  decimal = decimal.replace(/0+$/u, '');
+  const v = decimal === '' ? entera : `${entera}.${decimal}`;
+  return negativo && !/^0(?:\.0*)?$/u.test(v) ? `-${v}` : v;
+}
+
+const RE_NUM = new RegExp(NUM, 'u');
+
 /** La clave con la que se comparan dos datos de la misma categoría. */
 const CLAVES: Record<keyof Extraccion, (s: string) => string> = {
-  numeros: (s) => s.toLowerCase(),
+  numeros: (s) => (/^[-−]?\d/u.test(s) ? claveNumero(s) : s.toLowerCase()),
   // «7 %» y «7%», «15 km» y «15km»: el espacio entre la cifra y la unidad no es un dato.
   fechas: (s) => s.replace(/\s+/gu, '').toLowerCase(),
-  unidades: (s) => (/^\p{L}/u.test(s) ? s.toLowerCase() : s).replace(/\s+/gu, ''),
+  unidades: (s) => (/^\p{L}/u.test(s) ? s.toLowerCase() : s.replace(RE_NUM, (n) => claveNumero(n))).replace(/\s+/gu, ''),
   // Se comparan buscando el nombre en el otro texto, no con la lista del otro:
   // ver `buscaNombre`.
-  nombres: (s) => s,
+  nombres: (s) => s.toLowerCase(),
   citas: (s) => s,
+  atribuciones: (s) => s.toLowerCase(),
 };
 
 const ETIQUETA: Record<keyof Extraccion, string> = {
@@ -273,13 +421,14 @@ const ETIQUETA: Record<keyof Extraccion, string> = {
   unidades: 'la cantidad con unidad',
   nombres: 'el nombre propio',
   citas: 'la cita',
+  atribuciones: 'la atribución',
 };
 
 const escapa = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
-/** El patrón que encuentra `item` en un texto, con cualquier espacio entre sus palabras. */
+/** El patrón que encuentra `item` en un texto, con cualquier espacio entre sus palabras y sin mirar la mayúscula. */
 const patronDe = (item: string) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])${escapa(item).replace(/ /gu, '\\s+')}(?![\\p{L}\\p{N}])`, 'u');
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapa(item).replace(/ /gu, '\\s+')}(?![\\p{L}\\p{N}])`, 'iu');
 
 const parrafos = (n: number) => `${n} ${n === 1 ? 'párrafo' : 'párrafos'}`;
 
@@ -293,11 +442,31 @@ const parrafos = (n: number) => `${n} ${n === 1 ? 'párrafo' : 'párrafos'}`;
 export function compararConOriginal(original: string, reescritura: string, extractor: Extractor = extraer): Finding[] {
   const o = enNfc(original).text;
   const r = enNfc(reescritura);
-  const xo = extractor(o);
-  const xr = extractor(r.text);
+  const on = normalizaAbreviaturas(o);
+  const rn = normalizaAbreviaturas(r.text);
   const findings: Finding[] = [];
   const regla = REGLAS_COMPARATIVAS['fidelidad-de-datos'] as ReglaComparativa;
   const primera = r.fuente.split('\n').find((l) => l.trim() !== '')?.trim() ?? '';
+
+  // Sin nada que comparar, lo único que se puede decir es que no hay nada.
+  if (rn.trim() === '' && on.trim() !== '') {
+    return [
+      {
+        rule: regla.id,
+        severity: regla.severity,
+        line: 1,
+        column: 1,
+        excerpt: primera,
+        message: 'Se perdieron todos los datos del original: la reescritura está vacía.',
+        fix: 'Escribe la reescritura con los datos del original; una reescritura vacía no conserva nada.',
+        source: regla.source,
+      },
+    ];
+  }
+
+  const vocabulario = vocabularioDe(o, r.text);
+  const xo = extractor(o, vocabulario);
+  const xr = extractor(r.text, vocabulario);
 
   const donde = (item: string) => {
     const m = patronDe(item).exec(r.text);
@@ -307,43 +476,93 @@ export function compararConOriginal(original: string, reescritura: string, extra
     return { line, column, excerpt: lineAt(r.fuente, enElOriginal).trim() };
   };
 
+  const falta = (cat: keyof Extraccion, item: string): Finding => ({
+    rule: regla.id,
+    severity: regla.severity,
+    line: 1,
+    column: 1,
+    excerpt: primera,
+    message: `Falta en la reescritura ${ETIQUETA[cat]} «${item}» del original, o cambió.`,
+    fix: `Devuelve ${ETIQUETA[cat]} «${item}» tal como está en el original.`,
+    source: regla.source,
+  });
+  const sobra = (cat: keyof Extraccion, item: string): Finding => ({
+    rule: regla.id,
+    severity: regla.severity,
+    ...donde(cat === 'atribuciones' ? (item.split(' → ')[1] ?? item) : item),
+    message: `La reescritura trae ${ETIQUETA[cat]} «${item}» que el original no tiene.`,
+    fix: `Quita ${ETIQUETA[cat]} «${item}» o devuelve el dato del original en su lugar.`,
+    source: regla.source,
+  });
+
   for (const cat of Object.keys(CLAVES) as (keyof Extraccion)[]) {
+    if (cat === 'atribuciones') continue;
     const clave = CLAVES[cat];
-    const esta = (item: string, otros: string[], otroTexto: string) =>
-      cat === 'nombres' ? patronDe(item).test(otroTexto) : otros.map(clave).includes(clave(item));
+    const listaO = xo[cat] ?? [];
+    const listaR = xr[cat] ?? [];
+    // Las claves se calculan una vez por lado: comparar cada dato contra la lista
+    // entera del otro texto era cuadrático en los textos con cifras repetidas.
+    const claveO = new Set(listaO.map(clave));
+    const claveR = new Set(listaR.map(clave));
+    const enTexto = new Map<string, boolean>();
+    const esta = (item: string, claves: Set<string>, lado: 'o' | 'r') => {
+      if (cat !== 'nombres') return claves.has(clave(item));
+      const k = `${lado}\u0000${item}`;
+      let v = enTexto.get(k);
+      if (v === undefined) {
+        v = patronDe(item).test(lado === 'o' ? on : rn);
+        enTexto.set(k, v);
+      }
+      return v;
+    };
     const vistos = new Set<string>();
-    for (const item of xo[cat]) {
-      if (vistos.has(clave(item)) || esta(item, xr[cat], r.text)) continue;
-      vistos.add(clave(item));
-      findings.push({
-        rule: regla.id,
-        severity: regla.severity,
-        line: 1,
-        column: 1,
-        excerpt: primera,
-        message: `Falta en la reescritura ${ETIQUETA[cat]} «${item}» del original, o cambió.`,
-        fix: `Devuelve ${ETIQUETA[cat]} «${item}» tal como está en el original.`,
-        source: regla.source,
-      });
+    for (const item of listaO) {
+      const k = clave(item);
+      if (vistos.has(k)) continue;
+      vistos.add(k);
+      if (!esta(item, claveR, 'r')) findings.push(falta(cat, item));
     }
     const nuevos = new Set<string>();
-    for (const item of xr[cat]) {
-      if (nuevos.has(clave(item)) || esta(item, xo[cat], o)) continue;
-      nuevos.add(clave(item));
-      findings.push({
-        rule: regla.id,
-        severity: regla.severity,
-        ...donde(item),
-        message: `La reescritura trae ${ETIQUETA[cat]} «${item}» que el original no tiene.`,
-        fix: `Quita ${ETIQUETA[cat]} «${item}» o devuelve el dato del original en su lugar.`,
-        source: regla.source,
-      });
+    for (const item of listaR) {
+      const k = clave(item);
+      if (nuevos.has(k)) continue;
+      nuevos.add(k);
+      if (!esta(item, claveO, 'o')) findings.push(sobra(cat, item));
     }
   }
 
-  const pO = splitParagraphs(o).length;
-  const pR = splitParagraphs(r.text).length;
-  if (pO !== pR) {
+  // Una cita atribuida a otro nombre es otro dato. Solo se compara cuando los dos
+  // textos atribuyen la misma cita: si el reescritor la deja sin nombre delante
+  // («Ana dijo «sí»» contra ««Sí», dijo Ana») no se puede saber, y no se señala.
+  const porCita = (lista: string[]) => {
+    const m = new Map<string, Set<string>>();
+    for (const a of lista) {
+      const [n = '', ...c] = a.split(' → ');
+      const q = c.join(' → ');
+      const set = m.get(q) ?? new Set<string>();
+      set.add(n.toLowerCase());
+      m.set(q, set);
+    }
+    return m;
+  };
+  const pO = porCita(xo.atribuciones ?? []);
+  const pR = porCita(xr.atribuciones ?? []);
+  for (const [q, nombresO] of pO) {
+    const nombresR = pR.get(q);
+    if (nombresR === undefined || [...nombresO].some((n) => nombresR.has(n))) continue;
+    findings.push({
+      rule: regla.id,
+      severity: regla.severity,
+      ...donde(q),
+      message: `La cita «${q}» pasó de ${[...nombresO].map((n) => `«${n}»`).join(', ')} a ${[...nombresR].map((n) => `«${n}»`).join(', ')}.`,
+      fix: `Devuelve la cita «${q}» a quien la dice en el original.`,
+      source: regla.source,
+    });
+  }
+
+  const nO = splitParagraphs(o).length;
+  const nR = splitParagraphs(r.text).length;
+  if (nO !== nR) {
     const p = REGLAS_COMPARATIVAS['parrafos-conservados'] as ReglaComparativa;
     findings.push({
       rule: p.id,
@@ -351,8 +570,8 @@ export function compararConOriginal(original: string, reescritura: string, extra
       line: 1,
       column: 1,
       excerpt: primera,
-      message: `El original tiene ${parrafos(pO)} y la reescritura ${parrafos(pR)}. Cifra provisional (D12): fundir o partir un párrafo puede ser legítimo.`,
-      fix: `Conserva los ${pO} párrafos del original, o confirma que el cambio es intencional.`,
+      message: `El original tiene ${parrafos(nO)} y la reescritura ${parrafos(nR)}. Cifra provisional (D12): fundir o partir un párrafo puede ser legítimo.`,
+      fix: `Conserva los ${nO} párrafos del original, o confirma que el cambio es intencional.`,
       source: p.source,
     });
   }

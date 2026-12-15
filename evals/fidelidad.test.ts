@@ -241,9 +241,9 @@ describe('qué extrae cada categoría', () => {
     assert.deepEqual(x.nombres, ['Gabriel García Márquez', 'Banco', 'República', 'OMS']);
   });
 
-  test('nombres propios: la primera palabra de una oración no es nombre por estar en mayúscula', () => {
+  test('nombres propios: la palabra común que abre la oración no es nombre; un nombre solo, sí', () => {
     const x = e('Además, Ana llegó. Según Ana Pérez, todo salió bien. Bogotá es grande.');
-    assert.deepEqual(x.nombres, ['Ana', 'Ana Pérez']);
+    assert.deepEqual(x.nombres, ['Ana', 'Ana Pérez', 'Bogotá']);
   });
 
   test('citas: lo que va entre comillas latinas, inglesas o rectas, sin el signo de cierre', () => {
@@ -359,7 +359,7 @@ describe('correcciones de la revisión nativa (A–G)', () => {
 
   test('E: un cardinal compuesto es una sola expresión', () => {
     const x = extraer('Llegaron dos mil tres personas.');
-    assert.deepEqual([...x.numeros, ...x.unidades], ['dos mil tres personas']);
+    assert.deepEqual([...x.numeros, ...x.unidades], ['dos mil tres']);
     malo('Llegaron tres mil dos personas.', 'Llegaron dos mil tres personas.');
   });
 
@@ -372,6 +372,120 @@ describe('correcciones de la revisión nativa (A–G)', () => {
     malo('La ruta mide tres metros.', 'La ruta mide tres kilómetros.');
     malo('La ruta mide tres.', 'La ruta mide tres kilómetros.');
     limpio('La ruta mide tres kilómetros.', 'La ruta mide tres kilómetros.');
+  });
+});
+
+describe('falsos positivos y negativos de la revisión T9 (1–15)', () => {
+  const malo = (rees: string, orig: string) => {
+    const r = contra(rees, orig);
+    assert.equal(r.code, 1, `${orig} → ${rees}\n${r.out}${r.err}`);
+    assert.match(r.out, /fidelidad-de-datos/u);
+    return r;
+  };
+  const limpio = (rees: string, orig: string) => {
+    const r = contra(rees, orig);
+    assert.equal(r.code, 0, `${orig} → ${rees}\n${r.out}${r.err}`);
+    assert.doesNotMatch(r.out, /fidelidad-de-datos/u);
+  };
+
+  test('1: un nombre de pila cambiado al abrir la oración bloquea', () => {
+    malo('Pedro Pérez anunció el plan.', 'Juan Pérez anunció el plan.');
+    limpio('Ana Pérez llegó.', 'Llegó Ana Pérez.');
+  });
+
+  test('2: «treinta y un» no es «treinta»', () => {
+    malo('Hizo treinta viajes.', 'Hizo treinta y un viajes.');
+    limpio('Hizo treinta y un viajes.', 'Hizo treinta y un viajes.');
+  });
+
+  test('3: las citas intercambiadas entre dos nombres bloquean', () => {
+    const r = malo('Según Luis, «sí». Según Ana, «no».', 'Según Ana, «sí». Según Luis, «no».');
+    assert.match(r.out, /sí/u);
+    limpio('Según Ana, «sí». Según Luis, «no».', 'Según Ana, «sí». Según Luis, «no».');
+    limpio('Ana dijo «sí». Luis, «no».', 'Según Ana, «sí». Según Luis, «no».');
+  });
+
+  test('4: un nombre solo al abrir la oración bloquea, una palabra común no', () => {
+    malo('Pereira creció.', 'Armenia creció.');
+    limpio('Hubo calma.', 'Hoy hubo calma.');
+    limpio('El equipo avanzó rápido.', 'Rápido avanzó el equipo.');
+  });
+
+  test('5: un cambio de mayúsculas no es un cambio de nombre', () => {
+    limpio('Informe anual', 'Informe Anual');
+    limpio('Resumen de resultados', 'Resumen De Resultados');
+    limpio('Aviso: cerramos hoy.', 'Aviso: Cerramos hoy.');
+    limpio('esto: silencio.', 'esto: Silencio.');
+    limpio('Hablé con ana pérez.', 'Hablé con Ana Pérez.');
+  });
+
+  test('6: la fecha movida de sitio no cambia', () => {
+    limpio('Marzo de 2023 fue la fecha.', 'Fue en marzo de 2023.');
+    malo('Abril de 2023 fue la fecha.', 'Fue en marzo de 2023.');
+  });
+
+  test('7: un sustantivo contable no es una unidad', () => {
+    limpio('Se registraron 12 asistentes.', 'Se registraron 12 personas.');
+    malo('Se registraron 12 m.', 'Se registraron 12 km.');
+    malo('Se registraron 13 asistentes.', 'Se registraron 12 personas.');
+  });
+
+  test('8: una abreviatura equivale a su expansión y no es un nombre', () => {
+    limpio('Lo vio el doctor Pérez.', 'Lo vio el Dr. Pérez.');
+    limpio('Visitó Estados Unidos.', 'Visitó EE. UU.');
+    assert.ok(!extraer('Lo vio el Dr. Pérez.').nombres.includes('Dr'));
+    assert.ok(!extraer('Visitó EE. UU.').nombres.includes('EE'));
+    malo('Lo vio el doctor Gómez.', 'Lo vio el Dr. Pérez.');
+  });
+
+  test('9: mismo valor, mismo dato; otro valor o palabras bloquean', () => {
+    limpio('Vendió 1200.', 'Vendió 1.200.');
+    limpio('Vendió 1 200.', 'Vendió 1.200.');
+    limpio('Vendió 1 200.', 'Vendió 1.200.');
+    limpio('Vendió 1 200.', 'Vendió 1200.');
+    limpio('Vendió 35,50 USD.', 'Vendió 35,5 USD.');
+    malo('Vendió 1.300.', 'Vendió 1.200.');
+    malo('Vendió mil doscientos.', 'Vendió 1.200.');
+  });
+
+  test('10: un guion entre dos cifras es un rango', () => {
+    limpio('Abre del 5 a 10.', 'Abre del 5-10.');
+    limpio('Fue en 2020 y 2021.', 'Fue en 2020-2021.');
+    malo('Abre del 5 a 11.', 'Abre del 5-10.');
+  });
+
+  test('11: el menos de U+2212 y el guion son el mismo signo', () => {
+    limpio('Hizo -5 °C.', 'Hizo −5 °C.');
+    limpio('Hizo −5 °C.', 'Hizo -5 °C.');
+    malo('Hizo 5 °C.', 'Hizo −5 °C.');
+  });
+
+  test('12: la jerarquía de comillas anidadas no es un cambio', () => {
+    limpio('«Dijo “hola” ayer»', '“Dijo «hola» ayer”');
+    malo('«Dijo “chao” ayer»', '“Dijo «hola» ayer”');
+  });
+
+  test('13: una reescritura vacía contra un original con contenido sale con 1', () => {
+    const r = contra('', 'Hubo calma.');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, /fidelidad-de-datos/u);
+    assert.match(r.out, /la reescritura está vacía/u);
+  });
+
+  test('14: cinco mil cifras repetidas en los dos textos se comparan sin explotar', () => {
+    const texto = Array.from({ length: 5000 }, (_, k) => `${(k % 7) + 3} ${k % 2 === 0 ? 'km' : 'barcos'} y 1.200`).join('\n') + '\n';
+    const r = spawnSync(process.execPath, [CLI, archivo(texto), '--contra', archivo(texto)], {
+      encoding: 'utf8',
+      timeout: 60000,
+    });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout, /fidelidad-de-datos/u);
+  });
+
+  test('15: el identificador con sufijo es una sola pieza', () => {
+    assert.ok(extraer('Cumple NSR-10 y ABC-20.').nombres.includes('NSR-10'));
+    malo('Cumple NSR-20 y ABC-10.', 'Cumple NSR-10 y ABC-20.');
+    limpio('Cumple NSR-10 y ABC-20.', 'Cumple NSR-10 y ABC-20.');
   });
 });
 
