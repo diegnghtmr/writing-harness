@@ -92,6 +92,18 @@ describe('la tabla de impacto', () => {
     assert.equal(c.variante, 'humanizar');
   });
 
+  test('el perfil de APA no alcanza a ninguna variante: solo lo carga quien pide APA', () => {
+    // Ninguna variante de la serie pide APA, así que un cambio en esa skill no
+    // tiene qué volver a correr. El verificador que la mide sí alcanza a todas.
+    for (const ruta of ['skills/apa-espanol/SKILL.md', 'skills/apa-espanol/references/x.md']) {
+      const c = delArnes(ruta);
+      assert.equal(c.efecto, 'nada', ruta);
+      assert.equal(c.variante, null, ruta);
+      assert.equal(c.motivo, motivoDe('skills/apa-espanol/**'));
+    }
+    assert.equal(delArnes('src/apa.ts').efecto, 'todas');
+  });
+
   test('el catálogo de patrones de anti-slop alcanza a todas, con el motivo de su fila', () => {
     const c = delArnes('skills/anti-slop-espanol/references/patrones-de-ia.md');
     assert.equal(c.efecto, 'todas');

@@ -48,6 +48,8 @@ escritura: las de «spanish-writing» rigen todo texto en español.
   corrió (sección 3).
 - «anti-slop-espanol» se carga siempre, junto a la base, y «humanizar-espanol»
   solo cuando el usuario pide humanizar con esas palabras (sección 1).
+- «apa-espanol» se carga solo cuando el usuario pide APA, y solo entonces rigen
+  sus reglas y sus excepciones a la base (sección 1).
 - La línea del tono va aparte, fuera del texto, y nunca describe el texto como
   algo que no es (sección 3).
 
@@ -60,6 +62,8 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 | No nombró ninguno | Se recorre la lista en orden y se toma el primer paso que corresponda (sección 2) |
 | Se pidió humanizar | «humanizar-espanol» se lee entera, con su guía de qué preservar y el catálogo de «anti-slop-espanol», antes de tocar el texto, y el resto del pedido decide el modo (sección 1) |
 | No se pidió humanizar | «anti-slop-espanol» corre igual, con sus avisos, y «humanizar-espanol» no se carga (sección 1) |
+| Se pidió APA | «apa-espanol» se lee entera y se suma a la base, al anti-slop y al tono si lo hay; el texto se mide con su perfil (sección 1) |
+| No se pidió APA | «apa-espanol» no se carga y ninguna de sus excepciones actúa (sección 1) |
 | El texto no cumple la precondición de forma del tono | La línea lo dice y nombra la condición que falla (sección 3) |
 | Se llegó al último paso de la lista | La línea dice si ningún paso anterior correspondía o si es el relato del propio usuario (sección 3) |
 | Modo corregir | La línea dice que no se aplicó tono porque la forma es de su autor (sección 3) |
@@ -112,6 +116,14 @@ Cargada, se lee entera, y después su guía de qué preservar y el catálogo de
 «anti-slop-espanol», también enteros, antes de tocar el texto: su flujo empieza
 por identificar en él cada patrón de ese catálogo. Pedir humanizar no apaga el
 anti-slop: lo suma.
+
+`apa-espanol` es un perfil, no un modo ni un tono. Se carga solo cuando el
+usuario pide APA, con esa palabra o con el nombre de sus normas, y se suma a la
+base, al anti-slop y al tono si lo hay: el tono decide cómo suena y el perfil,
+cómo se cita. Un texto académico no pide APA por serlo. Cargado, se lee entero, y
+es la única skill que levanta algo de la base, solo en lo que APA exige y solo
+mientras el usuario lo pida. Sin ese pedido no se carga y ninguna de sus
+excepciones actúa.
 
 
 ## 2. El tono, al redactar
@@ -200,8 +212,9 @@ lista no se recorre.
    detalle que no dio. Cada hecho que dio conserva su fuerza: si escribió
    «me engañó», el texto no dice «me sentí engañado».
 3. Se mide el texto con el verificador: con el tono elegido, sin tono al
-   corregir, y con la pasada de humanizar solo si se pidió. El anti-slop se
-   mide siempre y sus advertencias no se piden aparte.
+   corregir, con la pasada de humanizar solo si se pidió y con el perfil de APA
+   solo si se pidió. El anti-slop se mide siempre y sus advertencias no se piden
+   aparte.
 4. Se corrige y se vuelve a medir hasta que no quede ningún error. Un texto con
    errores no se entrega.
 5. Si el usuario no pidió ponerlo en otro sitio, el texto medido va completo y

@@ -16,7 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { PASADAS, PASADA_IDS, TONE_IDS } from '../src/rules.ts';
+import { CAPAS_PEDIBLES, CAPA_IDS, TONE_IDS } from '../src/rules.ts';
 
 const CLI = join(import.meta.dirname, '..', 'src', 'cli.ts');
 
@@ -86,8 +86,8 @@ describe('--tono acepta el nombre de la skill', () => {
 
 describe('--pasada acepta el nombre de la skill', () => {
   test('cada pasada, pedida por el nombre de su skill, da la misma salida y el mismo código', () => {
-    for (const id of PASADA_IDS) {
-      const skill = PASADAS[id]?.skill as string;
+    for (const id of CAPA_IDS) {
+      const skill = CAPAS_PEDIBLES[id]?.skill as string;
       const corto = corre([texto, '--tono', 'camus', '--pasada', id]);
       assert.notEqual(corto.codigo, 2, `${id}: el identificador mismo no se aceptó: ${corto.errores}`);
       assert.deepEqual(
@@ -108,8 +108,8 @@ describe('--pasada acepta el nombre de la skill', () => {
   });
 
   test('pedirla por los dos nombres no la aplica dos veces', () => {
-    for (const id of PASADA_IDS) {
-      const skill = PASADAS[id]?.skill as string;
+    for (const id of CAPA_IDS) {
+      const skill = CAPAS_PEDIBLES[id]?.skill as string;
       assert.deepEqual(corre([texto, '--pasada', id, '--pasada', skill]), corre([texto, '--pasada', id]));
     }
   });
@@ -137,11 +137,11 @@ describe('lo que no es ni el identificador ni el nombre de la skill sigue fallan
 
   test('el nombre de una skill no vale en la opción de la otra capa', () => {
     rechazado(['--tono', 'humanizar-espanol'], 'tono desconocido: humanizar-espanol.', TONE_IDS);
-    rechazado(['--pasada', 'camus-writing'], 'pasada desconocida: camus-writing.', PASADA_IDS);
+    rechazado(['--pasada', 'camus-writing'], 'pasada desconocida: camus-writing.', CAPA_IDS);
   });
 
   test('una pasada inventada', () => {
-    rechazado(['--pasada', 'inventada'], 'pasada desconocida: inventada.', PASADA_IDS);
+    rechazado(['--pasada', 'inventada'], 'pasada desconocida: inventada.', CAPA_IDS);
   });
 });
 

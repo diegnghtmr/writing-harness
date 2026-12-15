@@ -38,7 +38,8 @@ gramatical y la cercanía con el lector las decide la skill de tono (sección 1)
 - Al reescribir no se añade, inventa ni elimina información: cambia la forma,
   nunca el fondo (sección 2).
 - Ningún tono ni pasada levanta una prohibición de la base: ante un conflicto,
-  gana la prohibición (sección 3.1).
+  gana la prohibición. La única excepción es la que declara «apa-espanol»,
+  solo cuando el usuario pide APA y solo en lo que APA exige (sección 3.1).
 - La raya y el guion largo están prohibidos, también espaciados o como doble
   guion. Es una regla de estilo de la casa y no una norma de la RAE
   (sección 6.6).
@@ -190,6 +191,12 @@ la arquitectura no son ritmo.
 
 La base no cede nunca nada, ni ante un tono ni ante una pasada. Y relevar no es
 dejar sin gobierno: la pasada que releva el ritmo trae el suyo.
+
+Hay una sola excepción, y está declarada: cuando el usuario pide APA,
+«apa-espanol» levanta, solo para lo que APA exige, algunas prohibiciones de
+estilo de la casa: la semirraya entre las cifras de un rango de páginas (6.6) y
+la cursiva, los encabezados y el DOI o la URL (12.1). Sin ese pedido no se
+levanta nada, y ninguna norma de la RAE y la ASALE se levanta nunca.
 
 ### 3.2. Claridad absoluta (principio RAE)
 
@@ -511,7 +518,9 @@ Correcto: La política, anunciada sin aviso, afecta a miles de trabajadores.
 
 Ninguna skill de tono puede levantar esta prohibición. La raya de diálogo en
 texto narrativo es el uso propio de este signo en español, y no aparece en los
-géneros que estas skills cubren.
+géneros que estas skills cubren. La única excepción es la semirraya entre las
+cifras de un rango de páginas, cuando el usuario pide APA y «apa-espanol» la
+declara (3.1).
 
 ### 6.7. El punto y coma: permitido, con sus tres usos y su medida
 
@@ -620,10 +629,15 @@ Cien años de soledad. / El extranjero.
 Mayúscula de respeto: solo cuando el cargo sustituye al nombre propio.
 El Papa visitó México. / El papa Francisco visitó México.
 
-En títulos y encabezados no se usa la mayúscula de título del inglés. Solo van
-en mayúscula la primera palabra y los nombres propios.
+Por defecto, en títulos y encabezados no se usa la mayúscula de título del
+inglés: solo van en mayúscula la primera palabra y los nombres propios.
 Incorrecto: Negociaciones Estratégicas Y Alianzas Globales
 Correcto: Negociaciones estratégicas y alianzas globales
+
+Si el contexto del pedido fija otra convención, como APA o una guía
+institucional, esa convención rige para los títulos que cubre y se aplica igual
+en todo el texto. La mayúscula de los títulos sigue el contexto, y ninguna regla
+automática la impone.
 
 Referencia: Ortografía (RAE y ASALE, 2010), cap. IV.
 
@@ -640,6 +654,11 @@ Separador de miles: espacio fino o punto (según convención local). En Colombia
 se usa el punto: 1.000, 10.000, 100.000.
 
 Separador decimal: coma. En Colombia: 3,14.
+
+Estas convenciones son el valor por defecto. Si el contexto del pedido fija otro
+formato numérico, como APA, una guía institucional o la norma de la revista de
+destino, rige ese formato y se aplica igual en todo el texto. El formato de los
+números sigue el contexto, y ninguna regla automática lo impone.
 
 Referencia: Ortografía (RAE y ASALE, 2010), cap. VIII.
 
@@ -911,6 +930,10 @@ EVITAR emojis en cualquier contexto.
 EVITAR enlaces externos o códigos de referencia.
 EVITAR símbolos especiales innecesarios.
 
+Cuando el usuario pide APA, «apa-espanol» permite la cursiva, los encabezados,
+el DOI y la URL, porque ese sistema los exige. Sin ese pedido siguen
+prohibidos.
+
 ### 12.2. Formato de respuesta al reescribir
 
 Entregar únicamente el texto reescrito. Sin preámbulos, sin explicaciones,
@@ -979,12 +1002,12 @@ añade las suyas.
 13. ¿No se añadió información nueva (al reescribir)?
 14. ¿Los conectores son variados y no se repiten en párrafos contiguos?
 15. ¿El vocabulario evita las palabras y expresiones prohibidas?
-16. ¿Los números siguen las convenciones del español?
+16. ¿El formato de los números es el que fija el contexto del pedido, o el del español por defecto, y es el mismo en todo el texto?
 17. ¿Las comillas son angulares « » como primer nivel, con las inglesas solo anidadas dentro?
 18. ¿La puntuación va fuera de las comillas de cierre?
 19. ¿No hay emojis ni hashtags?
-20. ¿Los encabezados usan mayúscula solo en la primera palabra y en los
-    nombres propios?
+20. ¿Los encabezados siguen la mayúscula que fija el contexto del pedido, o por
+    defecto solo la primera palabra y los nombres propios?
 21. ¿No hay formas de «vosotros» ni léxico peninsular?
 22. ¿El tratamiento al lector es «usted» o «ustedes», sin tuteo ni voseo?
 23. ¿El punto y coma va seguido de minúscula y pegado a la palabra anterior?

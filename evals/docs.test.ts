@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { CORPUS } from '../src/corpus.ts';
 import { EXPRESIONES, MEDICIONES, POR_ARCHIVO } from '../src/mediciones.ts';
-import { TONE_IDS, allRules } from '../src/rules.ts';
+import { PERFILES, TONE_IDS, allRules } from '../src/rules.ts';
 import { REPO_ROOT, allDeclarations, declarations, itemKey, skillNames } from '../src/skills.ts';
 import { SIN_REGLA } from './cobertura.ts';
 import { DECLARADO, MINUTOS, PROPORCIONES } from './registro.ts';
@@ -123,9 +123,11 @@ describe('el README dice lo que el código mide', () => {
     // Van con letra porque la base lo pide para las cantidades bajas. Que vayan
     // con letra no las exime de ser ciertas.
     const LETRA: Record<number, string> = {
+      2: 'dos',
       3: 'tres',
       4: 'cuatro',
       5: 'cinco',
+      6: 'seis',
       7: 'siete',
       8: 'ocho',
       10: 'diez',
@@ -138,6 +140,7 @@ describe('el README dice lo que el código mide', () => {
       17: 'diecisiete',
       18: 'dieciocho',
       19: 'diecinueve',
+      20: 'veinte',
     };
     const tipos = new Set(reglas.map((r) => r.kind)).size;
     const conProsa = Object.values(DECLARADO).filter((d) => d.prosa !== null);
@@ -161,6 +164,12 @@ describe('el README dice lo que el código mide', () => {
       [Object.keys(MINUTOS).length, /que quedan de los (\p{L}+) que los declaraban/u, 'minutos declarados'],
       [PROPORCIONES.unaPalabraDeCadaDiez, /con la prosa (\p{L}+) de cada diez/u, 'expresiones de una palabra'],
       [PROPORCIONES.variasUnaDeCada, /las de varias, una de cada (\p{L}+)/u, 'expresiones de varias'],
+      // El perfil de APA: cuántas reglas bloquean y cuántas avisan, y cuántas
+      // prohibiciones de casa levanta. Se escribieron a mano en el README y no las
+      // leía ningún gate.
+      [PERFILES.apa!.rules.filter((r) => r.severity === 'error').length, /son (\p{L}+) errores y/u, 'errores de APA'],
+      [PERFILES.apa!.rules.filter((r) => r.severity === 'warning').length, /errores y (\p{L}+) avisos/u, 'avisos de APA'],
+      [PERFILES.apa!.levanta.length, /levanta algo de la base\. Lo hace en (\p{L}+) prohibiciones/u, 'prohibiciones que levanta APA'],
     ];
     for (const [n, patron, que] of pares) {
       const m = patron.exec(README);

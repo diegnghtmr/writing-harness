@@ -17,7 +17,7 @@
 // darle la invocación.
 
 import { readFileSync } from 'node:fs';
-import { check, conteos, format, relevadas, type Finding } from './check.ts';
+import { check, conteos, format, levantadas, relevadas, type Finding } from './check.ts';
 import { compararConOriginal } from './fidelidad.ts';
 import {
   RASGOS,
@@ -28,7 +28,7 @@ import {
   rutasQueLeen,
   sugerirTono,
 } from './enrutamiento.ts';
-import { PASADAS, PASADA_IDS, TONES, TONE_IDS } from './rules.ts';
+import { CAPAS_PEDIBLES, CAPA_IDS, PASADAS, TONES, TONE_IDS } from './rules.ts';
 // El nombre de la skill es identidad de la skill, no una ruta: importar esta
 // constante no lee ninguna skill, porque `skills.ts` no tiene efectos
 // secundarios al importarse.
@@ -87,7 +87,7 @@ const TONO = ejemplo(TONES);
 const PASADA = ejemplo(PASADAS);
 
 const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>]
-                              [--pasada <${PASADA_IDS.join('|')}>] [--conteos]
+                              [--pasada <${CAPA_IDS.join('|')}>] [--conteos]
                               [--contra <original>]
      node src/cli.ts --enrutar <rasgo,rasgo,...>
 
@@ -120,6 +120,12 @@ fiel sale con 0. Un original que falta, no es UTF-8 o está vacío sale con 2, s
 medir nada. Con --contra solo se mide un texto. Además avisa, como parrafos-
 conservados (provisional), si la reescritura tiene otro número de párrafos.
 Sirve sola o junto a --pasada humanizar.
+--pasada apa pide el perfil de APA, y solo así corre: trae las reglas de APA
+(citas, et al., bloques de cita, referencias y DOI) y levanta de la base, solo
+mientras corre, lo que APA exige romper: la semirraya entre las cifras de un
+rango de páginas y la cursiva, la negrita y los encabezados de Markdown. Sin él,
+ninguna regla de APA ni ninguna excepción actúa. Lo que levanta se dice al
+principio del informe. No es una pasada de ritmo: no releva nada al tono.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
 
@@ -212,8 +218,8 @@ function parse(argv: string[]): {
     } else if (arg === '--pasada' || arg === '-p') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--pasada necesita un valor');
-      const id = identificador(valor, PASADAS);
-      if (id === undefined) throw desconocido('pasada desconocida', valor, PASADAS);
+      const id = identificador(valor, CAPAS_PEDIBLES);
+      if (id === undefined) throw desconocido('pasada desconocida', valor, CAPAS_PEDIBLES);
       // Repetirla no la aplica dos veces, tampoco pedida una vez por cada
       // nombre. Sin esto, sus reglas entraban dos veces en la lista y
       // `assertRules` abortaba con «regla duplicada», que es un mensaje interno
@@ -349,6 +355,14 @@ function main(): void {
     const por = [...new Set(cedidas.map((c) => c.por))].join(', ');
     console.log(`La pasada ${por} releva al tono ${tone} en el ritmo. Se retiran:`);
     for (const c of cedidas) console.log(`  ${c.regla}`);
+    console.log('');
+  }
+
+  // Lo mismo para un perfil: lo que se levanta de la base se dice, no se calla.
+  const alzadas = levantadas(pasadas);
+  if (alzadas.length > 0) {
+    console.log(`El perfil ${[...new Set(alzadas.map((a) => a.por))].join(', ')} levanta de la base, solo mientras corre:`);
+    for (const a of alzadas) console.log(`  ${a.regla}: ${a.motivo}`);
     console.log('');
   }
 

@@ -639,7 +639,7 @@ describe('zonas que no se lintean como prosa', () => {
   test('pero la misma cadena fuera de una URL sí se marca', () => {
     // Sin esto, la protección podría estar tragándose todo el texto.
     assert.equal(check('Cómo estás?').length, 1);
-    assert.equal(check('El valor es 3.14 exacto.').length, 1);
+    assert.equal(check('La etiqueta #ciencia aquí.').length, 1);
   });
 
   test('las comillas inglesas dentro de código entre acentos graves no se marcan', () => {
@@ -695,9 +695,27 @@ describe('falsos positivos que costaron caro', () => {
     assert.deepEqual(check(t, { tone: 'catedra' }).filter((x) => x.rule === 'coloquialismos'), []);
   });
 
-  test('el millar con punto es correcto y el decimal con punto no', () => {
-    assert.deepEqual(check('Hay 1.000 casos y 25.000 registros.'), []);
-    assert.equal(check('El valor es 3.14 exacto.').length, 1);
+  test('el formato de los números y la mayúscula de título no los mide la base', () => {
+    // El usuario retiró `numeros-en-espanol` y `mayusculas-de-titulo` (L44,
+    // corrección): el contexto del pedido decide ese formato, y ninguna regla
+    // automática lo impone. Sin esto, un texto con otra convención sale limpio en
+    // la base y solo el perfil de APA mide el decimal.
+    const lo_que_median = ['numeros-en-espanol', 'mayusculas-de-titulo'];
+    for (const texto of [
+      'El total fue 2,500.5 pesos.',
+      'El valor es 3.14 exacto.',
+      'Crece un 25% al año.',
+      'La Historia De La Ciudad',
+      'Negociaciones Estratégicas Y Alianzas Globales',
+    ]) {
+      assert.deepEqual(check(texto), [], texto);
+      assert.deepEqual(
+        check(texto, { tone: 'camus' }).filter((x) => lo_que_median.includes(x.rule)),
+        [],
+        texto,
+      );
+    }
+    assert.ok(!allRules().some((r) => lo_que_median.includes(r.id)), 'las dos reglas siguen declaradas');
   });
 });
 
