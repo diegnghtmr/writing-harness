@@ -5,6 +5,7 @@ import {
   PASADAS,
   TONES,
   type Dominio,
+  type DocumentFrequencyRule,
   type Rule,
   type Severity,
   assertRules,
@@ -524,6 +525,20 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       }
     }
 
+    if (rule.kind === 'document-frequency' && rule.max !== undefined) {
+      const m = medirDocumento(rule, text, protegido);
+      if (m !== undefined && m.valor > rule.max) {
+        findings.push({
+          rule: rule.id,
+          severity: rule.severity,
+          ...at(0),
+          message: `${rule.message} ${m.detalle}.`,
+          fix: rule.fix,
+          source: rule.source,
+        });
+      }
+    }
+
     if (rule.kind === 'quote-level') {
       for (const offset of comillasDePrimerNivel(text, protegido)) {
         findings.push({
@@ -538,7 +553,137 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     }
   }
 
+  // El racimo se decide al final, porque agrega los hallazgos de las demás. El
+  // pasaje es una ventana deslizante de `ventana` párrafos (D3): tres señales
+  // lejanas no se combinan. Las señales que no corren (una pasada que no se
+  // pidió) no suman.
+  const racimos = rules.filter((r) => r.kind === 'signal-cluster');
+  if (racimos.length > 0) {
+    const parrafos = splitParagraphs(text);
+    const inicios = parrafos.map((p) => at(p.offset).line);
+    const parrafoDe = (linea: number) => {
+      let k = 0;
+      for (let i = 0; i < inicios.length; i++) if ((inicios[i] as number) <= linea) k = i;
+      return k;
+    };
+    for (const rule of racimos) {
+      const dichas = findings
+        .filter((f) => rule.senales.includes(f.rule))
+        .map((f) => ({ f, par: parrafoDe(f.line) }));
+      if (dichas.length === 0) continue;
+      const n = Math.max(parrafos.length, 1);
+      const ancho = Math.min(rule.ventana, n);
+      let mejor: { desde: number; distintas: string[]; primera: Finding } | undefined;
+      for (let desde = 0; desde + ancho <= n; desde++) {
+        const dentro = dichas.filter((d) => d.par >= desde && d.par < desde + ancho);
+        const distintas = [...new Set(dentro.map((d) => d.f.rule))].sort();
+        if (distintas.length < rule.reforzarEn) continue;
+        if (mejor === undefined || distintas.length > mejor.distintas.length) {
+          const primera = dentro
+            .map((d) => d.f)
+            .reduce((x, y) => (y.line < x.line || (y.line === x.line && y.column < x.column) ? y : x));
+          mejor = { desde, distintas, primera };
+        }
+      }
+      if (mejor === undefined) continue;
+      const bloquea = mejor.distintas.length >= rule.bloquearEn;
+      const hasta = mejor.desde + ancho;
+      const rango = ancho === 1 ? `párrafo ${mejor.desde + 1}` : `párrafos ${mejor.desde + 1} a ${hasta}`;
+      findings.push({
+        rule: rule.id,
+        severity: bloquea ? 'error' : 'warning',
+        line: mejor.primera.line,
+        column: mejor.primera.column,
+        excerpt: mejor.primera.excerpt,
+        message:
+          `${rule.message} En los ${rango} coinciden ${mejor.distintas.length} señales distintas: ${mejor.distintas.join(', ')}. ` +
+          (bloquea
+            ? `Bloquea desde ${rule.bloquearEn}. `
+            : `Aviso reforzado desde ${rule.reforzarEn}; bloquea desde ${rule.bloquearEn}. `) +
+          `Umbral y ventana de ${rule.ventana} párrafos provisionales, sin calibrar con un corpus humano: una persona debe revisarlo antes de dar el texto por malo.`,
+        fix: rule.fix,
+        source: rule.source,
+      });
+    }
+  }
+
   return findings.sort((a, b) => a.line - b.line || a.column - b.column);
+}
+
+/** Lo que mide una frecuencia de documento: el valor que se compara con el techo y cómo se lee. */
+type Medida = { valor: number; detalle: string };
+
+/**
+ * Mide una frecuencia de documento, o `undefined` si la muestra no alcanza el piso.
+ * La comparten el verificador, que la contrasta con el techo, y `conteos`, que la
+ * informa sola.
+ */
+function medirDocumento(
+  rule: DocumentFrequencyRule,
+  text: string,
+  protegido: (i: number) => boolean,
+): Medida | undefined {
+  const coma = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
+  const palabras = countWords(text);
+
+  if (rule.medida === 'dos-puntos' || rule.medida === 'conectores') {
+    if (palabras < rule.minimo) return undefined;
+    // Los dos puntos van seguidos de espacio, fin de línea o el cierre de una
+    // negrita: «10:30» y «https:» no son rótulos ni anunciadores.
+    const re =
+      rule.medida === 'dos-puntos'
+        ? /:(?=\s|\*\*|$)/gmu
+        : new RegExp((rule.inventario as RegExp).source, (rule.inventario as RegExp).flags);
+    const n = [...text.matchAll(re)].filter((m) => !protegido(m.index)).length;
+    const valor = (n * 1000) / palabras;
+    const que = rule.medida === 'dos-puntos' ? 'dos puntos' : 'conectores';
+    return { valor, detalle: `Hay ${n} ${que} en ${palabras} palabras, ${coma(valor)} por cada mil` };
+  }
+
+  if (rule.medida === 'parrafos-con-conector') {
+    // Mismo criterio de prosa que la dispersión de párrafo: una línea suelta es un
+    // título o un pie. El primer párrafo no tiene anterior con el que enlazar.
+    const prosa = splitParagraphs(text).filter((par) => par.sentences.reduce((n, o) => n + o.words, 0) >= 10);
+    const candidatos = prosa.slice(1);
+    if (candidatos.length < rule.minimo) return undefined;
+    const abre = new RegExp(`^(?:${(rule.inventario as RegExp).source})\\s*,`, 'iu');
+    const n = candidatos.filter((par) => abre.test(par.text)).length;
+    const valor = n / candidatos.length;
+    return {
+      valor,
+      detalle: `${n} de ${candidatos.length} párrafos abren con conector y coma, ${Math.round(valor * 100)} %`,
+    };
+  }
+
+  // dispersion-de-oracion
+  const largos = splitParagraphs(text).flatMap((par) => par.sentences.map((o) => o.words));
+  if (largos.length < rule.minimo) return undefined;
+  const media = largos.reduce((a, b) => a + b, 0) / largos.length;
+  const de = Math.sqrt(largos.reduce((a, b) => a + (b - media) ** 2, 0) / largos.length);
+  const cv = media > 0 ? de / media : 0;
+  return {
+    valor: de,
+    detalle: `Desviación típica ${coma(de)} y coeficiente de variación ${coma(cv, 2)} sobre ${largos.length} oraciones`,
+  };
+}
+
+/**
+ * Los recuentos de documento que informan sin juzgar.
+ *
+ * Existe porque la investigación dice «calibrar» sin dar cifra para los dos
+ * puntos y la dispersión de oración, y una cifra inventada no puede ni avisar.
+ * Se imprime con `--conteos` y no produce ningún hallazgo ni cambia el código de
+ * salida.
+ */
+export function conteos(original: string): { regla: string; texto: string }[] {
+  const { text } = enNfc(original);
+  const protegidas = zonasProtegidas(text);
+  const protegido = (i: number) => protegidas.some(([a, b]) => i >= a && i < b);
+  return BASE_RULES.flatMap((r) => {
+    if (r.kind !== 'document-frequency' || r.max !== undefined) return [];
+    const m = medirDocumento(r, text, protegido);
+    return [{ regla: r.id, texto: m === undefined ? 'muestra insuficiente' : m.detalle }];
+  });
 }
 
 /**

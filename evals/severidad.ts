@@ -15,7 +15,7 @@
 
 import type { Rule } from '../src/rules.ts';
 
-export type Motivo = 'invisible' | 'artefacto' | 'normativa' | 'datos' | 'casa';
+export type Motivo = 'invisible' | 'artefacto' | 'normativa' | 'datos' | 'casa' | 'agregado';
 
 /** Reglas que bloquean porque su falta es objetiva, y por qué. */
 export const ERRORES_DECLARADOS: Record<string, Motivo> = {
@@ -42,6 +42,10 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
   'dequeismo-y-queismo': 'normativa',
   // La única excepción declarada a la política (L19).
   'no-raya': 'casa',
+  // C11, decisión del usuario en L19: «el racimo bloquea a las 3 señales». Lo que
+  // bloquea es la coincidencia de señales que sueltas son `warning`, no una de
+  // ellas. Sus umbrales son provisionales y la regla lo declara.
+  'racimo-de-senales': 'agregado',
 };
 
 /**
@@ -91,6 +95,11 @@ export const PROVISIONALES: Record<string, string> = {
   'paralelismos-negativos': 'C9',
   'pasiva-mecanica': 'C10',
   'punto-y-coma-abusado': 'C26',
+  // U5: frecuencias de documento. Dos puntos y dispersión solo cuentan.
+  'dos-puntos-frecuentes': 'C27',
+  'conector-repetido-en-documento': 'C28',
+  'parrafos-que-abren-con-conector': 'C28',
+  'dispersion-de-oracion': 'C29',
   // U4: el diccionario o la variedad pueden recoger el giro, o el verbo y la
   // mayúscula pueden ser una pausa o un nombre propio que ninguna lista ve.
   'calcos-del-ingles': 'C22',
@@ -124,6 +133,9 @@ export function violaciones(rules: readonly Rule[]): string[] {
     if (r === undefined) out.push(`${id}: está declarada como error y la regla no existe`);
     else if (r.severity !== 'error') out.push(`${id}: es una falta de tipo ${motivo} y dejó de bloquear`);
     if (motivo === 'casa' && id !== 'no-raya') out.push(`${id}: la raya es la única excepción de casa`);
+    if (motivo === 'agregado' && r?.kind !== 'signal-cluster') {
+      out.push(`${id}: solo un racimo de señales bloquea por agregado`);
+    }
   }
   for (const id of Object.keys(ERRORES_PENDIENTES)) {
     const r = porId.get(id);
@@ -136,6 +148,25 @@ export function violaciones(rules: readonly Rule[]): string[] {
     if (r === undefined) out.push(`${id}: la fila ${fila} nombra una regla que no existe`);
     else if (r.severity !== 'warning') out.push(`${id}: la fila ${fila} la quiere en warning y es ${r.severity}`);
     else if (r.calibracion !== 'provisional') out.push(`${id}: la fila ${fila} la quiere provisional y no lo declara`);
+  }
+
+  // El racimo es la única regla que bloquea por coincidencia, y sus señales son
+  // exactamente las filas C2 a C9: ni una menos ni una de más.
+  const filasDelRacimo = new Set(['C2', 'C3', 'C4', 'C6', 'C7', 'C8', 'C9']);
+  const esperadas = Object.entries(PROVISIONALES)
+    .filter(([, fila]) => filasDelRacimo.has(fila))
+    .map(([id]) => id);
+  for (const r of rules) {
+    if (r.kind !== 'signal-cluster') continue;
+    if (r.calibracion !== 'provisional') {
+      out.push(`${r.id}: el racimo declara umbrales sin calibrar y no se marca provisional`);
+    }
+    for (const id of esperadas) {
+      if (!r.senales.includes(id)) out.push(`${r.id}: no cuenta ${id}, que es una señal de C2 a C9`);
+    }
+    for (const id of r.senales) {
+      if (!esperadas.includes(id)) out.push(`${r.id}: cuenta ${id}, que no es una señal de C2 a C9`);
+    }
   }
   return out;
 }

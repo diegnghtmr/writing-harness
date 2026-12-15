@@ -432,6 +432,53 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    nueva no se agrega como `error`: se discute primero, y si se acepta, se
    cambia esta política.
 
+### El racimo y las frecuencias de documento
+
+Dos clases de regla agregan medidas, y las dos son provisionales: `signal-cluster`
+mira ventanas de párrafos y `document-frequency` mira el documento entero.
+
+**`signal-cluster` (`racimo-de-senales`).** Es la única regla que bloquea por
+coincidencia y la segunda excepción declarada a la política, decidida por el
+usuario (L19, C11). Cuenta señales **distintas** dentro de una ventana, es decir, reglas distintas de
+`senales`, y una misma regla repetida cuenta una vez. Una señal sola no escala.
+Con `reforzarEn` (2) el aviso se refuerza y sigue siendo `warning`. Con
+`bloquearEn` (3) el hallazgo es `error`, lista las señales y lleva la nota de
+umbral provisional, porque los dos números salen de R17 y no de un corpus humano.
+Cada señal suelta sigue siendo `warning`.
+
+- **Pasaje.** Es una ventana deslizante de 3 párrafos consecutivos (`ventana`),
+  según D3: «en el mismo pasaje». Si el texto tiene menos de 3 párrafos, la
+  ventana es el texto entero. Se reporta la peor ventana, y el hallazgo nombra
+  el rango de párrafos y las señales que contiene. Tres señales en los párrafos
+  1, 5 y 9 no se combinan. Una señal que se mide sobre el documento y no tiene
+  lugar propio (`humanizar-varia-longitud`) cuenta en el párrafo donde el
+  hallazgo la ubica, el primero. El tamaño de la ventana es provisional (D1),
+  igual que el 2 y el 3: se calibra con P5 y P95, no a ojo.
+- **Qué cuenta como señal.** Las filas C2 a C9 de `PROVISIONALES`, que son
+  `SENALES_DEL_RACIMO`. `violaciones` comprueba las dos direcciones: un
+  `warning` de esas filas que no esté en la lista, o una señal que no sea de
+  esas filas, falla.
+- **Una señal nueva.** Se agrega a `PROVISIONALES` con su fila C y a
+  `SENALES_DEL_RACIMO`, y las dos pruebas lo exigen juntas.
+- **`assertRules` la comprueba.** Rechaza un racimo que no bloquea, que no es
+  provisional, que refuerza desde menos de 2, que bloquea con menos señales que
+  las que bastan para reforzar, que declara una ventana menor que 1, que repite una señal, que tiene menos señales
+  que el umbral, o que cuenta una señal inexistente o que no es `warning`.
+- **Es la excepción `agregado`** de `ERRORES_DECLARADOS`, y solo una regla de esta
+  clase puede tenerlo.
+
+**`document-frequency`.** Una medida sobre el documento entero. Son
+`dos-puntos-frecuentes` (C27), `conector-repetido-en-documento` y
+`parrafos-que-abren-con-conector` (C28) y `dispersion-de-oracion` (C29), todas
+`warning` con `calibracion: 'provisional'`. Con `max` avisa al superarlo. **Sin
+`max` solo cuenta**: la investigación dice «calibrar» y no da cifra, y una cifra
+inventada no puede ni avisar. Esas dos no producen hallazgo nunca; su recuento se
+imprime con `node src/cli.ts <archivo> --conteos`, que no cambia el código de
+salida. Las cifras vienen del consolidado y no se cambian sin un corpus: 25
+conectores por cada mil palabras y 30 % de párrafos que abren con conector y
+coma. `minimo` es un piso de muestra, no un umbral: 400 palabras (la ventana de
+la medición de dispersión) o 6 párrafos.
+
 `ERRORES_PENDIENTES` lista los errores que todavía no encajan en ninguna de las
 tres piezas, cada uno con la unidad que lo resuelve. La lista solo puede
 encoger: un error nuevo fuera de las dos listas falla, y un pendiente que ya no
@@ -440,7 +487,9 @@ es `error` obliga a sacarlo.
 El canario de `severidad.test.ts` rompe la política a propósito sobre copias de
 las reglas, y cada ruptura tiene que fallar: una regla de estilo vuelta a
 `error`, una provisional sin su marca, un artefacto de chatbot o la raya
-rebajados a `warning`, y un error nuevo sin motivo.
+rebajados a `warning`, y un error nuevo sin motivo. `evals/racimo.test.ts` hace
+lo mismo con el racimo: quita una señal del conteo, rebaja la regla, la deja sin
+marca provisional o le agrega una señal ajena, y cada ruptura tiene que fallar.
 
 
 ## Retirar una skill

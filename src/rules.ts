@@ -433,6 +433,81 @@ export type LengthSpreadRule = Common & {
   minSentences: number;
 };
 
+/**
+ * Varias señales de estilo distintas en el mismo texto. Es la primera regla que
+ * agrega a otras en vez de mirar el texto, y la única que bloquea por coincidencia.
+ *
+ * Existe por un principio de la investigación (R17): ninguna señal estilística
+ * sola atribuye autoría ni justifica un bloqueo, y sí lo hace su coincidencia.
+ * El catálogo de patrones de IA lo dice sobre el vocabulario: «No están prohibidas de
+ * forma absoluta, pero su acumulación es una firma. Cuando veas varias en un
+ * mismo pasaje, reescribe».
+ *
+ * **Pasaje.** Es una ventana deslizante de `ventana` párrafos consecutivos (3),
+ * no el documento entero: la decisión D3 habla de señales que coinciden «en el
+ * mismo pasaje». Se cuentan las reglas distintas de `senales` que dispararon
+ * dentro de cada ventana y se reporta la peor. Tres señales repartidas en los
+ * párrafos 1, 5 y 9 no se combinan. Si el texto tiene menos párrafos que la
+ * ventana, la ventana es el texto entero. Una misma regla repetida veinte veces
+ * cuenta una vez. Una señal que se mide sobre el documento y no tiene lugar
+ * propio (como `humanizar-varia-longitud`) cuenta donde el hallazgo la ubica,
+ * que es el primer párrafo.
+ *
+ * Con `reforzarEn` señales el aviso sube a «reforzado» y sigue siendo
+ * `warning`. Con `bloquearEn` o más, el hallazgo es `error`, y por eso `severity`
+ * de esta clase es siempre `error`: es la excepción declarada a la política de
+ * severidad (L19). Cada señal suelta sigue siendo `warning`.
+ *
+ * Los dos umbrales son provisionales (D1) y la regla lo declara siempre.
+ */
+export type SignalClusterRule = Common & {
+  kind: 'signal-cluster';
+  /** Ids de las reglas que cuentan como señal. Cada una tiene que ser `warning`. */
+  senales: readonly string[];
+  /** Cuántas señales distintas refuerzan el aviso. */
+  reforzarEn: number;
+  /** Cuántas señales distintas bloquean. Mayor que `reforzarEn`. */
+  bloquearEn: number;
+  /** Párrafos consecutivos de la ventana deslizante. Provisional como los umbrales. */
+  ventana: number;
+};
+
+/** Qué se mide sobre el documento entero en una `DocumentFrequencyRule`. */
+export type MedidaDeDocumento =
+  | 'dos-puntos'
+  | 'conectores'
+  | 'parrafos-con-conector'
+  | 'dispersion-de-oracion';
+
+export const MEDIDAS_DE_DOCUMENTO: readonly MedidaDeDocumento[] = [
+  'dos-puntos',
+  'conectores',
+  'parrafos-con-conector',
+  'dispersion-de-oracion',
+];
+
+/**
+ * Una frecuencia medida sobre el documento entero, siempre provisional.
+ *
+ * Con `max` es un techo y avisa al superarlo. Sin `max` solo cuenta: la
+ * investigación dice «calibrar» y no da cifra, y una cifra inventada no puede
+ * ni avisar. Esas reglas informan el recuento y nunca producen un hallazgo.
+ *
+ * Unidades: `dos-puntos` y `conectores`, por cada mil palabras;
+ * `parrafos-con-conector`, fracción de párrafos de prosa de 0 a 1;
+ * `dispersion-de-oracion`, desviación típica y coeficiente de variación de
+ * las palabras por oración (no admite `max`: la señal es la dispersión baja).
+ */
+export type DocumentFrequencyRule = Common & {
+  kind: 'document-frequency';
+  medida: MedidaDeDocumento;
+  max?: number;
+  /** Piso de muestra: palabras en las medidas por mil palabras, párrafos o oraciones en las demás. */
+  minimo: number;
+  /** El inventario declarado de conectores. Solo las dos medidas de conectores. Flags `g` y `u`. */
+  inventario?: RegExp;
+};
+
 export type Rule =
   | PatternRule
   | SentenceLengthRule
@@ -450,7 +525,9 @@ export type Rule =
   | RatioRule
   | RatioFloorRule
   | QuoteLevelRule
-  | LengthSpreadRule;
+  | LengthSpreadRule
+  | SignalClusterRule
+  | DocumentFrequencyRule;
 
 /** Un tono es un conjunto de reglas propias más un nombre. Nada más. */
 export type Tone = {
@@ -695,6 +772,52 @@ const MARCAS_PENINSULARES = [
 // ---------------------------------------------------------------------------
 // Capa base: rige siempre, con cualquier tono.
 // ---------------------------------------------------------------------------
+
+/**
+ * El inventario declarado de conectores que miden las reglas de frecuencia (R50 y
+ * R52). Son los trece de `conectores-de-molde-seguidos`, que el catálogo ya
+ * declara como de molde, y no se amplía con una lista nueva: `evals/` comprueba
+ * que las dos listas no se separen.
+ */
+export const CONECTORES_DE_MOLDE = [
+  'además',
+  'asimismo',
+  'por otro lado',
+  'por su parte',
+  'en este sentido',
+  'cabe destacar que',
+  'cabe señalar que',
+  'por consiguiente',
+  'de igual manera',
+  'de igual forma',
+  'en consecuencia',
+  'no obstante',
+  'sin embargo',
+] as const;
+
+/**
+ * Las reglas que cuentan como señal del racimo: las filas C2 a C9 de la propuesta.
+ * `evals/severidad.ts` comprueba que esta lista y esas filas coinciden.
+ */
+export const SENALES_DEL_RACIMO = [
+  'inflacion-de-significancia',
+  'atribuciones-vagas',
+  'secciones-de-molde',
+  'frases-de-relleno',
+  'senalizacion',
+  'notoriedad-y-cobertura',
+  'exceso-de-atenuacion',
+  'conclusiones-positivas',
+  'gerundios-apilados',
+  'staccato',
+  'humanizar-varia-longitud',
+  'apertura-de-etiqueta',
+  'aperturas-retoricas',
+  'andamiaje-vacio',
+  'aperturas-de-molde',
+  'vocabulario-de-ia',
+  'paralelismos-negativos',
+] as const;
 
 export const BASE_RULES: Rule[] = [
   {
@@ -1537,6 +1660,103 @@ export const BASE_RULES: Rule[] = [
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
     ],
+  },
+  {
+    // C11. Lo que bloquea es la coincidencia y no cada señal, que sigue en
+    // `warning`. El 2, el 3 y la ventana de 3 párrafos son provisionales: los dos
+    // primeros vienen de R17 y de L19, y la ventana es la lectura de «en el mismo
+    // pasaje» de D3. Todos son provisionales hasta calibrar P5 y P95 por género: un bloqueo de esta regla
+    // puede ser un falso positivo y una persona tiene que mirarlo antes de dar el
+    // texto por malo.
+    id: 'racimo-de-senales',
+    kind: 'signal-cluster',
+    severity: 'error',
+    calibracion: 'provisional',
+    senales: SENALES_DEL_RACIMO,
+    reforzarEn: 2,
+    bloquearEn: 3,
+    ventana: 3,
+    message: 'Coinciden varias señales de estilo distintas en el mismo texto.',
+    fix: 'Reescribir donde coinciden, empezando por la señal más fuerte, sin sustituir una por otra. Ninguna por sí sola prueba nada: lo que pesa es la coincidencia.',
+    source: 'humanizar-espanol, patrón 7',
+    checklist: [{ skill: 'humanizar-espanol', item: 'Vocabulario de IA en español' }],
+  },
+  {
+    // C27. R34 dice «calibrar» y no da cifra: solo cuenta, y no produce hallazgo.
+    id: 'dos-puntos-frecuentes',
+    kind: 'document-frequency',
+    medida: 'dos-puntos',
+    severity: 'warning',
+    calibracion: 'provisional',
+    minimo: 400,
+    message: 'Frecuencia de dos puntos y de rótulos en negrita con dos puntos, por cada mil palabras.',
+    fix: 'Informativo: sin umbral hasta calibrar P95 sobre un corpus humano del género.',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+      { skill: 'humanizar-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
+    ],
+  },
+  {
+    // C28 (R52). La densidad de conectores del inventario declarado. La cifra es
+    // la provisional del consolidado: 25 por cada mil palabras, pendiente de P95.
+    // 400 palabras es la ventana de la medición que respalda la dispersión
+    // (Moyano-Moreno 2026) y sirve de piso de muestra: por debajo, un solo
+    // conector inclina la densidad.
+    id: 'conector-repetido-en-documento',
+    kind: 'document-frequency',
+    medida: 'conectores',
+    severity: 'warning',
+    calibracion: 'provisional',
+    max: 25,
+    minimo: 400,
+    inventario: frases(CONECTORES_DE_MOLDE),
+    message: 'Densidad de conectores de molde por encima de la provisional de 25 por cada mil palabras.',
+    fix: 'Quitar los conectores que no dicen nada nuevo: muchas transiciones son implícitas porque la oración siguiente retoma un término de la anterior.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
+      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+    ],
+  },
+  {
+    // C28 (R50). El 30 % es el provisional del consolidado. No choca con el piso
+    // de 16 % de `triangulacion-parrafo-encadenado`: la banda de trabajo de ese
+    // tono queda por debajo de este techo. Seis párrafos es el mismo piso de
+    // muestra que esa regla.
+    id: 'parrafos-que-abren-con-conector',
+    kind: 'document-frequency',
+    medida: 'parrafos-con-conector',
+    severity: 'warning',
+    calibracion: 'provisional',
+    max: 0.3,
+    minimo: 6,
+    inventario: frases(CONECTORES_DE_MOLDE),
+    message: 'Más del 30 % de los párrafos abre con un conector de molde y coma.',
+    fix: 'Dejar el conector solo en los párrafos que de verdad cambian de rumbo y abrir los demás con el asunto.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
+      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+    ],
+  },
+  {
+    // C29. R12 dice «calibrar (P5)» y la cifra de Moyano-Moreno no es un punto de
+    // corte, así que solo informa la desviación típica y el coeficiente de
+    // variación. No es un objetivo de escritura.
+    id: 'dispersion-de-oracion',
+    kind: 'document-frequency',
+    medida: 'dispersion-de-oracion',
+    severity: 'warning',
+    calibracion: 'provisional',
+    minimo: 10,
+    message: 'Dispersión de la longitud de oración del documento.',
+    fix: 'Informativo: se compara contra la banda del género cuando haya P5. No es un objetivo de escritura.',
+    source: 'humanizar-espanol, patrón 32',
+    checklist: [{ skill: 'humanizar-espanol', item: 'Efectismo manufacturado, staccato y aforismos' }],
   },
 ];
 
@@ -3503,6 +3723,75 @@ export function assertRules(rules: Rule[] = allRules()): void {
     if (r.kind === 'long-sentence-run' && r.maxRun < 1) {
       throw new Error(`la regla ${r.id} tiene que tolerar al menos una oración larga`);
     }
+    if (r.kind === 'signal-cluster') assertRacimo(r);
+    if (r.kind === 'document-frequency') assertFrecuencia(r);
+  }
+}
+
+/**
+ * La forma de un racimo. Una regla que agrega a otras falla en silencio si lo que
+ * agrega no existe, así que se comprueba contra todas las reglas declaradas y no
+ * contra las que el llamador pasó.
+ */
+function assertRacimo(r: SignalClusterRule): void {
+  if (r.severity !== 'error') {
+    throw new Error(`la regla ${r.id} es un racimo y bloquea: su severidad es error`);
+  }
+  if (r.calibracion !== 'provisional') {
+    throw new Error(`la regla ${r.id} es un racimo y sus umbrales son provisionales hasta calibrar P5 y P95`);
+  }
+  if (!Number.isInteger(r.reforzarEn) || r.reforzarEn < 2) {
+    throw new Error(`la regla ${r.id} necesita reforzar desde 2 señales: con una no hay coincidencia`);
+  }
+  if (!Number.isInteger(r.bloquearEn) || r.bloquearEn <= r.reforzarEn) {
+    throw new Error(`la regla ${r.id} tiene que bloquear con más señales de las que bastan para reforzar`);
+  }
+  if (!Number.isInteger(r.ventana) || r.ventana < 1) {
+    throw new Error(`la regla ${r.id} necesita una ventana de al menos 1 párrafo`);
+  }
+  if (new Set(r.senales).size !== r.senales.length) {
+    throw new Error(`la regla ${r.id} repite una señal: contaría dos veces la misma`);
+  }
+  if (r.senales.length < r.bloquearEn) {
+    throw new Error(`la regla ${r.id} nunca bloquearía: tiene menos señales que el umbral`);
+  }
+  const declaradas = new Map(allRules().map((x) => [x.id, x]));
+  for (const id of r.senales) {
+    const s = declaradas.get(id);
+    if (s === undefined) throw new Error(`la regla ${r.id} cuenta la señal ${id}, que no existe`);
+    if (s.severity !== 'warning') {
+      throw new Error(`la regla ${r.id} cuenta la señal ${id}, que no es warning: una señal suelta no bloquea`);
+    }
+  }
+}
+
+/** La forma de una frecuencia de documento. */
+function assertFrecuencia(r: DocumentFrequencyRule): void {
+  if (!MEDIDAS_DE_DOCUMENTO.includes(r.medida)) {
+    throw new Error(`la regla ${r.id} declara una medida que no existe: ${String(r.medida)}`);
+  }
+  if (r.severity !== 'warning' || r.calibracion !== 'provisional') {
+    throw new Error(`la regla ${r.id} es una frecuencia de documento: warning y provisional hasta calibrar`);
+  }
+  if (r.minimo < 1) throw new Error(`la regla ${r.id} necesita un piso de muestra`);
+  if (r.max !== undefined) {
+    if (r.max <= 0) throw new Error(`la regla ${r.id} necesita un techo mayor que cero`);
+    if (r.medida === 'parrafos-con-conector' && r.max > 1) {
+      throw new Error(`la regla ${r.id} mide una fracción: el techo va entre 0 y 1`);
+    }
+    if (r.medida === 'dispersion-de-oracion') {
+      throw new Error(`la regla ${r.id} no admite techo: la señal de la dispersión es la baja, y solo informa`);
+    }
+  }
+  const usaInventario = r.medida === 'conectores' || r.medida === 'parrafos-con-conector';
+  if (usaInventario && r.inventario === undefined) {
+    throw new Error(`la regla ${r.id} mide conectores y no declara su inventario`);
+  }
+  if (!usaInventario && r.inventario !== undefined) {
+    throw new Error(`la regla ${r.id} declara un inventario y su medida no lo usa`);
+  }
+  if (r.inventario !== undefined && (!r.inventario.flags.includes('g') || !r.inventario.flags.includes('u'))) {
+    throw new Error(`la regla ${r.id} necesita el inventario con los flags g y u`);
   }
 }
 

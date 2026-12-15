@@ -284,7 +284,7 @@ describe('capa base', () => {
   });
 
   test('la capa base corre sin elegir tono', () => {
-    assert.equal(rulesFor().length, 32);
+    assert.equal(rulesFor().length, 37);
   });
 
   test('el español peninsular se marca sin elegir tono y en todos los tonos', () => {
@@ -873,7 +873,8 @@ describe('capa de pasada', () => {
     const f = check(conSenales, { pasadas: ['humanizar'] });
     assert.deepEqual(
       f.map((x) => x.rule).sort(),
-      ['atribuciones-vagas', 'senalizacion'],
+      // Dos señales distintas coinciden: el racimo refuerza el aviso (C11).
+      ['atribuciones-vagas', 'racimo-de-senales', 'senalizacion'],
     );
   });
 
@@ -1042,6 +1043,8 @@ describe('fixtures', () => {
         'no-raya': 2,
         'punto-y-coma-espaciado': 1,
         'punto-y-coma-mayuscula': 1,
+        // `apertura-de-etiqueta` y `staccato` son dos señales distintas.
+        'racimo-de-senales': 1,
         staccato: 1,
       },
     );

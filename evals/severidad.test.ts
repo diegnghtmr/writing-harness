@@ -67,8 +67,11 @@ describe('D2: una sola aparición de un rasgo de estilo no bloquea', () => {
     assert.deepEqual([...new Set(f.map((x) => x.severity))], ['warning']);
   });
 
-  test('un texto con solo esos avisos sale limpio de errores', () => {
-    assert.deepEqual(bloquea(Object.values(UNA_VEZ).join('\n\n'), humanizar), []);
+  test('un texto con solo esos avisos bloquea solo por el racimo, y por nada más', () => {
+    // Cada señal sigue siendo `warning`, pero doce coinciden en el mismo texto, y
+    // esa coincidencia es la excepción declarada de C11. Lo que se prueba acá es
+    // que ninguna otra regla bloquea: el error es del racimo y de nadie más.
+    assert.deepEqual(bloquea(Object.values(UNA_VEZ).join('\n\n'), humanizar), ['racimo-de-senales']);
   });
 });
 
