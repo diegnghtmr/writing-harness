@@ -1,67 +1,90 @@
-// El enrutamiento decide siempre, y decide lo que la tabla de la entrada dice.
+// El enrutamiento de dos pasos (categoría -> tono) coincide con las tablas de la entrada.
 //
-// Mismo gate que el de las reglas, aplicado al otro dato que la entrada declara
-// en prosa: cada ruta cita literalmente su celda de la tabla, y cada fila de la
-// tabla tiene su ruta. Falla en las dos direcciones, así que reescribir la tabla
-// sin tocar el dato rompe, y al revés también.
+// Mismo gate en dos direcciones que el de las reglas: cada categoría y cada
+// ruta citan literalmente sus tablas en `skills/redactar-espanol/SKILL.md`, y
+// cada fila de esas tablas tiene su categoría o su ruta en el código. Además
+// vigila el contrato del CLI (`--enrutar`), la invariante de valores cerrados
+// en `Rasgos`, la alcanzabilidad, la precedencia y la regla D18 (sin respaldo
+// silencioso).
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { CATEGORIA_IDS, PROPOSITOS } from '../src/categorias.ts';
+import { CATEGORIAS, CATEGORIA_IDS, PROPOSITOS } from '../src/categorias.ts';
 import {
-  RASGOS,
-  RASGOS_DOS_PASOS,
-  RUTAS_DOS_PASOS,
-  RUTA_IDS_DOS_PASOS,
-  rutasQueLeenDosPasos,
-  RUTAS,
-  RUTA_IDS,
-  type Rasgos,
-  assertRutas,
-  rasgosQueAbren,
-  rasgosQueCompletan,
-  rasgosSinRuta,
-  rutasQueLeen,
-  sugerirTono,
+  RASGOS_DOS_PASOS as RASGOS,
+  RUTAS_DOS_PASOS as RUTAS,
+  RUTA_IDS_DOS_PASOS as RUTA_IDS,
+  type RasgosDosPasos as Rasgos,
+  assertRutasDosPasos as assertRutas,
+  rasgosSinRutaDosPasos as rasgosSinRuta,
+  rutasQueLeenDosPasos as rutasQueLeen,
+  sugerirTonoDosPasos as sugerirTono,
 } from '../src/enrutamiento.ts';
-import { TONES, TONE_IDS } from '../src/rules.ts';
+import { TONE_IDS, assertCategorias } from '../src/rules.ts';
 import { ENTRADA, REPO_ROOT, readSkill, skillNames } from '../src/skills.ts';
 
 const TEXTO_ENTRADA = readSkill(ENTRADA);
 
-/** Una fila de la tabla del tono: solo la entrada tiene celdas con backtick. */
+/** Una fila de la tabla de tonos (3 columnas, skill con backtick). */
 const FILA = /^\|\s*`([a-z-]+)`\s*\|([^|]+)\|([^|]+)\|\s*$/gmu;
 
-/** Un paso de la lista numerada: solo la entrada los tiene. */
-const PASO = /^\d+\.\s+(?:Si|En cualquier)[^`]*`([a-z-]+)`\.?$/gmu;
+/** Una fila de la tabla de categorías (4 columnas, categoría con backtick). */
+const FILA_CATEGORIA = /^\|\s*`([a-z-]+)`\s*\|([^|]+)\|([^|]+)\|([^|]+)\|\s*$/gmu;
 
-/** Las filas de la tabla, por la skill que nombran. */
+/** Un paso de la lista numerada de estrechez (`ancho`): solo la entrada los tiene. */
+const PASO = /^\d+\.\s+Si[^`]*`([a-z-]+)`\.?$/gmu;
+
+/** Las filas de la tabla de tonos, por la skill que nombran. */
 const FILAS = new Map(
   [...TEXTO_ENTRADA.matchAll(FILA)].map((m) => [(m[1] as string).trim(), (m[2] as string).trim()]),
 );
 
+/** Las filas de la tabla de categorías, por el id de categoría. */
+const FILAS_CAT = new Map(
+  [...TEXTO_ENTRADA.matchAll(FILA_CATEGORIA)].map((m) => [
+    (m[1] as string).trim(),
+    {
+      propositos: (m[2] as string)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      descripcion: (m[3] as string).trim(),
+      tonos: [...(m[4] as string).matchAll(/`([a-z-]+)`/gu)].map((x) => x[1] as string),
+    },
+  ]),
+);
+
 describe('el enrutamiento está bien formado', () => {
-  test('cada ruta apunta a un tono que existe, y ningún tono se queda fuera', () => {
+  test('cada ruta apunta a un tono que existe, cada categoría a sus tonos, y ninguno queda fuera', () => {
+    assertCategorias();
     assertRutas();
     assert.deepEqual([...RUTA_IDS].sort(), [...TONE_IDS].sort());
   });
 
-  test('la tabla de la entrada tiene una fila por tono', () => {
-    // Si la tabla pierde una fila, el tono deja de poder elegirse aunque su
-    // skill siga en el repositorio.
+  test('la tabla de tonos de la entrada tiene una fila por tono, y la de categorías una por categoría', () => {
     assert.equal(FILAS.size, TONE_IDS.length);
+    assert.deepEqual([...FILAS_CAT.keys()].sort(), [...CATEGORIA_IDS].sort());
+    for (const id of CATEGORIA_IDS) {
+      const fila = FILAS_CAT.get(id);
+      assert.ok(fila, `falta la categoría ${id} en la tabla de la entrada`);
+      assert.deepEqual(fila.propositos, [...CATEGORIAS[id].propositos], `${id}: propósitos desalineados`);
+      assert.equal(fila.descripcion, CATEGORIAS[id].descripcion, `${id}: descripción desalineada`);
+      assert.deepEqual(
+        fila.tonos,
+        CATEGORIAS[id].tonos.map((t) => `${t}-writing`),
+        `${id}: tonos desalineados`,
+      );
+    }
   });
 });
 
 describe('cada ruta cita la tabla que dice seguir', () => {
-  test('el «cuándo» de cada ruta, y el de cada reclamo, está literal en su fila', () => {
-    // Un reclamo con motivo propio también cita la tabla. Sin esto, el motivo
-    // que imprime el enrutamiento podría afirmar algo que la fila no dice.
+  test('el «cuándo» de cada ruta, y el de cada motivo específico, está literal en su fila', () => {
     const citas = RUTAS.flatMap((r) =>
-      [r.cuando, ...(r.reclamos ?? []).flatMap((c) => c.cuando ?? [])].map((cuando) => ({
+      [r.cuando, ...(r.motivos ?? []).map((m) => m.cuando)].map((cuando) => ({
         skill: r.skill,
         cuando,
       })),
@@ -81,15 +104,7 @@ describe('cada ruta cita la tabla que dice seguir', () => {
     assert.deepEqual([...FILAS.keys()].filter((s) => !conRuta.has(s)), []);
   });
 
-  test('la lista numerada de la entrada va en el mismo orden que el dato', () => {
-    // El orden ES la mitad del procedimiento, así que tiene que coincidir en las
-    // dos representaciones. La prosa la lee el modelo que escribe; el dato lo
-    // lee el verificador. Si divergen, uno de los dos elige mal y nadie se
-    // entera hasta que el texto sale con la forma equivocada.
-    //
-    // Se leen los pasos como «N. Si … `skill-writing`», que es como están
-    // escritos. A propósito no son preguntas con «¿»: el extractor de
-    // declaraciones toma esas por reglas de checklist, y estos pasos no lo son.
+  test('la lista numerada de estrechez de la entrada va en el mismo orden que RUTAS', () => {
     const pasos = [...TEXTO_ENTRADA.matchAll(PASO)].map((m) => m[1] as string);
     assert.deepEqual(pasos, RUTAS.map((r) => r.skill));
   });
@@ -125,7 +140,7 @@ describe('el CLI nombra la skill donde vive el enrutamiento y documenta categor�
     assert.doesNotMatch(r.stdout, /spanish-writing §3/u);
     for (const cat of CATEGORIA_IDS) assert.ok(r.stdout.includes(cat), `la ayuda no nombra categoría ${cat}`);
     for (const prop of PROPOSITOS) assert.ok(r.stdout.includes(prop), `la ayuda no nombra propósito ${prop}`);
-    for (const rasgo of RASGOS_DOS_PASOS) assert.ok(r.stdout.includes(rasgo), `la ayuda no nombra rasgo ${rasgo}`);
+    for (const rasgo of RASGOS) assert.ok(r.stdout.includes(rasgo), `la ayuda no nombra rasgo ${rasgo}`);
   });
 });
 
@@ -136,11 +151,11 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.split(/\r?\n/u);
   };
-  const paso = (tono: string) => RUTA_IDS_DOS_PASOS.indexOf(tono) + 1;
-  const cuando = (tono: string) => RUTAS_DOS_PASOS.find((r) => r.tono === tono)?.cuando;
+  const paso = (tono: string) => RUTA_IDS.indexOf(tono) + 1;
+  const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando;
 
   test('divulgacion la leen tres pasos de divulgación, y dos de ellos piden otro rasgo', () => {
-    assert.deepEqual(rutasQueLeenDosPasos('divulgacion'), [
+    assert.deepEqual(rutasQueLeen('divulgacion'), [
       {
         tono: 'freddy',
         skill: 'freddy-writing',
@@ -169,8 +184,8 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   });
 
   test('relatoPropio lo lee camus en comunicacion-formal, con su motivo específico', () => {
-    const camus = RUTAS_DOS_PASOS.find((r) => r.tono === 'camus');
-    assert.deepEqual(rutasQueLeenDosPasos('relatoPropio'), [
+    const camus = RUTAS.find((r) => r.tono === 'camus');
+    assert.deepEqual(rutasQueLeen('relatoPropio'), [
       {
         tono: 'camus',
         skill: 'camus-writing',
@@ -183,7 +198,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   });
 
   test('mueveAActuar pide mecanismo o divulgacion en freddy', () => {
-    assert.deepEqual(rutasQueLeenDosPasos('mueveAActuar'), [
+    assert.deepEqual(rutasQueLeen('mueveAActuar'), [
       {
         tono: 'freddy',
         skill: 'freddy-writing',
@@ -196,7 +211,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   });
 
   test('obraDeFiccion pide personaje en atenas', () => {
-    assert.deepEqual(rutasQueLeenDosPasos('obraDeFiccion'), [
+    assert.deepEqual(rutasQueLeen('obraDeFiccion'), [
       {
         tono: 'atenas',
         skill: 'atenas-writing',
@@ -208,28 +223,28 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     ]);
   });
 
-  test('todo motivo que la ayuda da es un cuando de RUTAS_DOS_PASOS, literal', () => {
-    const citas = new Set(RUTAS_DOS_PASOS.flatMap((r) => [r.cuando, ...(r.motivos ?? []).map((m) => m.cuando)]));
-    for (const rasgo of RASGOS_DOS_PASOS) {
-      const lecturas = rutasQueLeenDosPasos(rasgo);
+  test('todo motivo que la ayuda da es un cuando de RUTAS, literal', () => {
+    const citas = new Set(RUTAS.flatMap((r) => [r.cuando, ...(r.motivos ?? []).map((m) => m.cuando)]));
+    for (const rasgo of RASGOS) {
+      const lecturas = rutasQueLeen(rasgo);
       assert.ok(lecturas.length > 0, `${rasgo} no lo lee ningún paso`);
-      for (const l of lecturas) assert.ok(citas.has(l.cuando), `${rasgo}: «${l.cuando}» no está en RUTAS_DOS_PASOS`);
+      for (const l of lecturas) assert.ok(citas.has(l.cuando), `${rasgo}: «${l.cuando}» no está en RUTAS`);
     }
   });
 
-  test('los rasgos van en el orden de estrechez de RUTAS_DOS_PASOS, y el último es relatoPropio', () => {
-    const primero = (rasgo: string) => Math.min(...rutasQueLeenDosPasos(rasgo).map((l) => l.paso));
-    const pasos = RASGOS_DOS_PASOS.map(primero);
-    assert.deepEqual(pasos, [...pasos].sort((a, b) => a - b), 'RASGOS_DOS_PASOS no va en el orden de la lista');
-    assert.equal(RASGOS_DOS_PASOS[RASGOS_DOS_PASOS.length - 1], 'relatoPropio');
+  test('los rasgos van en el orden de estrechez de RUTAS, y el último es relatoPropio', () => {
+    const primero = (rasgo: string) => Math.min(...rutasQueLeen(rasgo).map((l) => l.paso));
+    const pasos = RASGOS.map(primero);
+    assert.deepEqual(pasos, [...pasos].sort((a, b) => a - b), 'RASGOS no va en el orden de la lista');
+    assert.equal(RASGOS[RASGOS.length - 1], 'relatoPropio');
   });
 
   test('--help imprime cada rasgo con sus pasos, categorías y motivos', () => {
     const lineas = ayuda();
-    for (const rasgo of RASGOS_DOS_PASOS) {
+    for (const rasgo of RASGOS) {
       const titulo = lineas.indexOf(`  ${rasgo}`);
       assert.notEqual(titulo, -1, `la ayuda no tiene la línea de ${rasgo}`);
-      const esperadas = rutasQueLeenDosPasos(rasgo).map(
+      const esperadas = rutasQueLeen(rasgo).map(
         (l) =>
           `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
       );
@@ -238,186 +253,176 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   });
 });
 
-describe('el motivo por el que no se decide midiendo sigue siendo cierto', () => {
-  // La versión anterior de este bloque comprobaba una cifra: cuántos tonos no
-  // tenían ninguna regla mecanizada, que era el motivo que daba el comentario
-  // para no enrutar midiendo. Lo escribí con una condición de caducidad puesta:
-  // «si algún día los que quedan sin regla la reciben, esto falla y con ello cae
-  // el motivo entero».
-  //
-  // Ese día llegó. Se mecanizó el ritmo de los seis tonos que no tenían nada, el
-  // gate falló, y el motivo hubo que rehacerlo. Lo que sigue vigila el motivo
-  // nuevo, que es estructural en vez de contingente.
-
-  test('ningún tono queda sin reglas, así que el motivo viejo ya no vale', () => {
-    // Se deja escrito como comprobación y no como comentario, porque el
-    // comentario de `enrutamiento.ts` afirma que ese argumento caducó. Si
-    // volviera a haber un tono sin reglas, la afirmación sería falsa.
-    assert.deepEqual(
-      TONE_IDS.filter((id) => TONES[id]?.rules.length === 0),
-      [],
-      'volvió a haber un tono sin reglas: el comentario dice que eso ya no pasa',
-    );
-  });
-
-  test('la entrada del enrutamiento son rasgos y no un texto', () => {
-    // Este es el motivo que no caduca: el enrutamiento decide antes de que
-    // exista la prosa. Medir para enrutar exigiría escribir primero en algún
-    // tono, que es justo la decisión que se quería tomar.
-    //
-    // Se comprueba sobre el tipo, que es donde entraría el texto si alguien lo
-    // metiera. Un campo que no sea booleano abre la puerta a pasarle prosa, y
-    // ese día la decisión de diseño vuelve a estar en discusión.
+describe('el enrutamiento decide antes de que exista el texto', () => {
+  test('Rasgos solo admite conjuntos cerrados (Proposito, RegistroRasgo, ValorRasgo), nunca cadenas libres', () => {
     const fuente = readFileSync(join(REPO_ROOT, 'src', 'enrutamiento.ts'), 'utf8');
-    const cuerpo = /export type Rasgos = \{([\s\S]*?)\n\};/u.exec(fuente);
+    const cuerpo = /export type RasgosDosPasos = \{([\s\S]*?)\n\};/u.exec(fuente);
     assert.ok(cuerpo, 'no se encontró el tipo Rasgos');
     const campos = [...(cuerpo[1] as string).matchAll(/^\s{2}(\w+)\?:\s*([^;]+);/gmu)];
-    assert.ok(campos.length > 0);
+    const permitidos = new Set(['Proposito', 'RegistroRasgo', 'ValorRasgo']);
     assert.deepEqual(
-      campos.filter((m) => (m[2] as string).trim() !== 'boolean').map((m) => m[1]),
+      campos.filter((m) => !permitidos.has((m[2] as string).trim())).map((m) => `${m[1]}: ${m[2]}`),
       [],
-      'un rasgo dejó de ser booleano: si por ahí entra un texto, enrutar midiendo vuelve a estar sobre la mesa',
+      'un campo de Rasgos dejó de ser un conjunto cerrado: si por ahí entra un texto libre, enrutar midiendo vuelve a estar sobre la mesa',
     );
     assert.match(fuente, /el enrutamiento decide antes\n\/\/ de que exista el texto/u);
   });
 });
 
 describe('la lista de rasgos y el tipo que los documenta coinciden', () => {
-  test('cada rasgo de la lista está declarado en el tipo, y al revés', () => {
-    // `RASGOS` existe porque un tipo no sobrevive a la ejecución y el CLI tiene
-    // que validar lo que le pasan. Son dos representaciones del mismo hecho, y
-    // este repositorio ya sabe cómo terminan las dos representaciones sin gate.
+  test('cada rasgo de RASGOS está declarado en Rasgos como ValorRasgo, y al revés', () => {
     const fuente = readFileSync(join(REPO_ROOT, 'src', 'enrutamiento.ts'), 'utf8');
-    const cuerpo = /export type Rasgos = \{([\s\S]*?)\n\};/u.exec(fuente);
+    const cuerpo = /export type RasgosDosPasos = \{([\s\S]*?)\n\};/u.exec(fuente);
     assert.ok(cuerpo, 'no se encontró el tipo Rasgos');
-    const enElTipo = [...(cuerpo[1] as string).matchAll(/^\s{2}(\w+)\?:/gmu)].map((m) => m[1]);
+    const enElTipo = [...(cuerpo[1] as string).matchAll(/^\s{2}(\w+)\?:\s*ValorRasgo;/gmu)].map((m) => m[1]);
     assert.deepEqual([...enElTipo].sort(), [...RASGOS].sort());
   });
 
   test('ningún rasgo es decorativo: alguna ruta lo lee', () => {
-    // `academico` estuvo así desde el principio. El CLI lo validaba, el usuario
-    // lo escribía, y ninguna condición lo consultaba. El tono que salía era el
-    // correcto de casualidad, porque `camus` cierra la lista, y el motivo que se
-    // imprimía era falso: «ningún rasgo reclamó el texto», habiendo declarado
-    // uno. Lo destapó una prueba de uso, no una lectura del código.
     assert.deepEqual(
       rasgosSinRuta(),
       [],
       'un rasgo que ninguna ruta lee es una opción que el CLI acepta y no hace nada',
     );
   });
-
-  test('el análisis de rasgos muertos falla si alguien lo esquiva', () => {
-    // Lee el código de las condiciones, así que hay una forma de escribirlas que
-    // no vería. Prefiere romperse a mentir.
-    const original = RUTAS[0]?.eligeSi;
-    assert.ok(original);
-    try {
-      (RUTAS[0] as { eligeSi: (r: Rasgos) => boolean }).eligeSi = (r) =>
-        Boolean((r as Record<string, boolean>)['personaje']);
-      assert.throws(() => rasgosSinRuta(), /notación de corchetes/u);
-    } finally {
-      (RUTAS[0] as { eligeSi: (r: Rasgos) => boolean }).eligeSi = original;
-    }
-  });
 });
 
-/**
- * Un conjunto de rasgos que alcanza cada tono.
- *
- * Vive fuera de los tests porque lo usan dos: el que comprueba que cada tono se
- * alcanza, y el que comprueba que el relato propio no le quita el texto a
- * ninguno.
- */
+/** Un conjunto de rasgos que alcanza cada uno de los trece tonos en su categoría. */
 const UN_CASO_POR_TONO: Record<string, Rasgos> = {
-  atenas: { obraDeFiccion: true, personaje: true },
-  solitario: { contraOtraTesis: true, adversarioConNombre: true },
-  catedra: { contraOtraTesis: true },
-  han: { epocal: true },
-  schiavenato: { comunidadAfectada: true },
-  fonseca: { actualidad: true },
-  bettatech: { fundamentos: true },
-  'adria-sola': { metodoPersonal: true },
-  freddy: { mueveAActuar: true, mecanismo: true },
-  dotcsv: { mecanismo: true, divulgacion: true },
-  fonda: { divulgacion: true },
-  triangulacion: { evidenciaCruzada: true },
-  // El último paso no pide ningún rasgo: recoge lo que ningún paso anterior
-  // reclamó.
-  camus: {},
+  atenas: { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
+  solitario: { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
+  catedra: { proposito: 'argumentar', contraOtraTesis: 'si' },
+  han: { proposito: 'interpretar', epocal: 'si' },
+  schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
+  fonseca: { proposito: 'informar', actualidad: 'si' },
+  bettatech: { proposito: 'explicar', fundamentos: 'si' },
+  'adria-sola': { proposito: 'instruir', metodoPersonal: 'si' },
+  freddy: { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
+  dotcsv: { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
+  fonda: { proposito: 'explicar', divulgacion: 'si' },
+  triangulacion: { proposito: 'investigar', evidenciaCruzada: 'si' },
+  camus: { proposito: 'comunicar-formal', registro: 'formal' },
 };
 
-describe('el procedimiento decide, y siempre decide', () => {
-  test('sin ningún rasgo elige el último paso y lo dice', () => {
-    // Lo que antes pasaba acá era que no se elegía nada y la base corría sola.
-    // Un texto sin tono no es neutro: es un texto cuya forma no decidió nadie.
-    const s = sugerirTono();
-    assert.equal(s.tono, 'camus');
-    assert.equal(s.reclamado, false);
-    assert.match(s.porque, /último paso/u);
-    assert.doesNotMatch(s.porque, /por defecto/u);
-  });
-
-  test('cada tono es alcanzable con algún conjunto de rasgos', () => {
-    // Sin esto, una ruta puede quedar tapada por otra que va antes y nadie se
-    // entera: seguiría en la lista, con su fila en la tabla, y jamás saldría.
+describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
+  test('cada tono es alcanzable con algún conjunto de rasgos y dentro de su categoría', () => {
     for (const [esperado, rasgos] of Object.entries(UN_CASO_POR_TONO)) {
-      assert.equal(sugerirTono(rasgos).tono, esperado, `no se alcanza ${esperado}`);
+      const s = sugerirTono(rasgos);
+      assert.equal(s.destino, 'enrutado', `no enrutó ${esperado}`);
+      assert.equal(s.tono, esperado, `no se alcanza ${esperado}`);
+      assert.ok(CATEGORIAS[s.categoria].tonos.includes(esperado));
     }
     assert.equal(Object.keys(UN_CASO_POR_TONO).length, TONE_IDS.length);
   });
 
-  test('lo específico gana a lo general', () => {
-    // Un personaje de una obra serializada es análisis de personaje, no de la
-    // serie. Un adversario con nombre es solitario, no catedra. Si el orden se
-    // invierte, estas dos dejan de cumplirse y las rutas estrechas mueren.
-    assert.equal(
-      sugerirTono({ obraDeFiccion: true, personaje: true, serializada: true }).tono,
-      'atenas',
-    );
-    assert.equal(
-      sugerirTono({ contraOtraTesis: true, adversarioConNombre: true, divulgacion: true }).tono,
-      'solitario',
-    );
-    assert.equal(sugerirTono({ mecanismo: true, divulgacion: true, mueveAActuar: true }).tono, 'freddy');
+  test('lo específico gana a lo general dentro de cada categoría', () => {
+    const a = sugerirTono({ proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si', divulgacion: 'si' });
+    assert.equal(a.tono, 'solitario');
+
+    const b = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'si', mueveAActuar: 'si' });
+    assert.equal(b.tono, 'freddy');
+
+    const c = sugerirTono({ proposito: 'informar', actualidad: 'si', divulgacion: 'si' });
+    assert.equal(c.tono, 'fonseca');
+
+    const d = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
+    assert.equal(d.tono, 'schiavenato');
   });
 
   test('la misma petición da siempre la misma respuesta', () => {
-    const rasgos: Rasgos = { divulgacion: true, comunidadAfectada: true };
-    const a = sugerirTono(rasgos);
-    const b = sugerirTono(rasgos);
-    assert.deepEqual(a, b);
+    const rasgos: Rasgos = { proposito: 'comunicar-formal', divulgacion: 'si', comunidadAfectada: 'si' };
+    assert.deepEqual(sugerirTono(rasgos), sugerirTono(rasgos));
   });
 
   test('academico ya no es un rasgo: nombraba el ámbito del pedido y no la forma', () => {
-    // Reclamaba el último paso sin ningún aviso, y era el primer rasgo que la
-    // ayuda imprimía. Para quien escribe desde una universidad, «académico»
-    // describe dónde estudia, no qué hace el texto por su lector, así que casi
-    // cualquier pedido lo declaraba y todos salían con la misma forma.
-    assert.ok(!(RASGOS as readonly string[]).includes('academico'), 'academico sigue siendo un rasgo');
-    const fuente = readFileSync(join(REPO_ROOT, 'src', 'enrutamiento.ts'), 'utf8');
-    assert.doesNotMatch(fuente, /r\.academico/u, 'una condición sigue leyendo academico');
+    assert.ok(!(RASGOS as readonly string[]).includes('academico'));
+    const cli = join(REPO_ROOT, 'src', 'cli.ts');
+    const r = spawnSync(process.execPath, [cli, '--enrutar', 'proposito=comunicar-formal,academico'], {
+      encoding: 'utf8',
+      shell: false,
+    });
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stderr, /rasgo desconocido: academico/u);
   });
 
-  test('el motivo se puede leer y discutir', () => {
-    // Una decisión sin motivo no se puede rebatir, y entonces no es una
-    // decisión: es una imposición con aspecto de cálculo.
-    for (const rasgos of [{ comunidadAfectada: true }, { epocal: true }, { actualidad: true }]) {
-      const s = sugerirTono(rasgos);
-      assert.ok(s.porque.length > 20, `${s.tono} decide sin explicar`);
-      assert.equal(s.reclamado, true);
+  test('los rasgos de materia se retiraron o cambiaron de nombre (juridico y humanistico)', () => {
+    const rasgos = RASGOS as readonly string[];
+    assert.ok(!rasgos.includes('juridico'), 'juridico sigue siendo un rasgo');
+    assert.ok(!rasgos.includes('humanistico'), 'humanistico sigue siendo un rasgo');
+    assert.ok(rasgos.includes('comunidadAfectada'), 'comunidadAfectada no es un rasgo');
+    const cli = join(REPO_ROOT, 'src', 'cli.ts');
+    for (const retirado of ['juridico', 'humanistico']) {
+      const r = spawnSync(process.execPath, [cli, '--enrutar', `proposito=comunicar-formal,${retirado}`], {
+        encoding: 'utf8',
+        shell: false,
+      });
+      assert.equal(r.status, 2, r.stdout);
+      assert.match(r.stderr, new RegExp(`rasgo desconocido: ${retirado}`, 'u'));
     }
   });
-});
 
-describe('tres rutas acotan por forma, y por eso bajan en la lista', () => {
-  // `schiavenato`, `fonseca` y `fonda` acotaban por materia: derecho,
-  // actualidad internacional, filosofía. Sus propias skills dicen que eso es de
-  // dónde se midió y no lo que la forma exige, y la lista era más estrecha que
-  // ellas: un correo, un discurso o un resumen de clase no nombran ninguna de
-  // esas materias y caían en el último paso.
+  test('las tres rutas ensanchadas son alcanzables por su único rasgo de forma incluso con proposito=otro', () => {
+    for (const [rasgo, categoria, tono] of [
+      ['actualidad', 'divulgacion', 'fonseca'],
+      ['comunidadAfectada', 'comunicacion-formal', 'schiavenato'],
+      ['divulgacion', 'divulgacion', 'fonda'],
+    ] as const) {
+      const s = sugerirTono({ proposito: 'otro', [rasgo]: 'si' });
+      assert.equal(s.destino, 'enrutado', `${rasgo} no enrutó ${tono}`);
+      assert.equal(s.categoria, categoria, `${rasgo} no abrió ${categoria}`);
+      assert.equal(s.tono, tono, `${rasgo} no abrió ${tono}`);
+      assert.ok(s.paso1.reclamadoPor.includes(rasgo), `${rasgo} no reclamó paso 1`);
+      assert.ok(s.paso2.reclamadoPor.includes(rasgo), `${rasgo} no reclamó paso 2`);
+    }
+  });
 
-  test('la lista va en este orden, de lo más estrecho a lo más amplio', () => {
+  test('fonseca parte del hecho y schiavenato parte de la comunidad afectada', () => {
+    assert.match(RUTAS.find((r) => r.tono === 'fonseca')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
+    const empate = sugerirTono({ proposito: 'otro', actualidad: 'si', comunidadAfectada: 'si' });
+    assert.equal(empate.destino, 'enrutado');
+    assert.equal(empate.tono, 'fonseca');
+
+    const porHecho = sugerirTono({ proposito: 'informar', actualidad: 'si', comunidadAfectada: 'si' });
+    assert.equal(porHecho.destino, 'enrutado');
+    assert.equal(porHecho.tono, 'fonseca');
+
+    const soloComunidad = sugerirTono({ proposito: 'otro', comunidadAfectada: 'si' });
+    assert.equal(soloComunidad.destino, 'enrutado');
+    assert.equal(soloComunidad.tono, 'schiavenato');
+
+    const porComunidad = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', actualidad: 'si' });
+    assert.equal(porComunidad.destino, 'enrutado');
+    assert.equal(porComunidad.tono, 'schiavenato');
+  });
+
+  test('el último paso (camus) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
+    const ultima = RUTAS[RUTAS.length - 1];
+    assert.equal(ultima?.tono, 'camus');
+    const cuando = ultima?.cuando ?? '';
+    assert.match(cuando, /impersonal/u);
+    assert.match(cuando, /sin tuteo ni complicidad/u);
+    assert.doesNotMatch(cuando, /acad[ée]mic/iu);
+  });
+
+  test('el motivo se puede leer y discutir, y no nombra la materia de origen en las tres rutas ensanchadas', () => {
+    const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando ?? '';
+    assert.doesNotMatch(cuando('schiavenato'), /jur[íi]dic|pol[íi]tic|derecho/iu);
+    assert.doesNotMatch(cuando('fonseca'), /internacional|geopol[íi]tic|econom/iu);
+    assert.doesNotMatch(cuando('fonda'), /filos[óo]f|human[íi]stic|cultural/iu);
+    for (const rasgos of [
+      { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
+      { proposito: 'interpretar', epocal: 'si' },
+      { proposito: 'informar', actualidad: 'si' },
+    ] as const) {
+      const s = sugerirTono(rasgos);
+      assert.equal(s.destino, 'enrutado');
+      assert.ok(s.porque.length > 20);
+      assert.ok(s.paso1.reclamadoPor.length > 0);
+      assert.ok(s.paso2.reclamadoPor.length > 0);
+    }
+  });
+
+  test('la lista de estrechez conserva el orden de estrecho a amplio', () => {
     assert.deepEqual(RUTA_IDS, [
       'atenas',
       'solitario',
@@ -435,254 +440,16 @@ describe('tres rutas acotan por forma, y por eso bajan en la lista', () => {
     ]);
   });
 
-  test('cada una se abre con un solo rasgo de forma, y lo reclama', () => {
-    for (const [rasgo, tono] of [
-      ['actualidad', 'fonseca'],
-      ['comunidadAfectada', 'schiavenato'],
-      ['divulgacion', 'fonda'],
-    ] as const) {
-      const s = sugerirTono({ [rasgo]: true });
-      assert.equal(s.tono, tono, `${rasgo} no abre ${tono}`);
-      assert.equal(s.reclamado, true, `${rasgo} abre ${tono} sin reclamarlo`);
-    }
-  });
-
-  test('su motivo describe la forma y no nombra la materia de donde se midió', () => {
-    const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando ?? '';
-    assert.doesNotMatch(cuando('schiavenato'), /jur[íi]dic|pol[íi]tic|derecho/iu);
-    assert.doesNotMatch(cuando('fonseca'), /internacional|geopol[íi]tic|econom/iu);
-    assert.doesNotMatch(cuando('fonda'), /filos[óo]f|human[íi]stic|cultural/iu);
-  });
-
-  test('lo estrecho sigue ganándoles a las tres rutas ensanchadas', () => {
-    // Ensanchadas y puestas donde estaban, se llevaban lo que otras formas
-    // resuelven mejor. Cada caso es un pedido que cumple las dos condiciones, y
-    // la forma que tiene que decidir.
-    const casos: [Rasgos, string][] = [
-      // Una guía de estudio escrita a raíz de un hecho reciente sigue siendo un
-      // procedimiento en pasos.
-      [{ metodoPersonal: true, actualidad: true }, 'adria-sola'],
-      [{ metodoPersonal: true, comunidadAfectada: true }, 'adria-sola'],
-      [{ evidenciaCruzada: true, actualidad: true }, 'triangulacion'],
-      [{ evidenciaCruzada: true, comunidadAfectada: true }, 'triangulacion'],
-      [{ mecanismo: true, divulgacion: true, actualidad: true }, 'dotcsv'],
-      // La inflación después de una subida de tasas afecta a una comunidad, y
-      // sigue entrando por el hecho.
-      [{ actualidad: true, comunidadAfectada: true }, 'fonseca'],
-      [{ actualidad: true, divulgacion: true }, 'fonseca'],
-      // Una comunidad afectada es un caso particular de lector que no es del
-      // oficio.
-      [{ comunidadAfectada: true, divulgacion: true }, 'schiavenato'],
-    ];
-    for (const [rasgos, esperado] of casos) {
-      assert.equal(sugerirTono(rasgos).tono, esperado, `${JSON.stringify(rasgos)} no dio ${esperado}`);
-    }
-  });
-
-  test('fonseca corresponde cuando el texto parte del hecho, y en el cruce con schiavenato gana el hecho', () => {
-    // Los pasos 10 y 11 se cruzan sin que ninguno contenga al otro, y el orden
-    // le da el cruce al hecho. Por eso el motivo tiene que decir cuándo se marca
-    // `actualidad`: solo cuando el texto parte del acontecimiento. Si parte de
-    // lo que una comunidad necesita saber, el hecho es contexto y no se marca.
-    assert.match(RUTAS.find((r) => r.tono === 'fonseca')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
-    assert.equal(sugerirTono({ actualidad: true, comunidadAfectada: true }).tono, 'fonseca');
-    assert.equal(sugerirTono({ comunidadAfectada: true }).tono, 'schiavenato');
-  });
-
-  test('los rasgos de materia se retiraron o cambiaron de nombre', () => {
-    // `juridico` nombraba una materia, y la ruta pide ahora una comunidad a la
-    // que el asunto afecta. `humanistico` solo lo leía `fonda`, que ya no lo
-    // pide.
-    const rasgos = RASGOS as readonly string[];
-    assert.ok(!rasgos.includes('juridico'), 'juridico sigue siendo un rasgo');
-    assert.ok(!rasgos.includes('humanistico'), 'humanistico sigue siendo un rasgo');
-    assert.ok(rasgos.includes('comunidadAfectada'), 'comunidadAfectada no es un rasgo');
-  });
-});
-
-describe('ningún mensaje del enrutamiento habla de un tono por defecto', () => {
-  // Todo empujaba a `camus` como el tono de siempre: el motivo que daba el
-  // enrutador, el mensaje de su invariante y su fila al tope de la tabla. No
-  // hay tono por defecto: hay una lista, y su último paso recoge lo que ningún
-  // paso anterior reclamó.
-  const cli = join(REPO_ROOT, 'src', 'cli.ts');
-  const salida = (args: string[]) => {
-    const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', shell: false });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout;
-  };
-
-  test('el motivo de ninguna respuesta lo dice', () => {
-    for (const rasgos of [{}, ...RASGOS.map((r) => ({ [r]: true }))] as Rasgos[]) {
-      assert.doesNotMatch(sugerirTono(rasgos).porque, /por defecto/u, JSON.stringify(rasgos));
-    }
-  });
-
-  test('el invariante dice que la última ruta es el último paso', () => {
-    // Se invierten las dos últimas rutas para que salte, y se restauran.
-    const rutas = RUTAS as unknown as unknown[];
-    const n = rutas.length;
-    [rutas[n - 2], rutas[n - 1]] = [rutas[n - 1], rutas[n - 2]];
-    try {
-      assert.throws(
-        () => assertRutas(),
-        (e: Error) => /último paso/u.test(e.message) && !/por defecto/u.test(e.message),
-      );
-    } finally {
-      [rutas[n - 2], rutas[n - 1]] = [rutas[n - 1], rutas[n - 2]];
-    }
-    assert.doesNotThrow(() => assertRutas());
-  });
-
-  test('la tabla no abre con camus: su fila es la última', () => {
-    const filas = [...FILAS.keys()];
-    assert.notEqual(filas[0], 'camus-writing', 'la tabla vuelve a abrir con camus');
-    assert.equal(filas[filas.length - 1], 'camus-writing');
-  });
-});
-
-describe('cuando los rasgos no completan ninguna ruta, se dice qué rasgo la completaría', () => {
-  // Cinco rutas piden dos rasgos. Pasar uno solo caía en el último paso sin
-  // decir nada, y quien consultaba recibía el caso general como si fuese una
-  // decisión: ocho de los quince rasgos, pasados solos, respondían lo mismo.
-  const paso = (tono: string) => RUTA_IDS.indexOf(tono) + 1;
-
-  test('mecanismo solo se completa con mueveAActuar o divulgacion, en ese orden', () => {
-    const completan = rasgosQueCompletan({ mecanismo: true });
-    assert.deepEqual(completan, [
-      { rasgo: 'mueveAActuar', tono: 'freddy', paso: paso('freddy') },
-      { rasgo: 'divulgacion', tono: 'dotcsv', paso: paso('dotcsv') },
-    ]);
-    // `actualidad` cambiaría la respuesta, pero no por `mecanismo`: elige
-    // `fonseca` también sola. Nombrarla sería sugerir lo que ya se sabía.
-    assert.ok(!completan.some((c) => c.rasgo === 'actualidad'), 'se coló un rasgo que enruta solo');
-  });
-
-  test('un rasgo que ya eligió una ruta concreta no recibe sugerencias', () => {
-    // `comunidadAfectada` elige `schiavenato` solo. Sin esta condición,
-    // sumarle `obraDeFiccion` también daba `schiavenato`, y se listaba como si
-    // hiciera falta: un aviso sobre una decisión que ya estaba tomada.
-    assert.deepEqual(rasgosQueCompletan({ comunidadAfectada: true }), []);
-    assert.deepEqual(rasgosQueCompletan({ divulgacion: true }), []);
-  });
-
-  test('obraDeFiccion sola se completa con personaje, y adversarioConNombre con contraOtraTesis', () => {
-    assert.deepEqual(rasgosQueCompletan({ obraDeFiccion: true }), [
-      { rasgo: 'personaje', tono: 'atenas', paso: paso('atenas') },
-    ]);
-    assert.deepEqual(rasgosQueCompletan({ adversarioConNombre: true }), [
-      { rasgo: 'contraOtraTesis', tono: 'solitario', paso: paso('solitario') },
-    ]);
-  });
-
-  test('un último paso reclamado no recibe sugerencias, aunque otro rasgo complete una ruta', () => {
-    // El relato propio ya es una decisión. Con `obraDeFiccion` al lado, el aviso
-    // decía que los rasgos no completaban ninguna ruta y sugería `personaje`,
-    // justo debajo de la decisión que eso contradecía.
-    assert.equal(sugerirTono({ relatoPropio: true, obraDeFiccion: true }).reclamado, true);
-    assert.deepEqual(rasgosQueCompletan({ relatoPropio: true, obraDeFiccion: true }), []);
-  });
-});
-
-describe('cuando la respuesta es el último paso sin reclamo, se nombran también las rutas de un rasgo', () => {
-  // El aviso solo nombraba los rasgos que completan una ruta de dos. Sin ningún
-  // rasgo, o con uno que no completa nada, no nombraba ninguno, y el último
-  // paso volvía a parecer una decisión: quien consultaba no se enteraba de que
-  // una comunidad afectada o un hecho reciente abren un paso por sí solos.
-  const paso = (tono: string) => RUTA_IDS.indexOf(tono) + 1;
-
-  test('sin rasgos, nombra cada rasgo que abre una ruta por sí solo, en el orden de la lista', () => {
-    assert.deepEqual(rasgosQueAbren({}), [
-      { rasgo: 'contraOtraTesis', tono: 'catedra', paso: paso('catedra') },
-      { rasgo: 'epocal', tono: 'han', paso: paso('han') },
-      { rasgo: 'fundamentos', tono: 'bettatech', paso: paso('bettatech') },
-      { rasgo: 'metodoPersonal', tono: 'adria-sola', paso: paso('adria-sola') },
-      { rasgo: 'evidenciaCruzada', tono: 'triangulacion', paso: paso('triangulacion') },
-      { rasgo: 'actualidad', tono: 'fonseca', paso: paso('fonseca') },
-      { rasgo: 'comunidadAfectada', tono: 'schiavenato', paso: paso('schiavenato') },
-      { rasgo: 'divulgacion', tono: 'fonda', paso: paso('fonda') },
-    ]);
-  });
-
-  test('un rasgo que completa una ruta de dos no se repite como ruta de un rasgo', () => {
-    // Con `adversarioConNombre`, sumar `contraOtraTesis` da `solitario` y no
-    // `catedra`: ese rasgo ya sale entre los que completan, y nombrarlo dos
-    // veces con dos tonos distintos sería contradecirse.
-    const abren = rasgosQueAbren({ adversarioConNombre: true });
-    assert.ok(!abren.some((c) => c.rasgo === 'contraOtraTesis'), 'contraOtraTesis sale dos veces');
-    assert.ok(rasgosQueCompletan({ adversarioConNombre: true }).some((c) => c.rasgo === 'contraOtraTesis'));
-    assert.ok(abren.some((c) => c.rasgo === 'comunidadAfectada'));
-  });
-
-  test('una ruta elegida, o el último paso reclamado, no reciben la lista', () => {
-    assert.deepEqual(rasgosQueAbren({ comunidadAfectada: true }), []);
-    assert.deepEqual(rasgosQueAbren({ relatoPropio: true }), []);
-  });
-
-  test('cada rasgo nombrado abre de verdad su ruta, y la abre solo', () => {
-    // La otra dirección: la lista no puede prometer una ruta que el
-    // procedimiento no elige.
-    for (const rasgos of [{}, { mueveAActuar: true }, { obraDeFiccion: true }] as Rasgos[]) {
-      for (const c of rasgosQueAbren(rasgos)) {
-        assert.equal(sugerirTono({ ...rasgos, [c.rasgo]: true }).tono, c.tono, `${c.rasgo} no abre ${c.tono}`);
-        assert.ok(
-          (RUTAS[c.paso - 1] as { eligeSi: (r: Rasgos) => boolean }).eligeSi({ [c.rasgo]: true }),
-          `${c.rasgo} no abre ${c.tono} por sí solo`,
-        );
-      }
-    }
-  });
-});
-
-describe('el último paso dice qué forma recoge', () => {
-  // La fila de `camus` abría con «Textos académicos, técnicos y formales», que
-  // para quien escribe desde una universidad nombra el ámbito del pedido y no
-  // la forma. Su precondición decía además que el texto no interpela a nadie,
-  // y la correspondencia formal, que se dirige a alguien, caía ahí igual.
-  test('su motivo nombra las voces que admite y no el ámbito', () => {
-    const ultima = RUTAS[RUTAS.length - 1];
-    assert.equal(ultima?.tono, 'camus');
-    const cuando = ultima?.cuando ?? '';
-    assert.match(cuando, /impersonal/u);
-    assert.match(cuando, /sin tuteo ni complicidad/u);
-    assert.doesNotMatch(cuando, /acad[ée]mic/iu);
-  });
-});
-
-describe('el relato propio reclama el último paso', () => {
-  // Un texto en que el usuario cuenta lo que le pasó no encajaba en ningún
-  // paso y caía en el último por descarte. El motivo que salía era el de lo
-  // académico, y un agente justificó el tono de un relato diciendo que
-  // correspondía a una redacción académica, que era falso.
-
-  test('relatoPropio cae en el último paso porque lo reclama, y no recibe sugerencias', () => {
-    assert.ok((RASGOS as readonly string[]).includes('relatoPropio'), 'relatoPropio no es un rasgo');
-    const s = sugerirTono({ relatoPropio: true });
+  test('relatoPropio en comunicación formal da su motivo específico y no le quita el texto a schiavenato', () => {
+    const s = sugerirTono({ proposito: 'comunicar-formal', registro: 'formal', relatoPropio: 'si' });
+    assert.equal(s.destino, 'enrutado');
+    assert.equal(s.categoria, 'comunicacion-formal');
     assert.equal(s.tono, 'camus');
-    assert.equal(s.reclamado, true);
-    assert.doesNotMatch(s.porque, /por defecto/u);
-    assert.deepEqual(rasgosQueCompletan({ relatoPropio: true }), []);
-  });
+    assert.match(s.porque, /primera persona del singular/u);
+    assert.doesNotMatch(s.porque, /acad[ée]mic/iu);
 
-  test('su motivo dice que el relato va en primera persona del singular, y no lo llama académico', () => {
-    const { porque } = sugerirTono({ relatoPropio: true });
-    assert.match(porque, /primera persona del singular/u);
-    assert.doesNotMatch(porque, /acad[ée]mic/iu);
-  });
-
-  test('no le quita el texto a ningún paso más estrecho', () => {
-    // Reclama el último paso, así que no adelanta a nadie: un relato sobre un
-    // hecho reciente sigue siendo de `fonseca`. Si alguien lo leyera en la ruta
-    // de `metodoPersonal`, que va antes, `freddy` perdería lo suyo y esto
-    // fallaría.
-    assert.equal(sugerirTono({ relatoPropio: true, actualidad: true }).tono, 'fonseca');
-    for (const [tono, rasgos] of Object.entries(UN_CASO_POR_TONO)) {
-      assert.equal(
-        sugerirTono({ ...rasgos, relatoPropio: true }).tono,
-        tono,
-        `relatoPropio le quitó el texto a ${tono}`,
-      );
-    }
+    const cruce = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
+    assert.equal(cruce.destino, 'enrutado');
+    assert.equal(cruce.tono, 'schiavenato');
   });
 });
-

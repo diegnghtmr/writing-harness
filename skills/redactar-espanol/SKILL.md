@@ -40,7 +40,12 @@ escritura: las de «spanish-writing» rigen todo texto en español.
   redactar rigen esas dos y exactamente un tono (secciones 1 y 2).
 - Traducir al español sin pedir un registro para la traducción es corregir
   (sección 1).
-- La lista de tonos siempre termina en un tono (sección 2).
+- El enrutamiento decide en dos pasos (categoría y tono) y nunca recurre a un
+  respaldo automático: si ninguna categoría reclama el pedido, queda fuera de
+  catálogo y se pregunta al usuario; si una categoría reclama el pedido pero
+  ningún tono dentro de ella coincide, se conserva la categoría con tono por
+  decidir y se pregunta al usuario qué tono de esa categoría aplicar
+  (sección 2).
 - La skill del tono elegido se lee entera, no su resumen (sección 3).
 - Se escribe solo con los hechos que el usuario dio o que su pedido implica,
   sin inventar ni atenuar ninguno (sección 3).
@@ -63,14 +68,15 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 | Situación | Acción |
 | --- | --- |
 | El modo no queda claro | Sin pedido de otra forma para el texto, se corrige (sección 1) |
-| El usuario nombró un tono | Se aplica el nombrado y la lista no se recorre (sección 2) |
-| No nombró ninguno | Se recorre la lista en orden y se toma el primer paso que corresponda (sección 2) |
+| El usuario nombró un tono | Se aplica el nombrado y el enrutamiento no se recorre (sección 2) |
+| No nombró ninguno | Se elige primero la categoría y luego el tono dentro de ella según los rasgos del pedido (sección 2) |
 | Se pidió humanizar | «humanizar-espanol» se lee entera, con su guía de qué preservar y el catálogo de «anti-slop-espanol», antes de tocar el texto, y el resto del pedido decide el modo (sección 1) |
 | No se pidió humanizar | «anti-slop-espanol» corre igual, con sus avisos, y «humanizar-espanol» no se carga (sección 1) |
 | Se pidió APA | «apa-espanol» se lee entera y se suma a la base, al anti-slop y al tono si lo hay; el texto se mide con su perfil (sección 1) |
 | No se pidió APA | «apa-espanol» no se carga y ninguna de sus excepciones actúa (sección 1) |
 | El texto no cumple la precondición de forma del tono | La línea lo dice y nombra la condición que falla (sección 3) |
-| Se llegó al último paso de la lista | La línea dice si ningún paso anterior correspondía o si es el relato del propio usuario (sección 3) |
+| Una categoría reclama el pedido, pero ningún tono dentro de ella coincide | Se conserva la categoría como «tono por decidir», se listan los tonos de esa categoría y se pregunta al usuario cuál aplicar, sin elegir ninguno en silencio (sección 2) |
+| El pedido queda fuera de catálogo | Ninguna categoría lo reclama; no se elige ningún tono en silencio y se pregunta al usuario qué categoría o tono quiere usar (sección 2) |
 | Modo corregir | La línea dice que no se aplicó tono porque la forma es de su autor (sección 3) |
 | El usuario pidió un archivo o dio un documento | El texto va ahí y la respuesta dice dónde quedó, sin repetirlo (sección 3) |
 | El verificador no aparece | Se siguen las instrucciones del proyecto para hallarlo; sin él, el texto no se mide y la entrega lo dice junto con lo que se intentó (sección 3) |
@@ -78,7 +84,7 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 ### Pasos
 
 1. Fijar el modo (sección 1).
-2. Elegir, al redactar, exactamente un tono (sección 2).
+2. Elegir, al redactar, la categoría y exactamente un tono (sección 2).
 3. Leer entera la skill del tono y escribir con los hechos dados (sección 3).
 4. Releer oración por oración y quitar lo que el usuario no afirmó ni su
    pedido implica (sección 3).
@@ -133,8 +139,19 @@ excepciones actúa.
 
 ## 2. El tono, al redactar
 
-Encima de las reglas de la base se elige exactamente una skill de tono, que
-decide la forma y la manera de presentar la información.
+Encima de las reglas de la base se elige primero una categoría funcional y
+después, dentro de ella, exactamente una skill de tono, que decide la forma y
+la manera de presentar la información. Una categoría existe solo si tiene
+corpus y tonos medidos.
+
+| Categoría | Propósito | Qué hace por el lector | Tonos |
+|---|---|---|---|
+| `divulgacion` | explicar, informar | Explica algo a alguien ajeno al oficio. | `bettatech-writing`, `freddy-writing`, `dotcsv-writing`, `fonseca-writing`, `fonda-writing` |
+| `argumentacion` | argumentar | Defiende una idea frente a otra. | `solitario-writing`, `catedra-writing` |
+| `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `atenas-writing`, `han-writing` |
+| `instruccion` | instruir | Enseña un método paso a paso. | `adria-sola-writing` |
+| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `schiavenato-writing`, `camus-writing` |
+| `investigacion` | investigar | Informes, tesis y marcos teóricos. | `triangulacion-writing` |
 
 | Skill de tono | Cuándo se usa | Voz |
 |---|---|---|
@@ -150,7 +167,7 @@ decide la forma y la manera de presentar la información.
 | `atenas-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
 | `solitario-writing` | Texto que sostiene una tesis contra quien la niega: ensayo polémico, alegato, réplica, crítica de una disciplina o de una práctica. | Tesis en la primera oración, adversario con turno de palabra, concesión antes de la refutación |
 | `triangulacion-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
-| `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. Es el último paso de la lista. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
+| `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
 
 Cada tono tiene además un registro, y el registro decide algunas palabras. Los
 cinco de la categoría Divulgación, `fonda-writing`, `dotcsv-writing`,
@@ -159,10 +176,25 @@ es del oficio: ahí «por consiguiente» y «por ende» suenan impostados y conv
 «por tanto», «así que» o una oración que muestre la consecuencia. Los demás son
 de registro formal, y en ellos esos consecutivos se usan con libertad.
 
-Si el usuario no indica el tono, se recorre la lista siguiente en orden y se
-toma la primera que corresponda. Va de lo más estrecho a lo más amplio, porque
-un análisis de un personaje es algo más concreto que una divulgación y, al
-revés, nunca se elegiría.
+Si el usuario no indica el tono, el enrutamiento decide en dos pasos a partir
+del propósito principal del pedido (obligatorio), del registro y de los rasgos
+de forma, que toman tres valores: «si», «no» o «desconocido» (omitir un rasgo
+equivale a «desconocido», nunca a «no»).
+
+Paso 1, categoría: se puntúan las seis categorías de la tabla anterior. Un
+relato propio en registro formal puntúa en Comunicación formal, que lo incluye.
+Si ninguna categoría reclama el pedido con al menos un rasgo explícito, no hay
+ganadora por defecto: el pedido queda «fuera de catálogo» y se pregunta al
+usuario qué categoría o tono quiere usar.
+
+Paso 2, tono dentro de la categoría: se puntúan únicamente los tonos de la
+categoría ganadora. Si ningún tono de esa categoría reclama el pedido con al
+menos un rasgo explícito, la categoría ganadora se conserva y nunca se borra ni
+se elige un tono por descarte: el resultado queda como «tono por decidir», con
+la lista de tonos de esa categoría, y se pregunta al usuario qué tono dentro de
+ella quiere usar. En ambos pasos, ante un empate de puntuación decide:
+primero, más exigencias cumplidas; segundo, la opción más estrecha según el
+orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
 
 1. Si el asunto es un personaje de una obra de ficción, `atenas-writing`.
 2. Si la tesis se sostiene contra alguien que la niega y ese alguien tiene
@@ -183,8 +215,8 @@ revés, nunca se elegiría.
 12. Si el texto le explica algo a un lector que no es del oficio, entrando por
     algo concreto, `fonda-writing`.
 13. Si el asunto admite voz impersonal, si el texto se dirige a alguien sin
-    tuteo ni complicidad, si es el relato de lo que le pasó al propio usuario,
-    en primera persona del singular, o en cualquier otro caso, `camus-writing`.
+    tuteo ni complicidad o si es el relato de lo que le pasó al propio usuario,
+    en primera persona del singular, en comunicación formal, `camus-writing`.
 
 Los pasos 10 y 11 se cruzan sin que ninguno contenga al otro, y los separa por
 dónde entra el texto: la forma de `fonseca-writing` entra por el hecho, así que
@@ -192,18 +224,19 @@ el paso 10 corresponde solo cuando el texto parte del acontecimiento, y cuando
 parte de lo que una comunidad necesita saber sobre algo que la afecta, el hecho
 es contexto y corresponde el paso 11.
 
-**La lista siempre termina en un tono.** Antes, un género que no encajaba en
-ninguna fila dejaba correr la base sola, y eso no es una decisión sino una
-ausencia: un texto sin tono no es un texto neutro, es un texto cuya forma no
-decidió nadie.
+**Sin respaldo automático.** Ninguno de los dos pasos elige por descarte. Si
+ninguna categoría reclama el pedido, queda «fuera de catálogo» y se pregunta al
+usuario qué categoría o tono quiere aplicar. Si una categoría reclama el pedido
+pero ningún tono de ella coincide, se conserva esa categoría como «tono por
+decidir», se muestran sus tonos y se pregunta al usuario cuál aplicar.
 
 **La lista enruta, no cerca.** Algunas filas nombran el caso donde ese tono se
 encuentra casi siempre, que es además el caso que midió su corpus, y otras
 piden ya lo que su forma necesita. Ninguna dice qué se puede escribir con esa
 forma. Un tono es una forma, y una forma se pide
 para cualquier asunto que cumpla su precondición, que cada skill de tono declara
-al final de su sección 1. Si el usuario pide un tono, ese tono se aplica y esta
-lista no se recorre.
+al final de su sección 1. Si el usuario pide un tono, ese tono se aplica y el
+enrutamiento no se recorre.
 
 
 ## 3. La entrega
@@ -239,19 +272,20 @@ lista no se recorre.
    o dio un documento para que fuera en él, el texto va ahí tal cual y la
    respuesta dice dónde quedó, sin repetirlo. En los dos casos, la respuesta
    lleva la línea del tono y las advertencias que queden.
-6. Elegido el tono, se dice cuál y por qué en una línea. Si el usuario lo
-   nombró, el porqué es su pedido. Si no, es el paso de la lista que lo eligió.
-   Si fue el último, la línea dice por qué llegó ahí: porque ningún paso
-   anterior correspondía o porque el texto es el relato del propio usuario. Si
-   el texto no cumple la precondición de forma del tono, la línea lo dice y
-   nombra la condición que falla, para que el usuario pueda pedir otro. Pasa
-   sobre todo cuando el usuario nombró el tono, porque entonces la lista no se
-   recorrió, y cuando se llegó al último paso, cuya precondición son tres
-   voces: la impersonal, la que se dirige a alguien sin tuteo ni complicidad y
-   la primera persona del relato propio. La línea nunca describe el texto como
-   algo que no es. Una decisión que no se puede rebatir no es una decisión. Esa
-   línea va aparte, fuera del texto. Al corregir, dice que no se aplicó ningún
-   tono y por qué: la forma es de su autor.
+6. Elegido el tono, se dice cuál y por qué en una línea. La línea incluye
+   también la categoría. Si el usuario lo nombró, el porqué es su pedido. Si no,
+   es la categoría y el tono que reclamaron el pedido con sus rasgos. Si el
+   pedido quedó con «tono por decidir», se informa la categoría ganadora con
+   sus tonos disponibles y se pregunta al usuario cuál aplicar antes de
+   redactar. Si quedó fuera de catálogo, no se inventa ningún tono: se pregunta
+   al usuario qué categoría o tono quiere usar antes de redactar. Si el texto no
+   cumple la precondición de forma del tono, la línea lo dice y nombra la
+   condición que falla, para que el usuario pueda pedir otro. Pasa sobre todo
+   cuando el usuario nombró el tono, porque entonces el enrutamiento no se
+   recorrió. La línea nunca describe el texto como algo que no es. Una decisión
+   que no se puede rebatir no es una decisión. Esa línea va aparte, fuera del
+   texto. Al corregir, dice que no se aplicó ningún tono y por qué: la forma es
+   de su autor.
 7. Cada advertencia que quede se nombra aparte, con el motivo por el que el
    contexto la justifica. También va en una línea aparte cada contradicción
    que traiga el original, con las dos versiones que se conservaron. Y lo mismo
