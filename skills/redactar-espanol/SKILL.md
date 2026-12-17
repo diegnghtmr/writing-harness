@@ -196,13 +196,14 @@ propósito coincidente (distinto de «otro») suma 4 puntos y 1 exigencia
 cumplida. Cada rasgo de forma en «si» asociado a la categoría suma 2 puntos y
 1 exigencia cumplida, con tres precisiones: el relato propio en Comunicación
 formal no puntúa si el registro es de divulgación, suma 2 puntos cuando el
-propósito ya es «comunicar-formal» y suma 3 puntos con 1 exigencia cumplida si
-el propósito es otro y el registro es formal; el rasgo de mover a actuar en
+propósito ya es «comunicar-formal» y, si el propósito es distinto y el
+registro es formal, suma 3 puntos con 1 exigencia cumplida, que ya incluyen el
+punto del registro; el rasgo de mover a actuar en
 Divulgación solo puntúa junto con mecanismo o divulgación en «si»; y el rasgo
 de obra de ficción en Crítica y ensayo solo puntúa si el rasgo de personaje no
 vale «no». El registro coincidente suma 1 punto de desempate únicamente si la
-categoría ya tiene al menos un reclamo de propósito o de rasgo, y nunca crea
-un reclamo por sí solo. Si ninguna categoría reclama el pedido con puntuación
+categoría ya tiene al menos un reclamo de propósito o de rasgo y no lo contó
+ya el relato propio, y nunca crea un reclamo por sí solo. Si ninguna categoría reclama el pedido con puntuación
 positiva, no hay ganadora por defecto: el pedido queda «fuera de catálogo» y
 se pregunta al usuario qué categoría o tono quiere usar.
 

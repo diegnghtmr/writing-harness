@@ -339,6 +339,7 @@ function parse(argv: string[]): {
   let categoria: CategoriaId | undefined;
   let contar = false;
   let contra: string | undefined;
+  let enrutarCon: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
@@ -347,8 +348,12 @@ function parse(argv: string[]): {
       if (valor === undefined) {
         throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
       }
-      enrutar(valor);
-      throw new Salida(0);
+      // Se enruta al final, después de validar el resto de los argumentos: un
+      // `--tono` contradictorio que venga detrás no puede pasar en silencio.
+      if (enrutarCon !== undefined && enrutarCon !== valor) {
+        throw new Error(`--enrutar repetido con valores contradictorios: ${enrutarCon} y ${valor}`);
+      }
+      enrutarCon = valor;
     } else if (arg === '--tono' || arg === '-t') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--tono necesita un valor');
@@ -411,6 +416,13 @@ function parse(argv: string[]): {
     } else {
       files.push(arg);
     }
+  }
+  // `--enrutar` no mide ningún texto: enruta y sale, pero solo después de que
+  // el bucle validó cada argumento (tonos contradictorios, opciones
+  // desconocidas, pasadas inexistentes).
+  if (enrutarCon !== undefined) {
+    enrutar(enrutarCon);
+    throw new Salida(0);
   }
   const permitir = validarPermitidas(permitirRaw);
   if (categoria !== undefined && tone !== undefined && TONES[tone]?.categoria !== categoria) {

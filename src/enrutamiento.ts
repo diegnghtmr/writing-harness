@@ -727,9 +727,15 @@ export function formatearCon(con: readonly (readonly RasgoId[])[]): string {
  * Las rutas que leen un rasgo de forma, en el orden de `RUTAS`.
  *
  * Sirve para generar la ayuda de `--enrutar` directamente desde el dato, sin
- * prosa duplicada que pueda desincronizarse.
+ * prosa duplicada que pueda desincronizarse. Es unaria a propósito: se usa como
+ * callback de `map`, que pasa el índice como segundo argumento.
  */
-export function rutasQueLeen(rasgo: string, rutas: readonly Ruta[] = RUTAS): Lectura[] {
+export function rutasQueLeen(rasgo: string): Lectura[] {
+  return rutasQueLeenEn(rasgo, RUTAS);
+}
+
+/** `rutasQueLeen` sobre unas rutas dadas, para probarla con datos sintéticos. */
+export function rutasQueLeenEn(rasgo: string, rutas: readonly Ruta[]): Lectura[] {
   const out: Lectura[] = [];
   for (let i = 0; i < rutas.length; i++) {
     const ruta = rutas[i] as Ruta;

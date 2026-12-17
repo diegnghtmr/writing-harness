@@ -22,6 +22,7 @@ import {
   formatearCon,
   rasgosSinRuta,
   rutasQueLeen,
+  rutasQueLeenEn,
   sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONE_IDS, assertCategorias } from '../src/rules.ts';
@@ -226,7 +227,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
         suma: [],
       },
     ];
-    const lecturas = (rutasQueLeen as (r: string, rs?: typeof sinteticas) => unknown[])('actualidad', sinteticas);
+    const lecturas = rutasQueLeenEn('actualidad', sinteticas as never);
     assert.deepEqual(lecturas, [
       {
         tono: 'sintetica-mixta',
@@ -530,5 +531,24 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     const cruce = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
     assert.equal(cruce.destino, 'enrutado');
     assert.equal(cruce.tono, 'comunicacion-formal-civica');
+  });
+});
+
+describe('contratos que la verificación del refuerzo dejó fijados', () => {
+  test('rutasQueLeen conserva su uso como callback de map', () => {
+    // `map` pasa el índice como segundo argumento: una función pública con un
+    // segundo parámetro opcional lo tomaría por otra cosa y devolvería vacío.
+    assert.deepEqual(
+      RASGOS.map(rutasQueLeen),
+      RASGOS.map((rasgo) => rutasQueLeen(rasgo)),
+    );
+  });
+
+  test('el registro formal del relato propio se cuenta una sola vez', () => {
+    const s = sugerirTono({ proposito: 'otro', registro: 'formal', relatoPropio: 'si', epocal: 'si' });
+    assert.equal(s.categoria, 'critica-y-ensayo');
+    assert.equal(s.paso1.puntuacion, 3);
+    assert.deepEqual(s.paso1.segundo, { id: 'comunicacion-formal', puntuacion: 3 });
+    assert.equal(s.paso1.margen, 0);
   });
 });

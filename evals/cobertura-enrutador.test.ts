@@ -1227,3 +1227,31 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
     assert.deepEqual([...RUTA_IDS].sort(), [...TONE_IDS].sort());
   });
 });
+
+describe('--enrutar valida los argumentos que vienen detrás', () => {
+  test('--enrutar no oculta tonos contradictorios posteriores', () => {
+    const r = corre(['--enrutar', 'proposito=explicar', '--tono', 'critica-de-epoca', '-t', 'divulgacion-de-actualidad']);
+    assert.equal(r.codigo, 2);
+    assert.equal(r.salida, '');
+    assert.equal(
+      r.errores.split(/\r?\n/u)[0],
+      'error: --tono repetido con valores contradictorios: critica-de-epoca y divulgacion-de-actualidad',
+    );
+  });
+
+  test('--enrutar repetido con valores distintos sale con código 2', () => {
+    const r = corre(['--enrutar', 'proposito=explicar', '--enrutar', 'proposito=argumentar']);
+    assert.equal(r.codigo, 2);
+    assert.equal(r.salida, '');
+    assert.equal(
+      r.errores.split(/\r?\n/u)[0],
+      'error: --enrutar repetido con valores contradictorios: proposito=explicar y proposito=argumentar',
+    );
+  });
+
+  test('--enrutar repetido con el mismo valor enruta igual que una vez', () => {
+    const una = corre(['--enrutar', 'proposito=explicar']);
+    assert.equal(una.codigo, 0);
+    assert.deepEqual(corre(['--enrutar', 'proposito=explicar', '--enrutar', 'proposito=explicar']), una);
+  });
+});
