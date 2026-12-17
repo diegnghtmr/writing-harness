@@ -94,7 +94,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['obraDeFiccion', 'personaje', 'epocal'],
     registro: 'formal',
     ancho: 1,
-    tonos: ['atenas', 'han'],
+    tonos: ['critica-de-personaje', 'critica-de-epoca'],
   },
   instruccion: {
     id: 'instruccion',
@@ -104,7 +104,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['metodoPersonal'],
     registro: 'formal',
     ancho: 3,
-    tonos: ['adria-sola'],
+    tonos: ['instruccion-de-metodo'],
   },
   'comunicacion-formal': {
     id: 'comunicacion-formal',

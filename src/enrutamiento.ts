@@ -166,8 +166,8 @@ export type Ruta = {
  */
 export const RUTAS: readonly Ruta[] = [
   {
-    tono: 'atenas',
-    skill: 'atenas-writing',
+    tono: 'critica-de-personaje',
+    skill: 'critica-de-personaje-writing',
     categoria: 'critica-y-ensayo',
     cuando: 'Análisis de un personaje de ficción',
     ancho: 1,
@@ -193,8 +193,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['argumentar'] }],
   },
   {
-    tono: 'han',
-    skill: 'han-writing',
+    tono: 'critica-de-epoca',
+    skill: 'critica-de-epoca-writing',
     categoria: 'critica-y-ensayo',
     cuando: 'Diagnóstico epocal y ensayo filosófico breve',
     ancho: 4,
@@ -211,8 +211,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ rasgo: 'mecanismo' }, { propositos: ['explicar'] }],
   },
   {
-    tono: 'adria-sola',
-    skill: 'adria-sola-writing',
+    tono: 'instruccion-de-metodo',
+    skill: 'instruccion-de-metodo-writing',
     categoria: 'instruccion',
     cuando: 'Texto que le entrega al lector un método para que lo ejecute',
     ancho: 6,

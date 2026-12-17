@@ -274,7 +274,7 @@ describe('la vigencia de cada celda', () => {
   });
 
   test('un cambio en otro tono, en lo que solo juzga o en lo que no cambia el uso la deja vigente', () => {
-    const r = vig([veredicto('grok', 'camus', traza())], ['skills/han-writing/SKILL.md', 'scripts/prueba-final/comprobaciones.ts', 'README.md']);
+    const r = vig([veredicto('grok', 'camus', traza())], ['skills/critica-de-epoca-writing/SKILL.md', 'scripts/prueba-final/comprobaciones.ts', 'README.md']);
     assert.equal(r['grok/camus']?.estado, 'vigente');
   });
 

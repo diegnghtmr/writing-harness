@@ -1,5 +1,5 @@
 ---
-name: atenas-writing
+name: critica-de-personaje-writing
 description: >
   Skill de tono para crítica de ficción narrativa en español latinoamericano.
   Reconstruye la forma de analizar de «Secreto de Atenas», un canal de video

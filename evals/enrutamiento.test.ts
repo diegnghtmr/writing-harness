@@ -210,14 +210,14 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     ]);
   });
 
-  test('obraDeFiccion pide personaje en atenas', () => {
+  test('obraDeFiccion pide personaje en critica-de-personaje', () => {
     assert.deepEqual(rutasQueLeen('obraDeFiccion'), [
       {
-        tono: 'atenas',
-        skill: 'atenas-writing',
+        tono: 'critica-de-personaje',
+        skill: 'critica-de-personaje-writing',
         categoria: 'critica-y-ensayo',
-        paso: paso('atenas'),
-        cuando: cuando('atenas'),
+        paso: paso('critica-de-personaje'),
+        cuando: cuando('critica-de-personaje'),
         con: ['personaje'],
       },
     ]);
@@ -289,14 +289,14 @@ describe('la lista de rasgos y el tipo que los documenta coinciden', () => {
 
 /** Un conjunto de rasgos que alcanza cada uno de los trece tonos en su categoría. */
 const UN_CASO_POR_TONO: Record<string, Rasgos> = {
-  atenas: { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
+  'critica-de-personaje': { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
   'argumentacion-con-adversario': { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
   'argumentacion-contra-doctrina': { proposito: 'argumentar', contraOtraTesis: 'si' },
-  han: { proposito: 'interpretar', epocal: 'si' },
+  'critica-de-epoca': { proposito: 'interpretar', epocal: 'si' },
   schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
   'divulgacion-de-actualidad': { proposito: 'informar', actualidad: 'si' },
   'divulgacion-de-fundamentos': { proposito: 'explicar', fundamentos: 'si' },
-  'adria-sola': { proposito: 'instruir', metodoPersonal: 'si' },
+  'instruccion-de-metodo': { proposito: 'instruir', metodoPersonal: 'si' },
   'divulgacion-para-actuar': { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
   'divulgacion-de-mecanismo': { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
   'divulgacion-por-lo-concreto': { proposito: 'explicar', divulgacion: 'si' },
@@ -424,12 +424,12 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('la lista de estrechez conserva el orden de estrecho a amplio', () => {
     assert.deepEqual(RUTA_IDS, [
-      'atenas',
+      'critica-de-personaje',
       'argumentacion-con-adversario',
       'argumentacion-contra-doctrina',
-      'han',
+      'critica-de-epoca',
       'divulgacion-de-fundamentos',
-      'adria-sola',
+      'instruccion-de-metodo',
       'divulgacion-para-actuar',
       'divulgacion-de-mecanismo',
       'triangulacion',

@@ -65,8 +65,11 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       'argumentacion-con-adversario',
       'argumentacion-contra-doctrina',
     ]);
-    assert.deepEqual([...CATEGORIAS['critica-y-ensayo'].tonos].sort(), ['atenas', 'han']);
-    assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['adria-sola']);
+    assert.deepEqual([...CATEGORIAS['critica-y-ensayo'].tonos].sort(), [
+      'critica-de-epoca',
+      'critica-de-personaje',
+    ]);
+    assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['instruccion-de-metodo']);
     assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'schiavenato']);
     assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['triangulacion']);
   });
@@ -168,7 +171,10 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       assert.equal(sinTonoEnCritica.paso1.categoria, 'critica-y-ensayo');
       assert.ok(sinTonoEnCritica.paso1.puntuacion > 0);
       assert.ok(sinTonoEnCritica.paso1.reclamadoPor.includes('proposito:interpretar'));
-      assert.deepEqual([...sinTonoEnCritica.tonosDeCategoria], ['atenas', 'han']);
+      assert.deepEqual([...sinTonoEnCritica.tonosDeCategoria], [
+        'critica-de-personaje',
+        'critica-de-epoca',
+      ]);
       assert.equal(sinTonoEnCritica.paso2, null);
     }
   });
@@ -318,8 +324,8 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(porDecidir.codigo, 0, porDecidir.errores);
     assert.match(porDecidir.salida, /tono por decidir/u);
     assert.match(porDecidir.salida, /critica-y-ensayo/u);
-    assert.match(porDecidir.salida, /atenas/u);
-    assert.match(porDecidir.salida, /han/u);
+    assert.match(porDecidir.salida, /critica-de-personaje/u);
+    assert.match(porDecidir.salida, /critica-de-epoca/u);
     assert.doesNotMatch(porDecidir.salida, /fuera de catálogo/u);
 
     const fuera = corre(['--enrutar', 'proposito=otro']);
@@ -401,6 +407,24 @@ describe('opción --categoria del CLI (C33)', () => {
       assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria divulgacion`);
       assert.equal(otraCat.salida, '');
       assert.match(otraCat.errores, /argumentacion/u);
+    }
+  });
+
+  test('los ids renombrados de crítica, instrucción, comunicación formal e investigación se resuelven en --tono y encajan en su --categoria', () => {
+    const casos: readonly [string, CategoriaId, CategoriaId][] = [
+      ['critica-de-personaje', 'critica-y-ensayo', 'divulgacion'],
+      ['critica-de-epoca', 'critica-y-ensayo', 'divulgacion'],
+      ['instruccion-de-metodo', 'instruccion', 'divulgacion'],
+    ];
+    for (const [id, cat, ajena] of casos) {
+      const soloTono = corre([archivo, '--tono', id]);
+      assert.notEqual(soloTono.codigo, 2, `${id}: ${soloTono.errores}`);
+      const conCat = corre([archivo, '--categoria', cat, '--tono', id]);
+      assert.deepEqual(conCat, soloTono, id);
+      const otraCat = corre([archivo, '--categoria', ajena, '--tono', id]);
+      assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria ${ajena}`);
+      assert.equal(otraCat.salida, '');
+      assert.match(otraCat.errores, new RegExp(cat, 'u'));
     }
   });
 

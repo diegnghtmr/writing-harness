@@ -1,5 +1,5 @@
 ---
-name: adria-sola-writing
+name: instruccion-de-metodo-writing
 description: >
   Skill de tono para el texto que le entrega al lector un método que puede
   ejecutar sobre sí mismo. Aplica el registro medido sobre veinte

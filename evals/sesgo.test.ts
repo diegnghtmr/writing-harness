@@ -142,13 +142,13 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         proposito: 'interpretar',
         rasgos: { epocal: 'si' },
         categoria: 'critica-y-ensayo',
-        tono: 'han',
+        tono: 'critica-de-epoca',
       },
     ]);
-    assert.equal(filas[0]?.tono, 'han');
+    assert.equal(filas[0]?.tono, 'critica-de-epoca');
     assert.deepEqual(
       filas.slice(1).map((f) => f.tono),
-      [...RUTA_IDS.filter((t) => t !== 'han'), TONO_POR_DECIDIR, FUERA_DE_CATALOGO],
+      [...RUTA_IDS.filter((t) => t !== 'critica-de-epoca'), TONO_POR_DECIDIR, FUERA_DE_CATALOGO],
     );
   });
 });

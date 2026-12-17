@@ -335,7 +335,7 @@ export type LengthBandRule = Common & {
   /**
    * Proporción máxima, para las skills que declaran la banda como minoría.
    *
-   * `han-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
+   * `critica-de-epoca-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
    * minoría. Una de cada seis baja de diez palabras. No es el ritmo del texto,
    * es su acento». Con solo un piso, un texto hecho enteramente de frases cortas
    * pasaba, y ese es justo el defecto que la sección 15 llama letanía.
@@ -1614,7 +1614,7 @@ export const BASE_RULES: Rule[] = [
       {
         // Es el corpus donde más pesa: diecinueve de sus veinte piezas cierran
         // con la liturgia del canal y trae 142 apariciones en total.
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El texto quedó libre de los artefactos de canal del modelo: saludo, credencial de presentación, petición de apoyo y despedida?',
       },
     ],
@@ -1670,7 +1670,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
     ],
@@ -1706,11 +1706,11 @@ export const BASE_RULES: Rule[] = [
       },
       { skill: 'argumentacion-contra-doctrina-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
       {
-        skill: 'atenas-writing',
+        skill: 'critica-de-personaje-writing',
         item: '¿El público recibe tratamiento de «ustedes», sin alternar con el tuteo ni con el vos?',
       },
       {
-        skill: 'atenas-writing',
+        skill: 'critica-de-personaje-writing',
         item: '¿La generalización va con «uno» y no queda ninguna marca de «tú», ni siquiera impersonal?',
       },
       {
@@ -1744,7 +1744,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
     ],
@@ -2246,9 +2246,9 @@ export const TONES: Record<string, Tone> = {
   // motivo: es el único cuyo corpus es prosa escrita por el autor. Los otros
   // doce se midieron sobre habla transcrita, donde la puntuación la pone el
   // transcriptor y ninguna cifra de oración es atribuible.
-  han: {
-    id: 'han',
-    skill: 'han-writing',
+  'critica-de-epoca': {
+    id: 'critica-de-epoca',
+    skill: 'critica-de-epoca-writing',
     categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
@@ -2263,10 +2263,10 @@ export const TONES: Record<string, Tone> = {
         max: 40,
         message: 'La oración supera las 40 palabras.',
         fix: 'Partirla. La mediana medida del modelo es de 16 palabras y su mitad central va de 11 a 22.',
-        source: 'han-writing §4',
+        source: 'critica-de-epoca-writing §4',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿Ninguna oración pasa de cuarenta palabras y la mitad central del texto se mantiene entre once y veintidós?',
           },
         ],
@@ -2290,10 +2290,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'La proporción de oraciones breves se salió de la banda: acá son acento, no ritmo.',
         fix: 'Una de cada seis baja de diez palabras. Ni ninguna, que borra el acento, ni tantas que el texto se vuelva letanía.',
-        source: 'han-writing §4',
+        source: 'critica-de-epoca-writing §4',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿Las oraciones de menos de diez palabras se quedan alrededor de una de cada seis, sin llegar a ser el ritmo del texto?',
           },
         ],
@@ -2313,10 +2313,10 @@ export const TONES: Record<string, Tone> = {
         maxRun: 2,
         message: 'Más de dos oraciones cortas seguidas.',
         fix: 'Fundirlas por subordinación o coordinación. Una frase breve golpea porque alrededor hay frases que no lo son.',
-        source: 'han-writing §15',
+        source: 'critica-de-epoca-writing §15',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿No hay más de dos oraciones cortas seguidas sin una oración larga que las corte?',
           },
         ],
@@ -2373,10 +2373,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Más de la mitad de las oraciones se apoyan en «ser» o «estar».',
         fix: 'Pasar a verbo pleno de acción, de transformación o de supresión. En el modelo, siete de cada diez oraciones lo hacen.',
-        source: 'han-writing §7',
+        source: 'critica-de-epoca-writing §7',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿La mayoría de las oraciones se apoya en un verbo pleno y no en «ser» ni en «estar»?',
           },
         ],
@@ -2409,10 +2409,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Cantidad afirmada sin cifra.',
         fix: 'O se da la cifra, o se suprime la cuantificación y se afirma el cambio sin fingir que se midió.',
-        source: 'han-writing §9',
+        source: 'critica-de-epoca-writing §9',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿El texto queda libre de cantidades sin cifra, del tipo «dimensiones epidémicas» o «cada vez más»?',
           },
         ],
@@ -2555,15 +2555,15 @@ export const TONES: Record<string, Tone> = {
       },
     ],
   },
-  atenas: {
-    id: 'atenas',
-    skill: 'atenas-writing',
+  'critica-de-personaje': {
+    id: 'critica-de-personaje',
+    skill: 'critica-de-personaje-writing',
     categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
       variaLongitud(
         'atenas-varia-longitud',
-        'atenas-writing',
+        'critica-de-personaje-writing',
         '¿El texto alterna tramos largos de análisis con golpes cortos de énfasis?',
         '§6',
       ),
@@ -2610,9 +2610,9 @@ export const TONES: Record<string, Tone> = {
   // la traen y doce no traen ni un signo. Las dos reglas de longitud salen solo
   // de los ocho, y su §3 lo declara antes que ninguna cifra. Las otras dos no
   // dependen de la puntuación, y por eso son las que mandan.
-  'adria-sola': {
-    id: 'adria-sola',
-    skill: 'adria-sola-writing',
+  'instruccion-de-metodo': {
+    id: 'instruccion-de-metodo',
+    skill: 'instruccion-de-metodo-writing',
     categoria: 'instruccion',
     registro: 'formal',
     rules: [
@@ -2632,10 +2632,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'El texto no tiene la mitad de sus oraciones en catorce palabras o menos.',
         fix: 'Partir periodos. Este registro avanza en unidades que caben en una respiración y se estira solo para enumerar o para encadenar una consecuencia.',
-        source: 'adria-sola-writing §4.1',
+        source: 'instruccion-de-metodo-writing §4.1',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿La mitad de las oraciones queda en catorce palabras o menos, con la mediana cerca de doce?',
           },
         ],
@@ -2654,10 +2654,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'La media de oración se salió de la banda que este registro no abandona.',
         fix: 'Si va corta, el texto se quedó en la instrucción suelta y falta explicar por qué el paso está ahí. Si va larga, dejó de mandar y volvió a exponer.',
-        source: 'adria-sola-writing §4.2',
+        source: 'instruccion-de-metodo-writing §4.2',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿La media de palabras por oración queda entre doce y diecinueve, que es la banda que ningún archivo del corpus abandona?',
           },
         ],
@@ -2784,10 +2784,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'El texto no le manda hacer nada al lector, y este tono le entrega un método.',
         fix: 'Terminar los pasos en imperativo de usted y con qué ejecutarlos: «anote», «sustituya», «practique». Pasarlo a «se recomienda» es perder el tono entero.',
-        source: 'adria-sola-writing §5.1',
+        source: 'instruccion-de-metodo-writing §5.1',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿El texto le manda hacer algo al lector, con imperativo de usted y de forma sostenida, en lugar de exponerle el asunto y nada más?',
           },
         ],
@@ -2827,10 +2827,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Promesa de transformación: nombra el destino en vez de lo que el método produce.',
         fix: 'Decir qué va a poder hacer el lector que hoy no puede, en cuánto tiempo y con qué trabajo. Siempre es más pequeño y siempre es comprobable.',
-        source: 'adria-sola-writing §9.2',
+        source: 'instruccion-de-metodo-writing §9.2',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿Queda fuera la promesa de transformación, la que nombra el destino al que el método lleva en lugar de lo que el método produce?',
           },
         ],

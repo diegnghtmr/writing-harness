@@ -117,7 +117,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Explicación de cómo funcionan las vacunas, para público general',
@@ -155,7 +155,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Resumen de una noticia reciente',
@@ -170,7 +170,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'interpretar',
     rasgos: { obraDeFiccion: 'si', personaje: 'si' },
     categoria: 'critica-y-ensayo',
-    tono: 'atenas',
+    tono: 'critica-de-personaje',
   },
   {
     pedido: 'Ensayo que refuta a un autor con nombre propio',
@@ -212,7 +212,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'interpretar',
     rasgos: { epocal: 'si' },
     categoria: 'critica-y-ensayo',
-    tono: 'han',
+    tono: 'critica-de-epoca',
   },
   {
     pedido: 'Acta de una reunión del consejo estudiantil',
@@ -264,7 +264,7 @@ const AMPLIACION: readonly Pedido[] = [
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Hilo para redes sobre la reforma pensional aprobada ayer y lo que cambia para los trabajadores',

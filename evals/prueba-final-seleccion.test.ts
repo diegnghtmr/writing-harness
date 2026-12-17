@@ -67,7 +67,7 @@ const SERIE = [
   veredicto('grok', 'base', 'error'),
   veredicto('copilot', 'camus', 'pasa'),
   veredicto('grok', 'camus', 'aviso'),
-  veredicto('falso', 'han', 'falla'),
+  veredicto('falso', 'critica-de-epoca', 'falla'),
   veredicto('copilot', 'retirado', 'falla'),
 ];
 
@@ -89,7 +89,7 @@ describe('qué vuelve a correr --fallidas', () => {
 
   test('las de un agente o una variante que no se pueden correr quedan fuera, y se dicen', () => {
     const r = fallidas(SERIE, { conAvisos: false, ...todos });
-    assert.deepEqual(claves(r.fuera), ['falso/han', 'copilot/retirado']);
+    assert.deepEqual(claves(r.fuera), ['falso/critica-de-epoca', 'copilot/retirado']);
   });
 
   test('--agentes y --variantes acotan', () => {
@@ -168,7 +168,7 @@ describe('el comando con --fallidas', () => {
     assert.match(r.stdout, /^ {2}grok\/base: error: cuota agotada$/mu);
     assert.doesNotMatch(r.stdout, /^ {2}grok\/camus:/mu);
     assert.doesNotMatch(r.stdout, /^ {2}copilot\/camus:/mu);
-    assert.match(r.stdout, /falso\/han/u, 'lo que no puede volver a correr también se dice');
+    assert.match(r.stdout, /falso\/critica-de-epoca/u, 'lo que no puede volver a correr también se dice');
     assert.match(r.stdout, /^Corridas: 2, solo los pares elegidos\.$/mu);
   });
 

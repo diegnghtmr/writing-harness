@@ -1,5 +1,5 @@
 ---
-name: han-writing
+name: critica-de-epoca-writing
 description: >
   Skill de tono para el ensayo breve de diagnóstico cultural en español.
   Reconstruye la forma de escribir de Byung-Chul Han medida sobre 1.654

@@ -20,7 +20,7 @@ function conLongitudes(largos: readonly number[]): string {
 }
 
 const solo = (texto: string, regla: string) =>
-  check(texto, { tone: 'adria-sola' }).filter((f) => f.rule === regla);
+  check(texto, { tone: 'instruccion-de-metodo' }).filter((f) => f.rule === regla);
 
 describe('la mitad del texto cabe en catorce palabras', () => {
   test('dispara cuando no hay mitad breve', () => {
@@ -181,7 +181,7 @@ describe('las cuatro reglas están declaradas como el tono dice', () => {
     // sobre un texto de este tono se llevaría por delante el imperativo, que es
     // lo único que lo define.
     const porDominio = Object.fromEntries(
-      (TONES['adria-sola']?.rules ?? []).map((r) => [r.id, r.gobierna ?? 'ninguno']),
+      (TONES['instruccion-de-metodo']?.rules ?? []).map((r) => [r.id, r.gobierna ?? 'ninguno']),
     );
     assert.deepEqual(porDominio, {
       'adria-sola-mitad-breve': 'ritmo-de-oracion',
@@ -195,7 +195,7 @@ describe('las cuatro reglas están declaradas como el tono dice', () => {
     // Las de longitud, porque su cifra viene de la puntuación de un
     // transcriptor y no del autor. Las otras dos, porque un texto puede
     // exponer antes de mandar y porque la promesa admite lectura literal.
-    const severidades = new Set((TONES['adria-sola']?.rules ?? []).map((r) => r.severity));
+    const severidades = new Set((TONES['instruccion-de-metodo']?.rules ?? []).map((r) => r.severity));
     assert.deepEqual([...severidades], ['warning']);
   });
 });

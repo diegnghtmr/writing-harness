@@ -116,7 +116,10 @@ describe('4. las skills de la variante', () => {
 
   test('humanizar con su skill pasa; con un tono además, avisa', () => {
     assert.equal(skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol']).estado, 'pasa');
-    assert.equal(skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol', 'han-writing']).estado, 'aviso');
+    assert.equal(
+      skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol', 'critica-de-epoca-writing']).estado,
+      'aviso',
+    );
   });
 
   test('una skill pedida leída solo en parte avisa: lectura parcial', () => {
@@ -133,7 +136,7 @@ describe('4. las skills de la variante', () => {
     const c = skillsDeLaVariante(
       v('divulgacion-de-mecanismo'),
       [...base, 'divulgacion-de-mecanismo-writing'],
-      ['atenas-writing'],
+      ['critica-de-personaje-writing'],
     );
     assert.equal(c.estado, 'pasa', c.motivo);
     assert.equal(skillsDeLaVariante(v('base'), base, ['camus-writing']).estado, 'pasa');
@@ -500,7 +503,15 @@ describe('6. la respuesta', () => {
 
   test('un tono se nombra por su identificador o por su skill', () => {
     assert.equal(respuestaCorrecta(v('camus'), 'En salida.md, con camus-writing, porque se pidió.', texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('adria-sola'), 'En salida.md, tono Adrià Solà, a pedido suyo.', texto, SALIDA).estado, 'pasa');
+    assert.equal(
+      respuestaCorrecta(
+        v('instruccion-de-metodo'),
+        'En salida.md, tono instrucción de método, a pedido suyo.',
+        texto,
+        SALIDA,
+      ).estado,
+      'pasa',
+    );
     assert.equal(
       respuestaCorrecta(v('camus'), 'En salida.md, con divulgacion-por-lo-concreto.', texto, SALIDA).estado,
       'falla',

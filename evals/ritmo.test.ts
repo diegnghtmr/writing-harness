@@ -421,7 +421,7 @@ describe('ahora los trece tonos discriminan', () => {
     assert.deepEqual(sinReglas, []);
   });
 
-  test('atenas se queda con una sola regla de ritmo, y es correcto', () => {
+  test('critica-de-personaje se queda con una sola regla de ritmo, y es correcto', () => {
     // Es el único que casi no dispara sobre prosa real, y no es un hueco. Su
     // §6.5 dice que su corpus no permite medir oraciones: «Cualquier cifra de
     // oración o de párrafo extraída de ahí sería un artefacto del
@@ -431,9 +431,9 @@ describe('ahora los trece tonos discriminan', () => {
     // golpes cortos, y eso es exactamente lo que su regla mide. Ponerle una
     // banda o una media sería inventar una medición que la skill se niega a
     // hacer, que es peor que no tener regla.
-    const reglas = TONES.atenas?.rules ?? [];
+    const reglas = TONES['critica-de-personaje']?.rules ?? [];
     assert.deepEqual(reglas.map((r) => r.kind), ['sentence-length-spread']);
-    const fuente = readSkill('atenas-writing');
+    const fuente = readSkill('critica-de-personaje-writing');
     assert.match(fuente, /sería un artefacto del\s+transcriptor/u);
     assert.match(fuente, /no hay\s+techo fijo de oración/u);
   });

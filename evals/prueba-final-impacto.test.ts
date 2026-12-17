@@ -157,10 +157,10 @@ describe('el plan por impacto', () => {
   test('dos tonos y la pasada corren esas tres, en el orden del registro', () => {
     const p = planDeImpacto([
       cambio('skills/humanizar-espanol/SKILL.md'),
-      cambio('skills/han-writing/SKILL.md'),
+      cambio('skills/critica-de-epoca-writing/SKILL.md'),
       cambio('skills/camus-writing/SKILL.md'),
     ]);
-    const orden = ids(variantes()).filter((id) => ['camus', 'han', 'humanizar'].includes(id));
+    const orden = ids(variantes()).filter((id) => ['camus', 'critica-de-epoca', 'humanizar'].includes(id));
     assert.deepEqual(ids(p.variantes), orden);
   });
 

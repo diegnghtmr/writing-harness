@@ -189,16 +189,16 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
    * función y no por el autor del corpus de origen.
    */
   const POR_SU_NOMBRE: Record<string, string> = {
-    'adria-sola-writing': 'estilo adrià solà',
+    'instruccion-de-metodo-writing': 'estilo adrià solà',
     'argumentacion-con-adversario-writing': 'argumentación con adversario',
     'argumentacion-contra-doctrina-writing': 'argumentación contra doctrina',
-    'atenas-writing': 'estilo secreto de atenas',
+    'critica-de-personaje-writing': 'estilo secreto de atenas',
     'divulgacion-de-actualidad-writing': 'divulgación de actualidad',
     'divulgacion-de-fundamentos-writing': 'divulgación de fundamentos',
     'divulgacion-de-mecanismo-writing': 'divulgación de mecanismo',
     'divulgacion-para-actuar-writing': 'divulgación para actuar',
     'divulgacion-por-lo-concreto-writing': 'divulgación por lo concreto',
-    'han-writing': 'tono han',
+    'critica-de-epoca-writing': 'tono han',
     'schiavenato-writing': 'en estilo schiavenato',
   };
 

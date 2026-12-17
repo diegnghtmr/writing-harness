@@ -101,12 +101,12 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
     for (const tono of [
       'camus',
       'argumentacion-contra-doctrina',
-      'han',
-      'adria-sola',
+      'critica-de-epoca',
+      'instruccion-de-metodo',
       'argumentacion-con-adversario',
       'triangulacion',
       'schiavenato',
-      'atenas',
+      'critica-de-personaje',
     ]) {
       assert.deepEqual(cultos(TEXTO, { tone: tono }), [], tono);
     }
@@ -129,12 +129,12 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
       'divulgacion-de-actualidad': 'divulgacion',
       camus: 'formal',
       'argumentacion-contra-doctrina': 'formal',
-      han: 'formal',
-      'adria-sola': 'formal',
+      'critica-de-epoca': 'formal',
+      'instruccion-de-metodo': 'formal',
       'argumentacion-con-adversario': 'formal',
       triangulacion: 'formal',
       schiavenato: 'formal',
-      atenas: 'formal',
+      'critica-de-personaje': 'formal',
     };
     assert.deepEqual(
       Object.fromEntries(Object.values(TONES).map((t) => [t.id, t.registro])),
