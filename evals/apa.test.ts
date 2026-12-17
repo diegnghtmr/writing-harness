@@ -947,6 +947,45 @@ describe('U8 seguimiento', () => {
     assert.deepEqual(check(normal, APA), []);
   });
 
+  test('30. apellidos compuestos y partículas iniciales exactos («de la Fuente», «Vega y de la Cruz», «van der Berg»)', () => {
+    const limpios = [
+      'El dato (de la Fuente, 2017) cambió.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El dato (de la Fuente, 2017) cambió.\n\nReferencias\n\nDe la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El dato (De la Peña, 2017) cambió.\n\nReferencias\n\nde la Pena, A. (2017). *Estudio*. Editorial.',
+      'Según de la Fuente (2017), el dato cambió. De la Fuente (2017) añade detalles.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El informe cita a de la Fuente (2017) en el anexo.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'Según Vega y de la Cruz (2020), el dato cambió (Vega y de la Cruz, 2020).\n\nReferencias\n\nVega, A., y de la Cruz, B. (2020). *Estudio*. Editorial.',
+      'Según Vega y de la Cruz (2020), el dato cambió (Vega y de la Cruz, 2020).\n\nReferencias\n\nVega y de la Cruz, J. (2020). *Estudio*. Editorial.',
+      'Según de la Fuente y Vega (2020), el dato cambió (de la Fuente y Vega, 2020).\n\nReferencias\n\nde la Fuente, J., y Vega, A. (2020). *Estudio*. Editorial.',
+      'El dato (van der Berg, 2021) coincide con van der Berg (2021).\n\nReferencias\n\nvan der Berg, K. (2021). *Estudio*. Editorial.',
+    ];
+    for (const t of limpios) {
+      assert.deepEqual(check(t, APA).filter((f) => f.rule.startsWith('apa-')), [], t);
+    }
+
+    // PRESERVE: preposición común ante apellido simple, autor equivocado, año equivocado y prefijo narrativo.
+    assert.deepEqual(
+      de('Los datos de Pérez (2020) son claros.\n\nReferencias\n\nPérez, A. (2020). *Estudio*. Editorial.', 'apa-correspondencia'),
+      [],
+    );
+    assert.equal(
+      de('Los datos de Pérez (2020) son claros.\n\nReferencias\n\nLópez, A. (2020). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('El dato (de la Fuente, 2018) cambió.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('Según de la Fuente (2017), el dato cambió.\n\nReferencias\n\nde la Fuente García, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('El informe cita a de la Fuente (2017) en el anexo.\n\nReferencias\n\nde la Fuente García, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+  });
+
 });
 
 // ---------------------------------------------------------------------------
