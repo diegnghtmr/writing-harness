@@ -264,17 +264,22 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     'divulgacion-de-mecanismo': /DotCSV|Carlos Santana/iu,
     'divulgacion-de-fundamentos': /BettaTech/iu,
     'divulgacion-para-actuar': /Freddy|Platzi/iu,
-    'divulgacion-de-actualidad': /Fonseca|VisualPolitik/iu,
-    'argumentacion-con-adversario': /Solitario/u,
+    'divulgacion-de-actualidad': /Fonseca|VisualPolitik|VisualEconomik|Only\s+Fons/iu,
+    // Mayúscula sola o precedida de «estilo»/«tono»: «en solitario» es español común.
+    'argumentacion-con-adversario': /Solitario|(?:[Ee]stilo|[Tt]ono)\s+(?:de\s+)?solitario/u,
     'argumentacion-contra-doctrina': /Rallo|Juan Ram[oó]n/iu,
     // Sin «Atenas» suelta: la ciudad puede aparecer en un ejemplo.
     'critica-de-personaje': /Secreto\s*de\s*Atenas/iu,
     // Sin «Han» suelto: «Han llegado» abre oraciones en español.
-    'critica-de-epoca': /Byung[- ]Chul|M[üu]digkeitsgesellschaft|Saratxaga|sociedad\s+del\s+cansancio|estilo\s+Han\b/iu,
+    // Sensible a mayúsculas: «Han» cuenta solo en contexto de atribución
+    // («estilo de Han», «según Han», «de Han»), nunca como verbo.
+    'critica-de-epoca':
+      /Byung[- ]Chul|M[üu]digkeitsgesellschaft|Saratxaga|[Ss]ociedad\s+del\s+cansancio|(?:[Ee]stilo|[Tt]ono)\s+(?:de\s+)?(?:Han|han)\b|[Ss]egún\s+Han\b|\bde\s+Han\b/u,
     // Sin «Adrià» suelto: «Adriana» es un nombre común.
-    'instruccion-de-metodo': /Adri[àa]\s+Sol[àa]|Solà/iu,
+    // «Adrià» con su tilde, que «Adriana» no lleva.
+    'instruccion-de-metodo': /Adri[àa]\s+Sol[àa]|Solà|(?<!\p{L})Adrià(?!\p{L})/iu,
     'comunicacion-formal-impersonal': /\bCamus\b|El\s+extranjero|Valente/iu,
-    'comunicacion-formal-civica': /Schiavenato|Rivadeneira/iu,
+    'comunicacion-formal-civica': /Schiavenato|Rivadeneira|(?<!\p{L})Ángelo(?!\p{L})|(?:estilo|tono)\s+(?:de\s+)?[ÁA]ngelo/iu,
   };
 
   /** Cada atribución por su nombre completo: la regex basta con una, esto exige todas. */
@@ -303,8 +308,9 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
    * los espacios para que un nombre partido entre dos líneas siga siendo uno.
    */
   const separar = (md: string, id: string): { dentro: string; fuera: string } => {
-    const bloques = md.split(/(?=^## )/mu);
-    const esFuentes = (b: string) => /^## \d+\. Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
+    // Hasta tres espacios de sangría siguen siendo un encabezado en Markdown.
+    const bloques = md.split(/(?=^ {0,3}## )/mu);
+    const esFuentes = (b: string) => /^ {0,3}## \d+\. Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
     const fuentes = bloques.filter(esFuentes);
     assert.equal(fuentes.length, 1, `${id}: falta una sección Fuentes única`);
     const plegar = (s: string) => s.normalize('NFC').replace(/\s+/gu, ' ');
@@ -351,6 +357,35 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     ] as const) {
       assert.match(frase, MODELOS_RENOMBRADOS[id]!, `${id}: debería marcar «${frase}»`);
     }
+  });
+
+  test('D21 distingue la atribución abreviada del español común', () => {
+    for (const [id, frase] of [
+      ['critica-de-epoca', 'Escriba en el tono de Han.'],
+      ['critica-de-epoca', 'Según Han, la época cambió.'],
+      ['critica-de-epoca', 'Escriba en estilo de Han.'],
+      ['instruccion-de-metodo', 'Use el tono de Adrià.'],
+      ['comunicacion-formal-civica', 'Escriba en estilo Ángelo.'],
+      ['argumentacion-con-adversario', 'Escriba en estilo solitario.'],
+      ['divulgacion-de-actualidad', 'como en visualeconomik y only fons'],
+    ] as const) {
+      const md = readSkill(`${id}-writing`).replace(/^## /mu, `${frase}\n\n## `);
+      assert.throws(() => verificarD21(md, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
+    }
+    for (const [id, frase] of [
+      ['critica-de-epoca', 'Según han dicho, han medido de más.'],
+      ['argumentacion-con-adversario', 'Trabaja en solitario.'],
+      ['comunicacion-formal-civica', 'Angelina llegó.'],
+    ] as const) {
+      assert.doesNotMatch(frase, MODELOS_RENOMBRADOS[id]!, `${id}: falso positivo en «${frase}»`);
+    }
+  });
+
+  test('un encabezado con sangría después de Fuentes también cuenta como fuera', () => {
+    assert.throws(
+      () => verificarD21('## 1. Rol\nLimpio.\n## 2. Fuentes\nSolitario.\n  ## 3. Apéndice\nSolitario.\n', /Solitario/u, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
   });
 
   test('lo que va después de Fuentes en otra sección cuenta como fuera', () => {
