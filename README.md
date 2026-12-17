@@ -38,11 +38,11 @@ flowchart TD
     B -->|"nombra el tono"| TN["ese tono<br/>sin pasar por la lista"]
     B -->|"no lo nombra"| R{"Enrutamiento<br/>por género y voz"}
     R -->|"voz impersonal o formal,<br/>o el relato propio"| T1["camus-writing<br/>el último paso de la lista"]
-    R -->|"divulgación"| T2["fonda · dotcsv<br/>bettatech · freddy"]
+    R -->|"divulgación"| T2["divulgacion-por-lo-concreto · divulgacion-de-mecanismo<br/>divulgacion-de-fundamentos · divulgacion-para-actuar"]
     R -->|"explicarle a una comunidad<br/>algo que la afecta"| T7["schiavenato"]
-    R -->|"partir de un hecho reciente"| T8["fonseca"]
+    R -->|"partir de un hecho reciente"| T8["divulgacion-de-actualidad"]
     R -->|"análisis de una obra"| T3["atenas"]
-    R -->|"sostener una tesis<br/>contra otra"| T4["catedra · solitario"]
+    R -->|"sostener una tesis<br/>contra otra"| T4["argumentacion-contra-doctrina · argumentacion-con-adversario"]
     R -->|"diagnosticar la época"| T9["han"]
     R -->|"entregar un método<br/>que el lector ejecuta"| T5["adria-sola"]
     R -->|"sostener cada afirmación<br/>con evidencia cruzada"| T6["triangulacion"]
@@ -325,7 +325,7 @@ exigen una muestra mínima que la investigación no da; las que no acompaña con
 cifra solo cuentan, y `--conteos` las imprime sin producir hallazgos.
 
 `must-contain` es el reverso de todas las demás. Un tono no se define solo por lo
-que prohíbe: `fonda-writing` exige interpelación, preguntas retóricas y voz
+que prohíbe: `divulgacion-por-lo-concreto-writing` exige interpelación, preguntas retóricas y voz
 propia. Una regla que solo sabe prohibir no puede comprobar eso.
 
 ## El gate

@@ -470,7 +470,7 @@ regla, con un arreglo propuesto que deshacía el trabajo.
 
 Una skill de tono decide cómo suena un texto, no de qué trata. Cinco acotaban
 por el objeto. Dos siguen en el repositorio: `atenas` exigía una obra de ficción
-y `bettatech` un mecanismo de cómputo. Las otras tres, `sekkyoku`, `medicendai`
+y `divulgacion-de-fundamentos` un mecanismo de cómputo. Las otras tres, `sekkyoku`, `medicendai`
 y `kenway`, se retiraron después y por otro motivo. Escrito así, quien pidiera
 `atenas` para un asunto real se topaba con una skill que se negaba a existir
 para él, y eso contradice a la base: la lista de `redactar-espanol` se recorre
