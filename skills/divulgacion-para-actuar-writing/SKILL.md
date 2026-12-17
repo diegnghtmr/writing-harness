@@ -2,17 +2,17 @@
 name: divulgacion-para-actuar-writing
 description: >
   Skill de tono para divulgación tecnológica y de asuntos públicos en español
-  latinoamericano, escrito para ser dicho. Aplica el molde medido de Freddy
-  Vega, cofundador y director ejecutivo de Platzi: el mecanismo explicado antes
-  del juicio, una cifra en casi la mitad de las oraciones, la corrección de una
-  creencia que el público da por evidente, la alternancia de «usted», «ustedes» y
-  el «uno» impersonal, y la oración corta con picos largos. Se usa en guiones
-  de video explicativo, charlas y keynotes, clases grabadas, boletines y
-  columnas sobre tecnología, economía, educación y política. Hereda toda la
-  normativa de «spanish-writing». Úsese cuando el usuario pida redactar,
-  reescribir o revisar divulgación con datos, o cuando pida «tono Freddy»,
-  «estilo Platzi», «guion de video explicativo», «charla con datos» o «explicar
-  un tema difícil sin bajarle el nivel al público».
+  latinoamericano, escrito para ser dicho. Explica un mecanismo y mueve al
+  público a hacer algo: el mecanismo explicado antes del juicio, una cifra en
+  casi la mitad de las oraciones, la corrección de una creencia que el público
+  da por evidente, la alternancia de «usted», «ustedes» y el «uno» impersonal,
+  y la oración corta con picos largos. Se usa en guiones de video explicativo,
+  charlas y keynotes, clases grabadas, boletines y columnas sobre tecnología,
+  economía, educación y política. Hereda toda la normativa de
+  «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o
+  revisar divulgación con datos, o cuando pida «divulgación para actuar»,
+  «guion de video explicativo», «charla con datos» o «explicar un tema difícil
+  sin bajarle el nivel al público».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -510,9 +510,9 @@ Se ejecuta después de la lista normativa de la base.
 
 ### 12.1. Corpus medido
 
-Veinte transcripciones íntegras de video del canal de Freddy Vega en Platzi,
-99.544 palabras, publicadas entre 2018 y 2025 y seleccionadas por audiencia y
-por cobertura de catálogo. Cubren seguridad informática, redes, privacidad,
+Veinte transcripciones íntegras de video del canal de Freddy Vega, cofundador y
+director ejecutivo de Platzi, 99.544 palabras, publicadas entre 2018 y 2025 y
+seleccionadas por audiencia y por cobertura de catálogo. Cubren seguridad informática, redes, privacidad,
 computación cuántica, energía nuclear, inteligencia artificial, geopolítica,
 democracia, demografía, educación superior, lectura, ciencia de datos, dirección
 de empresas y una entrevista autobiográfica.

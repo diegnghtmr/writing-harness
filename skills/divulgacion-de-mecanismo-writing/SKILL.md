@@ -2,24 +2,23 @@
 name: divulgacion-de-mecanismo-writing
 description: >
   Skill de tono para divulgación técnica y científica dirigida a público
-  general, en especial de tecnología e inteligencia artificial. Aplica la
-  arquitectura explicativa medida en el habla de DotCSV (Carlos Santana Vega):
-  se abre mostrando el resultado o anclando en un hecho reciente, se reduce el
-  problema a su versión mínima antes de explicarlo, se nombran los sistemas y
-  las cifras en lugar de calificarlos, y el entusiasmo recae sobre el mecanismo
+  general, en especial de tecnología e inteligencia artificial. Reduce un
+  mecanismo difícil a su versión mínima antes de explicarlo: se abre mostrando
+  el resultado o anclando en un hecho reciente, se nombran los sistemas y las
+  cifras en lugar de calificarlos, y el entusiasmo recae sobre el mecanismo
   mientras la reserva recae sobre lo que todavía no se ha probado. Hereda toda
   la normativa de «spanish-writing». Úsese cuando el usuario pida redactar,
   reescribir o revisar guiones de video de divulgación técnica, hilos,
   boletines, artículos sobre tecnología, o explicaciones de un modelo, de una
   arquitectura o de un artículo científico para lectores no especialistas.
-  También con «estilo DotCSV», «tono de divulgación técnica» o «que lo entienda
-  cualquiera sin bajar el nivel».
+  También con «divulgación de mecanismo», «tono de divulgación técnica» o «que
+  lo entienda cualquiera sin bajar el nivel».
 metadata:
   author: diegnghtmr
   version: "1.0"
 ---
 
-# Skill de tono divulgativo-técnico: la arquitectura explicativa de DotCSV
+# Skill de tono divulgativo-técnico: reducir el mecanismo a su versión mínima
 
 **Antes de seguir.** Si «spanish-writing» no está cargada, se carga ahora:
 este tono hereda sus reglas sin repetirlas, y sin ella queda incompleto.
@@ -37,9 +36,9 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 Se carga para textos que explican un asunto técnico difícil a un lector no
 especialista: guiones de video divulgativo, hilos, boletines, artículos de
 divulgación tecnológica, presentaciones de un modelo o de una arquitectura y
-resúmenes de un artículo científico (sección 1). También con «estilo DotCSV»
-o cuando se pide un tono de divulgación técnica. Pide un mecanismo que se
-deje reducir a su versión mínima y que el lector pueda luego explicar
+resúmenes de un artículo científico (sección 1). También con «divulgación de
+mecanismo» o cuando se pide un tono de divulgación técnica. Pide un mecanismo
+que se deje reducir a su versión mínima y que el lector pueda luego explicar
 (sección 1).
 
 ### Reglas duras
@@ -680,10 +679,10 @@ Se eliminaron los adjetivos de intensidad sin dato que los sostenga.
 
 ### 13.1. Corpus
 
-Veinte transcripciones de video del canal, 64.830 palabras, con duraciones de
-entre 6 y 31 minutos, todas en español. Cubren desde las series de fundamentos
-hasta los análisis de actualidad más recientes, e incluyen tutoriales,
-demostraciones en directo y guiones leídos.
+Veinte transcripciones de video del canal DotCSV (Carlos Santana Vega), 64.830
+palabras, con duraciones de entre 6 y 31 minutos, todas en español. Cubren
+desde las series de fundamentos hasta los análisis de actualidad más recientes,
+e incluyen tutoriales, demostraciones en directo y guiones leídos.
 
 La cautela más importante sobre este corpus es la puntuación. Diecisiete de los
 veinte archivos proceden de subtítulos generados de forma automática y no

@@ -1,19 +1,19 @@
 ---
 name: divulgacion-de-fundamentos-writing
 description: >
-  Skill de tono para divulgación técnica de informática y computación.
-  Reconstruye, sobre veinte transcripciones del canal BettaTech, una
-  arquitectura que va del fenómeno al nombre y de la herramienta a lo que hay
-  debajo: apertura que corrige una creencia extendida, caso hipotético del
-  propio dominio técnico como recurso principal, nombre del concepto entregado
-  después de describirlo, y cierre que remite al paso siguiente. Interpelación
-  de usted sostenida, ejemplo abundante y analogía escasa. Hereda toda la
-  normativa de «spanish-writing». Úsese cuando el usuario pida redactar,
-  reescribir o revisar guiones de vídeo técnico, artículos sobre programación,
-  material de curso de fundamentos, o explicaciones de algoritmos, redes y
-  arquitectura de software para quien ya programa pero no domina la teoría.
-  También con «en estilo BettaTech» o «explica los fundamentos, no la receta».
-  La computación es su dominio medido, no su límite.
+  Skill de tono para divulgación técnica de fundamentos. Explica fundamentos
+  antes que la receta práctica, con una arquitectura medida que va del
+  fenómeno al nombre y de la herramienta a lo que hay debajo: apertura que
+  corrige una creencia extendida, caso hipotético del propio dominio técnico
+  como recurso principal, nombre del concepto entregado después de describirlo,
+  y cierre que remite al paso siguiente. Interpelación de usted sostenida,
+  ejemplo abundante y analogía escasa. Hereda toda la normativa de
+  «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o
+  revisar guiones de vídeo técnico, artículos sobre programación, material de
+  curso de fundamentos, o explicaciones de algoritmos, redes y arquitectura de
+  software para quien ya programa pero no domina la teoría. También con
+  «divulgación de fundamentos» o «explica los fundamentos, no la receta». La
+  computación es su dominio medido, no su límite.
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -163,7 +163,7 @@ contar y ninguna cita de este documento se apoya en un tramo dudoso.
 
 ## 4. La variedad dialectal, resuelta con datos
 
-BettaTech es un canal español peninsular. La pregunta de si eso obliga a
+El corpus de origen pertenece a un canal de español peninsular. La pregunta de si eso obliga a
 escribir en peninsular se responde contando.
 
 El tuteo aparece en los veinte textos, con 1.626 marcas de segunda persona del

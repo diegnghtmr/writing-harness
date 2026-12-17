@@ -176,33 +176,33 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
   });
 
   /**
-   * El disparador con el que se pide cada tono por el nombre de su modelo.
+   * El disparador con el que se pide cada tono por su nombre propio o funcional.
    *
    * Va como lista y no como heurística porque la primera versión fue heurística
    * y no servía: aceptaba cualquier frase que empezara por «tono de», así que
-   * `dotcsv` podía perder «estilo DotCSV» y seguir pasando gracias a «tono de
-   * divulgación técnica», que además comparte con otra skill. Una lista dice
-   * exactamente qué se perdería.
+   * una skill podía perder su disparador propio y seguir pasando gracias a uno
+   * genérico que además comparte con otra skill. Una lista dice exactamente qué
+   * se perdería.
    *
-   * `camus` y `solitario` no están, y no es un olvido. `camus` es el último paso
-   * de la lista y se pide por la voz, no por el nombre. `solitario` nunca declaró
-   * uno. Que falten está escrito acá para que sea una decisión visible y no un
-   * hueco: el día que alguien les escriba el suyo, entra en esta lista.
+   * `camus` no está, y no es un olvido: se pide por la voz, no por el nombre.
+   * Los tonos ya renombrados a nombres funcionales (D21) se piden por su
+   * función y no por el autor del corpus de origen.
    */
   const POR_SU_NOMBRE: Record<string, string> = {
     'adria-sola-writing': 'estilo adrià solà',
-    'argumentacion-contra-doctrina-writing': 'tono de cátedra',
+    'argumentacion-con-adversario-writing': 'argumentación con adversario',
+    'argumentacion-contra-doctrina-writing': 'argumentación contra doctrina',
     'atenas-writing': 'estilo secreto de atenas',
-    'divulgacion-de-actualidad-writing': 'estilo fonseca',
-    'divulgacion-de-fundamentos-writing': 'en estilo bettatech',
-    'divulgacion-de-mecanismo-writing': 'estilo dotcsv',
-    'divulgacion-para-actuar-writing': 'tono freddy',
-    'divulgacion-por-lo-concreto-writing': 'estilo fonda',
+    'divulgacion-de-actualidad-writing': 'divulgación de actualidad',
+    'divulgacion-de-fundamentos-writing': 'divulgación de fundamentos',
+    'divulgacion-de-mecanismo-writing': 'divulgación de mecanismo',
+    'divulgacion-para-actuar-writing': 'divulgación para actuar',
+    'divulgacion-por-lo-concreto-writing': 'divulgación por lo concreto',
     'han-writing': 'tono han',
     'schiavenato-writing': 'en estilo schiavenato',
   };
 
-  test('los diez que se piden por su nombre lo conservan', () => {
+  test('los que se piden por su nombre lo conservan', () => {
     const perdidos = Object.entries(POR_SU_NOMBRE)
       .filter(([skill, frase]) => !disparadores(skill).includes(frase))
       .map(([skill, frase]) => `${skill}: ya no se puede pedir con «${frase}»`);
@@ -231,6 +231,51 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
     const d = 'Trato de «ustedes». Hereda de «spanish-writing». Úsese con «tono X».';
     const citas = [...d.slice(d.search(/Úsese|Disparar|También con/u)).matchAll(/«([^»]+)»/gu)];
     assert.deepEqual(citas.map((m) => m[1]), ['tono X']);
+  });
+});
+
+describe('D21: el modelo de origen figura solo en Fuentes', () => {
+  const MODELOS_RENOMBRADOS: Record<string, RegExp> = {
+    'divulgacion-por-lo-concreto': /La Fonda|estilo Fonda|Darin|McNabb/iu,
+    'divulgacion-de-mecanismo': /DotCSV|Carlos Santana/iu,
+    'divulgacion-de-fundamentos': /BettaTech/iu,
+    'divulgacion-para-actuar': /Freddy|Platzi/iu,
+    'divulgacion-de-actualidad': /Fonseca|VisualPolitik/iu,
+    'argumentacion-con-adversario': /Solitario/u,
+    'argumentacion-contra-doctrina': /Rallo|Juan Ram[oó]n/iu,
+  };
+
+  const verificarD21 = (md: string, modelo: RegExp, id: string) => {
+    const partes = md.split(/^## \d+\. Fuentes\r?$/mu);
+    assert.equal(partes.length, 2, `${id}: falta una sección Fuentes única`);
+    assert.doesNotMatch(partes[0]!, modelo, `${id}: modelo fuera de Fuentes`);
+    assert.match(partes[1]!, modelo, `${id}: falta la procedencia`);
+  };
+
+  test('D21: el modelo de origen figura solo en Fuentes', () => {
+    for (const [id, modelo] of Object.entries(MODELOS_RENOMBRADOS)) {
+      verificarD21(readSkill(`${id}-writing`), modelo, id);
+    }
+  });
+
+  test('el guardián D21 falla en las dos direcciones y no marca español común', () => {
+    const modelo = /Solitario/u;
+    assert.throws(
+      () => verificarD21('## 1. Rol\nProyecto Solitario.\n## 2. Fuentes\nProyecto Solitario.\n', modelo, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
+    assert.throws(
+      () => verificarD21('## 1. Rol\nTexto limpio.\n## 2. Fuentes\nSin autor.\n', modelo, 'x'),
+      /falta la procedencia/u,
+    );
+    assert.throws(
+      () => verificarD21('## 1. Rol\nSin sección.\n', modelo, 'x'),
+      /falta una sección Fuentes única/u,
+    );
+    // «en solitario» con minúscula es español común y no dispara /Solitario/u.
+    assert.doesNotThrow(() =>
+      verificarD21('## 1. Rol\nPiezas largas en solitario.\n## 2. Fuentes\nProyecto Solitario.\n', modelo, 'x'),
+    );
   });
 });
 
