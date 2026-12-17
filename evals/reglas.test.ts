@@ -5,7 +5,7 @@ import { describe, test } from 'node:test';
 import { check, rulesFor } from '../src/check.ts';
 import { ANTI_SLOP, BASE_RULES, IMPERATIVOS_DEL_VOSEO, TONE_IDS, allRules } from '../src/rules.ts';
 import { REPO_ROOT } from '../src/skills.ts';
-import { countWords, splitParagraphs, splitSentences } from '../src/text.ts';
+import { countWords, endsWithAbbreviation, splitParagraphs, splitSentences } from '../src/text.ts';
 
 const fixture = (name: string) =>
   readFileSync(join(REPO_ROOT, 'evals', 'fixtures', name), 'utf8');
@@ -39,6 +39,54 @@ describe('segmentación de texto plano', () => {
   test('cuenta palabras separadas por espacio', () => {
     assert.equal(countWords('  tres  palabras exactas '), 3);
     assert.equal(countWords('   '), 0);
+  });
+
+  test('endsWithAbbreviation conserva exactamente el resultado anterior en más de 5000 cadenas generadas', () => {
+    // Copia literal de la implementación anterior solo para comprobar equivalencia
+    // sobre cadenas cortas donde la regex original no se atasca.
+    const ABBREVIATIONS_ANTERIOR = [
+      'p', 'pp', 'cap', 'ed', 'eds', 'vol', 'núm', 'num', 'fig', 'art', 'trad',
+      'coord', 'comp', 'op', 'cit', 'etc', 'ss', 'sr', 'sra', 'dr', 'dra',
+      'lic', 'ing', 'av', 'ej',
+    ];
+    const anterior = (text: string): boolean => {
+      const m = /([\p{L}]+)\.$/u.exec(text.trimEnd());
+      if (!m) return false;
+      const word = (m[1] as string).toLowerCase();
+      if (word.length === 1) return true;
+      return ABBREVIATIONS_ANTERIOR.includes(word);
+    };
+
+    const explicitos = [
+      '', ' ', '.', '..', 'a.', 'Á.', 'Ñ.', 'İ.', 'a\u0301.', '𝐴.', 'etc.', 'Etc.', 'Sr.',
+      'Sra.  ', 'EE. UU.', 'EE. UU. ', 'cap.', 'coord.', 'acoord.', 'núm.', 'num.',
+      'p. ', 'pp.\t', 'fig. 2.', 'Dr. Pérez.', 'J. Á. Valente.', '(2020).', '123.',
+      'palabra.', 'en abril.', 'sin punto', '  etc. \n\t ', 'x..', 'a..', 'ss.', 'op. cit.',
+    ];
+    for (const s of explicitos) {
+      assert.equal(endsWithAbbreviation(s), anterior(s), JSON.stringify(s));
+    }
+
+    // Generador determinista (LCG con semilla fija) de 6000 cadenas cortas.
+    let estado = 20261217;
+    const sig = (max: number) => {
+      estado = (Math.imul(estado, 1664525) + 1013904223) >>> 0;
+      return estado % max;
+    };
+    const piezas = [
+      'a', 'e', 'i', 'o', 'u', 'á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ', 'Á', 'É', 'Ñ',
+      'A', 'B', 'J', 'S', 'r', 'p', 'c', 'd', 'n', 'g', 'v', 't',
+      'etc.', 'Sr.', 'Sra.', 'Dr.', 'EE. UU.', 'cap.', 'coord.', 'núm.', 'pp.', 'op.', 'cit.',
+      '.', '..', ' ', '  ', '\t', '\n', '0', '1', '9', ',', ')', '(', 'a\u0301', '𝐴', 'İ',
+    ];
+    for (let k = 0; k < 6000; k++) {
+      const largo = 1 + sig(8);
+      let s = '';
+      for (let j = 0; j < largo; j++) s += piezas[sig(piezas.length)];
+      if (sig(3) === 0) s += '.';
+      if (sig(3) === 0) s += ' \t'.slice(0, 1 + sig(2));
+      assert.equal(endsWithAbbreviation(s), anterior(s), `iter ${k}: ${JSON.stringify(s)}`);
+    }
   });
 });
 
@@ -562,6 +610,40 @@ describe('capa base', () => {
     const f = check('Es  importante\ndestacar que sí.');
     assert.equal(f.filter((x) => x.rule === 'andamiaje-vacio').length, 1);
   });
+
+  test('markdown-en-entrega marca negrita multilínea y __x__, sin marcar aritmética, snake__case ni código', () => {
+    const md = (t: string) => check(t).filter((x) => x.rule === 'markdown-en-entrega');
+    const mdApa = (t: string) => check(t, { pasadas: ['apa'] }).filter((x) => x.rule === 'markdown-en-entrega');
+
+    for (const mal of [
+      'Un **dato\nimportante** en la tabla.',
+      'Un **dato\nimportante\ny claro** en la tabla.',
+      'Un __dato__ claro.',
+      'Un __x__ claro.',
+      'Un __dato\nimportante__ claro.',
+    ]) {
+      assert.equal(md(mal).length, 1, `base debe marcar: ${mal}`);
+      assert.equal(md(mal)[0]?.severity, 'error', `base error: ${mal}`);
+      assert.equal(mdApa(mal).length, 1, `apa debe marcar: ${mal}`);
+      assert.equal(mdApa(mal)[0]?.severity, 'error', `apa error: ${mal}`);
+    }
+
+    for (const bien of [
+      'El resultado es x**2 * y**2 en el cálculo.',
+      'Primero x**2\ny luego y**2 en la fórmula.',
+      'La variable snake__case y otra foo__bar__baz quedan intactas.',
+      'El valor a__b y el valor c__d no se mezclan.',
+      'Complete el nombre: ____ aquí.',
+      'Separado a __ b __ c con espacios.',
+      'El método `__init__` y `x**2` y `**negrita**` van en código.',
+      '```\n__init__\n**dato\nimportante**\n```',
+      'Primer párrafo con **dato sin cerrar.\n\nSegundo párrafo con otro** cierre.',
+      'Primer párrafo con __dato sin cerrar.\n\nSegundo párrafo con otro__ cierre.',
+    ]) {
+      assert.deepEqual(md(bien), [], `base no debe marcar: ${bien}`);
+      assert.deepEqual(mdApa(bien), [], `apa no debe marcar: ${bien}`);
+    }
+  });
 });
 
 describe('normativa del español', () => {
@@ -684,6 +766,26 @@ describe('zonas que no se lintean como prosa', () => {
     assert.equal(comillas(entre), 1);
     const sinCierre = '```\nuno\n\nSegún el informe, "el dato es claro".';
     assert.equal(comillas(sinCierre), 1);
+  });
+
+  test('el analizador de cercas por línea protege cierres más largos, CRLF y cercas de virgulilla con acento grave', () => {
+    // Casos donde la regex vieja (`\1`, `[^`\n]*`, `[ \t]*$`) discrepaba del
+    // analizador por línea: dejaba sin proteger el bloque y marcaba comillas.
+    const cierreLargo = '```bash\necho "hola"\n````\n\nSale en verde.';
+    assert.deepEqual(check(cierreLargo), []);
+
+    const conCrlf = '```bash\r\necho "hola"\r\n```\r\n\r\nSale en verde.';
+    assert.deepEqual(check(conCrlf), []);
+
+    const virgulillaConBacktick = '~~~`bash`\necho "hola"\n~~~\n\nSale en verde.';
+    assert.deepEqual(check(virgulillaConBacktick), []);
+
+    // Una marca ``` en medio de la línea no abre bloque, así que la prosa sigue midiéndose.
+    const enMedioDeLinea = 'Usa ``` en la línea y luego dice "el dato es claro".';
+    assert.equal(
+      check(enMedioDeLinea).filter((x) => x.rule === 'comillas-de-primer-nivel').length,
+      1,
+    );
   });
 });
 
