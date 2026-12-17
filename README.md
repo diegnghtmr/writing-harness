@@ -37,15 +37,15 @@ flowchart TD
     B -->|"corregir"| W["Redactar o corregir"]
     B -->|"nombra el tono"| TN["ese tono<br/>sin pasar por la lista"]
     B -->|"no lo nombra"| R{"Enrutamiento<br/>por género y voz"}
-    R -->|"voz impersonal o formal,<br/>o el relato propio"| T1["camus-writing<br/>el último paso de la lista"]
+    R -->|"voz impersonal o formal,<br/>o el relato propio"| T1["comunicacion-formal-impersonal-writing<br/>el último paso de la lista"]
     R -->|"divulgación"| T2["divulgacion-por-lo-concreto · divulgacion-de-mecanismo<br/>divulgacion-de-fundamentos · divulgacion-para-actuar"]
-    R -->|"explicarle a una comunidad<br/>algo que la afecta"| T7["schiavenato"]
+    R -->|"explicarle a una comunidad<br/>algo que la afecta"| T7["comunicacion-formal-civica"]
     R -->|"partir de un hecho reciente"| T8["divulgacion-de-actualidad"]
-    R -->|"análisis de una obra"| T3["atenas"]
+    R -->|"análisis de una obra"| T3["critica-de-personaje"]
     R -->|"sostener una tesis<br/>contra otra"| T4["argumentacion-contra-doctrina · argumentacion-con-adversario"]
-    R -->|"diagnosticar la época"| T9["han"]
-    R -->|"entregar un método<br/>que el lector ejecuta"| T5["adria-sola"]
-    R -->|"sostener cada afirmación<br/>con evidencia cruzada"| T6["triangulacion"]
+    R -->|"diagnosticar la época"| T9["critica-de-epoca"]
+    R -->|"entregar un método<br/>que el lector ejecuta"| T5["instruccion-de-metodo"]
+    R -->|"sostener cada afirmación<br/>con evidencia cruzada"| T6["investigacion-con-evidencia"]
 
     T1 --> W
     T2 --> W
@@ -165,7 +165,7 @@ levantó. Solo con `--pasada apa` lee `.docx` y `.tex`; sin él, un `.docx` sale
 con código 2 sin medirse y un `.tex` se lee como texto plano UTF-8.
 
 ```
-La pasada humanizar releva al tono camus en el ritmo. Se retiran:
+La pasada humanizar releva al tono comunicacion-formal-impersonal en el ritmo. Se retiran:
   oracion-maxima
   camus-varia-longitud
 ```
@@ -218,10 +218,10 @@ node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 ```
 
 ```
-schiavenato-writing
+comunicacion-formal-civica-writing
   Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma.
   Categoría: comunicacion-formal (Comunicación formal), puntuación 6, segundo: ninguna (0), margen 6.
-  Tono: schiavenato (schiavenato-writing), puntuación 4, segundo: camus (2), margen 2.
+  Tono: comunicacion-formal-civica (comunicacion-formal-civica-writing), puntuación 4, segundo: comunicacion-formal-impersonal (2), margen 2.
   Reclamado por: paso 1 (proposito:comunicar-formal, comunidadAfectada); paso 2 (comunidadAfectada, proposito:comunicar-formal).
   Paso 11 de 13 de la lista de redactar-espanol (categoría comunicacion-formal).
 ```
@@ -241,7 +241,7 @@ sobre un texto escrito sin ninguna skill cargada. Lo único que comparten es el
 conjunto de reglas, y vive una sola vez, en `src/rules.ts`.
 
 ```bash
-node src/cli.ts documento.txt --tono camus
+node src/cli.ts documento.txt --tono comunicacion-formal-impersonal
 node src/cli.ts documento.txt --categoria comunicacion-formal
 node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
 node src/cli.ts documento.txt --permitir no-raya
@@ -537,7 +537,7 @@ flowchart TB
 
 ```bash
 node scripts/slide-text.mjs > mazo.txt   # en otro repositorio, el de diapositivas
-node src/cli.ts mazo.txt --tono camus    # acá
+node src/cli.ts mazo.txt --tono comunicacion-formal-impersonal    # acá
 ```
 
 La primera línea no se corre acá y por eso lleva la marca. `scripts/slide-text.mjs`

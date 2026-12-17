@@ -661,7 +661,7 @@ los cuatro que lo hacen hoy lo importen.
 
 1. Si la skill tiene corpus en el manifiesto, se agrega el par
    `'<nuevo>-writing': '<histórico>-writing'` al puente. Una skill sin corpus,
-   como `camus-writing`, no entra: fuera del puente la clave es el propio
+   como `comunicacion-formal-impersonal-writing`, no entra: fuera del puente la clave es el propio
    nombre y no hay medición que encontrar.
 2. Se mueve la carpeta con `git mv`, nunca se copia.
 3. Se cambia el campo `name` del `SKILL.md`, que debe coincidir con la carpeta
