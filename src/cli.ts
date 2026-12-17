@@ -34,6 +34,7 @@ import {
   RUTAS,
   VALORES_RASGO,
   type ValorRasgo,
+  formatearCon,
   rutasQueLeen,
   sugerirTono,
 } from './enrutamiento.ts';
@@ -55,7 +56,7 @@ const SIGNIFICADOS = RASGOS.map((rasgo) =>
     `  ${rasgo}`,
     ...rutasQueLeen(rasgo).map(
       (l) =>
-        `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
+        `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${formatearCon(l.con)}` : ''}: ${l.cuando}.`,
     ),
   ].join('\n'),
 ).join('\n');
@@ -277,7 +278,7 @@ function enrutar(lista: string): void {
   if (s.destino === 'tono-por-decidir') {
     const cat = CATEGORIAS[s.categoria];
     const seg1 = s.paso1.segundo ? `${s.paso1.segundo.id} (${s.paso1.segundo.puntuacion})` : 'ninguna (0)';
-    const tonos = s.tonosDeCategoria.map((t) => `${t} (${t}-writing)`).join(', ');
+    const tonos = s.tonosDeCategoria.map((t) => `${t} (${TONES[t]?.skill ?? `${t}-writing`})`).join(', ');
     console.log(`tono por decidir (categoría ${s.categoria})`);
     console.log(`  ${s.porque}`);
     console.log(
@@ -353,11 +354,15 @@ function parse(argv: string[]): {
       if (valor === undefined) throw new Error('--tono necesita un valor');
       // Desde acá corre el identificador: el aviso de lo relevado y la medición
       // dicen `comunicacion-formal-impersonal` aunque se haya pedido `comunicacion-formal-impersonal-writing`.
-      tone = identificador(valor, TONES);
-      if (tone === undefined) throw desconocido('tono desconocido', valor, TONES);
+      const resuelto = identificador(valor, TONES);
+      if (resuelto === undefined) throw desconocido('tono desconocido', valor, TONES);
+      if (tone !== undefined && tone !== resuelto) {
+        throw new Error(`--tono repetido con valores contradictorios: ${tone} y ${resuelto}`);
+      }
+      tone = resuelto;
     } else if (arg === '--categoria') {
       const valor = argv[++i];
-      if (valor === undefined || valor.startsWith('-')) {
+      if (valor === undefined || valor.trim() === '' || valor.startsWith('-')) {
         throw new Error(`--categoria necesita un valor. Disponibles: ${CATEGORIA_IDS.join(', ')}`);
       }
       if (!CATEGORIA_IDS.includes(valor as CategoriaId)) {

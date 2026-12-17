@@ -2051,8 +2051,9 @@ export const TONES: Record<string, Tone> = {
         kind: 'forbidden-pattern',
         severity: 'error',
         // «fíjate» y «¿te das cuenta?», que el §11.2 también nombra, ya los
-        // marca `catedra-sin-tuteo`. Acá quedan los que no son de segunda
-        // persona. «O sea» entra porque la propia base lo declara informal.
+        // marca la regla de base `tratamiento-de-usted`. Acá quedan los que no
+        // son de segunda persona. «O sea» entra porque la propia base lo
+        // declara informal.
         // «De una» quedó fuera después de que marcara «dentro de una sociedad
         // mercantil». Como coloquialismo rioplatense existe, pero como
         // preposición más artículo aparece en cualquier párrafo, y una regla

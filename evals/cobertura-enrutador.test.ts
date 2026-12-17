@@ -21,15 +21,20 @@ import {
   PROPOSITOS,
   categoriaDeProposito,
   categoriaDeTono,
+  validarCategorias,
+  type Categoria,
   type CategoriaId,
 } from '../src/categorias.ts';
 import {
+  RASGOS,
   RUTAS,
   RUTA_IDS,
   VALORES_RASGO,
+  type CandidatoEvaluado,
   type Clausula,
   type Rasgos,
   type Sugerencia,
+  compararCandidatos,
   sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONES, TONE_IDS, assertCategorias } from '../src/rules.ts';
@@ -128,6 +133,148 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       (CATEGORIAS.instruccion as { tonos: readonly string[] }).tonos = origTonos;
     }
     assertCategorias();
+  });
+
+  test('validarCategorias rechaza cada invariante rota usando copias en memoria (sin mutar los datos reales)', () => {
+    const clonarTonos = (): Record<string, { id: string; categoria: CategoriaId }> =>
+      Object.fromEntries(Object.entries(TONES).map(([k, t]) => [k, { id: t.id, categoria: t.categoria }]));
+    const clonarCategorias = (): Record<CategoriaId, Categoria> =>
+      Object.fromEntries(
+        CATEGORIA_IDS.map((id) => [
+          id,
+          { ...CATEGORIAS[id], propositos: [...CATEGORIAS[id].propositos], tonos: [...CATEGORIAS[id].tonos] },
+        ]),
+      ) as Record<CategoriaId, Categoria>;
+
+    // Partición sana pasa.
+    assert.doesNotThrow(() => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), clonarCategorias()));
+
+    // 1. Tono con id distinto a su clave en el registro (incluso si dos tonos intercambian sus id).
+    const idDistinto = clonarTonos();
+    idDistinto['divulgacion-por-lo-concreto'] = { id: 'otro-id', categoria: 'divulgacion' };
+    assert.throws(() => validarCategorias(idDistinto), /divulgacion-por-lo-concreto/u);
+
+    const idsIntercambiados = clonarTonos();
+    idsIntercambiados['divulgacion-por-lo-concreto'] = {
+      id: 'divulgacion-de-actualidad',
+      categoria: 'divulgacion',
+    };
+    idsIntercambiados['divulgacion-de-actualidad'] = {
+      id: 'divulgacion-por-lo-concreto',
+      categoria: 'divulgacion',
+    };
+    assert.throws(() => validarCategorias(idsIntercambiados), /id distinto/u);
+
+    // 2. Tono huérfano (no pertenece a ninguna categoría).
+    const huerfano = clonarTonos();
+    huerfano['tono-huerfano'] = { id: 'tono-huerfano', categoria: 'divulgacion' };
+    assert.throws(() => validarCategorias(huerfano), /tono-huerfano/u);
+
+    // 3. Tono con categoría inexistente.
+    const catInexistente = clonarTonos();
+    catInexistente['divulgacion-por-lo-concreto'] = {
+      id: 'divulgacion-por-lo-concreto',
+      categoria: 'inventada' as CategoriaId,
+    };
+    assert.throws(() => validarCategorias(catInexistente), /inventada|divulgacion-por-lo-concreto/u);
+
+    // 4. Tono cuyo campo categoria contradice a la categoría que lo lista.
+    const catContradictoria = clonarTonos();
+    catContradictoria['divulgacion-por-lo-concreto'] = {
+      id: 'divulgacion-por-lo-concreto',
+      categoria: 'argumentacion',
+    };
+    assert.throws(() => validarCategorias(catContradictoria), /divulgacion-por-lo-concreto/u);
+
+    // 5. Categoría vacía (sin tonos).
+    const catVacia = clonarCategorias();
+    catVacia.instruccion = { ...catVacia.instruccion, tonos: [] };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), catVacia),
+      /no tiene tonos/u,
+    );
+
+    // 6. Tono duplicado en dos categorías.
+    const tonoDuplicado = clonarCategorias();
+    tonoDuplicado.investigacion = {
+      ...tonoDuplicado.investigacion,
+      tonos: [...tonoDuplicado.investigacion.tonos, 'divulgacion-por-lo-concreto'],
+    };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), tonoDuplicado),
+      /dos categorías/u,
+    );
+
+    // 7. Categoría nombra un tono que no existe en el registro.
+    const tonoInexistente = clonarCategorias();
+    tonoInexistente.investigacion = {
+      ...tonoInexistente.investigacion,
+      tonos: [...tonoInexistente.investigacion.tonos, 'tono-inexistente'],
+    };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), tonoInexistente),
+      /tono-inexistente/u,
+    );
+
+    // 8. Propósitos incompletos: falta un propósito de PROPOSITOS distinto de «otro».
+    const faltaProposito = clonarCategorias();
+    faltaProposito.divulgacion = { ...faltaProposito.divulgacion, propositos: ['explicar'] };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), faltaProposito),
+      /informar/u,
+    );
+
+    // 9. Categoría declara «otro» o un propósito fuera de PROPOSITOS.
+    const propositoOtro = clonarCategorias();
+    propositoOtro.instruccion = {
+      ...propositoOtro.instruccion,
+      propositos: ['instruir', 'otro' as unknown as 'instruir'],
+    };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), propositoOtro),
+      /otro/u,
+    );
+
+    const propositoDesconocido = clonarCategorias();
+    propositoDesconocido.instruccion = {
+      ...propositoDesconocido.instruccion,
+      propositos: ['instruir', 'inventado' as unknown as 'instruir'],
+    };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), propositoDesconocido),
+      /inventado/u,
+    );
+
+    // 10. Propósito duplicado entre dos categorías.
+    const propDuplicado = clonarCategorias();
+    propDuplicado.instruccion = { ...propDuplicado.instruccion, propositos: ['instruir', 'investigar'] };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), propDuplicado),
+      /investigar/u,
+    );
+
+    // 11. Ancho duplicado entre dos categorías.
+    const anchoDuplicado = clonarCategorias();
+    anchoDuplicado.instruccion = { ...anchoDuplicado.instruccion, ancho: anchoDuplicado.investigacion.ancho };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), anchoDuplicado),
+      /comparten ancho/u,
+    );
+
+    // 12. Categoría sin propósitos y categoría con id distinto a su clave.
+    const sinPropositos = clonarCategorias();
+    sinPropositos.instruccion = { ...sinPropositos.instruccion, propositos: [] };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), sinPropositos),
+      /ningún propósito/u,
+    );
+
+    const idCatDistinto = clonarCategorias();
+    idCatDistinto.instruccion = { ...idCatDistinto.instruccion, id: 'investigacion' };
+    assert.throws(
+      () => (validarCategorias as (t: unknown, c?: unknown) => void)(clonarTonos(), idCatDistinto),
+      /id distinto/u,
+    );
   });
 });
 
@@ -301,6 +448,149 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r5.tono, 'divulgacion-de-actualidad');
     assert.equal(r5.paso1.segundo?.id, 'comunicacion-formal');
     assert.equal(r5.paso1.margen, 0);
+  });
+
+  test('tonos y categorías competidores, empates exactos por (a) exigencias, (b) ancho y (c) orden alfabético', () => {
+    // Competencia dentro de cada categoría con más de un tono: gana el de mayor puntuación (margen > 0).
+    const compCritica = sugerirTono({
+      proposito: 'interpretar',
+      obraDeFiccion: 'si',
+      personaje: 'si',
+      epocal: 'si',
+    });
+    assert.equal(compCritica.destino, 'enrutado');
+    assert.equal(compCritica.categoria, 'critica-y-ensayo');
+    assert.equal(compCritica.tono, 'critica-de-personaje');
+    assert.equal(compCritica.paso2.puntuacion, 7);
+    assert.equal(compCritica.paso2.segundo?.id, 'critica-de-epoca');
+    assert.equal(compCritica.paso2.segundo?.puntuacion, 4);
+    assert.equal(compCritica.paso2.margen, 3);
+
+    const compDivulgacion = sugerirTono({
+      proposito: 'explicar',
+      fundamentos: 'si',
+      mecanismo: 'si',
+      actualidad: 'si',
+    });
+    assert.equal(compDivulgacion.destino, 'enrutado');
+    assert.equal(compDivulgacion.categoria, 'divulgacion');
+    assert.equal(compDivulgacion.tono, 'divulgacion-de-fundamentos');
+    assert.equal(compDivulgacion.paso2.puntuacion, 5);
+    assert.equal(compDivulgacion.paso2.segundo?.id, 'divulgacion-de-actualidad');
+    assert.equal(compDivulgacion.paso2.segundo?.puntuacion, 4);
+    assert.equal(compDivulgacion.paso2.margen, 1);
+
+    const compFormal = sugerirTono({
+      proposito: 'comunicar-formal',
+      comunidadAfectada: 'si',
+    });
+    assert.equal(compFormal.destino, 'enrutado');
+    assert.equal(compFormal.categoria, 'comunicacion-formal');
+    assert.equal(compFormal.tono, 'comunicacion-formal-civica');
+    assert.equal(compFormal.paso2.puntuacion, 4);
+    assert.equal(compFormal.paso2.segundo?.id, 'comunicacion-formal-impersonal');
+    assert.equal(compFormal.paso2.segundo?.puntuacion, 2);
+    assert.equal(compFormal.paso2.margen, 2);
+
+    // Empate exacto de puntuación en paso 1 resuelto por (a) más exigencias cumplidas:
+    // divulgacion (4 pts, 2 exigencias, ancho 5) vence a argumentacion (4 pts, 1 exigencia, ancho 2),
+    // aunque argumentacion tiene menor ancho y va antes alfabéticamente. Invertir (a) haría fallar este test.
+    const empateExig = sugerirTono({
+      proposito: 'argumentar',
+      fundamentos: 'si',
+      actualidad: 'si',
+    });
+    assert.equal(empateExig.destino, 'enrutado');
+    assert.equal(empateExig.categoria, 'divulgacion');
+    assert.equal(empateExig.paso1.puntuacion, 4);
+    assert.equal(empateExig.paso1.exigenciasCumplidas, 2);
+    assert.equal(empateExig.paso1.segundo?.id, 'argumentacion');
+    assert.equal(empateExig.paso1.segundo?.puntuacion, 4);
+    assert.equal(empateExig.paso1.margen, 0);
+
+    // Empate exacto en puntuación y exigencias en paso 2 resuelto por (b) ancho:
+    // divulgacion-de-fundamentos (ancho 5) vence a divulgacion-de-actualidad (ancho 10),
+    // aunque «divulgacion-de-actualidad» va antes alfabéticamente. Invertir (b) haría fallar este test.
+    const empateAnchoTono = sugerirTono({
+      proposito: 'otro',
+      fundamentos: 'si',
+      actualidad: 'si',
+    });
+    assert.equal(empateAnchoTono.destino, 'enrutado');
+    assert.equal(empateAnchoTono.categoria, 'divulgacion');
+    assert.equal(empateAnchoTono.tono, 'divulgacion-de-fundamentos');
+    assert.equal(empateAnchoTono.paso2.puntuacion, 3);
+    assert.equal(empateAnchoTono.paso2.exigenciasCumplidas, 1);
+    assert.equal(empateAnchoTono.paso2.segundo?.id, 'divulgacion-de-actualidad');
+    assert.equal(empateAnchoTono.paso2.segundo?.puntuacion, 3);
+    assert.equal(empateAnchoTono.paso2.margen, 0);
+
+    // Empate exacto en puntuación y exigencias en paso 1 resuelto por (b) ancho:
+    // critica-y-ensayo (ancho 1) vence a argumentacion (ancho 2), aunque «argumentacion» va antes alfabéticamente.
+    const empateAnchoCat = sugerirTono({
+      proposito: 'otro',
+      epocal: 'si',
+      contraOtraTesis: 'si',
+    });
+    assert.equal(empateAnchoCat.destino, 'enrutado');
+    assert.equal(empateAnchoCat.categoria, 'critica-y-ensayo');
+    assert.equal(empateAnchoCat.paso1.puntuacion, 2);
+    assert.equal(empateAnchoCat.paso1.exigenciasCumplidas, 1);
+    assert.equal(empateAnchoCat.paso1.segundo?.id, 'argumentacion');
+    assert.equal(empateAnchoCat.paso1.margen, 0);
+
+    // Empate exacto en puntuación, exigencias y ancho resuelto por (c) orden alfabético en compararCandidatos.
+    const candA: CandidatoEvaluado = {
+      id: 'alfa-tono',
+      puntuacion: 4,
+      exigenciasCumplidas: 1,
+      ancho: 5,
+      reclamadoPor: ['a'],
+    };
+    const candB: CandidatoEvaluado = {
+      id: 'beta-tono',
+      puntuacion: 4,
+      exigenciasCumplidas: 1,
+      ancho: 5,
+      reclamadoPor: ['b'],
+    };
+    assert.ok(compararCandidatos(candA, candB) < 0, 'alfa-tono debe preceder a beta-tono');
+    assert.ok(compararCandidatos(candB, candA) > 0, 'beta-tono debe seguir a alfa-tono');
+    assert.deepEqual(
+      [candB, candA].sort(compararCandidatos).map((c) => c.id),
+      ['alfa-tono', 'beta-tono'],
+    );
+  });
+
+  test('rutas de fallo y tres valores (no vs desconocido vs omitido) en sugerirTono', () => {
+    // Valores inválidos lanzan error en sugerirTono.
+    assert.throws(() => sugerirTono({ proposito: 'inventado' as never }), /propósito desconocido/u);
+    assert.throws(() => sugerirTono({ proposito: 'explicar', registro: 'inventado' as never }), /registro desconocido/u);
+    assert.throws(() => sugerirTono({ proposito: 'explicar', actualidad: 'talvez' as never }), /valor desconocido para actualidad/u);
+
+    // Con oPropositos: omitido y «desconocido» permiten enrutar por propósito; «no» descarta el tono y deja tono-por-decidir.
+    for (const [proposito, rasgo, categoria, tono] of [
+      ['argumentar', 'contraOtraTesis', 'argumentacion', 'argumentacion-contra-doctrina'],
+      ['instruir', 'metodoPersonal', 'instruccion', 'instruccion-de-metodo'],
+      ['investigar', 'evidenciaCruzada', 'investigacion', 'investigacion-con-evidencia'],
+    ] as const) {
+      const omitido = sugerirTono({ proposito });
+      const desc = sugerirTono({ proposito, [rasgo]: 'desconocido' });
+      assert.deepEqual(desc, omitido, `${rasgo}: desconocido debe equivaler a omitido`);
+      assert.equal(omitido.destino, 'enrutado', `${rasgo}: omitido debía enrutar`);
+      assert.equal(omitido.tono, tono);
+
+      const negado = sugerirTono({ proposito, [rasgo]: 'no' });
+      assert.equal(negado.destino, 'tono-por-decidir', `${rasgo}=no debía descartar el tono`);
+      assert.equal(negado.categoria, categoria);
+      assert.equal(negado.tono, null);
+    }
+
+    // Excepción noDescartaConNo: relatoPropio=no con proposito=comunicar-formal sigue enrutando a comunicacion-formal-impersonal.
+    const formalSinRelato = sugerirTono({ proposito: 'comunicar-formal', relatoPropio: 'no' });
+    assert.equal(formalSinRelato.destino, 'enrutado');
+    assert.equal(formalSinRelato.categoria, 'comunicacion-formal');
+    assert.equal(formalSinRelato.tono, 'comunicacion-formal-impersonal');
   });
 
   test('entrada sin proposito falla en sugerirTono y sale con código 2 en --enrutar pidiéndolo', () => {
@@ -493,6 +783,122 @@ describe('opción --categoria del CLI (C33)', () => {
       assert.equal(r.salida, '');
       assert.match(r.errores, /--categoria/u);
     }
+  });
+
+  test('valores inválidos en --enrutar y --categoria: código 2, stdout vacía y primera línea exacta de stderr', () => {
+    const primeraLinea = (s: string) => s.split(/\r?\n/u)[0];
+
+    // --enrutar con valor inválido para proposito y registro.
+    const propInv = corre(['--enrutar', 'proposito=inventado']);
+    assert.equal(propInv.codigo, 2);
+    assert.equal(propInv.salida, '');
+    assert.equal(
+      primeraLinea(propInv.errores),
+      `error: propósito desconocido: inventado. Disponibles: ${PROPOSITOS.join(', ')}`,
+    );
+
+    const propVacio = corre(['--enrutar', 'proposito=']);
+    assert.equal(propVacio.codigo, 2);
+    assert.equal(propVacio.salida, '');
+    assert.equal(
+      primeraLinea(propVacio.errores),
+      `error: proposito necesita un valor (proposito=<valor>). Disponibles: ${PROPOSITOS.join(', ')}`,
+    );
+
+    const regInv = corre(['--enrutar', 'proposito=explicar,registro=inventado']);
+    assert.equal(regInv.codigo, 2);
+    assert.equal(regInv.salida, '');
+    assert.equal(
+      primeraLinea(regInv.errores),
+      'error: registro desconocido: inventado. Disponibles: formal, divulgacion, desconocido',
+    );
+
+    const regVacio = corre(['--enrutar', 'proposito=explicar,registro=']);
+    assert.equal(regVacio.codigo, 2);
+    assert.equal(regVacio.salida, '');
+    assert.equal(
+      primeraLinea(regVacio.errores),
+      'error: registro necesita un valor (registro=<valor>). Disponibles: formal, divulgacion, desconocido',
+    );
+
+    // --enrutar con valor inválido para cada uno de los catorce rasgos de forma.
+    for (const rasgo of RASGOS) {
+      const r = corre(['--enrutar', `proposito=explicar,${rasgo}=talvez`]);
+      assert.equal(r.codigo, 2, rasgo);
+      assert.equal(r.salida, '', rasgo);
+      assert.equal(
+        primeraLinea(r.errores),
+        `error: valor desconocido para ${rasgo}: talvez. Disponibles: ${VALORES_RASGO.join(', ')}`,
+        rasgo,
+      );
+    }
+
+    // --enrutar con una clave de rasgo desconocida (con y sin =valor).
+    for (const arg of ['proposito=explicar,inventado=si', 'proposito=explicar,inventado']) {
+      const r = corre(['--enrutar', arg]);
+      assert.equal(r.codigo, 2, arg);
+      assert.equal(r.salida, '', arg);
+      assert.equal(
+        primeraLinea(r.errores),
+        `error: rasgo desconocido: inventado. Disponibles: proposito, registro, ${RASGOS.join(', ')}`,
+        arg,
+      );
+    }
+
+    // --categoria con un valor desconocido.
+    const catInv = corre([archivo, '--categoria', 'inventada']);
+    assert.equal(catInv.codigo, 2);
+    assert.equal(catInv.salida, '');
+    assert.equal(
+      primeraLinea(catInv.errores),
+      `error: categoría desconocida: inventada. Disponibles: ${CATEGORIA_IDS.join(', ')}`,
+    );
+
+    // --categoria vacía (sin valor, cadena vacía o seguida de otra bandera).
+    for (const args of [
+      [archivo, '--categoria'],
+      [archivo, '--categoria', ''],
+      [archivo, '--categoria', '--tono', 'divulgacion-por-lo-concreto'],
+    ]) {
+      const r = corre(args);
+      assert.equal(r.codigo, 2, args.join(' '));
+      assert.equal(r.salida, '', args.join(' '));
+      assert.equal(
+        primeraLinea(r.errores),
+        `error: --categoria necesita un valor. Disponibles: ${CATEGORIA_IDS.join(', ')}`,
+        args.join(' '),
+      );
+    }
+
+    // --tono repetido contradictorio (incluso junto con --categoria) sale con 2; duplicado idéntico aplica una vez.
+    const tonoContra = corre([
+      archivo,
+      '--categoria',
+      'divulgacion',
+      '--tono',
+      'comunicacion-formal-impersonal',
+      '--tono',
+      'divulgacion-por-lo-concreto',
+    ]);
+    assert.equal(tonoContra.codigo, 2);
+    assert.equal(tonoContra.salida, '');
+    assert.equal(
+      primeraLinea(tonoContra.errores),
+      'error: --tono repetido con valores contradictorios: comunicacion-formal-impersonal y divulgacion-por-lo-concreto',
+    );
+
+    const tonoUnaVez = corre([archivo, '--categoria', 'divulgacion', '--tono', 'divulgacion-por-lo-concreto']);
+    const tonoRepetido = corre([
+      archivo,
+      '--categoria',
+      'divulgacion',
+      '--tono',
+      'divulgacion-por-lo-concreto',
+      '--tono',
+      'divulgacion-por-lo-concreto-writing',
+    ]);
+    assert.equal(tonoUnaVez.codigo, 0, tonoUnaVez.errores);
+    assert.deepEqual(tonoRepetido, tonoUnaVez);
   });
 });
 

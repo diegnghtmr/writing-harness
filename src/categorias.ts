@@ -150,16 +150,28 @@ export function categoriaDeProposito(proposito: Proposito): CategoriaId | undefi
  *
  * Falla en las dos direcciones: una categoría sin tonos (viola L21), un tono
  * listado en una categoría que no existe o que declara otra, un tono duplicado
- * o huérfano, una categoría sin propósitos o dos categorías con el mismo
- * propósito o el mismo `ancho`.
+ * o huérfano, un tono cuyo `id` difiere de su clave, una categoría sin
+ * propósitos o con propósitos inválidos/incompletos, o dos categorías con el
+ * mismo propósito o el mismo `ancho`.
  */
-export function validarCategorias(tones: Record<string, { id: string; categoria: CategoriaId }>): void {
+export function validarCategorias(
+  tones: Record<string, { id: string; categoria: CategoriaId }>,
+  categorias: Record<CategoriaId, Categoria> = CATEGORIAS,
+): void {
   const vistos = new Map<string, CategoriaId>();
   const propositosVistos = new Map<string, CategoriaId>();
   const anchosVistos = new Map<number, CategoriaId>();
+  const propositosValidos = new Set<string>(PROPOSITOS.filter((p) => p !== 'otro'));
+
+  for (const clave of Object.keys(categorias)) {
+    if (!CATEGORIA_IDS.includes(clave as CategoriaId)) {
+      throw new Error(`la categoría ${clave} no pertenece a CATEGORIA_IDS`);
+    }
+  }
 
   for (const id of CATEGORIA_IDS) {
-    const cat = CATEGORIAS[id];
+    const cat = categorias[id];
+    if (!cat) throw new Error(`falta la categoría ${id}`);
     if (cat.id !== id) throw new Error(`la categoría ${id} declara un id distinto: ${cat.id}`);
     if (cat.tonos.length === 0) {
       throw new Error(`la categoría ${id} no tiene tonos: una categoría existe solo si tiene corpus`);
@@ -173,6 +185,9 @@ export function validarCategorias(tones: Record<string, { id: string; categoria:
     anchosVistos.set(cat.ancho, id);
 
     for (const prop of cat.propositos) {
+      if (!propositosValidos.has(prop)) {
+        throw new Error(`la categoría ${id} declara un propósito inválido: ${String(prop)}`);
+      }
       if (propositosVistos.has(prop)) {
         throw new Error(`el propósito ${prop} está asignado a ${propositosVistos.get(prop)} y a ${id}`);
       }
@@ -185,6 +200,9 @@ export function validarCategorias(tones: Record<string, { id: string; categoria:
       }
       const tono = tones[tonoId];
       if (!tono) throw new Error(`la categoría ${id} nombra un tono inexistente: ${tonoId}`);
+      if (tono.id !== tonoId) {
+        throw new Error(`la clave ${tonoId} declara un id distinto: ${tono.id}`);
+      }
       if (tono.categoria !== id) {
         throw new Error(`el tono ${tonoId} declara categoría ${tono.categoria}, pero está listado en ${id}`);
       }
@@ -192,7 +210,16 @@ export function validarCategorias(tones: Record<string, { id: string; categoria:
     }
   }
 
-  for (const tono of Object.values(tones)) {
+  for (const prop of propositosValidos) {
+    if (!propositosVistos.has(prop)) {
+      throw new Error(`el propósito ${prop} no está asignado a ninguna categoría`);
+    }
+  }
+
+  for (const [clave, tono] of Object.entries(tones)) {
+    if (tono.id !== clave) {
+      throw new Error(`la clave ${clave} declara un id distinto: ${tono.id}`);
+    }
     if (!CATEGORIA_IDS.includes(tono.categoria)) {
       throw new Error(
         `el tono ${tono.id} declara la categoría ${String(tono.categoria)}, que no existe. Disponibles: ${CATEGORIA_IDS.join(', ')}`,

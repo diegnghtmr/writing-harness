@@ -19,6 +19,7 @@ import {
   RUTA_IDS,
   type Rasgos,
   assertRutas,
+  formatearCon,
   rasgosSinRuta,
   rutasQueLeen,
   sugerirTono,
@@ -162,7 +163,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
         categoria: 'divulgacion',
         paso: paso('divulgacion-para-actuar'),
         cuando: cuando('divulgacion-para-actuar'),
-        con: ['mueveAActuar'],
+        con: [['mueveAActuar']],
       },
       {
         tono: 'divulgacion-de-mecanismo',
@@ -170,7 +171,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
         categoria: 'divulgacion',
         paso: paso('divulgacion-de-mecanismo'),
         cuando: cuando('divulgacion-de-mecanismo'),
-        con: ['mecanismo'],
+        con: [['mecanismo']],
       },
       {
         tono: 'divulgacion-por-lo-concreto',
@@ -197,7 +198,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     ]);
   });
 
-  test('mueveAActuar pide mecanismo o divulgacion en divulgacion-para-actuar', () => {
+  test('mueveAActuar conserva el grupo alternativo mecanismo o divulgacion, distinto de dos exigencias separadas', () => {
     assert.deepEqual(rutasQueLeen('mueveAActuar'), [
       {
         tono: 'divulgacion-para-actuar',
@@ -205,9 +206,87 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
         categoria: 'divulgacion',
         paso: paso('divulgacion-para-actuar'),
         cuando: cuando('divulgacion-para-actuar'),
-        con: ['mecanismo', 'divulgacion'],
+        con: [['mecanismo', 'divulgacion']],
       },
     ]);
+
+    // En una ruta con una exigencia simple Y un grupo alternativo, los grupos se conservan por separado.
+    const sinteticas = [
+      {
+        tono: 'sintetica-mixta',
+        skill: 'sintetica-mixta-writing',
+        categoria: 'divulgacion' as const,
+        cuando: 'Prueba con exigencia simple y grupo alternativo',
+        ancho: 1,
+        exige: [
+          { rasgo: 'actualidad' as const },
+          { rasgo: 'fundamentos' as const },
+          { alguno: ['mecanismo' as const, 'divulgacion' as const] },
+        ],
+        suma: [],
+      },
+    ];
+    const lecturas = (rutasQueLeen as (r: string, rs?: typeof sinteticas) => unknown[])('actualidad', sinteticas);
+    assert.deepEqual(lecturas, [
+      {
+        tono: 'sintetica-mixta',
+        skill: 'sintetica-mixta-writing',
+        categoria: 'divulgacion',
+        paso: 1,
+        cuando: 'Prueba con exigencia simple y grupo alternativo',
+        con: [['fundamentos'], ['mecanismo', 'divulgacion']],
+      },
+    ]);
+    assert.equal(formatearCon([['mecanismo', 'divulgacion']]), 'mecanismo o divulgacion');
+    assert.equal(formatearCon([['mecanismo'], ['divulgacion']]), 'mecanismo y divulgacion');
+    assert.equal(
+      formatearCon([['fundamentos'], ['mecanismo', 'divulgacion']]),
+      'fundamentos y (mecanismo o divulgacion)',
+    );
+  });
+
+  test('divulgacion-para-actuar cumple su grupo alternativo con cualquiera de las dos ramas y falla si se niegan ambas', () => {
+    // Alternativa 1: mecanismo=si (incluso con divulgacion=no o desconocido).
+    for (const divulgacion of ['no', 'desconocido'] as const) {
+      const s = sugerirTono({ proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si', divulgacion });
+      assert.equal(s.destino, 'enrutado', `mecanismo=si, divulgacion=${divulgacion}`);
+      assert.equal(s.tono, 'divulgacion-para-actuar', `mecanismo=si, divulgacion=${divulgacion}`);
+      assert.ok(s.paso2.reclamadoPor.includes('mecanismo'));
+    }
+
+    // Alternativa 2: divulgacion=si (incluso con mecanismo=no o desconocido).
+    for (const mecanismo of ['no', 'desconocido'] as const) {
+      const s = sugerirTono({ proposito: 'explicar', mueveAActuar: 'si', mecanismo, divulgacion: 'si' });
+      assert.equal(s.destino, 'enrutado', `mecanismo=${mecanismo}, divulgacion=si`);
+      assert.equal(s.tono, 'divulgacion-para-actuar', `mecanismo=${mecanismo}, divulgacion=si`);
+      assert.ok(s.paso2.reclamadoPor.includes('divulgacion'));
+    }
+
+    // Negación de ambas alternativas: no entra divulgacion-para-actuar.
+    const ambasNo = sugerirTono({ proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'no', divulgacion: 'no' });
+    assert.equal(ambasNo.destino, 'tono-por-decidir');
+    assert.equal(ambasNo.categoria, 'divulgacion');
+    assert.equal(ambasNo.tono, null);
+
+    const ambasNoOtro = sugerirTono({ proposito: 'otro', mueveAActuar: 'si', mecanismo: 'no', divulgacion: 'no' });
+    assert.equal(ambasNoOtro.destino, 'fuera-de-catalogo');
+
+    // Una en no y la otra en desconocido: tampoco cumple el grupo alternativo.
+    const mixtaNoDesc = sugerirTono({
+      proposito: 'explicar',
+      mueveAActuar: 'si',
+      mecanismo: 'no',
+      divulgacion: 'desconocido',
+    });
+    assert.notEqual(mixtaNoDesc.tono, 'divulgacion-para-actuar');
+
+    const mixtaDescNo = sugerirTono({
+      proposito: 'explicar',
+      mueveAActuar: 'si',
+      mecanismo: 'desconocido',
+      divulgacion: 'no',
+    });
+    assert.notEqual(mixtaDescNo.tono, 'divulgacion-para-actuar');
   });
 
   test('obraDeFiccion pide personaje en critica-de-personaje', () => {
@@ -218,7 +297,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
         categoria: 'critica-y-ensayo',
         paso: paso('critica-de-personaje'),
         cuando: cuando('critica-de-personaje'),
-        con: ['personaje'],
+        con: [['personaje']],
       },
     ]);
   });
@@ -246,7 +325,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
       assert.notEqual(titulo, -1, `la ayuda no tiene la línea de ${rasgo}`);
       const esperadas = rutasQueLeen(rasgo).map(
         (l) =>
-          `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
+          `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${formatearCon(l.con)}` : ''}: ${l.cuando}.`,
       );
       assert.deepEqual(lineas.slice(titulo + 1, titulo + 1 + esperadas.length), esperadas, rasgo);
     }
