@@ -18,9 +18,15 @@ import { describe, test } from 'node:test';
 import { CORPUS } from '../src/corpus.ts';
 import { EXPRESIONES, MEDICIONES, POR_ARCHIVO } from '../src/mediciones.ts';
 import { redaccionDe } from '../src/mediciones-redaccion.ts';
-import { REPO_ROOT, readSkill } from '../src/skills.ts';
+import { REPO_ROOT, readSkill as leerCarpeta, skillNames } from '../src/skills.ts';
+import { carpetaDeClave } from './historico.ts';
 import { DECLARADO, MINUTOS } from './registro.ts';
 import { vive } from './retiradas.ts';
+
+// Las tablas de este archivo van por clave del manifiesto; la prosa se lee en la
+// carpeta viva que le corresponde, la de nombre nuevo o la de nombre histórico.
+const vivas = new Set(skillNames());
+const readSkill = (clave: string) => leerCarpeta(carpetaDeClave(clave, vivas));
 
 const valor = (id: string) => MEDICIONES.find((m) => m.id === id)?.valor;
 const filasDe = (skill: string) => POR_ARCHIVO.filter((f) => f.skill === skill);

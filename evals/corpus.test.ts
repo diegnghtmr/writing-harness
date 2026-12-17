@@ -21,7 +21,11 @@ import { REPO_ROOT, skillNames } from '../src/skills.ts';
 
 const archivos = CORPUS.flatMap((c) => c.archivos);
 
+import { claveDeCorpus } from './historico.ts';
 import { RETIRADAS } from './retiradas.ts';
+
+/** Las claves del manifiesto que hoy tienen una skill viva, vistas por el puente. */
+const clavesVivas = () => new Set(skillNames().map(claveDeCorpus));
 
 describe('el manifiesto no se editó a mano', () => {
   test('el archivo entero coincide con su huella', () => {
@@ -67,7 +71,7 @@ describe('el manifiesto del corpus está bien formado', () => {
     // a elegir entre dos cosas malas: editar el manifiesto, que está fijado por
     // huella y es el registro de una medición que ya no se puede rehacer, o
     // apagar este gate.
-    const skills = new Set(skillNames());
+    const skills = clavesVivas();
     assert.deepEqual(
       CORPUS.map((c) => c.skill).filter((s) => !skills.has(s) && !RETIRADAS.has(s)),
       [],
@@ -78,7 +82,7 @@ describe('el manifiesto del corpus está bien formado', () => {
     // La otra dirección. Una skill que vuelve y se queda en la lista convierte
     // el permiso en un agujero permanente, y nadie se entera hasta que otra
     // desaparece por descuido y esta lista la tapa.
-    const skills = new Set(skillNames());
+    const skills = clavesVivas();
     assert.deepEqual(
       [...RETIRADAS].filter((s) => skills.has(s)),
       [],
