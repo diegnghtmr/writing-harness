@@ -29,8 +29,8 @@ APA no es un tono: no decide cómo suena el texto sino cómo se cita, cómo se
 listan las fuentes y cómo se presentan los datos. Por eso no tiene corpus ni
 ritmo propio, y no releva nada al tono. Lo que sí hace es pedirle a la base
 unas pocas excepciones, porque el sistema exige cursiva, encabezados y rangos
-de páginas con semirraya, y la base los prohíbe por estilo de la casa. Esas
-excepciones solo valen mientras el usuario pida APA.
+numéricos sin espacios con semirraya (páginas o años), y la base los prohíbe
+por estilo de la casa. Esas excepciones solo valen mientras el usuario pida APA.
 
 ## Contrato de uso
 
@@ -256,8 +256,8 @@ solo para lo que APA exige.
 
 | Prohibición de la base | Qué se permite con APA | Qué sigue prohibido |
 | --- | --- | --- |
-| La raya y el guion largo (6.6) | La semirraya entre las cifras de un rango, como en pp. 10–20 | La raya, el doble guion y la semirraya fuera de un rango de cifras |
-| El markdown, la negrita y los encabezados (12.1) | La cursiva de títulos y de *et al.*, los encabezados de nivel y su negrita | La viñeta con rótulo en negrita. El énfasis decorativo con negrita o cursiva lo juzga quien escribe, porque nada lo distingue del que APA exige |
+| La raya y el guion largo (6.6) | La semirraya en rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020) | La raya, el doble guion y la semirraya fuera de un rango numérico sin espacios |
+| El markdown, la negrita y los encabezados (12.1) | Los encabezados de nivel (#) y la cursiva de títulos, de *et al.* y de referencias | La negrita decorativa fuera de encabezados y la viñeta con rótulo en negrita. La cursiva decorativa en prosa que no es título, «et al.» ni referencia queda como aviso |
 | Los enlaces externos (12.1) | El DOI y la URL de una referencia | El enlace suelto que no es una fuente |
 
 La mayúscula de los títulos y el formato de los números siguen el contexto del
@@ -290,3 +290,4 @@ levantan los emojis ni los hashtags.
 18. ¿La lista de referencias empieza bajo «Referencias», va en orden alfabético y, en las obras no estándar, lleva su descriptor entre corchetes?
 19. ¿La IA generativa se cita con la empresa como autora, el descriptor en inglés y una declaración de su uso?
 20. ¿El lenguaje es pertinente y respeta cómo se identifican las personas de las que se habla?
+21. ¿La cursiva se reserva para títulos, «et al.» y referencias, sin énfasis decorativo en prosa ni negrita fuera de encabezados?

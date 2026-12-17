@@ -125,10 +125,13 @@ describe('con APA se levanta solo lo que APA exige', () => {
     assert.equal(f[0]?.column, 'Véanse las pp. 10–20 — con cuidado.'.indexOf('—') + 1);
   });
 
-  test('la cursiva, la negrita y el encabezado no marcan', () => {
-    for (const t of ['El libro *El nombre* es breve.', 'Un **dato** claro.', '# Referencias\n\nUn texto.', '## Método\n\nUn texto.']) {
+  test('los encabezados y la cursiva de APA no marcan markdown-en-entrega, pero la negrita decorativa bloquea', () => {
+    for (const t of ['El libro *El nombre* es breve.', 'Pérez *et al.* (2020).', '# Referencias\n\nUn texto.', '## Método\n\nUn texto.']) {
       assert.deepEqual(de(t, 'markdown-en-entrega'), [], t);
     }
+    const negrita = de('Un **dato** claro.', 'markdown-en-entrega');
+    assert.equal(negrita.length, 1);
+    assert.equal(negrita[0]?.severity, 'error');
   });
 
   test('la viñeta con rótulo en negrita sigue marcando: APA no la pide', () => {
@@ -340,9 +343,9 @@ const CASOS: Caso[] = [
         '',
         'Referencias',
         '',
-        'Pérez, A., López, B., y Gómez, C. (2020). Uno. Editorial.',
+        'Pérez, A., López, B., Gómez, C., y Torres, F. (2020). Uno. Editorial.',
         '',
-        'Pérez, A., Ramos, D., y Díaz, E. (2020). Dos. Editorial.',
+        'Pérez, A., Ramos, D., Díaz, E., y Ruiz, G. (2020). Dos. Editorial.',
       ].join('\n'),
     ],
     bien: [
@@ -351,9 +354,9 @@ const CASOS: Caso[] = [
         '',
         'Referencias',
         '',
-        'Pérez, A., López, B., y Gómez, C. (2020). Uno. Editorial.',
+        'Pérez, A., López, B., Gómez, C., y Torres, F. (2020). Uno. Editorial.',
         '',
-        'Pérez, A., Ramos, D., y Díaz, E. (2020). Dos. Editorial.',
+        'Pérez, A., Ramos, D., Díaz, E., y Ruiz, G. (2020). Dos. Editorial.',
       ].join('\n'),
       `Lo dicen Pérez et al. (2020) y López (2019).\n\n${REFS_3}`,
     ],
@@ -393,6 +396,16 @@ const CASOS: Caso[] = [
     severidad: 'warning',
     mal: ['El promedio fue 3.14 puntos.', 'El total fue 2,500.5 pesos.'],
     bien: ['El promedio fue 3,14 puntos.', 'Hubo 1.200 casos en la versión 4.3.'],
+  },
+  {
+    regla: 'apa-cursiva-en-prosa',
+    severidad: 'warning',
+    mal: ['La intervención fue *espectacular*.', 'El resultado resultó *muy claro* en la prueba.'],
+    bien: [
+      'El libro *El nombre* es breve.',
+      'Lo dijeron Pérez *et al.* (2020).',
+      'Referencias\n\nPérez, A. (2020). *Título del libro*. Editorial.',
+    ],
   },
 ];
 
@@ -470,7 +483,7 @@ describe('cada comprobación de APA dispara en su muestra y calla en la suya', (
     const t = [
       '# Efectos de la prueba',
       '',
-      'Pérez et al. (2020) describieron el efecto (López, 2019, p. 4), y la Organización Mundial de la Salud (OMS, 2021) lo confirmó (OMS, 2021).',
+      'Pérez *et al.* (2020) describieron el efecto (López, 2019, p. 4), y la Organización Mundial de la Salud (OMS, 2021) lo confirmó (OMS, 2021).',
       '',
       `> ${palabras(45)}. (Tomasini, 2019, p. 211)`,
       '',
@@ -533,6 +546,222 @@ describe('cada comprobación de APA dispara en su muestra y calla en la suya', (
   });
 });
 
+describe('U8 seguimiento', () => {
+  test('1. apellido compuesto con «y» (Ortega y Gasset) no da hallazgos y dos autores se conservan', () => {
+    const ortega = [
+      'Ortega y Gasset (1930) analizó el fenómeno y lo resumió en otra obra (Ortega y Gasset, 1930).',
+      '',
+      'Referencias',
+      '',
+      'Ortega y Gasset, J. (1930). La rebelión de las masas. Revista de Occidente.',
+    ].join('\n');
+    assert.deepEqual(check(ortega, APA).filter((f) => f.rule.startsWith('apa-')), []);
+
+    const gilBien = [
+      'Gil y Mejía (2022) censaron la red.',
+      '',
+      'Referencias',
+      '',
+      'Gil, A., y Mejía, L. (2022). Censo de la red. Editorial.',
+    ].join('\n');
+    assert.deepEqual(check(gilBien, APA).filter((f) => f.rule.startsWith('apa-')), []);
+
+    const gilMal = [
+      'Gil (2022) censó la red.',
+      '',
+      'Referencias',
+      '',
+      'Gil, A., y Mejía, L. (2022). Censo de la red. Editorial.',
+    ].join('\n');
+    assert.equal(de(gilMal, 'apa-citas-numero-de-autores').length, 1);
+  });
+
+  test('2. nombre previo separado por coma antes de cita narrativa no da apa-correspondencia', () => {
+    const t = [
+      'A diferencia de Rojas, Gil y Mejía (2022) censaron el caudal.',
+      '',
+      'Referencias',
+      '',
+      'Gil, A., y Mejía, L. (2022). Censo del caudal. Editorial.',
+    ].join('\n');
+    assert.deepEqual(de(t, 'apa-correspondencia'), []);
+    assert.deepEqual(de(t, 'apa-citas-numero-de-autores'), []);
+  });
+
+  test('3. autor corporativo con artículo inicial («El Instituto... (INA, 2024)» y «El INA (2024)») no da hallazgos', () => {
+    const t = [
+      'El Instituto Nacional de Aguas (INA, 2024) publicó los datos. El INA (2024) los actualizó.',
+      '',
+      'Referencias',
+      '',
+      'Instituto Nacional de Aguas. (2024). Datos hídricos. Editorial.',
+    ].join('\n');
+    assert.deepEqual(de(t, 'apa-correspondencia'), []);
+    assert.deepEqual(de(t, 'apa-sigla-corporativa'), []);
+  });
+
+  test('4. puntuación de bloque: cierre narrativo con localizador y falta de puntuación antes de la cita', () => {
+    assert.equal(de(`> ${palabras(45)}. (p. 7).`, 'apa-bloque-punto-final').length, 1);
+    assert.deepEqual(de(`> ${palabras(45)}. (p. 7)`, 'apa-bloque-punto-final'), []);
+
+    assert.equal(de(`> ${palabras(44)} vivienda (Rojas, 2021, p. 7)`, 'apa-bloque-punto-final').length, 1);
+    assert.deepEqual(de(`> ${palabras(44)} vivienda. (Rojas, 2021, p. 7)`, 'apa-bloque-punto-final'), []);
+  });
+
+  test('5. cita textual tras cita narrativa sin localizador da apa-localizador-ausente', () => {
+    assert.equal(de('Rojas (2021) afirma que «la red pierde presión».', 'apa-localizador-ausente').length, 1);
+    assert.deepEqual(de('Rojas (2021) afirma que «la red pierde presión» (p. 7).', 'apa-localizador-ausente'), []);
+    assert.deepEqual(de('Rojas (2021, p. 7) afirma que «la red pierde presión».', 'apa-localizador-ausente'), []);
+    assert.deepEqual(de('La llamada «guerra del agua» terminó.', 'apa-localizador-ausente'), []);
+  });
+
+  test('6. DOI sin prefijo 10. marca error, y un DOI mal formado dentro de código en línea no marca', () => {
+    const malo = 'Referencias\n\nRojas, A. (2021). Informe. Editorial. https://doi.org/at.678';
+    assert.equal(de(malo, 'apa-doi-formato').length, 1);
+
+    const enCodigo = 'Ejemplo de formato inválido: `https://doi.org/at.678` y `doi:10.1037/a0012345` y `http://dx.doi.org/10.1037/a0012345`.';
+    assert.deepEqual(de(enCodigo, 'apa-doi-formato'), []);
+
+    const fueraCodigo = 'El enlace https://doi.org/at.678 no es un DOI válido.';
+    assert.equal(de(fueraCodigo, 'apa-doi-formato').length, 1);
+  });
+
+  test('7. guardia: «Gil y Lozano (2022)» contra Gil y Mejía da apa-correspondencia', () => {
+    const t = [
+      'Gil y Lozano (2022) midieron el caudal.',
+      '',
+      'Referencias',
+      '',
+      'Gil, A., y Mejía, L. (2022). Censo del caudal. Editorial.',
+    ].join('\n');
+    assert.ok(de(t, 'apa-correspondencia').length >= 1);
+  });
+
+  test('8. sufijos de año (2021a, 2021b, 2021c) se comparan y aparecen en los mensajes', () => {
+    const refs = [
+      'Referencias',
+      '',
+      'Rojas, A. (2021a). Primer estudio. Editorial.',
+      '',
+      'Rojas, A. (2021b). Segundo estudio. Editorial.',
+    ].join('\n');
+
+    const soloA = de(`Rojas (2021a) presentó el modelo.\n\n${refs}`, 'apa-correspondencia');
+    assert.equal(soloA.length, 1);
+    assert.match(soloA[0]?.message ?? '', /2021b/u);
+
+    assert.deepEqual(de(`Rojas (2021a) y Rojas (2021b) presentaron los modelos.\n\n${refs}`, 'apa-correspondencia'), []);
+
+    const conC = de(`Rojas (2021a), Rojas (2021b) y Rojas (2021c) presentaron los modelos.\n\n${refs}`, 'apa-correspondencia');
+    assert.equal(conC.length, 1);
+    assert.match(conC[0]?.message ?? '', /2021c/u);
+  });
+
+  test('9. sigla usada antes de definirla da exactamente un apa-sigla-corporativa y ningún apa-correspondencia', () => {
+    const t = [
+      'El INA (2024) midió el caudal. Después, el Instituto Nacional de Aguas (INA, 2024) lo confirmó.',
+      '',
+      'Referencias',
+      '',
+      'Instituto Nacional de Aguas. (2024). Datos hídricos. Editorial.',
+    ].join('\n');
+    assert.equal(de(t, 'apa-sigla-corporativa').length, 1);
+    assert.deepEqual(de(t, 'apa-correspondencia'), []);
+  });
+
+  test('10. «**et al.**», «__et al.__» y redonda con cursiva en referencias dan apa-et-al-tipografia', () => {
+    assert.equal(de('Lo dijeron Pérez **et al.** (2020) con claridad.', 'apa-et-al-tipografia').length, 1);
+    assert.equal(de('Lo dijeron Pérez __et al.__ (2020) con claridad.', 'apa-et-al-tipografia').length, 1);
+
+    const refsConCursiva = 'Referencias\n\nPérez, A., López, B., y Gómez, C. (2020). *Título de la obra*. Editorial.';
+    assert.equal(de(`Lo dijeron Pérez et al. (2020).\n\n${refsConCursiva}`, 'apa-et-al-tipografia').length, 1);
+    assert.deepEqual(de(`Lo dijeron Pérez *et al.* (2020).\n\n${refsConCursiva}`, 'apa-et-al-tipografia'), []);
+
+    // La negrita es una falta de tipografía, no de correspondencia: la cita sigue leyéndose.
+    for (const e of ['**et al.**', '__et al.__']) {
+      assert.deepEqual(de(`Lo dijeron Pérez ${e} (2020).\n\n${refsConCursiva}`, 'apa-correspondencia'), [], e);
+    }
+  });
+
+  test('11. decimales al final de oración, con más de dos cifras, millares y coma de millar sin mezcla', () => {
+    assert.equal(de('La media fue 3.5.', 'apa-separador-decimal').length, 1);
+    assert.equal(de('El error fue 0.0001 en la prueba.', 'apa-separador-decimal').length, 1);
+    assert.deepEqual(de('Hubo 1.200 viviendas censadas.', 'apa-separador-decimal'), []);
+
+    const sinMezcla = de('El total fue 2,500.5 litros.', 'apa-separador-decimal');
+    assert.equal(sinMezcla.length, 1);
+    assert.doesNotMatch(sinMezcla[0]?.message ?? '', /mezcla/u);
+  });
+
+  test('12. «et al.» debe sustituir al menos a dos autores en citas narrativas y parentéticas', () => {
+    const refs4 = [
+      'Referencias',
+      '',
+      'Pérez, A., López, B., Gómez, C., y Torres, D. (2020). Obra de cuatro. Editorial.',
+    ].join('\n');
+
+    assert.equal(de(`Lo dijeron Pérez, López, et al. (2020) y López (2019).\n\n${REFS_3}`, 'apa-citas-numero-de-autores').length, 1);
+    assert.deepEqual(de(`Lo dijeron Pérez, López, et al. (2020).\n\n${refs4}`, 'apa-citas-numero-de-autores'), []);
+    assert.deepEqual(de(`Lo dijeron Pérez et al. (2020) y López (2019).\n\n${REFS_3}`, 'apa-citas-numero-de-autores'), []);
+  });
+
+  test('13. negrita decorativa bloquea, cursiva en prosa avisa y encabezados/títulos/et al./referencias quedan exentos', () => {
+    const negrita = de('La intervención fue **espectacular**.', 'markdown-en-entrega');
+    assert.equal(negrita.length, 1);
+    assert.equal(negrita[0]?.severity, 'error');
+
+    const cursivaProsa = check('La intervención fue *espectacular*.', APA);
+    assert.deepEqual(cursivaProsa.filter((f) => f.rule === 'markdown-en-entrega'), []);
+    const avisosCursiva = cursivaProsa.filter((f) => f.rule === 'apa-cursiva-en-prosa');
+    assert.equal(avisosCursiva.length, 1);
+    assert.equal(avisosCursiva[0]?.severity, 'warning');
+
+    const valido = [
+      '# Marco teórico',
+      '',
+      'Pérez *et al.* (2020) analizaron el libro *El nombre* con claridad.',
+      '',
+      'Referencias',
+      '',
+      'Pérez, A., López, B., y Gómez, C. (2020). *Título de la obra*. Editorial.',
+    ].join('\n');
+    assert.deepEqual(de(valido, 'markdown-en-entrega'), []);
+    assert.deepEqual(de(valido, 'apa-cursiva-en-prosa'), []);
+
+    assert.equal(de('- **Rendimiento:** mejora.', 'markdown-en-entrega').length, 1);
+  });
+
+  test('14 y 15. el informe de exenciones y la ayuda describen con precisión semirraya y Markdown', () => {
+    const alzadas = levantadas(['apa']);
+    const raya = alzadas.find((x) => x.regla === 'no-raya');
+    const md = alzadas.find((x) => x.regla === 'markdown-en-entrega');
+    assert.ok(raya !== undefined && md !== undefined);
+    assert.match(raya.motivo, /rangos numéricos sin espacios/u);
+    assert.match(raya.motivo, /años/u);
+    assert.match(md.motivo, /encabezados/u);
+    assert.match(md.motivo, /negrita/u);
+    assert.match(md.motivo, /apa-cursiva-en-prosa/u);
+
+    const r = spawnSync(process.execPath, [join(REPO_ROOT, 'src', 'cli.ts'), '--help'], { encoding: 'utf8' });
+    assert.doesNotMatch(r.stdout, /La capa base no cede nunca nada\./u);
+    assert.match(r.stdout.replace(/\s+/gu, ' '), /rangos numéricos sin espacios/u);
+  });
+
+  test('16. 500 citas parentéticas y 500 referencias sin apa-correspondencia', () => {
+    const letras = 'abcdefghijklmnopqrstuvwxyz';
+    const apellido = (i: number) => `Autor${letras[Math.floor(i / 26)]}${letras[i % 26]}`;
+    const citas = Array.from({ length: 500 }, (_, i) => `(${apellido(i)}, 2020)`).join(' ');
+    const refs = Array.from({ length: 500 }, (_, i) => `${apellido(i)}, A. (2020). Obra. Editorial.`).join('\n\n');
+    const t = `Resumen ${citas}.\n\nReferencias\n\n${refs}`;
+    assert.deepEqual(de(t, 'apa-correspondencia'), []);
+  });
+
+  test('17. cita con una racha de 5000 espacios termina sin atascarse', () => {
+    const t = `El estudio (Pérez${' '.repeat(5000)}López, 2020) lo describe.\n\nReferencias\n\nPérez, A. (2020). Obra. Editorial.`;
+    assert.ok(Array.isArray(check(t, APA)));
+  });
+});
+
 // ---------------------------------------------------------------------------
 // La CLI
 
@@ -576,9 +805,13 @@ describe('la CLI pide el perfil con --pasada', () => {
   });
 
   test('junto a un tono y a humanizar corre sin duplicar reglas', () => {
-    const f = archivo('junto.txt', 'Véanse las pp. 10–20 del libro de la biblioteca.\n');
+    const f = archivo('junto.txt', 'Lo dijeron Pérez et. al. (2020) en las pp. 10–20 del libro de la biblioteca.\n');
     const r = corre([f, '--tono', 'camus', '--pasada', 'humanizar', '--pasada', 'apa']);
-    assert.notEqual(r.codigo, 2, r.errores);
+    assert.equal(r.codigo, 1, r.salida + r.errores);
+    assert.match(r.salida, /La pasada humanizar releva al tono camus en el ritmo/u);
+    assert.match(r.salida, /El perfil apa levanta de la base, solo mientras corre:/u);
+    assert.equal((r.salida.match(/\bapa-et-al-escritura\b/gu) ?? []).length, 1, r.salida);
+    assert.doesNotMatch(r.salida, /\berror\s+no-raya\b/u);
   });
 
   test('una pasada que no existe lista las dos clases', () => {

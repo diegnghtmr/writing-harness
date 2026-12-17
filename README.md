@@ -2,7 +2,7 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Dieciocho skills en cuatro capas y un perfil opcional, y 121 reglas mecanizadas, con un
+Dieciocho skills en cuatro capas y un perfil opcional, y 122 reglas mecanizadas, con un
 gate que ata cada regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
@@ -140,15 +140,17 @@ verificador dice en la salida qué reglas se retiraron y quién lo hizo.
 `apa-espanol` no es una pasada de ritmo ni un tono: no decide cómo suena el texto
 sino cómo se cita. Se carga solo cuando el usuario pide APA, y es la única capa
 que levanta algo de la base. Lo hace en dos prohibiciones de casa y nada más: la
-semirraya entre las cifras de un rango de páginas, y la cursiva, la negrita y
-los encabezados de Markdown. Una norma de la RAE no se levanta nunca.
+semirraya en rangos numéricos sin espacios (páginas o años), y de Markdown los
+encabezados de nivel y la cursiva (en títulos, «et al.» y referencias; la
+cursiva decorativa en prosa avisa y la negrita fuera de encabezados sigue
+bloqueando). Una norma de la RAE no se levanta nunca.
 
 | Qué se pidió | Qué corre |
 |---|---|
 | Sin APA | La base entera. Ninguna regla de APA ni ninguna excepción actúa |
 | Con `--pasada apa` | La base, menos esos dos tramos que APA exige, y las reglas de APA |
 
-Las reglas de APA son seis errores y diez avisos. Un error es una falta que el
+Las reglas de APA son seis errores y once avisos. Un error es una falta que el
 programa afirma con certeza y no depende del texto de El Manual Moderno, que no
 se pudo leer: «et al.» mal escrita, una cita de cuarenta palabras en línea, un
 DOI sin su forma. Todo lo que depende de ese texto o de una decisión de quien
@@ -230,7 +232,7 @@ abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
 contra un original con contenido también sale con 1. La extracción es por
 patrones en CPU, sin modelo, y cada categoría está definida en
 [AGENTS.md](AGENTS.md). Un original que falta o no es UTF-8 sale con 2. Esta
-regla compara dos textos, así que no está entre las 121 de `src/rules.ts`; vive
+regla compara dos textos, así que no está entre las 122 de `src/rules.ts`; vive
 en `src/fidelidad.ts`.
 
 ```bash
@@ -242,7 +244,7 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 121 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 122 reglas como objetos planos y tipados, sin comportamiento |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan el cuerpo con la lista de referencias o cuentan palabras de una cita. Solo corren con `--pasada apa` |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
@@ -318,11 +320,11 @@ resultado y no se parecen en nada más.** El gate distingue las dos cosas.
 
 | Estado | Declaraciones | Qué significa |
 |---|---|---|
-| cubierto | **124** | Tiene regla y test |
+| cubierto | **125** | Tiene regla y test |
 | mecanizable | **0** | Se puede medir, falta construirlo |
 | criterio | 200 | Exige juicio sobre el contenido. Ninguna regla lo va a cubrir |
 
-De las 324 declaraciones, 200 piden juicio: si se conservó toda la información
+De las 325 declaraciones, 200 piden juicio: si se conservó toda la información
 del original, si una analogía está desarrollada o solo mencionada, si una
 expresión es la colocación más previsible del tema. El número creció con los
 once tonos que reconstruyen a un autor, porque describir cómo argumenta una

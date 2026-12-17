@@ -480,7 +480,7 @@ cumplir:
    que estar en `CASA`. Una norma de la RAE no se levanta, ni por APA.
 2. **Se levanta el tramo, no la regla.** La exención es un patrón con los flags
    `g` y `u` que cubre solo lo que el sistema exige, como `\d+–\d+` para un
-   rango de páginas. Un patrón más ancho que su motivo deja pasar lo que el
+   rango numérico sin espacios, de páginas o de años. Un patrón más ancho que su motivo deja pasar lo que el
    sistema no pide, y el canario de la prueba lo cubre.
 3. **Sin pedir el perfil no actúa nada.** `rulesFor` copia la regla de la base y
    le agrega `exenciones` solo si el perfil se pidió. La base declarada nunca las

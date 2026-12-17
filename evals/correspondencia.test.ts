@@ -204,7 +204,7 @@ describe('el techo de cobertura está declarado', () => {
   // que ir a buscarlos leyendo la prosa.
   const cuenta = (estado: string) => SIN_REGLA.filter((e) => e.estado === estado).length;
 
-  test('324 declaraciones, repartidas como está registrado', () => {
+  test('325 declaraciones, repartidas como está registrado', () => {
     // Eran 282 con las catorce skills de tono. Retirar kenway, medicendai y
     // sekkyoku se llevó 48 declaraciones, y este gate es el que lo dijo. La 235
     // la agregó `solitario-writing` §19: su §7.4 medía la longitud de oración y
@@ -232,9 +232,10 @@ describe('el techo de cobertura está declarado', () => {
     // suspensivos y los dos puntos. Entraron con regla, así que suben las
     // cubiertas y no las de `criterio`.
     //
-    // Las 20 siguientes las agregó `apa-espanol` (U8): quince con regla, una por
-    // cada comprobación de APA que el verificador hace, y cinco de criterio, las
-    // que exigen juicio sobre las fuentes, la fidelidad, la lista y el lenguaje.
+    // Las 21 siguientes las agregó `apa-espanol` (U8 y seguimiento L49): dieciséis
+    // con regla, una por cada comprobación de APA que el verificador hace, y cinco
+    // de criterio, las que exigen juicio sobre las fuentes, la fidelidad, la lista
+    // y el lenguaje.
     //
     // Tres ítems dejaron de tener regla en el mismo cambio. El usuario retiró
     // `numeros-en-espanol` y `mayusculas-de-titulo` (L44, corrección): el formato
@@ -242,8 +243,8 @@ describe('el techo de cobertura está declarado', () => {
     // pedido, y ninguna regla automática lo impone. Sus dos ítems de la base y el
     // patrón 22 del catálogo pasaron a `criterio`, con la prosa reescrita para
     // decirlo.
-    assert.equal(items.length, 324, 'cambió la cantidad de declaraciones en la prosa');
-    assert.equal(claimed.size, 124, 'cambió la cantidad de declaraciones cubiertas por reglas');
+    assert.equal(items.length, 325, 'cambió la cantidad de declaraciones en la prosa');
+    assert.equal(claimed.size, 125, 'cambió la cantidad de declaraciones cubiertas por reglas');
     assert.equal(cuenta('mecanizable'), 0);
     assert.equal(cuenta('criterio'), 200);
     assert.equal(cuenta('delegado'), 0);

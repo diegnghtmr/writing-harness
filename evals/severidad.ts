@@ -152,6 +152,7 @@ export const PROVISIONALES: Record<string, string> = {
   'apa-localizador-ausente': 'R64',
   'apa-bloque-de-cita': 'R63',
   'apa-separador-decimal': 'R75',
+  'apa-cursiva-en-prosa': 'L49',
   // Ya eran warning y no tenían marca. Sus listas salen del catálogo y no de un
   // corpus humano, así que C1 las deja igual de provisionales.
   'lenguaje-promocional': 'C1',

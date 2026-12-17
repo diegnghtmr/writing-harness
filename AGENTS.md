@@ -46,7 +46,7 @@ node src/cli.ts <archivo> [--tono <id>]          # medir; sin --tono al corregir
 ```
 
 El paso que más se salta es leer entera la skill del tono elegido, y es el
-que hace la diferencia: el verificador cubre 124 de las 324 declaraciones que
+que hace la diferencia: el verificador cubre 125 de las 325 declaraciones que
 hacen las skills. Las otras 200 solo las pone quien leyó la skill.
 
 ## 2. Elegir el tono, si corresponde
@@ -135,12 +135,14 @@ exige. La salida lo dice al principio:
 
 ```
 El perfil apa levanta de la base, solo mientras corre:
-  no-raya: APA escribe con semirraya el rango de páginas, como «pp. 10–20»
-  markdown-en-entrega: APA exige la cursiva de títulos y de «et al.», y los niveles de encabezado
+  no-raya: APA escribe con semirraya los rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020)
+  markdown-en-entrega: APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando
 ```
 
-Lo que levanta es la semirraya entre las cifras de un rango, y la cursiva, la
-negrita y los encabezados de Markdown. Nada más: la raya, el doble guion, la
+Lo que levanta es la semirraya en rangos numéricos sin espacios (páginas o años),
+y de Markdown los encabezados de nivel y la cursiva (en títulos, «et al.» y
+referencias; la cursiva decorativa en prosa avisa como `apa-cursiva-en-prosa`).
+Nada más: la negrita decorativa fuera de encabezados, la raya, el doble guion, la
 viñeta con rótulo en negrita, los emojis, los hashtags, el español peninsular, el
 tuteo y todas las normas de la RAE siguen bloqueando. Las reglas de APA son
 errores o avisos, y el README dice cuántas de cada una. Un error es una falta que el programa afirma con
@@ -265,7 +267,7 @@ cambia. Lo que se pierde es la medición, no la entrega.
 
 ## 6. Lo que el verificador no ve
 
-De las 324 declaraciones que hacen las skills, **200 exigen juicio sobre el
+De las 325 declaraciones que hacen las skills, **200 exigen juicio sobre el
 contenido** y ninguna regla las va a cubrir. Cosas como si se conservó toda la
 información del original, si una analogía está desarrollada o solo mencionada,
 o si una expresión es la colocación más previsible del tema.
@@ -363,10 +365,12 @@ Tres decisiones que no se ven en el código:
   `evals/severidad.ts` declara en `CASA`: una prohibición que el usuario decidió y
   que ninguna norma de la RAE respalda. Levantar una norma no es una excepción de
   APA sino un defecto de la skill, y `evals/apa.test.ts` lo vigila.
-- **Se levanta el tramo, no la regla.** La semirraya solo entre dos cifras, y de
-  Markdown la cursiva, la negrita y el encabezado, no la viñeta con rótulo en
-  negrita. Una exención más ancha que su motivo deja pasar lo que APA no pide, y
-  el canario de ese archivo lo prueba.
+- **Se levanta el tramo, no la regla.** La semirraya solo en rangos numéricos
+  sin espacios (páginas o años), y de Markdown los encabezados de nivel y la
+  cursiva (con `apa-cursiva-en-prosa` avisando la cursiva decorativa en prosa),
+  no la negrita fuera de encabezados ni la viñeta con rótulo en negrita. Una
+  exención más ancha que su motivo deja pasar lo que APA no pide, y el canario
+  de ese archivo lo prueba.
 - **Un error de APA no depende del texto de El Manual Moderno.** La edición en
   español no se pudo leer, y todo lo que depende de ella (el conector «y», la
   cursiva de «et al.», «s. f.», la coma decimal) es un aviso provisional. Solo
@@ -746,7 +750,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
 | `skills/apa-espanol/` | El perfil de APA en español. Solo si el usuario pide APA |
-| `src/rules.ts` | Las 121 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 122 reglas como datos, sin comportamiento y sin build |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan citas y referencias. Solo corren con `--pasada apa` |
 | `src/check.ts` | Compone las capas y mide |
 | `src/fidelidad.ts` | Compara una reescritura con su original (`--contra`): cifras, fechas, unidades, nombres propios y citas. No es una regla de `src/rules.ts` |

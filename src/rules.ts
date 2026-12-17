@@ -547,7 +547,8 @@ export type ComprobacionApa =
   | 'bloque-de-cita'
   | 'desambiguacion'
   | 'cita-sin-coma'
-  | 'separador-decimal';
+  | 'separador-decimal'
+  | 'cursiva-en-prosa';
 
 export const COMPROBACIONES_APA: readonly ComprobacionApa[] = [
   'et-al-escritura',
@@ -566,6 +567,7 @@ export const COMPROBACIONES_APA: readonly ComprobacionApa[] = [
   'desambiguacion',
   'cita-sin-coma',
   'separador-decimal',
+  'cursiva-en-prosa',
 ];
 
 export type ApaRule = Common & {
@@ -3787,6 +3789,7 @@ const ITEM_APA = {
   autoresLista: '¿La lista trae hasta 20 autores completos y, con 21 o más, los 19 primeros, puntos suspensivos y el último, sin «et al.»?',
   doi: '¿El DOI es un enlace https://doi.org/..., sin «doi:» delante ni punto final?',
   decimal: '¿El separador decimal es la coma en todo el documento?',
+  cursivaProsa: '¿La cursiva se reserva para títulos, «et al.» y referencias, sin énfasis decorativo en prosa ni negrita fuera de encabezados?',
 } as const;
 
 const apa = (item: string) => [{ skill: 'apa-espanol', item }];
@@ -3834,7 +3837,7 @@ const REGLAS_APA: Rule[] = [
     kind: 'apa-check',
     comprobacion: 'bloque-punto-final',
     severity: 'error',
-    message: 'El bloque de cita pone el punto después del paréntesis de la cita.',
+    message: 'El bloque de cita debe cerrar con punto antes del paréntesis de la cita y sin punto después.',
     fix: 'Cerrar la oración con su punto, y luego el paréntesis de la cita, sin punto detrás.',
     source: 'apa-espanol §4',
     checklist: apa(ITEM_APA.bloque),
@@ -3969,6 +3972,17 @@ const REGLAS_APA: Rule[] = [
     source: 'apa-espanol §2',
     checklist: apa(ITEM_APA.decimal),
   },
+  {
+    id: 'apa-cursiva-en-prosa',
+    kind: 'apa-check',
+    comprobacion: 'cursiva-en-prosa',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Cursiva en prosa fuera de un título, de «et al.» o de la lista de referencias.',
+    fix: 'Quitar la cursiva si es énfasis decorativo; dejarla solo en títulos de obras, «et al.», referencias o términos técnicos en su primera mención.',
+    source: 'apa-espanol §8',
+    checklist: apa(ITEM_APA.cursivaProsa),
+  },
 ];
 
 export const PERFILES: Record<string, Perfil> = {
@@ -3978,19 +3992,20 @@ export const PERFILES: Record<string, Perfil> = {
     rules: REGLAS_APA,
     levanta: [
       {
-        // Un rango de páginas, de años o de cifras entre dos números escritos con
-        // semirraya. Fuera de entre dos cifras, la semirraya sigue marcándose.
+        // Un rango numérico sin espacios escrito con semirraya (páginas o años).
+        // Fuera de ese tramo, la semirraya, la raya y el doble guion siguen marcándose.
         regla: 'no-raya',
         tramos: /\d+–\d+/gu,
-        motivo: 'APA escribe con semirraya el rango de páginas, como «pp. 10–20»',
+        motivo: 'APA escribe con semirraya los rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020)',
       },
       {
-        // La negrita y la cursiva con asteriscos y los encabezados. La viñeta con
-        // rótulo en negrita, que es la cuarta alternativa de la regla, no se
-        // levanta: APA no la pide.
+        // Encabezados de nivel (incluido su contenido) y cursiva con asteriscos;
+        // la cursiva en prosa que no es título, «et al.» ni referencia avisa
+        // como `apa-cursiva-en-prosa`. La negrita fuera de encabezados y la
+        // viñeta con rótulo en negrita siguen bloqueando.
         regla: 'markdown-en-entrega',
-        tramos: /\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s/gmu,
-        motivo: 'APA exige la cursiva de títulos y de «et al.», y los niveles de encabezado',
+        tramos: /^#{1,6}[ \t]+[^\n]*|(?<!\*)\*[^*\n]+\*(?!\*)/gmu,
+        motivo: 'APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando',
       },
     ],
   },

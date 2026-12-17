@@ -122,17 +122,20 @@ conservados (provisional), si la reescritura tiene otro número de párrafos.
 Sirve sola o junto a --pasada humanizar.
 --pasada apa pide el perfil de APA, y solo así corre: trae las reglas de APA
 (citas, et al., bloques de cita, referencias y DOI) y levanta de la base, solo
-mientras corre, lo que APA exige romper: la semirraya entre las cifras de un
-rango de páginas y la cursiva, la negrita y los encabezados de Markdown. Sin él,
-ninguna regla de APA ni ninguna excepción actúa. Lo que levanta se dice al
-principio del informe. No es una pasada de ritmo: no releva nada al tono.
+mientras corre, lo que APA exige romper: la semirraya en rangos numéricos sin
+espacios (como pp. 10–20 o 2019–2020) y, de Markdown, los encabezados de nivel
+y la cursiva de títulos, «et al.» y referencias (la cursiva decorativa en prosa
+avisa y la negrita fuera de encabezados sigue bloqueando). Sin él, ninguna regla
+de APA ni ninguna excepción actúa. Lo que levanta se dice al principio del
+informe. No es una pasada de ritmo: no releva nada al tono.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
 
 Pedir una pasada puede relevar al tono en lo que esa pasada gobierna. humanizar
 gobierna el ritmo, así que con --pasada humanizar las reglas de longitud del
-tono se retiran y mandan las de la pasada. La capa base no cede nunca nada.
-Cuando eso ocurre, se dice cuáles se retiraron y por qué.
+tono se retiran y mandan las de la pasada. Ninguna pasada de ritmo levanta nada
+de la base; solo --pasada apa levanta las prohibiciones de casa listadas arriba.
+Cuando eso ocurre, se dice cuáles se retiraron o levantaron y por qué.
 
 --enrutar no mide ningún texto: responde qué tono corresponde a una petición y
 por qué, recorriendo la lista de ${ENTRADA} en orden. Siempre devuelve
