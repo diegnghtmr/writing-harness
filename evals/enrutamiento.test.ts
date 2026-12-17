@@ -293,14 +293,14 @@ const UN_CASO_POR_TONO: Record<string, Rasgos> = {
   'argumentacion-con-adversario': { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
   'argumentacion-contra-doctrina': { proposito: 'argumentar', contraOtraTesis: 'si' },
   'critica-de-epoca': { proposito: 'interpretar', epocal: 'si' },
-  schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
+  'comunicacion-formal-civica': { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
   'divulgacion-de-actualidad': { proposito: 'informar', actualidad: 'si' },
   'divulgacion-de-fundamentos': { proposito: 'explicar', fundamentos: 'si' },
   'instruccion-de-metodo': { proposito: 'instruir', metodoPersonal: 'si' },
   'divulgacion-para-actuar': { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
   'divulgacion-de-mecanismo': { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
   'divulgacion-por-lo-concreto': { proposito: 'explicar', divulgacion: 'si' },
-  triangulacion: { proposito: 'investigar', evidenciaCruzada: 'si' },
+  'investigacion-con-evidencia': { proposito: 'investigar', evidenciaCruzada: 'si' },
   camus: { proposito: 'comunicar-formal', registro: 'formal' },
 };
 
@@ -326,7 +326,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     assert.equal(c.tono, 'divulgacion-de-actualidad');
 
     const d = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
-    assert.equal(d.tono, 'schiavenato');
+    assert.equal(d.tono, 'comunicacion-formal-civica');
   });
 
   test('la misma petición da siempre la misma respuesta', () => {
@@ -364,7 +364,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
   test('las tres rutas ensanchadas son alcanzables por su único rasgo de forma incluso con proposito=otro', () => {
     for (const [rasgo, categoria, tono] of [
       ['actualidad', 'divulgacion', 'divulgacion-de-actualidad'],
-      ['comunidadAfectada', 'comunicacion-formal', 'schiavenato'],
+      ['comunidadAfectada', 'comunicacion-formal', 'comunicacion-formal-civica'],
       ['divulgacion', 'divulgacion', 'divulgacion-por-lo-concreto'],
     ] as const) {
       const s = sugerirTono({ proposito: 'otro', [rasgo]: 'si' });
@@ -376,7 +376,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     }
   });
 
-  test('divulgacion-de-actualidad parte del hecho y schiavenato parte de la comunidad afectada', () => {
+  test('divulgacion-de-actualidad parte del hecho y comunicacion-formal-civica parte de la comunidad afectada', () => {
     assert.match(RUTAS.find((r) => r.tono === 'divulgacion-de-actualidad')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
     const empate = sugerirTono({ proposito: 'otro', actualidad: 'si', comunidadAfectada: 'si' });
     assert.equal(empate.destino, 'enrutado');
@@ -388,11 +388,11 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
     const soloComunidad = sugerirTono({ proposito: 'otro', comunidadAfectada: 'si' });
     assert.equal(soloComunidad.destino, 'enrutado');
-    assert.equal(soloComunidad.tono, 'schiavenato');
+    assert.equal(soloComunidad.tono, 'comunicacion-formal-civica');
 
     const porComunidad = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', actualidad: 'si' });
     assert.equal(porComunidad.destino, 'enrutado');
-    assert.equal(porComunidad.tono, 'schiavenato');
+    assert.equal(porComunidad.tono, 'comunicacion-formal-civica');
   });
 
   test('el último paso (camus) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
@@ -406,7 +406,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('el motivo se puede leer y discutir, y no nombra la materia de origen en las tres rutas ensanchadas', () => {
     const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando ?? '';
-    assert.doesNotMatch(cuando('schiavenato'), /jur[íi]dic|pol[íi]tic|derecho/iu);
+    assert.doesNotMatch(cuando('comunicacion-formal-civica'), /jur[íi]dic|pol[íi]tic|derecho/iu);
     assert.doesNotMatch(cuando('divulgacion-de-actualidad'), /internacional|geopol[íi]tic|econom/iu);
     assert.doesNotMatch(cuando('divulgacion-por-lo-concreto'), /filos[óo]f|human[íi]stic|cultural/iu);
     for (const rasgos of [
@@ -432,15 +432,15 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
       'instruccion-de-metodo',
       'divulgacion-para-actuar',
       'divulgacion-de-mecanismo',
-      'triangulacion',
+      'investigacion-con-evidencia',
       'divulgacion-de-actualidad',
-      'schiavenato',
+      'comunicacion-formal-civica',
       'divulgacion-por-lo-concreto',
       'camus',
     ]);
   });
 
-  test('relatoPropio en comunicación formal da su motivo específico y no le quita el texto a schiavenato', () => {
+  test('relatoPropio en comunicación formal da su motivo específico y no le quita el texto a comunicacion-formal-civica', () => {
     const s = sugerirTono({ proposito: 'comunicar-formal', registro: 'formal', relatoPropio: 'si' });
     assert.equal(s.destino, 'enrutado');
     assert.equal(s.categoria, 'comunicacion-formal');
@@ -450,6 +450,6 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
     const cruce = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
     assert.equal(cruce.destino, 'enrutado');
-    assert.equal(cruce.tono, 'schiavenato');
+    assert.equal(cruce.tono, 'comunicacion-formal-civica');
   });
 });

@@ -27,7 +27,7 @@ writeFileSync(texto, `${Array.from({ length: 400 }, () => PARRAFO).join('\n\n')}
 
 describe('el informe llega entero por una tubería', () => {
   test('la salida por tubería es idéntica a la salida a un archivo, con el mismo código', () => {
-    const args = [CLI, texto, texto, '--tono', 'schiavenato'];
+    const args = [CLI, texto, texto, '--tono', 'comunicacion-formal-civica'];
 
     const destino = join(dir, 'salida.txt');
     const fd = openSync(destino, 'w');

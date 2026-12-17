@@ -143,6 +143,8 @@ describe('lo que no es ni el identificador ni el nombre de la skill sigue fallan
       'atenas',
       'han',
       'adria-sola',
+      'schiavenato',
+      'triangulacion',
     ]) {
       rechazado(['--tono', antiguo], `tono desconocido: ${antiguo}.`, TONE_IDS);
       rechazado(['--tono', `${antiguo}-writing`], `tono desconocido: ${antiguo}-writing.`, TONE_IDS);

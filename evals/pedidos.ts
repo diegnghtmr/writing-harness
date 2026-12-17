@@ -191,7 +191,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'investigar',
     rasgos: { evidenciaCruzada: 'si' },
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
   {
     pedido: 'Tutorial de recursión',
@@ -205,7 +205,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'comunicar-formal',
     rasgos: { comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'Ensayo sobre la cultura del agotamiento',
@@ -227,7 +227,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'comunicar-formal',
     rasgos: { mueveAActuar: 'si', comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'La inflación después de la subida de las tasas de interés de esta semana',
@@ -286,7 +286,7 @@ const AMPLIACION: readonly Pedido[] = [
     proposito: 'comunicar-formal',
     rasgos: { comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'Entrada del blog del colegio que les explica a los padres qué es la dislexia, a partir de un caso de clase',
@@ -332,7 +332,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
   {
     pedido: 'Explicación para la clase de programación de cómo funciona por dentro una tabla hash',
@@ -346,7 +346,7 @@ const AMPLIACION: readonly Pedido[] = [
     proposito: 'investigar',
     rasgos: { evidenciaCruzada: 'si' },
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
 ];
 

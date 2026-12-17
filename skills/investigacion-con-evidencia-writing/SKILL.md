@@ -1,5 +1,5 @@
 ---
-name: triangulacion-writing
+name: investigacion-con-evidencia-writing
 description: >
   Skill de tono para la prosa expositiva que encadena posiciones y datos que no
   dicen lo mismo. Aplica el registro medido sobre un informe de investigación de

@@ -238,8 +238,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
-    tono: 'triangulacion',
-    skill: 'triangulacion-writing',
+    tono: 'investigacion-con-evidencia',
+    skill: 'investigacion-con-evidencia-writing',
     categoria: 'investigacion',
     cuando: 'Texto que sostiene cada afirmación con evidencia de más de una clase',
     ancho: 9,
@@ -256,8 +256,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['informar', 'explicar'] }],
   },
   {
-    tono: 'schiavenato',
-    skill: 'schiavenato-writing',
+    tono: 'comunicacion-formal-civica',
+    skill: 'comunicacion-formal-civica-writing',
     categoria: 'comunicacion-formal',
     cuando: 'Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma',
     ancho: 11,

@@ -1,5 +1,5 @@
 ---
-name: schiavenato-writing
+name: comunicacion-formal-civica-writing
 description: >
   Skill de tono para divulgación cívica y jurídica dirigida a una comunidad, en
   español colombiano. Reconstruye la forma de exponer de Ángelo Schiavenato

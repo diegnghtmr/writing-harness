@@ -199,7 +199,7 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
     'divulgacion-para-actuar-writing': 'divulgación para actuar',
     'divulgacion-por-lo-concreto-writing': 'divulgación por lo concreto',
     'critica-de-epoca-writing': 'tono han',
-    'schiavenato-writing': 'en estilo schiavenato',
+    'comunicacion-formal-civica-writing': 'en estilo schiavenato',
   };
 
   test('los que se piden por su nombre lo conservan', () => {

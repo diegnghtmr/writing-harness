@@ -1511,7 +1511,7 @@ export const BASE_RULES: Rule[] = [
       // y esta impide encadenar dos del mismo molde. El ítem pide las dos cosas
       // en una sola frase, así que lo reclaman las dos reglas.
       {
-        skill: 'triangulacion-writing',
+        skill: 'investigacion-con-evidencia-writing',
         item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
       },
     ],
@@ -1658,7 +1658,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿Están ausentes el tuteo, que en el material medido solo aparece en bloques de autopromoción, y toda forma de «vosotros»?',
       },
       {
-        skill: 'schiavenato-writing',
+        skill: 'comunicacion-formal-civica-writing',
         item: '¿Queda descartado el tuteo al público y también el «vosotros»?',
       },
       // Estas dos enuncian la prohibición entera en un solo ítem, así que las
@@ -1730,7 +1730,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿El tratamiento es «ustedes» por defecto, «usted» en el consejo directo y «uno» en el paso intermedio, sin ningún «tú»?',
       },
       {
-        skill: 'schiavenato-writing',
+        skill: 'comunicacion-formal-civica-writing',
         item: '¿Queda descartado el tuteo al público y también el «vosotros»?',
       },
       {
@@ -2485,9 +2485,9 @@ export const TONES: Record<string, Tone> = {
       },
     ],
   },
-  schiavenato: {
-    id: 'schiavenato',
-    skill: 'schiavenato-writing',
+  'comunicacion-formal-civica': {
+    id: 'comunicacion-formal-civica',
+    skill: 'comunicacion-formal-civica-writing',
     categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
@@ -2512,10 +2512,10 @@ export const TONES: Record<string, Tone> = {
         ),
         message: 'Relleno oral que no articula nada.',
         fix: 'Suprimirlo. Si la oración pierde el enlace, el enlace era «entonces», «pero» o «porque», que este tono sí conserva.',
-        source: 'schiavenato-writing §6.2',
+        source: 'comunicacion-formal-civica-writing §6.2',
         checklist: [
           {
-            skill: 'schiavenato-writing',
+            skill: 'comunicacion-formal-civica-writing',
             item: '¿Están fuera los rellenos orales del modelo, del tipo «es que» de arranque, «pues», «o sea», «listo», «obviamente» y «realmente», y «entonces» quedó en una aparición cada quinientas palabras como máximo?',
           },
         ],
@@ -2545,10 +2545,10 @@ export const TONES: Record<string, Tone> = {
         pattern: /(?<!\p{L})(\p{L}{2,})[ \t]+\1(?!\p{L})/giu,
         message: 'Palabra repetida de inmediato.',
         fix: 'En el habla es énfasis y en el texto es un tropiezo. Suprimir la segunda, o cambiarla por la palabra que de verdad intensifica.',
-        source: 'schiavenato-writing §5.5',
+        source: 'comunicacion-formal-civica-writing §5.5',
         checklist: [
           {
-            skill: 'schiavenato-writing',
+            skill: 'comunicacion-formal-civica-writing',
             item: '¿Quedan fuera del cuerpo del texto las marcas de redes y de habla, como emojis, mayúsculas enfáticas, groserías, repetición inmediata de palabra y enlaces?',
           },
         ],
@@ -2847,9 +2847,9 @@ export const TONES: Record<string, Tone> = {
   // un solo documento, y aunque sus cinco bloques concuerdan entre sí, eso
   // sostiene una banda y no una precisión. La convención de esta casa es que
   // una cifra que no se puede contrastar entre archivos avisa.
-  triangulacion: {
-    id: 'triangulacion',
-    skill: 'triangulacion-writing',
+  'investigacion-con-evidencia': {
+    id: 'investigacion-con-evidencia',
+    skill: 'investigacion-con-evidencia-writing',
     categoria: 'investigacion',
     registro: 'formal',
     rules: [
@@ -2868,10 +2868,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Faltan oraciones largas: este registro sostiene el dato, la reserva y la consecuencia en un mismo periodo.',
         fix: 'Unir por subordinación lo que quedó en afirmaciones sueltas. Una oración de este tono suele llevar de qué se afirma, con qué se sostiene y qué se sigue de ello.',
-        source: 'triangulacion-writing §4.1',
+        source: 'investigacion-con-evidencia-writing §4.1',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Una de cada tres oraciones supera las treinta palabras, o al menos una de cada cinco?',
           },
         ],
@@ -2890,10 +2890,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'La media de oración se salió de la banda de este registro.',
         fix: 'Por debajo, el texto se quedó en la afirmación suelta y no está confrontando nada. Por encima, el periodo dejó de tener juntas y hay que partirlo.',
-        source: 'triangulacion-writing §4.2',
+        source: 'investigacion-con-evidencia-writing §4.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿La media de palabras por oración cae entre veintiuna y treinta y dos?',
           },
         ],
@@ -2911,10 +2911,10 @@ export const TONES: Record<string, Tone> = {
         min: 40,
         message: 'Párrafo demasiado corto para desarrollar: este registro no enuncia por párrafo, desarrolla.',
         fix: 'Traer al párrafo la evidencia que sostiene lo que afirma, o fundirlo con el que lo continúa.',
-        source: 'triangulacion-writing §4.3',
+        source: 'investigacion-con-evidencia-writing §4.3',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los párrafos desarrollan, con ninguno por debajo de cuarenta palabras?',
           },
         ],
@@ -2945,10 +2945,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'El repertorio de conectores es demasiado estrecho para este registro.',
         fix: 'Variar la relación que cada paso declara con el anterior. Repetir el mismo enlace no es cohesión, es una muletilla con aspecto de método.',
-        source: 'triangulacion-writing §6.1',
+        source: 'investigacion-con-evidencia-writing §6.1',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
           },
         ],
@@ -2977,10 +2977,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Andamiaje escolar: este registro no anuncia que mira, dice qué encontró.',
         fix: 'Nombrar el sujeto que dice algo y el verbo con que lo dice. «Se observa que el daño fue desigual» es «El registro muestra un daño desigual».',
-        source: 'triangulacion-writing §7.4',
+        source: 'investigacion-con-evidencia-writing §7.4',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿El texto está libre del andamiaje escolar, sin «se observa que», sin «cabe destacar» y sin «en conclusión»?',
           },
         ],
@@ -3007,10 +3007,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'La causa se dice casi siempre con «porque»: este registro la dice con «ya que» o «puesto que».',
         fix: 'Cambiar la mayoría por «ya que», «puesto que» o «dado que», y dejar «porque» para donde la causa sea la respuesta directa a un por qué.',
-        source: 'triangulacion-writing §5.2',
+        source: 'investigacion-con-evidencia-writing §5.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿La causa se dice con «ya que» y la consecuencia con «de manera que», antes que con «porque» y «así que»?',
           },
         ],
@@ -3038,10 +3038,10 @@ export const TONES: Record<string, Tone> = {
         minParagraphs: 6,
         message: 'Los párrafos miden todos casi lo mismo, y este registro alterna el que desarrolla con el que gira en tres líneas.',
         fix: 'Partir el más denso donde cambia de asunto, o dejar en un párrafo corto el giro que hoy va enterrado dentro de uno largo. Al menos uno tiene que romper el patrón.',
-        source: 'triangulacion-writing §4.4',
+        source: 'investigacion-con-evidencia-writing §4.4',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los párrafos difieren de tamaño entre sí, con al menos uno que rompa el patrón, en vez de medir todos casi lo mismo?',
           },
         ],
@@ -3068,10 +3068,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Ningún término se explica entre paréntesis, y este registro glosa casi en cada párrafo.',
         fix: 'Poner al lado del término su traducción llana, su forma en la lengua de origen o el nombre alterno con que se lo conoce, entre paréntesis y sin abrir oración.',
-        source: 'triangulacion-writing §7.5',
+        source: 'investigacion-con-evidencia-writing §7.5',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los términos que lo necesitan traen su glosa entre paréntesis, sin abrir oración para explicarlos?',
           },
         ],
@@ -3093,10 +3093,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Faltan adverbios en -mente: este registro los reparte cada pocas líneas y casi nunca repite el mismo.',
         fix: 'Graduar con ellos lo que se afirma, dentro de la oración y no al principio: «requiere inexorablemente», «delimita ciertamente», «se organiza instantáneamente».',
-        source: 'triangulacion-writing §7.6',
+        source: 'investigacion-con-evidencia-writing §7.6',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los adverbios en -mente aparecen cada pocas líneas, dentro de la oración y sin repetirse?',
           },
         ],
@@ -3130,10 +3130,10 @@ export const TONES: Record<string, Tone> = {
         minParagraphs: 6,
         message: 'Casi ningún párrafo abre declarando qué relación tiene con el anterior, y es lo que hace a este tono.',
         fix: 'Poner al frente de algún párrafo el enlace que dice qué hace con el anterior, y que al menos uno lo contradiga: «No obstante», «Por el contrario», «En consecuencia».',
-        source: 'triangulacion-writing §6.2',
+        source: 'investigacion-con-evidencia-writing §6.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Al menos un párrafo abre contradiciendo al que acaba de terminar, y no todos abren con un enlace?',
           },
         ],
@@ -3163,10 +3163,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Casi no hay punto y coma, y en este registro es la junta con que dos afirmaciones se leen juntas.',
         fix: 'Donde hoy hay punto entre dos afirmaciones que no se pueden leer por separado, poner punto y coma y seguir en minúscula. También va delante del gerundio o de la aposición que renombra lo dicho.',
-        source: 'triangulacion-writing §5.5',
+        source: 'investigacion-con-evidencia-writing §5.5',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿El punto y coma aparece en al menos una de cada doce oraciones, uniendo lo que no se puede leer por separado?',
           },
         ],
@@ -3209,10 +3209,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Las oraciones van una detrás de otra sin decir qué relación tienen, y este registro lo declara casi en una de cada dos.',
         fix: 'Poner al frente de la oración el enlace que dice qué hace con la anterior: «Por ende», «Por consiguiente», «No obstante», «De hecho», «En este sentido». Sin dos seguidas y sin repetir el mismo.',
-        source: 'triangulacion-writing §6',
+        source: 'investigacion-con-evidencia-writing §6',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Al menos una de cada cuatro oraciones abre declarando qué relación tiene con la anterior?',
           },
         ],

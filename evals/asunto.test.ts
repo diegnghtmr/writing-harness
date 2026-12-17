@@ -70,6 +70,7 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
     assert.deepEqual([...sinDeclarar].sort(), [
       'argumentacion-con-adversario-writing',
       'argumentacion-contra-doctrina-writing',
+      'comunicacion-formal-civica-writing',
       'critica-de-epoca-writing',
       'critica-de-personaje-writing',
       'divulgacion-de-actualidad-writing',
@@ -78,7 +79,6 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
       'divulgacion-para-actuar-writing',
       'divulgacion-por-lo-concreto-writing',
       'instruccion-de-metodo-writing',
-      'schiavenato-writing',
     ]);
   });
 

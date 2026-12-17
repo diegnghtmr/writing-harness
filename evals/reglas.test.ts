@@ -789,21 +789,21 @@ describe('capa de tono', () => {
   test('el relleno oral se marca solo donde es relleno', () => {
     const relleno = 'Es que el contrato no se firmó. Pues el plazo venció. O sea, nadie respondió.';
     assert.equal(
-      check(relleno, { tone: 'schiavenato' }).filter((x) => x.rule === 'schiavenato-relleno-oral').length,
+      check(relleno, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'schiavenato-relleno-oral').length,
       3,
     );
     // «pues» causal a mitad de frase es correcto, y «listo», «claro» y
     // «cierto» son adjetivo, adjetivo y sustantivo antes que muletilla.
     const legitimo = 'No vino, pues estaba enfermo, y el trámite quedó listo con el dato claro y cierto.';
     assert.deepEqual(
-      check(legitimo, { tone: 'schiavenato' }).filter((x) => x.rule === 'schiavenato-relleno-oral'),
+      check(legitimo, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'schiavenato-relleno-oral'),
       [],
     );
   });
 
   test('la palabra repetida no cruza el corte de párrafo', () => {
     assert.equal(
-      check('El caso es muy muy grave y el juez lo lo confirmó.', { tone: 'schiavenato' })
+      check('El caso es muy muy grave y el juez lo lo confirmó.', { tone: 'comunicacion-formal-civica' })
         .filter((x) => x.rule === 'schiavenato-palabra-repetida').length,
       2,
     );
@@ -812,7 +812,7 @@ describe('capa de tono', () => {
     // marcaba, y así se descubrió corriéndola sobre las propias skills.
     assert.deepEqual(
       check('Variedad de español\n\nEspañol colombiano, con el habla de Bogotá.', {
-        tone: 'schiavenato',
+        tone: 'comunicacion-formal-civica',
       }).filter((x) => x.rule === 'schiavenato-palabra-repetida'),
       [],
     );

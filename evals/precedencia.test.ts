@@ -55,10 +55,10 @@ describe('los dominios están declarados donde tienen que estarlo', () => {
     // Sin esta comprobación, el test de arriba pasa aunque la función no mire
     // nada. Se simula el descuido que de verdad puede ocurrir: alguien agrega
     // un techo de oración a un tono y se olvida del dominio.
-    const original = TONES.schiavenato?.rules;
+    const original = TONES['comunicacion-formal-civica']?.rules;
     assert.ok(original);
     try {
-      TONES.schiavenato.rules = [
+      TONES['comunicacion-formal-civica'].rules = [
         ...original,
         {
           id: 'schiavenato-inventada',
@@ -67,24 +67,24 @@ describe('los dominios están declarados donde tienen que estarlo', () => {
           max: 30,
           message: 'x',
           fix: 'x',
-          source: 'schiavenato-writing §0',
-          checklist: [{ skill: 'schiavenato-writing', item: 'x' }],
+          source: 'comunicacion-formal-civica-writing §0',
+          checklist: [{ skill: 'comunicacion-formal-civica-writing', item: 'x' }],
         },
       ];
       assert.throws(() => assertDominios(), /es de clase sentence-length, que gobierna ritmo-de-oracion/u);
     } finally {
-      TONES.schiavenato.rules = original;
+      TONES['comunicacion-formal-civica'].rules = original;
     }
   });
 
   test('el gate caza un dominio puesto en una regla que no es de ritmo', () => {
-    const original = TONES.schiavenato?.rules;
+    const original = TONES['comunicacion-formal-civica']?.rules;
     assert.ok(original);
     try {
-      TONES.schiavenato.rules = original.map((r) => ({ ...r, gobierna: 'ritmo-de-oracion' as const }));
+      TONES['comunicacion-formal-civica'].rules = original.map((r) => ({ ...r, gobierna: 'ritmo-de-oracion' as const }));
       assert.throws(() => assertDominios(), /su clase no gobierna ninguno/u);
     } finally {
-      TONES.schiavenato.rules = original;
+      TONES['comunicacion-formal-civica'].rules = original;
     }
   });
 

@@ -104,8 +104,8 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
       'critica-de-epoca',
       'instruccion-de-metodo',
       'argumentacion-con-adversario',
-      'triangulacion',
-      'schiavenato',
+      'investigacion-con-evidencia',
+      'comunicacion-formal-civica',
       'critica-de-personaje',
     ]) {
       assert.deepEqual(cultos(TEXTO, { tone: tono }), [], tono);
@@ -132,8 +132,8 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
       'critica-de-epoca': 'formal',
       'instruccion-de-metodo': 'formal',
       'argumentacion-con-adversario': 'formal',
-      triangulacion: 'formal',
-      schiavenato: 'formal',
+      'investigacion-con-evidencia': 'formal',
+      'comunicacion-formal-civica': 'formal',
       'critica-de-personaje': 'formal',
     };
     assert.deepEqual(

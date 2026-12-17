@@ -70,8 +70,8 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       'critica-de-personaje',
     ]);
     assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['instruccion-de-metodo']);
-    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'schiavenato']);
-    assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['triangulacion']);
+    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'comunicacion-formal-civica']);
+    assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['investigacion-con-evidencia']);
   });
 
   test('cada tono declara su categoría y coincide con src/categorias.ts', () => {
@@ -271,7 +271,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r3.destino, 'enrutado');
     assert.equal(r3.categoria, 'comunicacion-formal');
-    assert.equal(r3.tono, 'schiavenato');
+    assert.equal(r3.tono, 'comunicacion-formal-civica');
     assert.equal(r3.paso2.segundo?.id, 'camus');
     assert.equal(r3.paso2.margen, 0);
 
@@ -315,7 +315,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
   test('--enrutar imprime categoría, tono, puntuación, segundo mejor y margen; tono por decidir y fuera de catálogo cuando corresponde', () => {
     const ok = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si']);
     assert.equal(ok.codigo, 0, ok.errores);
-    assert.match(ok.salida, /^schiavenato-writing/u);
+    assert.match(ok.salida, /^comunicacion-formal-civica-writing/u);
     assert.match(ok.salida, /comunicacion-formal/u);
     assert.match(ok.salida, /margen/u);
     assert.match(ok.salida, /segundo:/u);
@@ -415,6 +415,8 @@ describe('opción --categoria del CLI (C33)', () => {
       ['critica-de-personaje', 'critica-y-ensayo', 'divulgacion'],
       ['critica-de-epoca', 'critica-y-ensayo', 'divulgacion'],
       ['instruccion-de-metodo', 'instruccion', 'divulgacion'],
+      ['comunicacion-formal-civica', 'comunicacion-formal', 'divulgacion'],
+      ['investigacion-con-evidencia', 'investigacion', 'divulgacion'],
     ];
     for (const [id, cat, ajena] of casos) {
       const soloTono = corre([archivo, '--tono', id]);
@@ -512,7 +514,7 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
         sugerirTono,
       );
       assert.ok(informe.categoriasInalcanzables.includes('investigacion'));
-      assert.ok(informe.tonosInalcanzables.includes('triangulacion'));
+      assert.ok(informe.tonosInalcanzables.includes('investigacion-con-evidencia'));
     } finally {
       cat.propositos = origPropositos;
       cat.rasgos = origRasgos;

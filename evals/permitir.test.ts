@@ -386,6 +386,6 @@ describe('preservación de opciones existentes sin --permitir', () => {
 
     const enr = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si']);
     assert.equal(enr.codigo, 0);
-    assert.match(enr.salida, /^schiavenato-writing/u);
+    assert.match(enr.salida, /^comunicacion-formal-civica-writing/u);
   });
 });

@@ -210,7 +210,7 @@ describe('ningún tono premia lo que la base prohíbe', () => {
   test('el lector de alternativas lee de verdad el patrón', () => {
     // Si esta función devolviera una lista vacía, el primer test pasaría en
     // verde sin haber comprobado nada. Se ata a un patrón real.
-    const conectores = TONES['triangulacion']?.rules.find(
+    const conectores = TONES['investigacion-con-evidencia']?.rules.find(
       (r) => r.id === 'triangulacion-conectores-variados',
     );
     assert.ok(conectores && conectores.kind === 'must-contain');

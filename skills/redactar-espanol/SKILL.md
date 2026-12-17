@@ -150,8 +150,8 @@ corpus y tonos medidos.
 | `argumentacion` | argumentar | Defiende una idea frente a otra. | `argumentacion-con-adversario-writing`, `argumentacion-contra-doctrina-writing` |
 | `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `critica-de-personaje-writing`, `critica-de-epoca-writing` |
 | `instruccion` | instruir | Enseña un método paso a paso. | `instruccion-de-metodo-writing` |
-| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `schiavenato-writing`, `camus-writing` |
-| `investigacion` | investigar | Informes, tesis y marcos teóricos. | `triangulacion-writing` |
+| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `comunicacion-formal-civica-writing`, `camus-writing` |
+| `investigacion` | investigar | Informes, tesis y marcos teóricos. | `investigacion-con-evidencia-writing` |
 
 | Skill de tono | Cuándo se usa | Voz |
 |---|---|---|
@@ -163,10 +163,10 @@ corpus y tonos medidos.
 | `divulgacion-de-mecanismo-writing` | Divulgación técnica de un mecanismo difícil para público general. | Reducción del problema a su versión mínima, entusiasmo repartido |
 | `divulgacion-de-fundamentos-writing` | Fundamentos de informática y computación antes que la receta práctica. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
 | `divulgacion-de-actualidad-writing` | Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad: explicadores de noticias, análisis de coyuntura, boletines, hilos informativos. Que el hecho sea internacional o económico es de donde se midió, no lo que la forma exige. Si el asunto es atemporal, conceptual o académico, corresponde otro tono. | Entrada por el hecho, alternancia brusca de longitud, como mucho un apodo burlón por pieza |
-| `schiavenato-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
+| `comunicacion-formal-civica-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
 | `critica-de-personaje-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
 | `argumentacion-con-adversario-writing` | Texto que sostiene una tesis contra quien la niega: ensayo polémico, alegato, réplica, crítica de una disciplina o de una práctica. | Tesis en la primera oración, adversario con turno de palabra, concesión antes de la refutación |
-| `triangulacion-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
+| `investigacion-con-evidencia-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
 | `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
 
 Cada tono tiene además un registro, y el registro decide algunas palabras. Los
@@ -209,11 +209,11 @@ orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
 7. Si explica un mecanismo para mover a alguien a actuar, `divulgacion-para-actuar-writing`.
 8. Si explica un mecanismo técnico a público general, `divulgacion-de-mecanismo-writing`.
 9. Si hay evidencia de más de una clase sobre el mismo asunto y teoría con que
-   leerla, `triangulacion-writing`.
+   leerla, `investigacion-con-evidencia-writing`.
 10. Si el texto parte de un acontecimiento concreto y reciente, que le pone
     fecha de caducidad, `divulgacion-de-actualidad-writing`.
 11. Si el texto le explica a una comunidad algo que la afecta y el autor firma
-    lo que afirma, `schiavenato-writing`.
+    lo que afirma, `comunicacion-formal-civica-writing`.
 12. Si el texto le explica algo a un lector que no es del oficio, entrando por
     algo concreto, `divulgacion-por-lo-concreto-writing`.
 13. Si el asunto admite voz impersonal, si el texto se dirige a alguien sin
