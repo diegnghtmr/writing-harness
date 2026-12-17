@@ -335,13 +335,6 @@ function analizar(text: string, protegido: Protegido): Analisis {
       autores = [c.nombreDeLaSigla];
       completo = c.nombreDeLaSigla;
       sigla = null;
-    } else if (c.forma === 'narrativa' && sigla === null && !a.etAl && autores.length === 1) {
-      const mSigla = SIGLA_TRAS_PALABRAS.exec(autores[0] as string);
-      if (mSigla !== null) {
-        sigla = mSigla[1] as string;
-        autores = [sigla];
-        completo = sigla;
-      }
     }
     citas.push({
       offset: c.offset,
@@ -462,20 +455,24 @@ function analizar(text: string, protegido: Protegido): Analisis {
     return out;
   };
 
+  const buscarPorSigla = (sigla: string, ka: string): Referencia[] => {
+    const sigNorm = normalizar(sigla);
+    const nomDef = defPorSigla.get(sigla);
+    const nomSinArt = nomDef === undefined ? '' : sinArticulo(nomDef);
+    const vistos = new Set<Referencia>();
+    for (const r of porClave.get(`${ka}|${sigNorm}`) ?? []) vistos.add(r);
+    if (nomSinArt !== '') {
+      for (const r of porClave.get(`${ka}|${nomSinArt}`) ?? []) vistos.add(r);
+    }
+    return [...vistos].filter(
+      (r) => r.primeroNormal === sigNorm || (nomSinArt !== '' && sinArticulo(r.primeroNormal) === nomSinArt),
+    );
+  };
+
   for (const c of citas) {
     const ka = `${c.anio}|${c.sufijo}`;
     if (c.sigla !== null) {
-      const sigNorm = normalizar(c.sigla);
-      const nomDef = defPorSigla.get(c.sigla);
-      const nomSinArt = nomDef === undefined ? '' : sinArticulo(nomDef);
-      const vistos = new Set<Referencia>();
-      for (const r of porClave.get(`${ka}|${sigNorm}`) ?? []) vistos.add(r);
-      if (nomSinArt !== '') {
-        for (const r of porClave.get(`${ka}|${nomSinArt}`) ?? []) vistos.add(r);
-      }
-      const halladas = [...vistos].filter(
-        (r) => r.primeroNormal === sigNorm || (nomSinArt !== '' && sinArticulo(r.primeroNormal) === nomSinArt),
-      );
+      const halladas = buscarPorSigla(c.sigla, ka);
       c.exactas = halladas;
       c.entradas = halladas;
       continue;
@@ -504,15 +501,35 @@ function analizar(text: string, protegido: Protegido): Analisis {
       continue;
     }
 
-    // Si una frase previa metió un nombre antes de la coma («A diferencia de Rojas, Gil y Mejía (2022)»),
-    // se prueban las colas tras cada coma hasta encontrar una referencia exacta.
-    for (let k = 1; k < autoresNorm.length; k++) {
-      if (c.separadores[k - 1] !== ',') continue;
-      const sub = autoresNorm.slice(k);
-      const halladas = buscarExactas(sub, sinArticulo(sub.join(' ')), ka);
-      if (halladas.length > 0) {
-        c.entradas = halladas;
-        break;
+    // Solo si el nombre completo no casó con ninguna referencia, se prueba una sigla final («El INA (2024)»).
+    if (!c.etAl && c.autores.length === 1) {
+      const mSigla = SIGLA_TRAS_PALABRAS.exec(c.autores[0] as string);
+      if (mSigla !== null) {
+        const sig = mSigla[1] as string;
+        const halladas = buscarPorSigla(sig, ka);
+        if (halladas.length > 0 || defPorSigla.has(sig) || primeroSinArt === normalizar(sig)) {
+          c.sigla = sig;
+          c.exactas = halladas;
+          c.entradas = halladas;
+          continue;
+        }
+      }
+    }
+
+    // Solo si hay prosa en minúscula antes de la cita y el tramo restante une dos autores sin «et al.»
+    // («A diferencia de Rojas, Gil y Mejía (2022)»), se descarta el nombre previo a la coma.
+    const prefijo = text.slice(Math.max(0, c.offset - 120), c.offset).split(/[.!?\n]/u).at(-1) ?? '';
+    if (!c.etAl && /(?<!\p{L})\p{Ll}+/u.test(prefijo)) {
+      for (let k = 1; k < autoresNorm.length; k++) {
+        if (c.separadores[k - 1] !== ',') continue;
+        const cola = c.separadores.slice(k);
+        if (cola.length !== 1 || (cola[0] !== 'y' && cola[0] !== 'e' && cola[0] !== '&')) continue;
+        const sub = autoresNorm.slice(k);
+        const halladas = buscarExactas(sub, sinArticulo(sub.join(' ')), ka);
+        if (halladas.length > 0) {
+          c.entradas = halladas;
+          break;
+        }
       }
     }
   }

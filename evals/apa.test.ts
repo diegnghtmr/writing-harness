@@ -760,6 +760,37 @@ describe('U8 seguimiento', () => {
     const t = `El estudio (Pérez${' '.repeat(5000)}López, 2020) lo describe.\n\nReferencias\n\nPérez, A. (2020). Obra. Editorial.`;
     assert.ok(Array.isArray(check(t, APA)));
   });
+
+  test('18. R2-1/R3-2: autor corporativo acabado en sigla (Fundación ONCE, Fundación BBVA, Grupo ABC) casa por nombre completo', () => {
+    const casos = [
+      'Fundación ONCE (2024) publicó el informe.\n\nReferencias\n\nFundación ONCE. (2024). Informe. Editorial.',
+      'Fundación BBVA (2024) publicó el informe.\n\nReferencias\n\nFundación BBVA. (2024). Informe. Editorial.',
+      'Grupo ABC (2020) publicó el informe.\n\nReferencias\n\nGrupo ABC. (2020). *Informe*.',
+    ];
+    for (const t of casos) {
+      assert.deepEqual(de(t, 'apa-correspondencia'), [], t);
+      assert.deepEqual(de(t, 'apa-sigla-corporativa'), [], t);
+    }
+    assert.deepEqual(de('Fundación ONCE (2024) publicó el informe.', 'apa-sigla-corporativa'), []);
+  });
+
+  test('19. R3-1: la coma narrativa no descarta un primer autor real («Pérez, López, et al.»)', () => {
+    const ref = 'Referencias\n\nLópez, B., Gómez, C., Torres, D., y Ruiz, E. (2020). Título. Editorial.';
+    for (const cuerpo of [
+      'Pérez, López, *et al.* (2020) lo midieron.',
+      'Como mostraron Pérez, López, *et al.* (2020), el dato cambió.',
+    ]) {
+      const hallazgos = de(`${cuerpo}\n\n${ref}`, 'apa-correspondencia');
+      assert.equal(hallazgos.length, 2, cuerpo);
+      assert.ok(hallazgos.some((h) => /Pérez/u.test(h.message) && /no tiene entrada/u.test(h.message)), cuerpo);
+      assert.ok(hallazgos.some((h) => /López/u.test(h.message) && /no se cita/u.test(h.message)), cuerpo);
+    }
+    const sinEtAl = de(
+      'Pérez, López y Gómez (2020) lo midieron.\n\nReferencias\n\nLópez, B., y Gómez, C. (2020). Título. Editorial.',
+      'apa-correspondencia',
+    );
+    assert.equal(sinEtAl.length, 2);
+  });
 });
 
 // ---------------------------------------------------------------------------
