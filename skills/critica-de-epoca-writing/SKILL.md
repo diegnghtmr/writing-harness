@@ -1,19 +1,17 @@
 ---
 name: critica-de-epoca-writing
 description: >
-  Skill de tono para el ensayo breve de diagnóstico cultural en español.
-  Reconstruye la forma de escribir de Byung-Chul Han medida sobre 1.654
-  palabras de prosa suya traducida: oración mediana de 16 palabras que nunca
-  pasa de 40, oposición o desplazamiento conceptual en dos de cada cinco
-  oraciones, negación densa, cópula escasa, tecnicismo filosófico conservado
-  entero, tercero que entra nombrado y sin aparato, y ninguna cifra usada
-  como prueba. Registro impersonal, afirmativo y sin atenuación. Hereda toda
-  la normativa de «spanish-writing». Úsese cuando el usuario pida un ensayo
-  breve de crítica cultural, una columna de opinión conceptual, un prólogo,
-  un texto de catálogo, una entrada de bitácora filosófica o la apertura de
-  una charla, o cuando pida «tono Han», «estilo Byung-Chul Han», «ensayo de
-  diagnóstico» o «crítica de la época». No se usa en textos que deban probar
-  algo con datos.
+  Skill de tono para el ensayo breve de diagnóstico cultural en español, medido
+  sobre 1.654 palabras de prosa ensayística traducida: oración mediana de 16
+  palabras que nunca pasa de 40, oposición o desplazamiento conceptual en dos
+  de cada cinco oraciones, negación densa, cópula escasa, tecnicismo filosófico
+  conservado entero, tercero que entra nombrado y sin aparato, y ninguna cifra
+  usada como prueba. Registro impersonal, afirmativo y sin atenuación. Hereda
+  toda la normativa de «spanish-writing». Úsese cuando el usuario pida un
+  ensayo breve de crítica cultural, una columna de opinión conceptual, un
+  prólogo, un texto de catálogo, una entrada de bitácora filosófica o la
+  apertura de una charla, o cuando pida «crítica de época» o «ensayo de
+  diagnóstico». No se usa en textos que deban probar algo con datos.
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -37,7 +35,7 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 Se carga para textos que diagnostican el presente: ensayo breve de crítica
 cultural, columna de opinión conceptual, prólogo, texto de catálogo o de
 programa, entrada de bitácora filosófica o apertura de una charla, y con
-«tono Han» o «ensayo de diagnóstico». No se usa en informes, documentación,
+«crítica de época» o «ensayo de diagnóstico». No se usa en informes, documentación,
 manuales, comunicaciones institucionales, textos legales, trabajos empíricos
 ni textos largos (sección 1). Pide que la afirmación central se sostenga sin
 dato empírico y que el texto sea corto (sección 1).
@@ -585,11 +583,10 @@ es la sentencia que la sección 15 le permite a la última sección.
 
 ## 14. La trampa del traductor
 
-Todo lo medido en este documento es traducción. El autor escribe en alemán y
-en español se lo lee traducido. El colofón de la edición medida acredita a una
-sola traductora, Arantzazu Saratxaga Arregi, sobre un original alemán de 2010
-titulado «Die Müdigkeitsgesellschaft». Otras obras suyas circulan en español
-con traductores distintos.
+Todo lo medido en este documento es traducción. El autor del corpus de origen
+escribe en alemán y en español se lo lee traducido (la edición medida y su
+traductora figuran en la sección 20). Otras obras del mismo autor circulan en
+español con traductores distintos.
 
 Confundir su prosa con la de sus traductores es el error más fácil de cometer
 al derivar un estilo de él. La medición no lo resuelve; lo acota.
@@ -802,9 +799,9 @@ con cada una.
 ### 20.1. Prosa del autor, medida directamente
 
 Extracción en texto plano de un archivo del libro «La sociedad del cansancio»
-aportado por el usuario, en traducción española de Arantzazu Saratxaga
-Arregi según el colofón de esa edición, sobre el original alemán «Die
-Müdigkeitsgesellschaft» de 2010.
+de Byung-Chul Han, aportado por el usuario, en traducción española de
+Arantzazu Saratxaga Arregi según el colofón de esa edición, sobre el original
+alemán «Die Müdigkeitsgesellschaft» de 2010.
 
 Volumen del material y de la limpieza:
 

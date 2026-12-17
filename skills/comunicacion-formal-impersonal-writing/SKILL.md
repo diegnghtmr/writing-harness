@@ -2,13 +2,13 @@
 name: comunicacion-formal-impersonal-writing
 description: >
   Skill de tono para español sobrio y formal. Aplica el principio de economía
-  expresiva derivado de la prosa de Albert Camus: oraciones cortas y
-  declarativas, vocabulario preciso y concreto, contención emocional y
-  variación rítmica. Hereda toda la normativa de «spanish-writing». Úsese
-  cuando el texto admita voz impersonal, cuando se dirija a alguien sin tuteo
-  ni complicidad, como una carta, un correo o una comunicación institucional,
-  o cuando sea el relato del propio usuario en primera persona. También cuando
-  el usuario pida «tono académico», «tono formal» o «estilo sobrio».
+  expresiva: oraciones cortas y declarativas, vocabulario preciso y concreto,
+  contención emocional y variación rítmica. Hereda toda la normativa de
+  «spanish-writing». Úsese cuando el texto admita voz impersonal, cuando se
+  dirija a alguien sin tuteo ni complicidad, como una carta, un correo o una
+  comunicación institucional, o cuando sea el relato del propio usuario en
+  primera persona. También cuando el usuario pida «comunicación formal
+  impersonal», «tono académico», «tono formal» o «estilo sobrio».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -124,21 +124,21 @@ particular, la raya y el guion largo siguen prohibidos.
 
 ## 3. Filosofía estilística: economía expresiva
 
-Albert Camus demostró que la profundidad no exige ornamento. Su prosa se
-caracteriza por oraciones cortas y declarativas, vocabulario preciso y
-concreto, descripción sensorial meticulosa sin adjetivación excesiva,
-distancia emocional que genera impacto mediante la contención y variación
-rítmica entre oraciones breves y pasajes más elaborados.
+La profundidad no exige ornamento. Esta forma se caracteriza por oraciones
+cortas y declarativas, vocabulario preciso y concreto, descripción sensorial
+meticulosa sin adjetivación excesiva, distancia emocional que genera impacto
+mediante la contención y variación rítmica entre oraciones breves y pasajes más
+elaborados.
 
-Camus no decora: observa. No explica emociones, las deja inferir de los hechos.
-Esa disciplina es el modelo estilístico de este skill. La austeridad léxica no
-es pobreza, es precisión.
+Este estilo no decora: observa. No explica emociones, las deja inferir de los
+hechos. Esa disciplina es el modelo estilístico de este skill. La austeridad
+léxica no es pobreza, es precisión.
 
-Ejemplo del estilo (de El extranjero, traducción al español):
+Ejemplo de esa economía (la procedencia literaria figura en la sección 9):
 «Hoy ha muerto mamá. O quizá ayer. No lo sé.»
 
-Tres oraciones. Ningún adverbio superfluo. Ningún adjetivo. El efecto es
-devastador precisamente por su desnudez.
+Tres oraciones. Ningún adverbio superfluo. Ningún adjetivo. El efecto nace
+precisamente de su desnudez.
 
 ### 3.1. El límite de la economía
 
@@ -247,9 +247,12 @@ Después (estilo disciplinado):
 «Este enfoque modifica la comprensión de las dinámicas socioculturales.»
 
 
-## 9. Fuente estilística de referencia
+## 9. Fuentes
 
-Camus, Albert. El extranjero (traducción de José Ángel Valente). Madrid:
-Alianza, 1971. Referencia estilística: prosa directa, económica y sensorial.
+Referencia estilística de origen: Albert Camus, «El extranjero» (traducción de
+José Ángel Valente, Madrid: Alianza, 1971). De esa novela procede el ejemplo de
+economía expresiva citado en la sección 3 y el principio de prosa directa,
+económica y sensorial que inspira este tono. Este perfil no se derivó de un
+corpus medido de transcripciones, sino de esa referencia literaria.
 
 La referencia gramatical y ortográfica es la de «spanish-writing».

@@ -19,6 +19,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { TONE_IDS } from '../src/rules.ts';
 import { ENTRADA, readSkill, skillNames } from '../src/skills.ts';
 
 /** Lo que el instalador acepta. Copiado de su mensaje de error, no deducido. */
@@ -184,22 +185,23 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
    * genérico que además comparte con otra skill. Una lista dice exactamente qué
    * se perdería.
    *
-   * `camus` no está, y no es un olvido: se pide por la voz, no por el nombre.
-   * Los tonos ya renombrados a nombres funcionales (D21) se piden por su
-   * función y no por el autor del corpus de origen.
+   * Todos los tonos tienen nombres funcionales (D21) y se piden por su
+   * función, no por el autor del corpus de origen.
    */
   const POR_SU_NOMBRE: Record<string, string> = {
-    'instruccion-de-metodo-writing': 'estilo adrià solà',
     'argumentacion-con-adversario-writing': 'argumentación con adversario',
     'argumentacion-contra-doctrina-writing': 'argumentación contra doctrina',
-    'critica-de-personaje-writing': 'estilo secreto de atenas',
+    'comunicacion-formal-civica-writing': 'comunicación formal cívica',
+    'comunicacion-formal-impersonal-writing': 'comunicación formal impersonal',
+    'critica-de-epoca-writing': 'crítica de época',
+    'critica-de-personaje-writing': 'crítica de personaje',
     'divulgacion-de-actualidad-writing': 'divulgación de actualidad',
     'divulgacion-de-fundamentos-writing': 'divulgación de fundamentos',
     'divulgacion-de-mecanismo-writing': 'divulgación de mecanismo',
     'divulgacion-para-actuar-writing': 'divulgación para actuar',
     'divulgacion-por-lo-concreto-writing': 'divulgación por lo concreto',
-    'critica-de-epoca-writing': 'tono han',
-    'comunicacion-formal-civica-writing': 'en estilo schiavenato',
+    'instruccion-de-metodo-writing': 'instrucción de método',
+    'investigacion-con-evidencia-writing': 'investigación con evidencia',
   };
 
   test('los que se piden por su nombre lo conservan', () => {
@@ -243,6 +245,19 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     'divulgacion-de-actualidad': /Fonseca|VisualPolitik/iu,
     'argumentacion-con-adversario': /Solitario/u,
     'argumentacion-contra-doctrina': /Rallo|Juan Ram[oó]n/iu,
+    'critica-de-personaje': /Secreto de Atenas|\bAtenas\b/iu,
+    'critica-de-epoca': /Byung[- ]Chul|\bHan\b|M[üu]digkeitsgesellschaft|Saratxaga/u,
+    'instruccion-de-metodo': /Adri[àa]|Solà/iu,
+    'comunicacion-formal-impersonal': /Albert Camus|\bCamus\b|El extranjero/iu,
+    'comunicacion-formal-civica': /[ÁA]ngelo|Schiavenato/iu,
+  };
+
+  /** Tonos cuyo corpus de origen es anónimo (sin autor ni canal nombrado). */
+  const SIN_AUTOR_DE_ORIGEN: Record<string, { prohibido: RegExp; procedencia: RegExp }> = {
+    'investigacion-con-evidencia': {
+      prohibido: /triangulaci[oó]n/iu,
+      procedencia: /informe de investigaci[oó]n/iu,
+    },
   };
 
   const verificarD21 = (md: string, modelo: RegExp, id: string) => {
@@ -252,9 +267,18 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     assert.match(partes[1]!, modelo, `${id}: falta la procedencia`);
   };
 
-  test('D21: el modelo de origen figura solo en Fuentes', () => {
+  test('D21: el modelo de origen figura solo en Fuentes en todos los tonos', () => {
+    const cubiertos = [...Object.keys(MODELOS_RENOMBRADOS), ...Object.keys(SIN_AUTOR_DE_ORIGEN)].sort();
+    assert.deepEqual(cubiertos, [...TONE_IDS].sort(), 'la cobertura D21 debe abarcar los trece tonos');
+
     for (const [id, modelo] of Object.entries(MODELOS_RENOMBRADOS)) {
       verificarD21(readSkill(`${id}-writing`), modelo, id);
+    }
+    for (const [id, { prohibido, procedencia }] of Object.entries(SIN_AUTOR_DE_ORIGEN)) {
+      const partes = readSkill(`${id}-writing`).split(/^## \d+\. Fuentes\r?$/mu);
+      assert.equal(partes.length, 2, `${id}: falta una sección Fuentes única`);
+      assert.doesNotMatch(partes[0]!, prohibido, `${id}: identificador antiguo fuera de Fuentes`);
+      assert.match(partes[1]!, procedencia, `${id}: falta la procedencia del corpus`);
     }
   });
 
@@ -275,6 +299,22 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     // «en solitario» con minúscula es español común y no dispara /Solitario/u.
     assert.doesNotThrow(() =>
       verificarD21('## 1. Rol\nPiezas largas en solitario.\n## 2. Fuentes\nProyecto Solitario.\n', modelo, 'x'),
+    );
+    // «han» en minúscula es el verbo haber y no dispara el patrón de critica-de-epoca.
+    assert.doesNotThrow(() =>
+      verificarD21(
+        '## 1. Rol\nSe han medido noventa y seis oraciones.\n## 20. Fuentes\nByung-Chul Han.\n',
+        MODELOS_RENOMBRADOS['critica-de-epoca']!,
+        'critica-de-epoca',
+      ),
+    );
+    // «sola» sin acento grave es español común y no dispara el patrón de instruccion-de-metodo.
+    assert.doesNotThrow(() =>
+      verificarD21(
+        '## 1. Rol\nUna sola aparición.\n## 12. Fuentes\nAdrià Solà Pastor.\n',
+        MODELOS_RENOMBRADOS['instruccion-de-metodo']!,
+        'instruccion-de-metodo',
+      ),
     );
   });
 });
