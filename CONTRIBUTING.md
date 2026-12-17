@@ -659,12 +659,18 @@ gate que cruza un nombre vivo con una clave del manifiesto lee por él
 (`claveDeCorpus`, `carpetaDeClave`), y `evals/historico.test.ts` comprueba que
 los cuatro que lo hacen hoy lo importen.
 
-1. Se agrega el par `'<nuevo>-writing': '<histórico>-writing'` al puente.
+1. Si la skill tiene corpus en el manifiesto, se agrega el par
+   `'<nuevo>-writing': '<histórico>-writing'` al puente. Una skill sin corpus,
+   como `camus-writing`, no entra: fuera del puente la clave es el propio
+   nombre y no hay medición que encontrar.
 2. Se mueve la carpeta con `git mv`, nunca se copia.
-3. Se cambian el id y la skill en `TONES`, `RUTAS`, `src/categorias.ts`, la
-   tabla de la entrada y las pruebas que citan el nombre. No hay alias: el
-   nombre antiguo deja de resolverse.
-4. Se regenera `cobertura.ts`.
+3. Se cambia el campo `name` del `SKILL.md`, que debe coincidir con la carpeta
+   (`evals/frontmatter.test.ts`).
+4. Se cambian el id y la skill en `TONES`, `RUTAS`, `src/categorias.ts`, la
+   tabla de la entrada, `evals/asuntos.ts` y su lista congelada de deuda, y las
+   pruebas que citan el nombre. No hay alias: el nombre antiguo deja de
+   resolverse.
+5. Se regenera `cobertura.ts`.
 
 El test del puente exige que de cada par viva exactamente una carpeta. Antes del
 renombre vive la histórica y después la nueva. Si viven las dos, la carpeta se

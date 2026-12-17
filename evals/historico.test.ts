@@ -50,6 +50,18 @@ describe('el puente entre nombre vigente y clave histórica', () => {
     );
   });
 
+  test('el puente cubre exactamente los corpus no retirados', () => {
+    // Las pruebas de carpetas solo ven un par olvidado cuando su carpeta ya se
+    // movió. Esta lo ve antes: todo corpus vigente tiene su par.
+    const activos = CORPUS.map((c) => c.skill).filter((s) => !RETIRADAS.has(s)).sort();
+    assert.equal(activos.length, 12);
+    assert.deepEqual(pares.map(([, clave]) => clave).sort(), activos);
+    for (const nombre of ['camus-writing', 'comunicacion-formal-impersonal-writing']) {
+      assert.equal(claveDeCorpus(nombre), nombre);
+      assert.equal(skillDeCorpus(nombre), nombre);
+    }
+  });
+
   test('los nombres nuevos siguen el patrón que leen los gates', () => {
     for (const [nuevo] of pares) {
       assert.match(nuevo, /^[a-z]+(?:-[a-z]+)*-writing$/u, nuevo);
