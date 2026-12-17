@@ -27,7 +27,6 @@ type Protegido = (i: number) => boolean;
 const APELLIDO = String.raw`\p{Lu}[\p{L}'’-]*`;
 const PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le)`;
 const NOMBRE = String.raw`${APELLIDO}(?:\s+(?:${PARTICULA}\s+)*${APELLIDO})*`;
-const NOMBRE_TRAS_SEP = String.raw`(?:${PARTICULA}\s+)*${NOMBRE}`;
 /** Un nombre con al menos dos palabras en mayúscula: el de una organización. */
 const ORGANIZACION = String.raw`${APELLIDO}(?:\s+(?:(?:de|del|la|las|los|y|e|para)\s+)*${APELLIDO})+`;
 /** El año de una cita o de una referencia, o cualquiera de las formas de «sin fecha». */
@@ -37,11 +36,9 @@ const SEPARADOR_DE_AUTORES = String.raw`(?:,\s*|\s+y\s+|\s+e\s+|\s+&\s+)`;
 // la marca apa-et-al-tipografia, no la correspondencia.
 const ET_AL = String.raw`(?:et\s+al\.|\*\*et\s+al\.\*\*|__et\s+al\.__|\*et\s+al\.\*|_et\s+al\._)`;
 const AUTORES_AL_FINAL = new RegExp(
-  `${NOMBRE}(?:${SEPARADOR_DE_AUTORES}${NOMBRE_TRAS_SEP})*(?:,?\\s+${ET_AL})?\\s*$`,
+  `${NOMBRE}(?:${SEPARADOR_DE_AUTORES}${NOMBRE})*(?:,?\\s+${ET_AL})?\\s*$`,
   'u',
 );
-const PARTICULAS_AL_FINAL = new RegExp(`(?:^|[^\\p{L}])((?:${PARTICULA}\\s+)+)$`, 'iu');
-const EMPIEZA_CON_PARTICULA = new RegExp(`^${PARTICULA} `, 'u');
 const LOCALIZADOR = /(?:\bpp?\.|\bpárrs?\.|\bsecc?\.|\bcap\.|\bfig\.|\bdiap\.|\bmin\.|\d{1,2}:\d{2}|§)/iu;
 const MESES = /^(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)$/iu;
 
@@ -306,24 +303,14 @@ function leerAutores(
     }
   }
   // Reúne apellidos compuestos con «y» o «e» conocidos en la lista (p. ej. «Ortega y Gasset»).
-  // En citas narrativas a inicio de oración el primer tramo puede arrastrar una
-  // palabra previa («Según Vega y de la Cruz»), que también se comprueba sin ella.
-  const coincideCompuesto = (izq: string, sep: string, der: string, esPrimero: boolean): boolean => {
-    const completo = normalizar(`${izq} ${sep} ${der}`);
-    if (apellidosConConector.has(completo)) return true;
-    if (!esPrimero) return false;
-    const esp = completo.indexOf(' ');
-    return esp !== -1 && apellidosConConector.has(completo.slice(esp + 1));
-  };
   const autores: string[] = [];
   const separadores: string[] = [];
   for (let i = 0; i < crudos.length; i++) {
     let actual = crudos[i] as string;
-    const esPrimero = i === 0;
     while (i + 1 < crudos.length) {
       const sep = sepsCrudos[i];
       const sig = crudos[i + 1] as string;
-      if ((sep === 'y' || sep === 'e') && coincideCompuesto(actual, sep, sig, esPrimero)) {
+      if ((sep === 'y' || sep === 'e') && apellidosConConector.has(normalizar(`${actual} ${sep} ${sig}`))) {
         actual = `${actual} ${sep} ${sig}`;
         i++;
       } else {
@@ -341,7 +328,7 @@ const PREFIJO = /^(?:véase|ver|cf\.|p\.\s?ej\.|por\s+ejemplo|e\.\s?g\.|como\s+s
 const CONTIENE_ANIO = new RegExp(ANIO, 'u');
 const ANIO_SOLO = new RegExp(`^\\s*(${ANIO})\\s*$`, 'u');
 const PARTE = new RegExp(
-  `^(?<autores>(?:${PARTICULA}\\s+)*\\p{Lu}[^;]*?)(?<sep>,\\s*|\\s+)(?<anio>${ANIO})(?:\\s*,(?<resto>.*))?$`,
+  `^(?<autores>\\p{Lu}[^;]*?)(?<sep>,\\s*|\\s+)(?<anio>${ANIO})(?:\\s*,(?<resto>.*))?$`,
   'u',
 );
 const SOLO_LETRAS = /^[\p{L}'’\-\s,.&*_[\]]+$/u;
@@ -360,9 +347,7 @@ function aniosExtra(resto: string | undefined): string[] {
 }
 
 const apellidoCoincide = (citado: string, ref: string) =>
-  citado === ref ||
-  (!citado.includes(' ') && ref.split(' ').includes(citado)) ||
-  ref.startsWith(`${citado} `);
+  citado === ref || (!citado.includes(' ') && ref.split(' ').includes(citado));
 
 function coincideAutores(lista: string[], r: Referencia, sufijo: boolean): boolean {
   if (r.n === 0 || lista.length === 0 || lista.length > r.apellidos.length) return false;
@@ -377,11 +362,9 @@ function analizar(text: string, protegido: Protegido): Analisis {
   const referencias = leerReferencias(text, seccion);
   const apellidosConConector = new Set<string>();
   const apellidosConConectorPorAnio = new Map<string, Set<string>>();
-  const apellidosConParticulaInicial = new Set<string>();
   for (const r of referencias) {
     const ka = `${r.anio}|${r.sufijo}`;
     for (const ap of r.apellidos) {
-      if (EMPIEZA_CON_PARTICULA.test(ap)) apellidosConParticulaInicial.add(ap);
       if (/ (?:y|e) /u.test(ap)) {
         apellidosConConector.add(ap);
         let delAnio = apellidosConConectorPorAnio.get(ka);
@@ -459,37 +442,11 @@ function analizar(text: string, protegido: Protegido): Analisis {
       const antes = text.slice(Math.max(0, inicio - 160), inicio);
       const m = AUTORES_AL_FINAL.exec(antes);
       if (m !== null) {
-        let capturado = m[0];
-        // Si antes del primer apellido hay partículas («Según de la Fuente (2017)»),
-        // se incorporan solo cuando la lista declara ese apellido con partículas,
-        // para no absorber preposiciones de la prosa («Los datos de Pérez (2020)»).
-        if (apellidosConParticulaInicial.size > 0 && m.index > 0) {
-          const prev = PARTICULAS_AL_FINAL.exec(antes.slice(0, m.index));
-          if (prev !== null) {
-            const cadena = prev[1] as string;
-            const primero = capturado
-              .trim()
-              .split(/(?:,|\s+(?:y|e|&)\s+|\s+(?:[*_])?et\s+al\.)/iu)[0]!
-              .trim();
-            const partes = [...cadena.matchAll(/\S+\s+/gu)];
-            for (let k = 0; k < partes.length; k++) {
-              const pref = cadena.slice(partes[k]!.index as number);
-              const cand = normalizar(`${pref}${primero}`);
-              if (
-                apellidosConParticulaInicial.has(cand) ||
-                [...apellidosConParticulaInicial].some((ap) => ap.startsWith(`${cand} `))
-              ) {
-                capturado = `${pref}${capturado}`;
-                break;
-              }
-            }
-          }
-        }
         registrar({
-          offset: inicio - capturado.length,
+          offset: inicio - m[0].length,
           fin: finGrupo,
           forma: 'narrativa',
-          autores: capturado.trim(),
+          autores: m[0].trim(),
           conComa: true,
           anios: [narrativa[1] as string, ...aniosExtra(narrativa[2])],
           crudo: contenido,
@@ -557,8 +514,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
 
   const buscarExactas = (autoresNorm: string[], completoSinArt: string, ka: string): Referencia[] => {
     const vistos = new Set<Referencia>();
-    const ultima = autoresNorm[0]?.includes(' ') ? autoresNorm[0].split(' ').at(-1) : undefined;
-    for (const k of [autoresNorm[0], completoSinArt, ultima]) {
+    for (const k of [autoresNorm[0], completoSinArt]) {
       if (k === undefined || k === '') continue;
       for (const r of porClave.get(`${ka}|${k}`) ?? []) vistos.add(r);
     }
@@ -1143,7 +1099,7 @@ function separadorDecimal(text: string, protegido: Protegido): Hallazgo[] {
 }
 
 const INICIO_LISTA = String.raw`^[ \t]*(?:[-*+][ \t]+|\d+\.[ \t]+)?`;
-const APELLIDO_DE_REF = String.raw`(?:${PARTICULA}\s+)*${APELLIDO}(?:\s+(?:(?:${PARTICULA}|y|e)\s+)*${APELLIDO})*`;
+const APELLIDO_DE_REF = String.raw`${APELLIDO}(?:\s+(?:(?:${PARTICULA}|y|e)\s+)*${APELLIDO})*`;
 const INICIO_AUTOR_REF = new RegExp(`${INICIO_LISTA}${APELLIDO_DE_REF},[ \\t]*\\p{Lu}\\.`, 'u');
 const FECHA_REF_PUNTO = new RegExp(`\\(\\s*${ANIO}(?:\\s*,[^)]*)?\\)\\.`, 'u');
 const INICIO_CORP_REF = new RegExp(
@@ -1152,26 +1108,6 @@ const INICIO_CORP_REF = new RegExp(
 );
 const CURSIVA_MD =
   /(?<!\*)\*([^*\s](?:(?:[^*\r\n]|\r?\n(?![ \t]*\r?\n))*[^*\s])?)\*(?!\*)|(?<![_\w])_([^_\s](?:(?:[^_\r\n]|\r?\n(?![ \t]*\r?\n))*[^_\s])?)_(?![_\w])/gu;
-const NEGRITA_GUION_BAJO = /(?<![\p{L}\d_])__[^\s_](?:[^_\r\n]*[^\s_])?__(?![\p{L}\d_])/gu;
-
-function tramosEnNegrita(linea: string, lineaInicio: number): [number, number][] {
-  const rangos: [number, number][] = [];
-  let abierto = -1;
-  for (let i = 0; i < linea.length - 1; i++) {
-    if (linea[i] === '*' && linea[i + 1] === '*') {
-      if (abierto === -1) abierto = i;
-      else {
-        rangos.push([lineaInicio + abierto, lineaInicio + i + 2]);
-        abierto = -1;
-      }
-      i++;
-    }
-  }
-  for (const m of linea.matchAll(NEGRITA_GUION_BAJO)) {
-    rangos.push([lineaInicio + (m.index as number), lineaInicio + (m.index as number) + m[0].length]);
-  }
-  return rangos;
-}
 
 function tramoExentoDeLinea(linea: string, lineaInicio: number): [number, number] {
   const fin = lineaInicio + linea.length;
@@ -1215,7 +1151,6 @@ function cursivaEnProsa(text: string, protegido: Protegido): Hallazgo[] {
   let lineaFin = -1;
   let exentoDesde = -1;
   let exentoHasta = -1;
-  let negritasLinea: [number, number][] = [];
   for (const m of text.matchAll(CURSIVA_MD)) {
     const inicio = m.index as number;
     if (a.seccion !== null && inicio >= a.seccion.linea && inicio < a.seccion.hasta) continue;
@@ -1226,15 +1161,10 @@ function cursivaEnProsa(text: string, protegido: Protegido): Hallazgo[] {
       lineaInicio = text.lastIndexOf('\n', inicio) + 1;
       const salto = text.indexOf('\n', inicio);
       lineaFin = salto === -1 ? text.length : salto;
-      const linea = text.slice(lineaInicio, lineaFin);
-      [exentoDesde, exentoHasta] = tramoExentoDeLinea(linea, lineaInicio);
-      negritasLinea = tramosEnNegrita(linea, lineaInicio);
+      [exentoDesde, exentoHasta] = tramoExentoDeLinea(text.slice(lineaInicio, lineaFin), lineaInicio);
     }
     if (inicio >= exentoDesde && inicio < exentoHasta) continue;
     const fin = inicio + m[0].length;
-    // Una cursiva anidada dentro de negrita ya bloquea como `markdown-en-entrega`;
-    // avisar además aquí duplicaría el hallazgo sobre el mismo tramo.
-    if (negritasLinea.some(([desde, hasta]) => inicio >= desde && fin <= hasta)) continue;
     if (esTituloEnCuerpo(text, inicio, fin, contenido, titulosDeRefs)) continue;
     out.push({
       offset: inicio,

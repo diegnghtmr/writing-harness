@@ -1407,14 +1407,9 @@ export const BASE_RULES: Rule[] = [
     kind: 'forbidden-pattern',
     severity: 'error',
     // Solo cuando va precedido de palabra o coma, para no marcar el inicio de
-    // oración, donde la mayúscula sí corresponde. Tampoco marca un apellido
-    // homónimo («Abril», «Mayo», «Julio», «Domingo») seguido de contexto de
-    // cita o referencia APA («Según Abril (2020)», «(Pérez y Abril, 2020)»,
-    // «Pérez, A., y Abril, B. (2020)»).
-    pattern: new RegExp(
-      String.raw`[\p{Ll},]\s+(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})(?!(?:,\s*\p{Lu}\.|(?:(?:\s+|,\s*|\s+(?:y|e|&)\s+)(?:(?:de|del|la|las|los|van|von|der|den|da|do|di|le)\s+)*\p{Lu}[\p{L}'’-]*){0,5}(?:,?\s+(?:[*_])?et\s+al\.(?:[*_])?)?(?:\s*\(\s*(?:\d{4}[a-z]?|s\.\s?f\.)|,\s*(?:\d{4}[a-z]?|s\.\s?f\.)\s*[,;)])))`,
-      'gu',
-    ),
+    // oración, donde la mayúscula sí corresponde.
+    pattern:
+      /[\p{Ll},]\s+(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})/gu,
     message: 'Meses, días y estaciones van en minúscula en español.',
     fix: '«15 de enero de 2024», «el lunes pasado», «en invierno».',
     source: 'spanish-writing §7',
@@ -1478,14 +1473,9 @@ export const BASE_RULES: Rule[] = [
     id: 'markdown-en-entrega',
     kind: 'forbidden-pattern',
     severity: 'error',
-    // Negrita (en una línea, multilínea dentro de un párrafo o con doble guion
-    // bajo), cursiva con asteriscos, encabezados y viñetas con rótulo. Los
-    // tramos multilínea y de doble guion bajo exigen borde no alfanumérico y
-    // contenido sin espacios junto a la marca para no marcar aritmética
-    // («x**2 * y**2») ni identificadores («snake__case»). El guion de viñeta
-    // suelto queda fuera: en prosa entregada es un guion.
-    pattern:
-      /\*\*[^*\n]+\*\*|(?<![\p{L}\d])\*\*(?=[^\s*])(?:[^*\r\n]*\r?\n(?![ \t]*\r?\n))+[^*\r\n]*[^\s*]\*\*(?![\p{L}\d])|(?<![\p{L}\d_])__[^\s_](?:(?:[^_\r\n]|\r?\n(?![ \t]*\r?\n))*[^\s_])?__(?![\p{L}\d_])|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
+    // Negrita, cursiva con asteriscos, encabezados y viñetas con rótulo. El
+    // guion de viñeta suelto queda fuera: en prosa entregada es un guion.
+    pattern: /\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
     message: 'Markdown en el texto entregado: negrita, cursiva, encabezado o lista con rótulo.',
     fix: 'Convertir a prosa corrida. «- **Rendimiento:** mejora» es «La actualización mejora el rendimiento».',
     source: 'spanish-writing §12.1',

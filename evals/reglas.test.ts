@@ -610,40 +610,6 @@ describe('capa base', () => {
     const f = check('Es  importante\ndestacar que sí.');
     assert.equal(f.filter((x) => x.rule === 'andamiaje-vacio').length, 1);
   });
-
-  test('markdown-en-entrega marca negrita multilínea y __x__, sin marcar aritmética, snake__case ni código', () => {
-    const md = (t: string) => check(t).filter((x) => x.rule === 'markdown-en-entrega');
-    const mdApa = (t: string) => check(t, { pasadas: ['apa'] }).filter((x) => x.rule === 'markdown-en-entrega');
-
-    for (const mal of [
-      'Un **dato\nimportante** en la tabla.',
-      'Un **dato\nimportante\ny claro** en la tabla.',
-      'Un __dato__ claro.',
-      'Un __x__ claro.',
-      'Un __dato\nimportante__ claro.',
-    ]) {
-      assert.equal(md(mal).length, 1, `base debe marcar: ${mal}`);
-      assert.equal(md(mal)[0]?.severity, 'error', `base error: ${mal}`);
-      assert.equal(mdApa(mal).length, 1, `apa debe marcar: ${mal}`);
-      assert.equal(mdApa(mal)[0]?.severity, 'error', `apa error: ${mal}`);
-    }
-
-    for (const bien of [
-      'El resultado es x**2 * y**2 en el cálculo.',
-      'Primero x**2\ny luego y**2 en la fórmula.',
-      'La variable snake__case y otra foo__bar__baz quedan intactas.',
-      'El valor a__b y el valor c__d no se mezclan.',
-      'Complete el nombre: ____ aquí.',
-      'Separado a __ b __ c con espacios.',
-      'El método `__init__` y `x**2` y `**negrita**` van en código.',
-      '```\n__init__\n**dato\nimportante**\n```',
-      'Primer párrafo con **dato sin cerrar.\n\nSegundo párrafo con otro** cierre.',
-      'Primer párrafo con __dato sin cerrar.\n\nSegundo párrafo con otro__ cierre.',
-    ]) {
-      assert.deepEqual(md(bien), [], `base no debe marcar: ${bien}`);
-      assert.deepEqual(mdApa(bien), [], `apa no debe marcar: ${bien}`);
-    }
-  });
 });
 
 describe('normativa del español', () => {
