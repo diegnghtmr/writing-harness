@@ -57,7 +57,7 @@ export const CASA: Record<string, string> = {
  * lados distintos. Reclamarlos juntos es lo que prueba que hay una sola casa.
  */
 export type ChecklistRef = {
-  /** Carpeta de la skill, tal cual: `spanish-writing`, `camus-writing`, ... */
+  /** Carpeta de la skill, tal cual: `spanish-writing`, `comunicacion-formal-impersonal-writing`, ... */
   skill: string;
   /** Texto literal del ítem o del título del patrón, sin el número. */
   item: string;
@@ -81,7 +81,9 @@ function frases(lista: readonly string[]): RegExp {
  * Para quién suena un tono, cuando eso decide si una palabra es legítima.
  *
  * `divulgacion` es lo que la categoría del mismo nombre explica a alguien que no
- * es del oficio (fonda, dotcsv, bettatech, freddy y fonseca). `formal` es todo
+ * es del oficio (divulgacion-por-lo-concreto, divulgacion-de-mecanismo,
+ * divulgacion-de-fundamentos, divulgacion-para-actuar y
+ * divulgacion-de-actualidad). `formal` es todo
  * lo demás: lo que se escribe para un lector que espera el registro culto. Un
  * consecutivo como «por ende» es léxico propio del segundo y voz impostada en el
  * primero, y esa es la única decisión que hoy lee este campo.
@@ -93,7 +95,7 @@ export const REGISTROS: readonly Registro[] = ['formal', 'divulgacion'];
 /**
  * Aspecto del texto que una regla gobierna, cuando otra capa puede relevarla.
  *
- * Existe uno solo y basta para lo que hay que resolver. `camus-writing` §3.1
+ * Existe uno solo y basta para lo que hay que resolver. `comunicacion-formal-impersonal-writing` §3.1
  * dice, por escrito, que cuando el usuario pide humanizar de forma explícita la
  * pasada decide el ritmo por encima del tono. Esa precedencia estaba declarada
  * en la prosa y no en el código, así que humanizar un texto académico producía
@@ -295,8 +297,8 @@ export type ShortSentenceRunRule = Common & {
 /**
  * Una racha de oraciones largas seguidas. El reverso del staccato.
  *
- * `fonseca-writing` §4.2 lo dice como prohibición: «Nunca cuatro largas
- * seguidas». `dotcsv-writing` §6.4 lo dice como exigencia: «Dos oraciones
+ * `divulgacion-de-actualidad-writing` §4.2 lo dice como prohibición: «Nunca cuatro largas
+ * seguidas». `divulgacion-de-mecanismo-writing` §6.4 lo dice como exigencia: «Dos oraciones
  * largas seguidas exigen una corta después». Son la misma forma vista desde los
  * dos lados, y ninguna clase de regla anterior la medía: `short-sentence-run`
  * caza la cadena de breves y dejaba pasar la cadena de largas, que es el
@@ -314,10 +316,10 @@ export type LongSentenceRunRule = Common & {
  * Qué proporción del texto cae dentro de una banda de longitud.
  *
  * Es la clase que faltaba para hacer cumplir lo que las skills declaran con más
- * frecuencia y nadie medía. `freddy-writing` pide «una de cada tres oraciones
- * entre tres y diez palabras». `dotcsv-writing`, «las breves son alrededor de
- * una de cada cuatro». `fonseca-writing`, «la mitad del texto por debajo de
- * quince». `bettatech-writing` da sus dos cuartiles. Todas son la misma medida
+ * frecuencia y nadie medía. `divulgacion-para-actuar-writing` pide «una de cada tres oraciones
+ * entre tres y diez palabras». `divulgacion-de-mecanismo-writing`, «las breves son alrededor de
+ * una de cada cuatro». `divulgacion-de-actualidad-writing`, «la mitad del texto por debajo de
+ * quince». `divulgacion-de-fundamentos-writing` da sus dos cuartiles. Todas son la misma medida
  * con distintos límites.
  *
  * Es advertencia y no error a propósito: una proporción sobre pocas oraciones
@@ -335,7 +337,7 @@ export type LengthBandRule = Common & {
   /**
    * Proporción máxima, para las skills que declaran la banda como minoría.
    *
-   * `han-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
+   * `critica-de-epoca-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
    * minoría. Una de cada seis baja de diez palabras. No es el ritmo del texto,
    * es su acento». Con solo un piso, un texto hecho enteramente de frases cortas
    * pasaba, y ese es justo el defecto que la sección 15 llama letanía.
@@ -347,7 +349,7 @@ export type LengthBandRule = Common & {
 /**
  * La media de palabras por oración, dentro de la banda que la skill declara.
  *
- * Solo `bettatech-writing` §10 la enuncia como rango cerrado, y con un motivo
+ * Solo `divulgacion-de-fundamentos-writing` §10 la enuncia como rango cerrado, y con un motivo
  * medido: «Las medias por archivo van de 20,4 a 26,3, una banda muy estrecha
  * que ningún texto del corpus abandona». Una mediana la aproxima
  * `sentence-length-band`; una media no, porque la arrastra la cola.
@@ -445,7 +447,7 @@ export type QuoteLevelRule = Common & {
 /**
  * El texto debe alternar oraciones breves y largas, no igualarlas.
  *
- * Ni `camus-writing` ni `fonda-writing` declaran un número para esto: los dos
+ * Ni `comunicacion-formal-impersonal-writing` ni `divulgacion-por-lo-concreto-writing` declaran un número para esto: los dos
  * piden variar la longitud y ninguno dice cuánto. Los umbrales se toman
  * prestados del §4 de `humanizar-espanol`, que sí los fija: «oraciones breves
  * de seis a diez palabras junto a oraciones largas de veinticinco o más».
@@ -3786,8 +3788,8 @@ export const PASADAS: Record<string, Pasada> = {
     skill: 'humanizar-espanol',
     rules: RITMO_DE_HUMANIZAR,
     // `humanizar-espanol` §4: «variar el ritmo, y es la estrategia decisiva.
-    // También es el punto donde esta skill se aparta de camus-writing».
-    // `camus-writing` §3.1 dice lo mismo desde el otro lado.
+    // También es el punto donde esta skill se aparta de «comunicacion-formal-impersonal-writing»».
+    // `comunicacion-formal-impersonal-writing` §3.1 dice lo mismo desde el otro lado.
     //
     // Solo el ritmo de oración. Sobre el párrafo, esa §4 dice «con la longitud
     // de los párrafos también variada» y no da ningún número, así que no tiene

@@ -352,7 +352,7 @@ function parse(argv: string[]): {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--tono necesita un valor');
       // Desde acá corre el identificador: el aviso de lo relevado y la medición
-      // dicen `camus` aunque se haya pedido `camus-writing`.
+      // dicen `comunicacion-formal-impersonal` aunque se haya pedido `comunicacion-formal-impersonal-writing`.
       tone = identificador(valor, TONES);
       if (tone === undefined) throw desconocido('tono desconocido', valor, TONES);
     } else if (arg === '--categoria') {

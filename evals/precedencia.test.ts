@@ -268,7 +268,7 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   });
 });
 
-describe('fonda reconoce la primera persona cuando la hay', () => {
+describe('divulgacion-por-lo-concreto reconoce la primera persona cuando la hay', () => {
   // El caso mínimo que destapó el defecto: seis marcas inequívocas de primera
   // persona y la regla decía que el texto no tenía voz de autor, porque su lista
   // de ocho frases no las incluía. «me parece» estaba en la lista y aun así

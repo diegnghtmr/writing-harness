@@ -326,7 +326,7 @@ const AMPLIACION: readonly Pedido[] = [
   {
     // Cambio anotado (U10a): camus -> triangulacion (investigacion). Antes caía
     // por descarte en camus con rasgos vacíos; §2.2 asigna tesis y marcos
-    // teóricos a la categoría investigacion, cuyo tono es triangulacion.
+    // teóricos a la categoría investigacion, cuyo tono es investigacion-con-evidencia.
     pedido: 'Introducción del primer capítulo de una tesis de derecho sobre la prescripción de las deudas',
     proposito: 'investigar',
     registro: 'formal',

@@ -27,7 +27,7 @@ const solo = (texto: string, tone: string, regla: string) =>
 
 describe('sentence-length-band: qué proporción del texto cae en una banda', () => {
   test('dispara cuando faltan las breves que el tono declara', () => {
-    // freddy pide una de cada tres entre 3 y 10 palabras. Doce oraciones de
+    // divulgacion-para-actuar pide una de cada tres entre 3 y 10 palabras. Doce oraciones de
     // veinte no tienen ninguna.
     const f = solo(
       conLongitudes(Array.from({ length: 12 }, () => 20)),
@@ -51,7 +51,7 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
   });
 
   test('la banda sin techo cuenta de su mínimo en adelante', () => {
-    // bettatech pide un cuarto del texto por encima de 31 palabras.
+    // divulgacion-de-fundamentos pide un cuarto del texto por encima de 31 palabras.
     const f = solo(
       conLongitudes(Array.from({ length: 12 }, () => 22)),
       'divulgacion-de-fundamentos',

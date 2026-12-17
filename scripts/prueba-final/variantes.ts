@@ -56,7 +56,7 @@ export function skillsRequeridas(v: Variante): string[] {
  * Las variantes pedidas con `--variantes`, en el orden del registro.
  *
  * Vale el identificador o el nombre de la skill, igual que en el verificador:
- * quien acaba de leer `camus-writing` escribe ese nombre.
+ * quien acaba de leer `comunicacion-formal-impersonal-writing` escribe ese nombre.
  */
 export function elegirVariantes(lista: string | undefined, todas: Variante[]): Variante[] {
   if (lista === undefined) return todas;

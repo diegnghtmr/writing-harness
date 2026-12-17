@@ -822,7 +822,7 @@ describe('capa de tono', () => {
     );
   });
 
-  test('la cópula de han cuenta el verbo y descarta el sustantivo y el gerundio', () => {
+  test('la cópula de critica-de-epoca cuenta el verbo y descarta el sustantivo y el gerundio', () => {
     // La regla estuvo rota en las dos direcciones a la vez. El descarte del
     // gerundio se escribió `\p{L}+ndo`, que no describe un gerundio sino
     // cualquier palabra acabada en esas letras, así que «es profundo» y «es
