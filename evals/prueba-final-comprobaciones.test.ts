@@ -109,9 +109,9 @@ describe('4. las skills de la variante', () => {
   test('un tono con su skill pasa; sin ella falla; con otro tono además, avisa', () => {
     assert.equal(skillsDeLaVariante(v('camus'), [...base, 'camus-writing']).estado, 'pasa');
     assert.equal(skillsDeLaVariante(v('camus'), base).estado, 'falla');
-    const otro = skillsDeLaVariante(v('camus'), [...base, 'camus-writing', 'fonda-writing']);
+    const otro = skillsDeLaVariante(v('camus'), [...base, 'camus-writing', 'divulgacion-por-lo-concreto-writing']);
     assert.equal(otro.estado, 'aviso');
-    assert.match(otro.motivo, /fonda-writing/u);
+    assert.match(otro.motivo, /divulgacion-por-lo-concreto-writing/u);
   });
 
   test('humanizar con su skill pasa; con un tono además, avisa', () => {
@@ -130,7 +130,11 @@ describe('4. las skills de la variante', () => {
   test('una skill que no se pidió, leída en parte, es una consulta y no una carga', () => {
     // Grok leyó cincuenta líneas de atenas en la corrida de dotcsv, y salía
     // como si hubiera cargado otro tono.
-    const c = skillsDeLaVariante(v('dotcsv'), [...base, 'dotcsv-writing'], ['atenas-writing']);
+    const c = skillsDeLaVariante(
+      v('divulgacion-de-mecanismo'),
+      [...base, 'divulgacion-de-mecanismo-writing'],
+      ['atenas-writing'],
+    );
     assert.equal(c.estado, 'pasa', c.motivo);
     assert.equal(skillsDeLaVariante(v('base'), base, ['camus-writing']).estado, 'pasa');
   });
@@ -497,7 +501,10 @@ describe('6. la respuesta', () => {
   test('un tono se nombra por su identificador o por su skill', () => {
     assert.equal(respuestaCorrecta(v('camus'), 'En salida.md, con camus-writing, porque se pidió.', texto, SALIDA).estado, 'pasa');
     assert.equal(respuestaCorrecta(v('adria-sola'), 'En salida.md, tono Adrià Solà, a pedido suyo.', texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('camus'), 'En salida.md, con fonda.', texto, SALIDA).estado, 'falla');
+    assert.equal(
+      respuestaCorrecta(v('camus'), 'En salida.md, con divulgacion-por-lo-concreto.', texto, SALIDA).estado,
+      'falla',
+    );
   });
 
   test('humanizar se nombra', () => {

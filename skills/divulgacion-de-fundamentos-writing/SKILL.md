@@ -1,5 +1,5 @@
 ---
-name: bettatech-writing
+name: divulgacion-de-fundamentos-writing
 description: >
   Skill de tono para divulgación técnica de informática y computación.
   Reconstruye, sobre veinte transcripciones del canal BettaTech, una

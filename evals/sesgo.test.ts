@@ -59,7 +59,7 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         proposito: 'explicar',
         rasgos: { divulgacion: 'si' },
         categoria: 'divulgacion',
-        tono: 'fonda',
+        tono: 'divulgacion-por-lo-concreto',
       },
       {
         pedido: 'c',
@@ -84,8 +84,8 @@ describe('reparto cuenta lo que el enrutador decide', () => {
       porcentaje: 25,
       pedidos: ['a'],
     });
-    assert.deepEqual(filas.find((f) => f.tono === 'fonda'), {
-      tono: 'fonda',
+    assert.deepEqual(filas.find((f) => f.tono === 'divulgacion-por-lo-concreto'), {
+      tono: 'divulgacion-por-lo-concreto',
       cuenta: 1,
       porcentaje: 25,
       pedidos: ['b'],
@@ -132,7 +132,7 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         tono: 'camus',
       },
     ]);
-    assert.equal(fila?.tono, 'fonda');
+    assert.equal(fila?.tono, 'divulgacion-por-lo-concreto');
   });
 
   test('ordena de más a menos, y los empates en el orden de RUTAS con tono-por-decidir y fuera-de-catalogo al final', () => {

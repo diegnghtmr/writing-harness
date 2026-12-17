@@ -1,5 +1,5 @@
 ---
-name: fonda-writing
+name: divulgacion-por-lo-concreto-writing
 description: >
   Skill de tono para divulgación filosófica, humanística y cultural en español
   latinoamericano. Reconstruye, sobre treinta guiones medidos, la forma de exponer de La Fonda

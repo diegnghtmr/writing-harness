@@ -1,5 +1,5 @@
 ---
-name: freddy-writing
+name: divulgacion-para-actuar-writing
 description: >
   Skill de tono para divulgación tecnológica y de asuntos públicos en español
   latinoamericano, escrito para ser dicho. Aplica el molde medido de Freddy

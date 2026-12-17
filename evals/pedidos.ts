@@ -82,7 +82,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     // Cambio anotado (U10a): camus -> fuera-de-catalogo. Es un relato personal
@@ -110,7 +110,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'explicar',
     rasgos: {},
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     pedido: 'Instrucciones para instalar Python',
@@ -125,7 +125,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mecanismo: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'dotcsv',
+    tono: 'divulgacion-de-mecanismo',
   },
   {
     // Cambio anotado (U10a): camus -> fuera-de-catalogo. Antes caía por descarte
@@ -148,7 +148,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mueveAActuar: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     pedido: 'Entrada de blog sobre hábitos de estudio',
@@ -163,7 +163,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { actualidad: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     pedido: 'Ensayo sobre un personaje de una novela',
@@ -198,7 +198,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'explicar',
     rasgos: { fundamentos: 'si' },
     categoria: 'divulgacion',
-    tono: 'bettatech',
+    tono: 'divulgacion-de-fundamentos',
   },
   {
     pedido: 'Explicación de los derechos de los inquilinos para los vecinos',
@@ -234,7 +234,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'informar',
     rasgos: { actualidad: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
@@ -271,7 +271,7 @@ const AMPLIACION: readonly Pedido[] = [
     proposito: 'informar',
     rasgos: { actualidad: 'si', comunidadAfectada: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     pedido: 'Reclamación a una aseguradora que se niega a cubrir el choque del carro del usuario',
@@ -294,7 +294,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
@@ -313,7 +313,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mueveAActuar: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'freddy',
+    tono: 'divulgacion-para-actuar',
   },
   {
     pedido: 'Guion de un video para explicarles a estudiantes de colegio cómo funciona el GPS',
@@ -321,7 +321,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mecanismo: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'dotcsv',
+    tono: 'divulgacion-de-mecanismo',
   },
   {
     // Cambio anotado (U10a): camus -> triangulacion (investigacion). Antes caía
@@ -339,7 +339,7 @@ const AMPLIACION: readonly Pedido[] = [
     proposito: 'explicar',
     rasgos: { fundamentos: 'si', mecanismo: 'si' },
     categoria: 'divulgacion',
-    tono: 'bettatech',
+    tono: 'divulgacion-de-fundamentos',
   },
   {
     pedido: 'Informe de un proyecto de aula que cruza una encuesta a los estudiantes con sus notas para explicar la deserción',

@@ -68,7 +68,13 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['fundamentos', 'mueveAActuar', 'mecanismo', 'actualidad', 'divulgacion'],
     registro: 'divulgacion',
     ancho: 5,
-    tonos: ['bettatech', 'freddy', 'dotcsv', 'fonseca', 'fonda'],
+    tonos: [
+      'divulgacion-de-fundamentos',
+      'divulgacion-para-actuar',
+      'divulgacion-de-mecanismo',
+      'divulgacion-de-actualidad',
+      'divulgacion-por-lo-concreto',
+    ],
   },
   argumentacion: {
     id: 'argumentacion',

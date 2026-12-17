@@ -1,5 +1,5 @@
 ---
-name: dotcsv-writing
+name: divulgacion-de-mecanismo-writing
 description: >
   Skill de tono para divulgación técnica y científica dirigida a público
   general, en especial de tecnología e inteligencia artificial. Aplica la

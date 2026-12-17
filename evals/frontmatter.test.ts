@@ -192,12 +192,12 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
   const POR_SU_NOMBRE: Record<string, string> = {
     'adria-sola-writing': 'estilo adrià solà',
     'atenas-writing': 'estilo secreto de atenas',
-    'bettatech-writing': 'en estilo bettatech',
     'catedra-writing': 'tono de cátedra',
-    'dotcsv-writing': 'estilo dotcsv',
-    'fonda-writing': 'estilo fonda',
-    'fonseca-writing': 'estilo fonseca',
-    'freddy-writing': 'tono freddy',
+    'divulgacion-de-actualidad-writing': 'estilo fonseca',
+    'divulgacion-de-fundamentos-writing': 'en estilo bettatech',
+    'divulgacion-de-mecanismo-writing': 'estilo dotcsv',
+    'divulgacion-para-actuar-writing': 'tono freddy',
+    'divulgacion-por-lo-concreto-writing': 'estilo fonda',
     'han-writing': 'tono han',
     'schiavenato-writing': 'en estilo schiavenato',
   };

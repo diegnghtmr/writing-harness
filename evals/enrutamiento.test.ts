@@ -157,27 +157,27 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   test('divulgacion la leen tres pasos de divulgación, y dos de ellos piden otro rasgo', () => {
     assert.deepEqual(rutasQueLeen('divulgacion'), [
       {
-        tono: 'freddy',
-        skill: 'freddy-writing',
+        tono: 'divulgacion-para-actuar',
+        skill: 'divulgacion-para-actuar-writing',
         categoria: 'divulgacion',
-        paso: paso('freddy'),
-        cuando: cuando('freddy'),
+        paso: paso('divulgacion-para-actuar'),
+        cuando: cuando('divulgacion-para-actuar'),
         con: ['mueveAActuar'],
       },
       {
-        tono: 'dotcsv',
-        skill: 'dotcsv-writing',
+        tono: 'divulgacion-de-mecanismo',
+        skill: 'divulgacion-de-mecanismo-writing',
         categoria: 'divulgacion',
-        paso: paso('dotcsv'),
-        cuando: cuando('dotcsv'),
+        paso: paso('divulgacion-de-mecanismo'),
+        cuando: cuando('divulgacion-de-mecanismo'),
         con: ['mecanismo'],
       },
       {
-        tono: 'fonda',
-        skill: 'fonda-writing',
+        tono: 'divulgacion-por-lo-concreto',
+        skill: 'divulgacion-por-lo-concreto-writing',
         categoria: 'divulgacion',
-        paso: paso('fonda'),
-        cuando: cuando('fonda'),
+        paso: paso('divulgacion-por-lo-concreto'),
+        cuando: cuando('divulgacion-por-lo-concreto'),
         con: [],
       },
     ]);
@@ -197,14 +197,14 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     ]);
   });
 
-  test('mueveAActuar pide mecanismo o divulgacion en freddy', () => {
+  test('mueveAActuar pide mecanismo o divulgacion en divulgacion-para-actuar', () => {
     assert.deepEqual(rutasQueLeen('mueveAActuar'), [
       {
-        tono: 'freddy',
-        skill: 'freddy-writing',
+        tono: 'divulgacion-para-actuar',
+        skill: 'divulgacion-para-actuar-writing',
         categoria: 'divulgacion',
-        paso: paso('freddy'),
-        cuando: cuando('freddy'),
+        paso: paso('divulgacion-para-actuar'),
+        cuando: cuando('divulgacion-para-actuar'),
         con: ['mecanismo', 'divulgacion'],
       },
     ]);
@@ -294,12 +294,12 @@ const UN_CASO_POR_TONO: Record<string, Rasgos> = {
   catedra: { proposito: 'argumentar', contraOtraTesis: 'si' },
   han: { proposito: 'interpretar', epocal: 'si' },
   schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
-  fonseca: { proposito: 'informar', actualidad: 'si' },
-  bettatech: { proposito: 'explicar', fundamentos: 'si' },
+  'divulgacion-de-actualidad': { proposito: 'informar', actualidad: 'si' },
+  'divulgacion-de-fundamentos': { proposito: 'explicar', fundamentos: 'si' },
   'adria-sola': { proposito: 'instruir', metodoPersonal: 'si' },
-  freddy: { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
-  dotcsv: { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
-  fonda: { proposito: 'explicar', divulgacion: 'si' },
+  'divulgacion-para-actuar': { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
+  'divulgacion-de-mecanismo': { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
+  'divulgacion-por-lo-concreto': { proposito: 'explicar', divulgacion: 'si' },
   triangulacion: { proposito: 'investigar', evidenciaCruzada: 'si' },
   camus: { proposito: 'comunicar-formal', registro: 'formal' },
 };
@@ -320,10 +320,10 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     assert.equal(a.tono, 'solitario');
 
     const b = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'si', mueveAActuar: 'si' });
-    assert.equal(b.tono, 'freddy');
+    assert.equal(b.tono, 'divulgacion-para-actuar');
 
     const c = sugerirTono({ proposito: 'informar', actualidad: 'si', divulgacion: 'si' });
-    assert.equal(c.tono, 'fonseca');
+    assert.equal(c.tono, 'divulgacion-de-actualidad');
 
     const d = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
     assert.equal(d.tono, 'schiavenato');
@@ -363,9 +363,9 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('las tres rutas ensanchadas son alcanzables por su único rasgo de forma incluso con proposito=otro', () => {
     for (const [rasgo, categoria, tono] of [
-      ['actualidad', 'divulgacion', 'fonseca'],
+      ['actualidad', 'divulgacion', 'divulgacion-de-actualidad'],
       ['comunidadAfectada', 'comunicacion-formal', 'schiavenato'],
-      ['divulgacion', 'divulgacion', 'fonda'],
+      ['divulgacion', 'divulgacion', 'divulgacion-por-lo-concreto'],
     ] as const) {
       const s = sugerirTono({ proposito: 'otro', [rasgo]: 'si' });
       assert.equal(s.destino, 'enrutado', `${rasgo} no enrutó ${tono}`);
@@ -376,15 +376,15 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     }
   });
 
-  test('fonseca parte del hecho y schiavenato parte de la comunidad afectada', () => {
-    assert.match(RUTAS.find((r) => r.tono === 'fonseca')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
+  test('divulgacion-de-actualidad parte del hecho y schiavenato parte de la comunidad afectada', () => {
+    assert.match(RUTAS.find((r) => r.tono === 'divulgacion-de-actualidad')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
     const empate = sugerirTono({ proposito: 'otro', actualidad: 'si', comunidadAfectada: 'si' });
     assert.equal(empate.destino, 'enrutado');
-    assert.equal(empate.tono, 'fonseca');
+    assert.equal(empate.tono, 'divulgacion-de-actualidad');
 
     const porHecho = sugerirTono({ proposito: 'informar', actualidad: 'si', comunidadAfectada: 'si' });
     assert.equal(porHecho.destino, 'enrutado');
-    assert.equal(porHecho.tono, 'fonseca');
+    assert.equal(porHecho.tono, 'divulgacion-de-actualidad');
 
     const soloComunidad = sugerirTono({ proposito: 'otro', comunidadAfectada: 'si' });
     assert.equal(soloComunidad.destino, 'enrutado');
@@ -407,8 +407,8 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
   test('el motivo se puede leer y discutir, y no nombra la materia de origen en las tres rutas ensanchadas', () => {
     const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando ?? '';
     assert.doesNotMatch(cuando('schiavenato'), /jur[íi]dic|pol[íi]tic|derecho/iu);
-    assert.doesNotMatch(cuando('fonseca'), /internacional|geopol[íi]tic|econom/iu);
-    assert.doesNotMatch(cuando('fonda'), /filos[óo]f|human[íi]stic|cultural/iu);
+    assert.doesNotMatch(cuando('divulgacion-de-actualidad'), /internacional|geopol[íi]tic|econom/iu);
+    assert.doesNotMatch(cuando('divulgacion-por-lo-concreto'), /filos[óo]f|human[íi]stic|cultural/iu);
     for (const rasgos of [
       { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
       { proposito: 'interpretar', epocal: 'si' },
@@ -428,14 +428,14 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
       'solitario',
       'catedra',
       'han',
-      'bettatech',
+      'divulgacion-de-fundamentos',
       'adria-sola',
-      'freddy',
-      'dotcsv',
+      'divulgacion-para-actuar',
+      'divulgacion-de-mecanismo',
       'triangulacion',
-      'fonseca',
+      'divulgacion-de-actualidad',
       'schiavenato',
-      'fonda',
+      'divulgacion-por-lo-concreto',
       'camus',
     ]);
   });

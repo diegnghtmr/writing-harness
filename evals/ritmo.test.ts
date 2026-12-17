@@ -29,7 +29,11 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
   test('dispara cuando faltan las breves que el tono declara', () => {
     // freddy pide una de cada tres entre 3 y 10 palabras. Doce oraciones de
     // veinte no tienen ninguna.
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 20)), 'freddy', 'freddy-banda-corta');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 20)),
+      'divulgacion-para-actuar',
+      'freddy-banda-corta',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 12 oraciones \(0 %\)/u);
     assert.match(f[0]!.message, /al menos el 33 %/u);
@@ -37,18 +41,22 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
 
   test('calla cuando la proporción se cumple', () => {
     const mezcla = [5, 20, 6, 22, 8, 25, 7, 21, 9, 24, 4, 19];
-    assert.deepEqual(solo(conLongitudes(mezcla), 'freddy', 'freddy-banda-corta'), []);
+    assert.deepEqual(solo(conLongitudes(mezcla), 'divulgacion-para-actuar', 'freddy-banda-corta'), []);
   });
 
   test('el piso de oraciones impide el falso positivo sobre un texto corto', () => {
     // Cuatro oraciones largas no son un perfil, son cuatro oraciones. Sin piso,
     // cualquier párrafo suelto quedaría marcado.
-    assert.deepEqual(solo(conLongitudes([20, 20, 20, 20]), 'freddy', 'freddy-banda-corta'), []);
+    assert.deepEqual(solo(conLongitudes([20, 20, 20, 20]), 'divulgacion-para-actuar', 'freddy-banda-corta'), []);
   });
 
   test('la banda sin techo cuenta de su mínimo en adelante', () => {
     // bettatech pide un cuarto del texto por encima de 31 palabras.
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 22)), 'bettatech', 'bettatech-cuartil-largo');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 22)),
+      'divulgacion-de-fundamentos',
+      'bettatech-cuartil-largo',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /de 32 en adelante palabras/u);
   });
@@ -56,50 +64,58 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
 
 describe('sentence-length-mean: la media dentro de la banda declarada', () => {
   test('dispara por debajo de la banda', () => {
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 10)), 'bettatech', 'bettatech-media-oracion');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 10)),
+      'divulgacion-de-fundamentos',
+      'bettatech-media-oracion',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /La media es 10\.0 y la banda declarada va de 20 a 26/u);
   });
 
   test('dispara por encima de la banda', () => {
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 40)), 'bettatech', 'bettatech-media-oracion');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 40)),
+      'divulgacion-de-fundamentos',
+      'bettatech-media-oracion',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /La media es 40\.0/u);
   });
 
   test('calla dentro de la banda', () => {
     assert.deepEqual(
-      solo(conLongitudes(Array.from({ length: 12 }, () => 23)), 'bettatech', 'bettatech-media-oracion'),
+      solo(conLongitudes(Array.from({ length: 12 }, () => 23)), 'divulgacion-de-fundamentos', 'bettatech-media-oracion'),
       [],
     );
   });
 });
 
 describe('long-sentence-run: la cadena de oraciones largas', () => {
-  test('dispara con cuatro largas seguidas, que fonseca prohíbe', () => {
-    const f = solo(conLongitudes([35, 35, 35, 35]), 'fonseca', 'fonseca-cuatro-largas');
+  test('dispara con cuatro largas seguidas, que divulgacion-de-actualidad prohíbe', () => {
+    const f = solo(conLongitudes([35, 35, 35, 35]), 'divulgacion-de-actualidad', 'fonseca-cuatro-largas');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /Hay 4 de 30 palabras o más/u);
   });
 
   test('calla con tres, que es lo que tolera', () => {
-    assert.deepEqual(solo(conLongitudes([35, 35, 35, 8]), 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(conLongitudes([35, 35, 35, 8]), 'divulgacion-de-actualidad', 'fonseca-cuatro-largas'), []);
   });
 
   test('una breve en medio corta la racha', () => {
-    assert.deepEqual(solo(conLongitudes([35, 35, 8, 35, 35]), 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(conLongitudes([35, 35, 8, 35, 35]), 'divulgacion-de-actualidad', 'fonseca-cuatro-largas'), []);
   });
 
   test('la racha no cruza el corte de párrafo', () => {
     // Un punto y aparte reinicia el ritmo, igual que en la racha corta. Sin
     // esto, dos párrafos que abren y cierran largo se marcarían como cadena.
     const dos = `${conLongitudes([35, 35])}\n\n${conLongitudes([35, 35])}`;
-    assert.deepEqual(solo(dos, 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(dos, 'divulgacion-de-actualidad', 'fonseca-cuatro-largas'), []);
   });
 
-  test('dotcsv tolera menos: dos largas seguidas ya exigen una corta', () => {
-    assert.equal(solo(conLongitudes([35, 35, 35]), 'dotcsv', 'dotcsv-largas-seguidas').length, 1);
-    assert.deepEqual(solo(conLongitudes([35, 35, 8]), 'dotcsv', 'dotcsv-largas-seguidas'), []);
+  test('divulgacion-de-mecanismo tolera menos: dos largas seguidas ya exigen una corta', () => {
+    assert.equal(solo(conLongitudes([35, 35, 35]), 'divulgacion-de-mecanismo', 'dotcsv-largas-seguidas').length, 1);
+    assert.deepEqual(solo(conLongitudes([35, 35, 8]), 'divulgacion-de-mecanismo', 'dotcsv-largas-seguidas'), []);
   });
 });
 

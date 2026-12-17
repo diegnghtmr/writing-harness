@@ -76,7 +76,13 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
   const TEXTO = 'El precio subió en marzo. Por ende, la cuota del mes pasó de ciento veinte a ciento cuarenta pesos.';
 
   test('«por ende» avisa en un tono de divulgación', () => {
-    for (const tono of ['fonda', 'dotcsv', 'bettatech', 'freddy', 'fonseca']) {
+    for (const tono of [
+      'divulgacion-por-lo-concreto',
+      'divulgacion-de-mecanismo',
+      'divulgacion-de-fundamentos',
+      'divulgacion-para-actuar',
+      'divulgacion-de-actualidad',
+    ]) {
       const f = cultos(TEXTO, { tone: tono });
       assert.equal(f.length, 1, tono);
       assert.equal(f[0]?.severity, 'warning', tono);
@@ -84,7 +90,11 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
   });
 
   test('«por consiguiente» avisa en divulgación', () => {
-    assert.equal(cultos('El precio subió. Por consiguiente, la cuota subió también.', { tone: 'fonda' }).length, 1);
+    assert.equal(
+      cultos('El precio subió. Por consiguiente, la cuota subió también.', { tone: 'divulgacion-por-lo-concreto' })
+        .length,
+      1,
+    );
   });
 
   test('«por ende» no avisa en un tono formal, ni sin tono', () => {
@@ -95,16 +105,19 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
   });
 
   test('«por tanto» no avisa en divulgación', () => {
-    assert.deepEqual(cultos('El precio subió. Por tanto, la cuota subió también.', { tone: 'fonda' }), []);
+    assert.deepEqual(
+      cultos('El precio subió. Por tanto, la cuota subió también.', { tone: 'divulgacion-por-lo-concreto' }),
+      [],
+    );
   });
 
   test('cada tono declara su registro, y los de Divulgación son los cinco aprobados', () => {
     const esperado: Record<string, string> = {
-      fonda: 'divulgacion',
-      dotcsv: 'divulgacion',
-      bettatech: 'divulgacion',
-      freddy: 'divulgacion',
-      fonseca: 'divulgacion',
+      'divulgacion-por-lo-concreto': 'divulgacion',
+      'divulgacion-de-mecanismo': 'divulgacion',
+      'divulgacion-de-fundamentos': 'divulgacion',
+      'divulgacion-para-actuar': 'divulgacion',
+      'divulgacion-de-actualidad': 'divulgacion',
       camus: 'formal',
       catedra: 'formal',
       han: 'formal',
@@ -173,15 +186,21 @@ describe('canario: romper estas decisiones tiene que fallar', () => {
   }
 
   test('un tono de divulgación pasado a formal deja de avisar', () => {
-    const tono = TONES['fonda']!;
+    const tono = TONES['divulgacion-por-lo-concreto']!;
     const original = tono.registro;
     try {
       tono.registro = 'formal';
-      assert.deepEqual(cultos('El precio subió. Por ende, la cuota subió.', { tone: 'fonda' }), []);
+      assert.deepEqual(
+        cultos('El precio subió. Por ende, la cuota subió.', { tone: 'divulgacion-por-lo-concreto' }),
+        [],
+      );
     } finally {
       tono.registro = original;
     }
-    assert.equal(cultos('El precio subió. Por ende, la cuota subió.', { tone: 'fonda' }).length, 1);
+    assert.equal(
+      cultos('El precio subió. Por ende, la cuota subió.', { tone: 'divulgacion-por-lo-concreto' }).length,
+      1,
+    );
   });
 
   test('un tono sin registro o con uno inventado no pasa la comprobación', () => {

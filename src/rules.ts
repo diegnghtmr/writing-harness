@@ -1169,7 +1169,7 @@ export const BASE_RULES: Rule[] = [
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'anti-slop-espanol', item: 'Cierres anunciados' },
-      { skill: 'fonda-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
+      { skill: 'divulgacion-por-lo-concreto-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
         skill: 'catedra-writing',
         item: '¿El cierre remata en una consecuencia breve, sin recapitular ni anunciarse como cierre?',
@@ -1646,15 +1646,15 @@ export const BASE_RULES: Rule[] = [
         item: '¿No se usa español peninsular (sin «vosotros», sin «coger» con sentido de «tomar», sin «vale» como muletilla)?',
       },
       {
-        skill: 'bettatech-writing',
+        skill: 'divulgacion-de-fundamentos-writing',
         item: '¿La interpelación al lector es sostenida y de usted, sin tuteo, sin «vos» y sin ninguna forma de «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se evitan el «vosotros» y el léxico peninsular, sin excepción, y el lector queda tratado de usted?',
       },
       {
-        skill: 'fonseca-writing',
+        skill: 'divulgacion-de-actualidad-writing',
         item: '¿Están ausentes el tuteo, que en el material medido solo aparece en bloques de autopromoción, y toda forma de «vosotros»?',
       },
       {
@@ -1714,19 +1714,19 @@ export const BASE_RULES: Rule[] = [
         item: '¿La generalización va con «uno» y no queda ninguna marca de «tú», ni siquiera impersonal?',
       },
       {
-        skill: 'bettatech-writing',
+        skill: 'divulgacion-de-fundamentos-writing',
         item: '¿La interpelación al lector es sostenida y de usted, sin tuteo, sin «vos» y sin ninguna forma de «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se evitan el «vosotros» y el léxico peninsular, sin excepción, y el lector queda tratado de usted?',
       },
       {
-        skill: 'fonseca-writing',
+        skill: 'divulgacion-de-actualidad-writing',
         item: '¿Están ausentes el tuteo, que en el material medido solo aparece en bloques de autopromoción, y toda forma de «vosotros»?',
       },
       {
-        skill: 'freddy-writing',
+        skill: 'divulgacion-para-actuar-writing',
         item: '¿El tratamiento es «ustedes» por defecto, «usted» en el consejo directo y «uno» en el paso intermedio, sin ningún «tú»?',
       },
       {
@@ -1734,7 +1734,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿Queda descartado el tuteo al público y también el «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se reserva la primera persona del plural para el recorrido y el trato de usted para el lector?',
       },
       // Las mismas dos de la regla anterior: un solo ítem que prohíbe el tuteo,
@@ -1952,9 +1952,9 @@ export const TONES: Record<string, Tone> = {
       ),
     ],
   },
-  fonda: {
-    id: 'fonda',
-    skill: 'fonda-writing',
+  'divulgacion-por-lo-concreto': {
+    id: 'divulgacion-por-lo-concreto',
+    skill: 'divulgacion-por-lo-concreto-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -1993,10 +1993,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'El texto no interpela al lector, y este tono se dirige a él.',
         fix: 'Interpelar de usted y de forma sostenida, no una vez y nunca más: «fíjese en», «piense en», «como usted sabe».',
-        source: 'fonda-writing §6.1',
+        source: 'divulgacion-por-lo-concreto-writing §6.1',
         checklist: [
           {
-            skill: 'fonda-writing',
+            skill: 'divulgacion-por-lo-concreto-writing',
             item: '¿Se interpela al lector de usted, con paso a «ustedes» solo al dirigirse al público?',
           },
         ],
@@ -2022,17 +2022,17 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'Falta la voz del autor: ni opinión en primera persona ni recorrido en plural.',
         fix: '«Creo que», «a mi juicio», «me parece», «no estoy seguro» para la posición y la duda propias. «Hemos visto», «volvamos a» para recorrer el argumento con el lector.',
-        source: 'fonda-writing §6.1',
+        source: 'divulgacion-por-lo-concreto-writing §6.1',
         checklist: [
           {
-            skill: 'fonda-writing',
+            skill: 'divulgacion-por-lo-concreto-writing',
             item: '¿Aparece el yo de quien escribe con su juicio y su opinión asumida, y la duda solo donde es real?',
           },
         ],
       },
       variaLongitud(
         'fonda-varia-longitud',
-        'fonda-writing',
+        'divulgacion-por-lo-concreto-writing',
         '¿Las oraciones van de 12 a 26 palabras, con alguna mínima de tres o cuatro que remacha lo dicho?',
         '§7',
       ),
@@ -2110,9 +2110,9 @@ export const TONES: Record<string, Tone> = {
   // Los tonos que siguen tuvieron sus reglas de ritmo mecanizadas. El verificador
   // los acepta, así que su capa base y su enrutamiento funcionan, y sus ítems
   // quedan registrados en la cobertura como lo que son: criterio sin medir.
-  freddy: {
-    id: 'freddy',
-    skill: 'freddy-writing',
+  'divulgacion-para-actuar': {
+    id: 'divulgacion-para-actuar',
+    skill: 'divulgacion-para-actuar-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -2129,25 +2129,25 @@ export const TONES: Record<string, Tone> = {
         minSentences: 9,
         message: 'Faltan oraciones breves: este tono se dice en voz alta y su ritmo lo dan las cortas.',
         fix: 'Partir alguna larga y dejar el remate suelto. «Ahí están los datos». «Eso es todo, problema resuelto».',
-        source: 'freddy-writing §6.4',
+        source: 'divulgacion-para-actuar-writing §6.4',
         checklist: [
           {
-            skill: 'freddy-writing',
+            skill: 'divulgacion-para-actuar-writing',
             item: '¿Una de cada tres oraciones cae entre tres y diez palabras?',
           },
         ],
       },
       variaLongitud(
         'freddy-varia-longitud',
-        'freddy-writing',
+        'divulgacion-para-actuar-writing',
         '¿Alternan oraciones largas y cortas en lugar de encadenar longitudes parecidas?',
         '§6.4',
       ),
     ],
   },
-  fonseca: {
-    id: 'fonseca',
-    skill: 'fonseca-writing',
+  'divulgacion-de-actualidad': {
+    id: 'divulgacion-de-actualidad',
+    skill: 'divulgacion-de-actualidad-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -2166,10 +2166,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'El texto no tiene la mitad de sus oraciones por debajo de quince palabras.',
         fix: 'Bajar la mediana partiendo periodos. Este registro vive por debajo de quince y se estira solo para enumerar.',
-        source: 'fonseca-writing §4.1',
+        source: 'divulgacion-de-actualidad-writing §4.1',
         checklist: [
           {
-            skill: 'fonseca-writing',
+            skill: 'divulgacion-de-actualidad-writing',
             item: '¿La mediana de oración del texto queda cerca de 14 palabras, con la mitad del texto por debajo de 15?',
           },
         ],
@@ -2184,19 +2184,19 @@ export const TONES: Record<string, Tone> = {
         maxRun: 3,
         message: 'Cadena de oraciones largas seguidas.',
         fix: 'Cortar con una breve que ordene. Dos o tres breves y después una larga, no cuatro largas en fila.',
-        source: 'fonseca-writing §4.2',
+        source: 'divulgacion-de-actualidad-writing §4.2',
         checklist: [
           {
-            skill: 'fonseca-writing',
+            skill: 'divulgacion-de-actualidad-writing',
             item: '¿Se alternan tramos breves con una oración larga que ordena, sin cuatro largas seguidas ni una ristra de cortas fuera de un remate?',
           },
         ],
       },
     ],
   },
-  dotcsv: {
-    id: 'dotcsv',
-    skill: 'dotcsv-writing',
+  'divulgacion-de-mecanismo': {
+    id: 'divulgacion-de-mecanismo',
+    skill: 'divulgacion-de-mecanismo-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -2213,10 +2213,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Faltan oraciones breves que cierren tramo: son una de cada cuatro en este registro.',
         fix: 'Después de cada tramo largo, una oración de menos de diez palabras que fije la idea.',
-        source: 'dotcsv-writing §6.4',
+        source: 'divulgacion-de-mecanismo-writing §6.4',
         checklist: [
           {
-            skill: 'dotcsv-writing',
+            skill: 'divulgacion-de-mecanismo-writing',
             item: '¿Después de cada tramo largo hay una oración breve, y las breves son alrededor de una de cada cuatro?',
           },
         ],
@@ -2231,10 +2231,10 @@ export const TONES: Record<string, Tone> = {
         maxRun: 2,
         message: 'Tres oraciones largas seguidas sin una breve que descargue.',
         fix: 'Meter la oración breve que el tramo pide. Dos largas seguidas ya exigen una corta después.',
-        source: 'dotcsv-writing §6.4',
+        source: 'divulgacion-de-mecanismo-writing §6.4',
         checklist: [
           {
-            skill: 'dotcsv-writing',
+            skill: 'divulgacion-de-mecanismo-writing',
             item: '¿Después de cada tramo largo hay una oración breve, y las breves son alrededor de una de cada cuatro?',
           },
         ],
@@ -2419,9 +2419,9 @@ export const TONES: Record<string, Tone> = {
       },
     ],
   },
-  bettatech: {
-    id: 'bettatech',
-    skill: 'bettatech-writing',
+  'divulgacion-de-fundamentos': {
+    id: 'divulgacion-de-fundamentos',
+    skill: 'divulgacion-de-fundamentos-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -2437,10 +2437,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'La media de oración se salió de la banda que este registro no abandona.',
         fix: 'Si va corta, encadenar el razonamiento hasta su consecuencia. Si va larga, cortar las conclusiones y las definiciones.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],
@@ -2456,10 +2456,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'Falta el cuartil breve: un cuarto del texto va por debajo de catorce palabras.',
         fix: 'Las conclusiones y las definiciones van cortas. Ahí es donde este registro baja.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],
@@ -2475,10 +2475,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'Falta el cuartil largo: un cuarto del texto pasa de treinta y una palabras.',
         fix: 'Las unidades largas enumeran condiciones o encadenan un razonamiento hasta su consecuencia. Sin ellas el mecanismo no se explica.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],

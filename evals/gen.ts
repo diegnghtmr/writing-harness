@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { allRules } from '../src/rules.ts';
 import { REPO_ROOT, allDeclarations, itemKey } from '../src/skills.ts';
 import { SIN_REGLA } from './cobertura.ts';
+import { claveDeCorpus } from './historico.ts';
 
 const cubiertos = new Set(
   allRules().flatMap((r) => r.checklist.map((c) => itemKey(c.skill, c.item))),
@@ -29,7 +30,7 @@ const filas = allDeclarations()
   .filter((d) => !cubiertos.has(itemKey(d.skill, d.item)))
   .map((d) => {
     const clave = itemKey(d.skill, d.item);
-    const estado = estadoPrevio.get(clave);
+    const estado = estadoPrevio.get(clave) ?? estadoPrevio.get(itemKey(claveDeCorpus(d.skill), d.item));
     if (!estado) nuevos.push(clave);
     return { ...d, estado: estado ?? 'criterio' };
   });

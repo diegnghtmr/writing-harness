@@ -332,7 +332,7 @@ describe('una serie con un agente falso', () => {
 describe('lo que el ejecutor tiene que cazar', () => {
   test('dos salidas idénticas fallan en el aislamiento, y la serie sale con 1', async () => {
     const e = escenario();
-    const vs = variantes().filter((v) => ['camus', 'fonda'].includes(v.id));
+    const vs = variantes().filter((v) => ['camus', 'divulgacion-por-lo-concreto'].includes(v.id));
     const r = await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, [], { identica: true })], vs), depsFalsas(e.tmp));
     assert.equal(r.codigo, 1);
     for (const v of r.suite.veredictos) {

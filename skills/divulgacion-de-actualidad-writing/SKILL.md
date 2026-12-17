@@ -1,5 +1,5 @@
 ---
-name: fonseca-writing
+name: divulgacion-de-actualidad-writing
 description: >
   Skill de tono para divulgación de actualidad: política internacional,
   geopolítica, conflictos y economía. Aplica el registro de análisis de

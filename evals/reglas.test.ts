@@ -744,8 +744,8 @@ describe('lo que el texto debe contener', () => {
     'Detrás de esa apariencia hay una relación entre personas concretas. ' +
     'El fetichismo nombra justamente esa inversión de la mirada corriente.';
 
-  test('fonda reclama interpelación, voz propia y ritmo cuando faltan', () => {
-    const f = check(academico, { tone: 'fonda' }).map((x) => x.rule).sort();
+  test('divulgacion-por-lo-concreto reclama interpelación, voz propia y ritmo cuando faltan', () => {
+    const f = check(academico, { tone: 'divulgacion-por-lo-concreto' }).map((x) => x.rule).sort();
     assert.deepEqual(f, ['fonda-interpela', 'fonda-primera-persona', 'fonda-varia-longitud']);
   });
 
@@ -761,7 +761,7 @@ describe('lo que el texto debe contener', () => {
 
   test('un texto corto no tiene que cumplir esas exigencias', () => {
     // Pedirle preguntas retóricas a una nota de dos oraciones sería ruido.
-    assert.deepEqual(check('Una nota breve. Nada más que eso.', { tone: 'fonda' }), []);
+    assert.deepEqual(check('Una nota breve. Nada más que eso.', { tone: 'divulgacion-por-lo-concreto' }), []);
   });
 
   test('camus no reclama nada de eso', () => {
@@ -865,7 +865,7 @@ describe('capa de tono', () => {
     assert.throws(() => check('texto', { tone: 'inventado' }), /tono desconocido/u);
   });
 
-  test('fonda pide interpelación y la de usted la satisface', () => {
+  test('divulgacion-por-lo-concreto pide interpelación y la de usted la satisface', () => {
     // Antes este test decía «fonda no prohíbe el tuteo, lo exige». La base lo
     // prohíbe desde el §9.2 y el tono conserva la exigencia de interpelar, no
     // la forma. Seis oraciones porque `minSentences` es 6.
@@ -873,14 +873,16 @@ describe('capa de tono', () => {
       'Fíjese en el detalle. Piense en lo que implica. La distinción no es menor. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
     assert.deepEqual(
-      check(conUsted, { tone: 'fonda' }).filter((x) => x.rule === 'fonda-interpela'),
+      check(conUsted, { tone: 'divulgacion-por-lo-concreto' }).filter((x) => x.rule === 'fonda-interpela'),
       [],
     );
 
     const sinNadie =
       'El detalle importa. Lo que implica no es menor. La distinción tampoco. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
-    assert.ok(check(sinNadie, { tone: 'fonda' }).some((x) => x.rule === 'fonda-interpela'));
+    assert.ok(
+      check(sinNadie, { tone: 'divulgacion-por-lo-concreto' }).some((x) => x.rule === 'fonda-interpela'),
+    );
   });
 });
 

@@ -194,9 +194,9 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   });
 
   test('lo que no es ritmo del tono sigue mandando', () => {
-    // Un texto humanizado de fonda sigue teniendo que interpelar al lector: la
+    // Un texto humanizado de divulgacion-por-lo-concreto sigue teniendo que interpelar al lector: la
     // pasada gobierna el ritmo, no la persona.
-    const puestas = ids(rulesFor('fonda', ['humanizar']));
+    const puestas = ids(rulesFor('divulgacion-por-lo-concreto', ['humanizar']));
     assert.ok(puestas.includes('fonda-interpela'));
     assert.ok(puestas.includes('fonda-primera-persona'));
     assert.ok(!puestas.includes('fonda-varia-longitud'));
@@ -232,7 +232,7 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
     // prohíbe.
     const larga = `${Array.from({ length: 35 }, () => 'palabra').join(' ')}.`;
     const uniforme = `${Array.from({ length: 19 }, () => larga).join(' ')} Fue el suelo.`;
-    const hallazgos = check(uniforme, { tone: 'dotcsv', pasadas: ['humanizar'] });
+    const hallazgos = check(uniforme, { tone: 'divulgacion-de-mecanismo', pasadas: ['humanizar'] });
     assert.ok(
       hallazgos.some((f) => f.rule === 'humanizar-uniformidad-larga'),
       'la pasada volvió a dejar pasar la cadena de largas',
@@ -281,12 +281,12 @@ describe('fonda reconoce la primera persona cuando la hay', () => {
     'La norma existía desde antes. El control no alcanzaba a quien construía sin licencia.';
 
   test('no dispara sobre un texto lleno de primera persona', () => {
-    const hallazgos = check(CON_VOZ, { tone: 'fonda' });
+    const hallazgos = check(CON_VOZ, { tone: 'divulgacion-por-lo-concreto' });
     assert.deepEqual(hallazgos.filter((f) => f.rule === 'fonda-primera-persona'), []);
   });
 
   test('sigue disparando sobre un texto que de verdad no tiene voz de autor', () => {
-    const hallazgos = check(SIN_VOZ, { tone: 'fonda' });
+    const hallazgos = check(SIN_VOZ, { tone: 'divulgacion-por-lo-concreto' });
     assert.ok(
       hallazgos.some((f) => f.rule === 'fonda-primera-persona'),
       'ensanchar el patrón no puede dejarlo sin morder',
