@@ -1,147 +1,351 @@
-// Una batería de pedidos típicos, para medir a dónde los manda la lista.
+// Una batería de pedidos típicos, para medir a dónde los manda el enrutador de dos pasos.
 //
 // Son lo que le pide a quien escribe un estudiante, un docente o un oficinista
 // de América Latina: correos, cartas, ensayos, informes, guías, publicaciones.
 // Los veinticuatro primeros son los de la auditoría independiente que encontró
 // camus en once de ellos. Los doce siguientes amplían la mezcla con textos de
-// la casa, de la oficina, del colegio y de la universidad, y tres tienen que
-// terminar en camus porque esa es su forma: un memorando, la introducción de
-// una tesis y una reclamación a una aseguradora.
+// la casa, de la oficina, del colegio y de la universidad.
 //
 // Los rasgos de cada pedido son los que declararía un agente razonable que lee
 // la ayuda de `--enrutar`: lo que el pedido dice, no lo que conviene. No se
 // eligieron para mejorar las cifras, y no se cambian para eso. Si una ruta
-// cambia y el reparto empeora, se discute la ruta o el techo, con su motivo
-// escrito; nunca los rasgos de un pedido para que el gate vuelva a verde.
+// cambia y el reparto empeora, se discute la ruta o el diagnóstico, con su
+// motivo escrito; nunca los rasgos de un pedido para que el gate vuelva a verde.
 //
-// El tono anotado es el que el enrutador da hoy con esos rasgos, así que la
-// batería es además un registro: cuando una ruta cambia, `evals/sesgo.test.ts`
-// dice qué pedidos cambiaron de tono.
+// La categoría y el tono anotados (o `null` cuando queda fuera de catálogo) son
+// los que el enrutador devuelve hoy con esos rasgos, así que la batería es
+// además un registro: cuando una ruta cambia, `evals/sesgo.test.ts` dice qué
+// pedidos cambiaron.
 //
-// Vive en un módulo llano, y no dentro del test, porque la leen dos: el gate y
-// `scripts/sesgo.ts`. Un archivo de test no se importa desde otro.
+// Vive en un módulo llano, y no dentro del test, porque la leen tres: el gate
+// de reparto (`evals/sesgo.test.ts`), el gate de cobertura
+// (`evals/cobertura-enrutador.test.ts`) y `scripts/sesgo.ts`. Un archivo de
+// test no se importa desde otro.
 
-import { RASGOS, type Rasgos, RUTA_IDS, sugerirTono } from '../src/enrutamiento.ts';
+import { CATEGORIA_IDS, type CategoriaId, type Proposito } from '../src/categorias.ts';
+import {
+  RASGOS_DOS_PASOS as RASGOS,
+  RUTA_IDS_DOS_PASOS as RUTA_IDS,
+  type RasgoId,
+  type RasgosDosPasos as Rasgos,
+  type RegistroRasgo,
+  type ValorRasgo,
+  sugerirTonoDosPasos as sugerirTono,
+} from '../src/enrutamiento.ts';
 
-export type Rasgo = (typeof RASGOS)[number];
+export type Rasgo = RasgoId;
 
 export type Pedido = {
   /** Qué se pide, en una línea. */
   pedido: string;
-  /** Los rasgos que un agente razonable declararía para ese pedido. */
-  rasgos: readonly Rasgo[];
-  /** El tono que el enrutador da hoy con esos rasgos. */
-  tono: string;
+  /** Propósito principal del pedido (obligatorio para enrutar). */
+  proposito: Proposito;
+  /** Registro esperado del pedido, cuando el pedido lo indica. */
+  registro?: RegistroRasgo;
+  /** Rasgos de forma con valor explícito (`si`, `no` o `desconocido`). */
+  rasgos: Partial<Record<Rasgo, ValorRasgo>>;
+  /** Categoría esperada, o `null` si queda fuera de catálogo (D18). */
+  categoria: CategoriaId | null;
+  /** Tono esperado dentro de esa categoría, o `null` si queda fuera de catálogo (D18). */
+  tono: string | null;
 };
 
-/** Los de la auditoría, en su orden. Antes del cambio de rutas, once salían en camus. */
+/** Los veinticuatro de la auditoría, en su orden original. */
 const AUDITORIA: readonly Pedido[] = [
-  { pedido: 'Correo a un profesor para pedirle una prórroga en la entrega de un trabajo', rasgos: [], tono: 'camus' },
-  { pedido: 'Carta de queja al banco por un cobro duplicado en la tarjeta', rasgos: ['relatoPropio'], tono: 'camus' },
-  { pedido: 'Carta de presentación para una práctica profesional', rasgos: [], tono: 'camus' },
-  { pedido: 'Reseña de unos audífonos para un blog', rasgos: ['divulgacion'], tono: 'fonda' },
-  { pedido: 'Anécdota del día en que el usuario se perdió en una ciudad que no conocía', rasgos: ['relatoPropio'], tono: 'camus' },
-  { pedido: 'Columna de opinión sobre la inteligencia artificial en los exámenes', rasgos: ['contraOtraTesis'], tono: 'catedra' },
-  { pedido: 'Resumen de una clase de estadística', rasgos: [], tono: 'camus' },
-  { pedido: 'Instrucciones para instalar Python', rasgos: ['metodoPersonal'], tono: 'adria-sola' },
+  {
+    pedido: 'Correo a un profesor para pedirle una prórroga en la entrega de un trabajo',
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: {},
+    categoria: 'comunicacion-formal',
+    tono: 'camus',
+  },
+  {
+    pedido: 'Carta de queja al banco por un cobro duplicado en la tarjeta',
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: { relatoPropio: 'si' },
+    categoria: 'comunicacion-formal',
+    tono: 'camus',
+  },
+  {
+    pedido: 'Carta de presentación para una práctica profesional',
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: {},
+    categoria: 'comunicacion-formal',
+    tono: 'camus',
+  },
+  {
+    pedido: 'Reseña de unos audífonos para un blog',
+    proposito: 'explicar',
+    registro: 'divulgacion',
+    rasgos: { divulgacion: 'si' },
+    categoria: 'divulgacion',
+    tono: 'fonda',
+  },
+  {
+    // Cambio anotado (U10a): camus -> fuera-de-catalogo. Es un relato personal
+    // en registro no formal; §4.1 solo incluye en comunicacion-formal el relato
+    // propio en registro formal (D18, L21).
+    pedido: 'Anécdota del día en que el usuario se perdió en una ciudad que no conocía',
+    proposito: 'otro',
+    registro: 'divulgacion',
+    rasgos: { relatoPropio: 'si' },
+    categoria: null,
+    tono: null,
+  },
+  {
+    pedido: 'Columna de opinión sobre la inteligencia artificial en los exámenes',
+    proposito: 'argumentar',
+    rasgos: { contraOtraTesis: 'si' },
+    categoria: 'argumentacion',
+    tono: 'catedra',
+  },
+  {
+    // Cambio anotado (U10a): camus -> fonda (divulgacion). Antes caía por
+    // descarte en camus con rasgos vacíos; su propósito es explicar material de
+    // clase.
+    pedido: 'Resumen de una clase de estadística',
+    proposito: 'explicar',
+    rasgos: {},
+    categoria: 'divulgacion',
+    tono: 'fonda',
+  },
+  {
+    pedido: 'Instrucciones para instalar Python',
+    proposito: 'instruir',
+    rasgos: { metodoPersonal: 'si' },
+    categoria: 'instruccion',
+    tono: 'adria-sola',
+  },
   {
     pedido: 'Explicación de cómo funcionan las vacunas, para público general',
-    rasgos: ['mecanismo', 'divulgacion'],
+    proposito: 'explicar',
+    registro: 'divulgacion',
+    rasgos: { mecanismo: 'si', divulgacion: 'si' },
+    categoria: 'divulgacion',
     tono: 'dotcsv',
   },
-  { pedido: 'Discurso para la ceremonia de grado', rasgos: [], tono: 'camus' },
-  { pedido: 'Publicación en redes para convocar a una jornada de donación de sangre', rasgos: ['mueveAActuar'], tono: 'camus' },
-  { pedido: 'Entrada de blog sobre hábitos de estudio', rasgos: ['metodoPersonal'], tono: 'adria-sola' },
-  { pedido: 'Resumen de una noticia reciente', rasgos: ['actualidad'], tono: 'fonseca' },
-  { pedido: 'Ensayo sobre un personaje de una novela', rasgos: ['obraDeFiccion', 'personaje'], tono: 'atenas' },
+  {
+    // Cambio anotado (U10a): camus -> fuera-de-catalogo. Antes caía por descarte
+    // en camus con rasgos vacíos; la oratoria ceremonial no corresponde a ninguna
+    // de las seis categorías con corpus (D18, L21).
+    pedido: 'Discurso para la ceremonia de grado',
+    proposito: 'otro',
+    registro: 'formal',
+    rasgos: {},
+    categoria: null,
+    tono: null,
+  },
+  {
+    // Cambio anotado (U10a): camus -> fonda (divulgacion). Con la regla
+    // corregida de freddy, `mueveAActuar` sin `mecanismo` ni `divulgacion` no
+    // abre freddy; por propósito `informar`, dentro de divulgacion corresponde
+    // fonda.
+    pedido: 'Publicación en redes para convocar a una jornada de donación de sangre',
+    proposito: 'informar',
+    registro: 'divulgacion',
+    rasgos: { mueveAActuar: 'si' },
+    categoria: 'divulgacion',
+    tono: 'fonda',
+  },
+  {
+    pedido: 'Entrada de blog sobre hábitos de estudio',
+    proposito: 'instruir',
+    rasgos: { metodoPersonal: 'si' },
+    categoria: 'instruccion',
+    tono: 'adria-sola',
+  },
+  {
+    pedido: 'Resumen de una noticia reciente',
+    proposito: 'informar',
+    registro: 'divulgacion',
+    rasgos: { actualidad: 'si' },
+    categoria: 'divulgacion',
+    tono: 'fonseca',
+  },
+  {
+    pedido: 'Ensayo sobre un personaje de una novela',
+    proposito: 'interpretar',
+    rasgos: { obraDeFiccion: 'si', personaje: 'si' },
+    categoria: 'critica-y-ensayo',
+    tono: 'atenas',
+  },
   {
     pedido: 'Ensayo que refuta a un autor con nombre propio',
-    rasgos: ['contraOtraTesis', 'adversarioConNombre'],
+    proposito: 'argumentar',
+    rasgos: { contraOtraTesis: 'si', adversarioConNombre: 'si' },
+    categoria: 'argumentacion',
     tono: 'solitario',
   },
-  { pedido: 'Crítica de la asistencia obligatoria a clase', rasgos: ['contraOtraTesis'], tono: 'catedra' },
-  { pedido: 'Informe de investigación que cruza encuestas y entrevistas', rasgos: ['evidenciaCruzada'], tono: 'triangulacion' },
-  { pedido: 'Tutorial de recursión', rasgos: ['fundamentos'], tono: 'bettatech' },
+  {
+    pedido: 'Crítica de la asistencia obligatoria a clase',
+    proposito: 'argumentar',
+    rasgos: { contraOtraTesis: 'si' },
+    categoria: 'argumentacion',
+    tono: 'catedra',
+  },
+  {
+    pedido: 'Informe de investigación que cruza encuestas y entrevistas',
+    proposito: 'investigar',
+    rasgos: { evidenciaCruzada: 'si' },
+    categoria: 'investigacion',
+    tono: 'triangulacion',
+  },
+  {
+    pedido: 'Tutorial de recursión',
+    proposito: 'explicar',
+    rasgos: { fundamentos: 'si' },
+    categoria: 'divulgacion',
+    tono: 'bettatech',
+  },
   {
     pedido: 'Explicación de los derechos de los inquilinos para los vecinos',
-    rasgos: ['comunidadAfectada'],
+    proposito: 'comunicar-formal',
+    rasgos: { comunidadAfectada: 'si' },
+    categoria: 'comunicacion-formal',
     tono: 'schiavenato',
   },
-  { pedido: 'Ensayo sobre la cultura del agotamiento', rasgos: ['epocal'], tono: 'han' },
-  { pedido: 'Acta de una reunión del consejo estudiantil', rasgos: [], tono: 'camus' },
+  {
+    pedido: 'Ensayo sobre la cultura del agotamiento',
+    proposito: 'interpretar',
+    rasgos: { epocal: 'si' },
+    categoria: 'critica-y-ensayo',
+    tono: 'han',
+  },
+  {
+    pedido: 'Acta de una reunión del consejo estudiantil',
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: {},
+    categoria: 'comunicacion-formal',
+    tono: 'camus',
+  },
   {
     pedido: 'Texto para convencer a los compañeros de curso de ir a votar',
-    rasgos: ['mueveAActuar', 'comunidadAfectada'],
+    proposito: 'comunicar-formal',
+    rasgos: { mueveAActuar: 'si', comunidadAfectada: 'si' },
+    categoria: 'comunicacion-formal',
     tono: 'schiavenato',
   },
   {
     pedido: 'La inflación después de la subida de las tasas de interés de esta semana',
-    rasgos: ['actualidad'],
+    proposito: 'informar',
+    rasgos: { actualidad: 'si' },
+    categoria: 'divulgacion',
     tono: 'fonseca',
   },
-  { pedido: 'Reflexión sobre una lectura de filosofía', rasgos: [], tono: 'camus' },
+  {
+    // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
+    // caía por descarte en camus con rasgos vacíos; con propósito `interpretar`
+    // y `personaje: 'no'`, `epocal: 'no'`, conserva su categoría y queda con tono
+    // por decidir para preguntar al usuario (D18).
+    pedido: 'Reflexión sobre una lectura de filosofía',
+    proposito: 'interpretar',
+    rasgos: { obraDeFiccion: 'no', personaje: 'no', epocal: 'no' },
+    categoria: 'critica-y-ensayo',
+    tono: null,
+  },
 ];
 
 /** La ampliación: tres de la oficina, tres de la casa, tres del colegio y tres de la universidad. */
 const AMPLIACION: readonly Pedido[] = [
   {
     pedido: 'Memorando a la gerencia para pedir dos computadores nuevos para el área de contabilidad',
-    rasgos: [],
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: {},
+    categoria: 'comunicacion-formal',
     tono: 'camus',
   },
   {
     pedido: 'Instructivo para que los empleados nuevos pidan vacaciones en la plataforma de recursos humanos',
-    rasgos: ['metodoPersonal'],
+    proposito: 'instruir',
+    rasgos: { metodoPersonal: 'si' },
+    categoria: 'instruccion',
     tono: 'adria-sola',
   },
   {
     pedido: 'Hilo para redes sobre la reforma pensional aprobada ayer y lo que cambia para los trabajadores',
-    rasgos: ['actualidad', 'comunidadAfectada'],
+    proposito: 'informar',
+    rasgos: { actualidad: 'si', comunidadAfectada: 'si' },
+    categoria: 'divulgacion',
     tono: 'fonseca',
   },
   {
     pedido: 'Reclamación a una aseguradora que se niega a cubrir el choque del carro del usuario',
-    rasgos: ['relatoPropio'],
+    proposito: 'comunicar-formal',
+    registro: 'formal',
+    rasgos: { relatoPropio: 'si' },
+    categoria: 'comunicacion-formal',
     tono: 'camus',
   },
   {
     pedido: 'Explicación para los vecinos del edificio de por qué subió la cuota de administración y en qué se gasta',
-    rasgos: ['comunidadAfectada'],
+    proposito: 'comunicar-formal',
+    rasgos: { comunidadAfectada: 'si' },
+    categoria: 'comunicacion-formal',
     tono: 'schiavenato',
   },
   {
     pedido: 'Entrada del blog del colegio que les explica a los padres qué es la dislexia, a partir de un caso de clase',
-    rasgos: ['divulgacion'],
+    proposito: 'explicar',
+    registro: 'divulgacion',
+    rasgos: { divulgacion: 'si' },
+    categoria: 'divulgacion',
     tono: 'fonda',
   },
   {
+    // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
+    // `obraDeFiccion` sin `personaje` caía por descarte en camus; con propósito
+    // `interpretar` y `personaje: 'no'`, `epocal: 'no'`, conserva su categoría y
+    // queda con tono por decidir para preguntar al usuario (D18).
     pedido: 'Reseña de una película para la clase de cine, sobre la película entera y no sobre un personaje',
-    rasgos: ['obraDeFiccion'],
-    tono: 'camus',
+    proposito: 'interpretar',
+    rasgos: { obraDeFiccion: 'si', personaje: 'no', epocal: 'no' },
+    categoria: 'critica-y-ensayo',
+    tono: null,
   },
   {
     pedido: 'Texto para la cartelera del colegio que explica qué pasa con el plástico en el relleno sanitario y pide reciclar',
-    rasgos: ['mueveAActuar', 'divulgacion'],
+    proposito: 'explicar',
+    registro: 'divulgacion',
+    rasgos: { mueveAActuar: 'si', divulgacion: 'si' },
+    categoria: 'divulgacion',
     tono: 'freddy',
   },
   {
     pedido: 'Guion de un video para explicarles a estudiantes de colegio cómo funciona el GPS',
-    rasgos: ['mecanismo', 'divulgacion'],
+    proposito: 'explicar',
+    registro: 'divulgacion',
+    rasgos: { mecanismo: 'si', divulgacion: 'si' },
+    categoria: 'divulgacion',
     tono: 'dotcsv',
   },
   {
+    // Cambio anotado (U10a): camus -> triangulacion (investigacion). Antes caía
+    // por descarte en camus con rasgos vacíos; §2.2 asigna tesis y marcos
+    // teóricos a la categoría investigacion, cuyo tono es triangulacion.
     pedido: 'Introducción del primer capítulo de una tesis de derecho sobre la prescripción de las deudas',
-    rasgos: [],
-    tono: 'camus',
+    proposito: 'investigar',
+    registro: 'formal',
+    rasgos: {},
+    categoria: 'investigacion',
+    tono: 'triangulacion',
   },
   {
     pedido: 'Explicación para la clase de programación de cómo funciona por dentro una tabla hash',
-    rasgos: ['fundamentos', 'mecanismo'],
+    proposito: 'explicar',
+    rasgos: { fundamentos: 'si', mecanismo: 'si' },
+    categoria: 'divulgacion',
     tono: 'bettatech',
   },
   {
     pedido: 'Informe de un proyecto de aula que cruza una encuesta a los estudiantes con sus notas para explicar la deserción',
-    rasgos: ['evidenciaCruzada'],
+    proposito: 'investigar',
+    rasgos: { evidenciaCruzada: 'si' },
+    categoria: 'investigacion',
     tono: 'triangulacion',
   },
 ];
@@ -150,23 +354,50 @@ export const PEDIDOS: readonly Pedido[] = [...AUDITORIA, ...AMPLIACION];
 
 /** Los rasgos de un pedido con la forma que recibe el enrutador. */
 export function rasgosDe(p: Pedido): Rasgos {
-  return Object.fromEntries(p.rasgos.map((r) => [r, true])) as Rasgos;
+  return {
+    proposito: p.proposito,
+    ...(p.registro !== undefined ? { registro: p.registro } : {}),
+    ...p.rasgos,
+  };
 }
 
-/** Cuántos pedidos le tocan a un tono, qué parte de la batería son y cuáles. */
+/** Etiqueta usada en el reparto para los pedidos fuera de catálogo. */
+export const FUERA_DE_CATALOGO = 'fuera-de-catalogo';
+
+/** Etiqueta usada en el reparto por tono para los pedidos con categoría reclamada y tono por decidir. */
+export const TONO_POR_DECIDIR = 'tono-por-decidir';
+
+/** Cuántos pedidos le tocan a un tono (o a tono-por-decidir / fuera-de-catalogo), qué parte de la batería son y cuáles. */
 export type Fila = { tono: string; cuenta: number; porcentaje: number; pedidos: string[] };
+
+/** Cuántos pedidos le tocan a una categoría (o a fuera-de-catalogo). */
+export type FilaCategoria = { categoria: string; cuenta: number; porcentaje: number; pedidos: string[] };
 
 /**
  * El reparto de una batería entre los tonos, según lo que responde el enrutador.
  *
  * Cuenta lo que devuelve `sugerirTono` y no el tono anotado: si contara lo
- * anotado, los techos del gate vigilarían la batería y no la lista. Trae todos
- * los tonos de la lista, también los que no reciben ningún pedido, de más a
- * menos y, en los empates, en el orden de la lista.
+ * anotado, los diagnósticos vigilarían la batería y no el enrutador. Trae todos
+ * los tonos de `RUTA_IDS`, más `tono-por-decidir` y `fuera-de-catalogo`,
+ * ordenados de más a menos y, en los empates, en el orden de `RUTA_IDS` (con
+ * `tono-por-decidir` y `fuera-de-catalogo` al final).
  */
 export function reparto(pedidos: readonly Pedido[] = PEDIDOS): Fila[] {
-  const porTono = new Map<string, string[]>(RUTA_IDS.map((tono) => [tono, []]));
-  for (const p of pedidos) porTono.get(sugerirTono(rasgosDe(p)).tono)?.push(p.pedido);
+  const porTono = new Map<string, string[]>([
+    ...RUTA_IDS.map((tono) => [tono, []] as [string, string[]]),
+    [TONO_POR_DECIDIR, []],
+    [FUERA_DE_CATALOGO, []],
+  ]);
+  for (const p of pedidos) {
+    const s = sugerirTono(rasgosDe(p));
+    const clave =
+      s.destino === 'enrutado'
+        ? s.tono
+        : s.destino === 'tono-por-decidir'
+          ? TONO_POR_DECIDIR
+          : FUERA_DE_CATALOGO;
+    porTono.get(clave)?.push(p.pedido);
+  }
   const total = pedidos.length;
   return [...porTono]
     .map(([tono, lista]) => ({
@@ -176,4 +407,31 @@ export function reparto(pedidos: readonly Pedido[] = PEDIDOS): Fila[] {
       pedidos: lista,
     }))
     .sort((a, b) => b.cuenta - a.cuenta);
+}
+
+/** El reparto de una batería por categoría (incluye `tono-por-decidir` en su categoría, más `fuera-de-catalogo`). */
+export function repartoPorCategoria(pedidos: readonly Pedido[] = PEDIDOS): FilaCategoria[] {
+  const porCat = new Map<string, string[]>([
+    ...CATEGORIA_IDS.map((cat) => [cat, []] as [string, string[]]),
+    [FUERA_DE_CATALOGO, []],
+  ]);
+  for (const p of pedidos) {
+    const s = sugerirTono(rasgosDe(p));
+    const clave = s.categoria !== null ? s.categoria : FUERA_DE_CATALOGO;
+    porCat.get(clave)?.push(p.pedido);
+  }
+  const total = pedidos.length;
+  return [...porCat]
+    .map(([categoria, lista]) => ({
+      categoria,
+      cuenta: lista.length,
+      porcentaje: total === 0 ? 0 : Math.round((lista.length / total) * 100),
+      pedidos: lista,
+    }))
+    .sort((a, b) => b.cuenta - a.cuenta);
+}
+
+/** Comprueba que los nombres de rasgos usados en un pedido existan en `RASGOS`. */
+export function rasgosDesconocidosDe(p: Pedido): string[] {
+  return Object.keys(p.rasgos).filter((r) => !(RASGOS as readonly string[]).includes(r));
 }
