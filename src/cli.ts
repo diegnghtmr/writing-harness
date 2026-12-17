@@ -613,7 +613,9 @@ function main(): void {
   }
 
   console.log(reports.join('\n\n'));
-  process.exit(errors > 0 ? 1 : 0);
+  // `exitCode` y no `exit()`: en una tubería la escritura grande es asíncrona, y
+  // salir acá cortaría el informe. El proceso termina solo cuando se vacía.
+  process.exitCode = errors > 0 ? 1 : 0;
 }
 
 try {
