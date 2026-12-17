@@ -13,6 +13,11 @@ import {
   categoriaDeProposito,
   categoriaDeTono,
 } from '../src/categorias.ts';
+import {
+  VALORES_RASGO,
+  assertRutasDosPasos,
+  sugerirTonoDosPasos,
+} from '../src/enrutamiento.ts';
 import { TONES, TONE_IDS, assertCategorias } from '../src/rules.ts';
 
 describe('taxonomía de dos niveles (C33, §2.2)', () => {
@@ -84,5 +89,45 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       (CATEGORIAS.instruccion as { tonos: readonly string[] }).tonos = origTonos;
     }
     assertCategorias();
+  });
+});
+
+describe('enrutador de dos pasos, tres valores y D18 (§4.1, D18)', () => {
+  test('admite rasgos de tres valores: si, no y desconocido', () => {
+    assertRutasDosPasos();
+    assert.deepEqual(VALORES_RASGO, ['si', 'no', 'desconocido']);
+    const ausente = sugerirTonoDosPasos({ proposito: 'explicar', mecanismo: 'si' });
+    const desconocido = sugerirTonoDosPasos({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'desconocido' });
+    assert.deepEqual(ausente, desconocido);
+    assert.equal(ausente.destino, 'enrutado');
+    assert.equal(ausente.tono, 'fonda');
+
+    const negado = sugerirTonoDosPasos({ proposito: 'explicar', divulgacion: 'no' });
+    assert.equal(negado.destino, 'tono-por-decidir');
+    assert.equal(negado.categoria, 'divulgacion');
+    assert.equal(negado.tono, null);
+    assert.deepEqual([...negado.tonosDeCategoria], [...CATEGORIAS.divulgacion.tonos]);
+  });
+
+  test('D18: nunca cae silenciosamente en un tono por defecto ni borra una categoría reclamada', () => {
+    const sinCat = sugerirTonoDosPasos({ proposito: 'otro' });
+    assert.equal(sinCat.destino, 'fuera-de-catalogo');
+    assert.equal(sinCat.categoria, null);
+    assert.equal(sinCat.tono, null);
+    assert.deepEqual(sinCat.paso1.reclamadoPor, []);
+
+    for (const obraDeFiccion of ['si', 'no'] as const) {
+      const sinTono = sugerirTonoDosPasos({
+        proposito: 'interpretar',
+        obraDeFiccion,
+        personaje: 'no',
+        epocal: 'no',
+      });
+      assert.equal(sinTono.destino, 'tono-por-decidir');
+      assert.equal(sinTono.categoria, 'critica-y-ensayo');
+      assert.equal(sinTono.tono, null);
+      assert.deepEqual([...sinTono.tonosDeCategoria], ['atenas', 'han']);
+      assert.equal(sinTono.paso2, null);
+    }
   });
 });
