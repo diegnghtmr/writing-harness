@@ -41,8 +41,8 @@ texto. Está en
 [`skills/redactar-espanol/SKILL.md`](skills/redactar-espanol/SKILL.md).
 
 ```bash
-node src/cli.ts --enrutar <rasgo,rasgo>          # solo al redactar sin tono pedido
-node src/cli.ts <archivo> [--tono <id>]          # medir; sin --tono al corregir
+node src/cli.ts --enrutar proposito=<valor>[,rasgo=si|no]   # solo al redactar sin tono pedido
+node src/cli.ts <archivo> [--tono <id>] [--categoria <id>]  # medir; sin --tono al corregir
 ```
 
 El paso que más se salta es leer entera la skill del tono elegido, y es el
@@ -51,40 +51,54 @@ hacen las skills. Las otras 200 solo las pone quien leyó la skill.
 
 ## 2. Elegir el tono, si corresponde
 
-El tono no se elige a ojo. El enrutamiento es un procedimiento determinista y
-responde con el motivo, para que se pueda discutir:
+El tono no se elige a ojo. El enrutamiento es un procedimiento determinista en
+dos pasos (categoría y luego tono dentro de ella) y responde con el motivo, las
+puntuaciones y el margen, para que se pueda discutir:
 
 ```bash
-node src/cli.ts --enrutar comunidadAfectada
+node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 ```
 
 ```
 schiavenato-writing
   Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma.
-  Paso 11 de 13 de la lista de redactar-espanol.
+  Categoría: comunicacion-formal (Comunicación formal), puntuación 6, segundo: ninguna (0), margen 6.
+  Tono: schiavenato (schiavenato-writing), puntuación 4, segundo: camus (2), margen 2.
+  Reclamado por: paso 1 (proposito:comunicar-formal, comunidadAfectada); paso 2 (comunidadAfectada, proposito:comunicar-formal).
+  Paso 11 de 13 de la lista de redactar-espanol (categoría comunicacion-formal).
 ```
 
-Los rasgos son los de `RASGOS` en `src/enrutamiento.ts`. La ayuda del comando
-los imprime en el orden de la lista, cada uno con los pasos que lo leen y el
-motivo que da cada paso, así que un rasgo se elige por lo que el paso pide y no
-por su nombre. Con un rasgo que no existe, el comando los lista. Siempre
-devuelve un tono: un texto sin tono no es un texto neutro, es un texto cuya
-forma no decidió nadie.
+El eje `proposito` es obligatorio (`explicar`, `informar`, `argumentar`,
+`interpretar`, `instruir`, `comunicar-formal`, `investigar` u `otro`): si falta,
+`--enrutar` sale con código 2 y lo pide. Los rasgos de forma (`RASGOS` en
+`src/enrutamiento.ts`) admiten tres valores: `si`, `no` y `desconocido` (omitir
+un rasgo equivale a `desconocido`, nunca a `no`; escribir su nombre sin `=valor`
+equivale a `=si`). Además existe el eje opcional `registro` (`formal`,
+`divulgacion` o `desconocido`). La ayuda del comando lista las seis categorías,
+los propósitos y cada rasgo con las rutas que lo leen y su motivo.
 
-Cuando los rasgos dados no abren ni completan ninguna ruta, la respuesta es el
-último paso y el comando lo avisa. Nombra debajo, con su tono y su paso, cada
-rasgo que completaría una ruta sumado a los dados, y aparte cada rasgo que abre
-una ruta por sí solo. Si la petición tiene alguno de esos rasgos, se vuelve a
-enrutar declarándolo. Si no tiene ninguno, el último paso es la respuesta.
-
-Un rasgo reclama ese último paso por sí solo: `relatoPropio`, que es el texto
-en que el usuario cuenta lo que le pasó. Con él, la respuesta es una decisión y
-no trae aviso. Ningún rasgo reclama un paso por el ámbito del pedido: que el
-texto sea para la universidad no dice qué hace por su lector.
+En los dos pasos gana la opción de mayor puntuación, y ante un empate decide:
+(a) más exigencias cumplidas; (b) la opción más estrecha según su campo `ancho`;
+(c) el orden alfabético. Nunca existe respaldo silencioso (D18): si ninguna
+categoría reclama el pedido con al menos un rasgo explícito, el comando
+responde «fuera de catálogo» y debes preguntar al usuario qué categoría o tono
+quiere usar; si una categoría reclama el pedido en el paso 1 pero ningún tono
+dentro de ella coincide en el paso 2, conserva la categoría, responde «tono por
+decidir» con la lista de tonos de esa categoría y debes preguntar al usuario
+qué tono aplicar (nunca elige uno por defecto ni borra la categoría). Un relato
+propio (`relatoPropio=si`) en registro formal puntúa en `comunicacion-formal`
+(`camus`) incluso con `proposito=otro`; sin registro formal, `relatoPropio` no
+reclama categoría por sí solo, de modo que con `proposito=otro` queda fuera de
+catálogo (si el pedido declara otro propósito del catálogo, como
+`proposito=comunicar-formal`, manda ese propósito). Repetir una misma clave en
+`--enrutar` o repetir `--categoria` con valores contradictorios sale con código
+2 (un duplicado idéntico aplica una sola vez). Ningún rasgo reclama una ruta
+por el ámbito del pedido: que el texto sea para la universidad no dice qué hace
+por su lector.
 
 **Al corregir no se enruta; se mide sin `--tono`.** La forma ya es de quien
 escribió el texto. Si se pide un tono por su nombre al redactar, ese tono se
-aplica directamente y la lista no se recorre.
+aplica directamente y el enrutamiento no se recorre.
 
 ## 3. Escribir con la skill delante
 
@@ -119,14 +133,17 @@ en este repositorio no es una excepción, es el caso más común, y es justo el
 que un agente se saltó razonando que fuera de acá el verificador no hacía falta.
 
 ```bash
-node src/cli.ts <archivo> --tono <id> [--pasada humanizar|apa] [--contra <original>] [--permitir <regla,...>]
+node src/cli.ts <archivo> --tono <id> [--categoria <id>] [--pasada humanizar|apa] [--contra <original>] [--permitir <regla,...>]
 ```
 
 Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
-`--tono` se añaden las longitudes y el ritmo de ese registro. El tono se elige con la lista de
-enrutamiento de `redactar-espanol`, que termina en `camus` cuando ningún paso
-anterior corresponde. Las dos opciones aceptan también el nombre de la skill:
-`camus-writing` vale por `camus`, y `humanizar-espanol` por `humanizar`.
+`--tono` se añaden las longitudes y el ritmo de ese registro, y su categoría se
+deduce automáticamente. Con `--categoria` se valida una de las seis categorías
+(si se combina con `--tono`, exige coherencia o sale con 2). El tono se elige
+con el enrutamiento de dos pasos de `redactar-espanol` (sin tono por defecto: si
+queda «fuera de catálogo», se pregunta al usuario). Las dos opciones aceptan
+también el nombre de la skill: `camus-writing` vale por `camus`, y
+`humanizar-espanol` por `humanizar`.
 
 `--pasada apa` pide el perfil de APA, y solo así corre: sin pedirlo no actúa
 ninguna regla de APA ni ninguna excepción a la base (D14). Con él corren las
@@ -786,7 +803,8 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `src/documento.ts` | Comprobaciones APA de nivel de documento para `.docx` y `.tex`. Solo corren con `--pasada apa` |
 | `src/check.ts` | Compone las capas y mide |
 | `src/fidelidad.ts` | Compara una reescritura con su original (`--contra`): cifras, fechas, unidades, nombres propios y citas. No es una regla de `src/rules.ts` |
-| `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |
+| `src/categorias.ts` | Las seis categorías funcionales y la asignación de los trece tonos vigentes |
+| `src/enrutamiento.ts` | Las tablas de `redactar-espanol` como dato y el enrutador de dos pasos (categoría y tono) con puntuación, desempate y margen |
 | `src/corpus.ts`, `src/mediciones.ts` | El registro del corpus borrado. No se editan a mano |
 | `evals/` | Los gates. Cada uno falla en las dos direcciones |
 | `scripts/` | Manifiesto, medición, instalación, hook, el reparto de la batería de pedidos y la prueba final con agentes reales |

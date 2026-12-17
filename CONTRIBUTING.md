@@ -287,51 +287,49 @@ leerlo. Al escribir el duodécimo tono se encontró así un ítem de `solitario`
 llevaba tiempo anotado como criterio, es decir como algo que solo una persona
 puede juzgar, cuando dos reglas ya lo medían.
 
-### 4. La ruta
+### 4. La ruta y la categoría
 
-`src/enrutamiento.ts`: la entrada en `RUTAS` y el rasgo nuevo en `RASGOS` y en
-`Rasgos` si hace falta uno.
+`src/categorias.ts`, `src/rules.ts` y `src/enrutamiento.ts`: cada tono declara su
+`categoria` en `TONES` (una de las seis categorías con corpus de
+`src/categorias.ts`), figura en `CATEGORIAS[cat].tonos` y tiene su entrada en
+`RUTAS` con su `ancho`, sus cláusulas `exige` y `suma`, y el rasgo nuevo en
+`RASGOS` y `Rasgos` si hace falta uno. Una categoría nueva exige corpus (L21) y
+demanda real (D19): `assertCategorias` rechaza cualquier categoría vacía o tono
+huérfano.
 
-El orden de `RUTAS` es la mitad del procedimiento. Va de lo más estrecho a lo más
-amplio, y una ruta puesta después de otra más ancha no sale nunca. `camus` cierra
-la lista aceptando cualquier cosa.
+El enrutador decide en dos pasos (categoría y luego tono dentro de ella) con
+rasgos de tres valores (`si`, `no`, `desconocido`), puntuación y desempate
+determinista: más exigencias cumplidas, opción más estrecha según `ancho` (que
+reaprovecha el orden de estrecho a amplio de `RUTAS`) y orden alfabético. Nunca
+existe respaldo silencioso (D18): sin `proposito` sale con código 2; si ninguna
+categoría reclama el pedido con al menos un rasgo explícito devuelve «fuera de
+catálogo»; y si una categoría reclama el pedido pero ningún tono dentro de ella
+coincide, conserva la categoría y devuelve «tono por decidir» listando los
+tonos de esa categoría para preguntar al usuario.
 
-Ensanchar una condición la vuelve más amplia, y entonces la ruta baja.
-`schiavenato`, `fonseca` y `fonda` acotaban por materia y ocupaban los pasos 5,
-6 y 11. Al pasar a acotar por forma, con la frase de su propia skill, se
-llevaban desde ahí lo que el método, las rutas de dos rasgos y la evidencia
-cruzada resuelven mejor: una guía de estudio escrita a raíz de un hecho
-reciente perdía sus pasos. Por eso cierran la lista, justo antes de `camus`.
+Un rasgo dice qué hace el texto por su lector, nunca el ámbito del pedido.
+`academico` se retiró por eso. Un rasgo que ninguna ruta consulta es decorativo
+y `rasgosSinRuta` lo caza. La ayuda del comando sale directamente de `CATEGORIAS`
+y `RUTAS`.
 
-Un rasgo que reclama el último paso sin abrir una ruta nueva, como
-`relatoPropio`, va en los `reclamos` de `camus`, y su motivo cita literalmente
-un fragmento de la misma fila. Un rasgo dice qué hace el texto por su lector,
-nunca el ámbito del pedido. `academico` reclamaba el último paso y se retiró por
-eso: para quien escribe desde una universidad nombraba el lugar y no la forma,
-y casi todo pedido lo declaraba.
+**La batería de pedidos y el gate de cobertura vigilan el enrutador.**
+`evals/pedidos.ts` trae pedidos típicos (con su `proposito`, `registro`, rasgos
+de tres valores, categoría y tono esperados, con `tono: null` cuando queda
+«tono por decidir» y ambos en `null` cuando queda fuera de catálogo).
+`evals/cobertura-enrutador.test.ts` comprueba por separado que no haya pedidos
+sin categoría ni marca, respaldos silenciosos (incluido cualquier reclamo de
+`reclamadoPor` ausente en la entrada), categorías sin tono en estado enrutado,
+ganadores sin reclamo respaldado por la entrada, ni categorías o tonos
+inalcanzables, cuenta los estados explícitos «tono por decidir» y «fuera de
+catálogo», y lo verifica con canarios que mutan `CATEGORIAS` y `RUTAS` de
+verdad. `evals/sesgo.test.ts` vigila que cada pedido conserve su destino, su
+categoría y su tono anotados, que todas las categorías y los trece tonos sean
+alcanzables, y que el reparto se informe como diagnóstico exacto sin techos
+fijos; `npm run sesgo` imprime ese reparto por categoría y por tono.
 
-Un rasgo que ninguna condición lee es un rasgo decorativo, y `rasgosSinRuta` lo
-caza. Las condiciones se escriben con punto (`r.metodoPersonal`), nunca con
-corchetes: ese análisis no vería la notación de corchetes y prefiere romperse a
-mentir.
-
-La ayuda del comando sale de ese mismo análisis: imprime cada rasgo con los
-pasos que lo leen y el `cuando` de cada uno. Ese campo es entonces lo que lee
-quien enruta, y por eso describe la forma y no la materia.
-
-**La batería de pedidos mide a dónde manda la lista lo que se suele pedir.**
-`evals/pedidos.ts` trae pedidos típicos, cada uno con los rasgos que un agente
-razonable declararía y el tono que el enrutador le da hoy, y
-`evals/sesgo.test.ts` los pasa por `sugerirTono`: cada pedido tiene que salir
-con su tono, `camus` no puede pasar de su techo ni otro tono del suyo, y la
-lista tiene que llegar a casi todos los tonos. Los techos y sus motivos están
-en el test, y `npm run sesgo` imprime el reparto en una tabla. Mide la lista y
-el enrutador con esos rasgos. No mide cómo elige un agente los rasgos ni el
-paso, que es la otra mitad de enrutar.
-
-Al agregar un tono o mover una ruta, el test dice qué pedidos cambiaron de
-tono. Si el cambio es a propósito, se anota el tono nuevo. Si el tono nuevo no
-recibe ningún pedido, se suman pedidos de su forma, con los rasgos que el
+Al agregar un tono o cambiar una ruta, el test dice qué pedidos cambiaron. Si el
+cambio es a propósito, se anota el nuevo destino con su motivo. Si el tono nuevo
+no recibe ningún pedido, se suman pedidos de su forma, con los rasgos que el
 pedido dice y nunca con los que arreglan la cifra.
 
 ### 5. La tabla de la entrada

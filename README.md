@@ -185,12 +185,25 @@ escribieron a ojo: cada uno salió de medir un corpus de su prosa o de su habla.
 Eso es lo que separa a este repositorio de una colección de instrucciones de
 estilo.
 
-**Cuando nadie elige, elige el enrutamiento.** No es una elección escondida: es
-una lista de trece pasos que va de lo más estrecho a lo más amplio y siempre
-termina en un tono, porque un texto sin tono no es un texto neutro, es un texto
-cuya forma no decidió nadie. Vive dos veces, en `redactar-espanol` y en
-`src/enrutamiento.ts`, y un gate comprueba que digan lo mismo y en el mismo
-orden.
+**Cuando nadie elige, elige el enrutamiento en dos pasos.** Hay seis categorías
+funcionales (`divulgacion`, `argumentacion`, `critica-y-ensayo`, `instruccion`,
+`comunicacion-formal` e `investigacion`) que agrupan los trece tonos vigentes
+por lo que el texto hace por su lector; una categoría existe solo si tiene
+corpus. El enrutador decide primero la categoría y después el tono dentro de
+ella, puntuando cada opción a partir del propósito obligatorio (`proposito`),
+del registro (`registro`) y de rasgos de tres valores (`si`, `no` y
+`desconocido`, donde omitir un rasgo no equivale a negarlo). Ante un empate
+decide, en este orden: más exigencias cumplidas, la opción más estrecha según
+su campo `ancho` y el orden alfabético. Nunca cae en un tono por defecto: sin
+`proposito` rechaza la entrada con código 2 y lo pide; si ninguna categoría
+reclama el pedido con al menos un rasgo explícito, devuelve «fuera de catálogo»
+para preguntar al usuario; si una categoría reclama el pedido pero ningún tono
+de ella coincide, conserva la categoría, devuelve «tono por decidir» y lista
+sus tonos para preguntar cuál aplicar. Repetir una clave de `--enrutar` o
+`--categoria` con valores contradictorios sale con código 2. Vive en
+`redactar-espanol`, `src/categorias.ts` y `src/enrutamiento.ts`, y dos gates
+comprueban tanto la alineación con la prosa como la cobertura sin respaldos
+silenciosos.
 
 **La lista enruta, no cerca.** Algunos pasos nombran el caso donde ese tono se
 encuentra casi siempre, que es además el caso que midió su corpus, y otros
@@ -198,20 +211,24 @@ piden ya lo que su forma necesita. Ninguno dice de qué se puede escribir con
 esa forma. Por eso cada tono cierra su sección 1 con
 una precondición de forma, que es lo que necesita para funcionar: una figura que
 corregir, unidades que citar, un orden dado de antemano. Si el usuario pide un
-tono, ese tono se aplica y la lista no se recorre.
+tono, ese tono se aplica y el enrutamiento no se recorre.
 
 ```bash
-node src/cli.ts --enrutar comunidadAfectada
+node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 ```
 
 ```
 schiavenato-writing
   Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma.
-  Paso 11 de 13 de la lista de redactar-espanol.
+  Categoría: comunicacion-formal (Comunicación formal), puntuación 6, segundo: ninguna (0), margen 6.
+  Tono: schiavenato (schiavenato-writing), puntuación 4, segundo: camus (2), margen 2.
+  Reclamado por: paso 1 (proposito:comunicar-formal, comunidadAfectada); paso 2 (comunidadAfectada, proposito:comunicar-formal).
+  Paso 11 de 13 de la lista de redactar-espanol (categoría comunicacion-formal).
 ```
 
-Siempre responde con el motivo. Una decisión que no se puede rebatir no es una
-decisión.
+Siempre responde con el motivo, las puntuaciones y el margen (o con «tono por
+decidir» o «fuera de catálogo» para preguntar). Una decisión que no se puede
+rebatir no es una decisión.
 
 ## El verificador
 
@@ -225,9 +242,15 @@ conjunto de reglas, y vive una sola vez, en `src/rules.ts`.
 
 ```bash
 node src/cli.ts documento.txt --tono camus
+node src/cli.ts documento.txt --categoria comunicacion-formal
 node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
 node src/cli.ts documento.txt --permitir no-raya
 ```
+
+`--categoria <id>` valida una de las seis categorías (`divulgacion`,
+`argumentacion`, `critica-y-ensayo`, `instruccion`, `comunicacion-formal`,
+`investigacion`). Con `--tono`, la categoría se deduce automáticamente y pasar
+una categoría contradictoria sale con 2 sin medir nada.
 
 `--permitir <regla,...>` acepta una lista separada por comas (y puede repetirse)
 solo de las cinco prohibiciones de casa (`no-raya`, `markdown-en-entrega`,
@@ -262,6 +285,8 @@ producto. En las skills no.
 | Archivo | Qué hace |
 |---|---|
 | `src/rules.ts` | Las 126 reglas como objetos planos y tipados, sin comportamiento |
+| `src/categorias.ts` | Las seis categorías funcionales y la asignación de los trece tonos vigentes |
+| `src/enrutamiento.ts` | El enrutador de dos pasos (categoría y tono), rasgos de tres valores, puntuación, desempate y margen |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan el cuerpo con la lista de referencias o cuentan palabras de una cita. Solo corren con `--pasada apa` |
 | `src/docx.ts` | Lector sin dependencias de `.docx` (zip + XML de contenido y estilos), compartido por el verificador APA y la prueba final |
 | `src/tex.ts` | Lector sin dependencias de `.tex` (preámbulo, encabezados, referencias, tablas, figuras y extracción de prosa con líneas exactas) |
