@@ -986,6 +986,46 @@ describe('U8 seguimiento', () => {
     );
   });
 
+  test('31. apellidos homónimos de calendario en citas y referencias APA no disparan mayusculas-de-calendario', () => {
+    const citas = [
+      'Según Abril (2020), el dato es claro.',
+      '(Abril, 2020)',
+      'El estudio (véase Abril, 2020) es claro.',
+      '(Pérez y Abril, 2019)',
+      'Abril et al. (2021) proponen un cambio.',
+      'En este punto, Abril et al. (2021) proponen un cambio.',
+      'Según Abril *et al.* (2021), el dato es claro.',
+      'De acuerdo con Mayo (2020), la tendencia continúa.',
+      'Como señala Domingo (s. f.), la regla es clara.',
+      'Pérez y Julio (2019) confirman el resultado.',
+      'Referencias\n\nAbril, B. (2020). *Título*. Editorial.',
+      'Referencias\nAbril, B. (2020). *Título*. Editorial.',
+      'Referencias\n\nPérez, A., y Abril, B. (2020). *Título*. Editorial.',
+    ];
+    for (const t of citas) {
+      assert.deepEqual(de(t, 'mayusculas-de-calendario'), [], t);
+    }
+    const fechas = [
+      '(en Abril, 2020)',
+      'En el mes de Abril (2023) nevó.',
+      'Lo publicaron el 15 de Abril (2020).',
+      'Durante Mayo, J. López viajó.',
+      'Se suspendió el Lunes (2020 personas).',
+      'en Abril',
+      'en Abril de 2020',
+      'Se planeó para Abril (2020).',
+      'A partir de Abril (2020) rige la norma.',
+      'Desde Enero (2020) hasta Marzo (2021) no llovió.',
+      'Durante Mayo y Junio (2020) llovió.',
+      'En el mes de\nAbril de 2020 nevó.',
+      'Según el informe de Abril (2020), no cambió.',
+    ];
+    for (const t of fechas) {
+      assert.ok(de(t, 'mayusculas-de-calendario').length >= 1, t);
+      assert.ok(de(t, 'mayusculas-de-calendario', {}).length >= 1, `base: ${t}`);
+    }
+  });
+
 });
 
 // ---------------------------------------------------------------------------

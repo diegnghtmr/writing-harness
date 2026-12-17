@@ -654,7 +654,7 @@ describe('normativa del español', () => {
     assert.equal(f.find((x) => x.rule === 'pasiva-perifrastica')?.severity, 'warning');
   });
 
-  test('los meses y días en mayúscula se marcan, salvo a inicio de oración', () => {
+  test('los meses y días en mayúscula se marcan, salvo a inicio de oración o apellido citado con evidencia de cita', () => {
     assert.equal(
       check('Se publicó el 15 de Enero y el Lunes siguiente.').filter(
         (x) => x.rule === 'mayusculas-de-calendario',
@@ -662,6 +662,33 @@ describe('normativa del español', () => {
       2,
     );
     assert.deepEqual(check('En enero, el lunes pasado, hubo cambios.'), []);
+    for (const cita of [
+      'Según Abril (2020), el dato es claro.',
+      '(Abril, 2020)',
+      '(Pérez y Abril, 2019)',
+      'Abril et al. (2021) proponen un cambio.',
+      'Referencias\n\nAbril, B. (2020). Título. Editorial.',
+    ]) {
+      assert.deepEqual(
+        check(cita).filter((x) => x.rule === 'mayusculas-de-calendario'),
+        [],
+        cita,
+      );
+    }
+    for (const fecha of [
+      '(en Abril, 2020)',
+      'En el mes de Abril (2023) nevó.',
+      'Lo publicaron el 15 de Abril (2020).',
+      'Durante Mayo, J. López viajó.',
+      'Se suspendió el Lunes (2020 personas).',
+      'en Abril',
+      'en Abril de 2020',
+    ]) {
+      assert.ok(
+        check(fecha).some((x) => x.rule === 'mayusculas-de-calendario'),
+        fecha,
+      );
+    }
   });
 });
 
