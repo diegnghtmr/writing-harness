@@ -2,7 +2,7 @@
 //
 //   node src/cli.ts <archivo...> [--tono <id>] [--categoria <id>] [--pasada humanizar]
 //   node src/cli.ts <reescritura> --contra <original> [--pasada humanizar]
-//   cat texto.txt | node src/cli.ts --tono camus
+//   cat texto.txt | node src/cli.ts --tono comunicacion-formal-impersonal
 //   node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 //
 // Sale con 1 si hay errores, para poder encadenarlo en un hook o en CI. Sale
@@ -72,10 +72,11 @@ type Capa = { skill: string };
  * El identificador que corresponde a un valor de `--tono` o `--pasada`, o
  * `undefined` si no corresponde a ninguno.
  *
- * Vale también el nombre de la skill: `camus-writing` por `camus`,
- * `humanizar-espanol` por `humanizar`. Un agente que acababa de cargar
- * `camus-writing` pasó ese nombre y recibió «tono desconocido», y una persona
- * cometió el mismo error: el nombre que se acaba de leer es el que se escribe.
+ * Vale también el nombre de la skill: `comunicacion-formal-impersonal-writing`
+ * por `comunicacion-formal-impersonal`, `humanizar-espanol` por `humanizar`.
+ * Un agente que acababa de cargar la skill pasó ese nombre y recibió «tono
+ * desconocido», y una persona cometió el mismo error: el nombre que se acaba de
+ * leer es el que se escribe.
  * Sale del campo `skill` de cada capa, así que un tono nuevo lo trae sin tocar
  * nada acá.
  */

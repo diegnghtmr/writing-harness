@@ -183,15 +183,15 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
     ]);
   });
 
-  test('relatoPropio lo lee camus en comunicacion-formal, con su motivo específico', () => {
-    const camus = RUTAS.find((r) => r.tono === 'camus');
+  test('relatoPropio lo lee comunicacion-formal-impersonal en comunicacion-formal, con su motivo específico', () => {
+    const impersonal = RUTAS.find((r) => r.tono === 'comunicacion-formal-impersonal');
     assert.deepEqual(rutasQueLeen('relatoPropio'), [
       {
-        tono: 'camus',
-        skill: 'camus-writing',
+        tono: 'comunicacion-formal-impersonal',
+        skill: 'comunicacion-formal-impersonal-writing',
         categoria: 'comunicacion-formal',
-        paso: paso('camus'),
-        cuando: camus?.motivos?.[0]?.cuando,
+        paso: paso('comunicacion-formal-impersonal'),
+        cuando: impersonal?.motivos?.[0]?.cuando,
         con: [],
       },
     ]);
@@ -301,7 +301,7 @@ const UN_CASO_POR_TONO: Record<string, Rasgos> = {
   'divulgacion-de-mecanismo': { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
   'divulgacion-por-lo-concreto': { proposito: 'explicar', divulgacion: 'si' },
   'investigacion-con-evidencia': { proposito: 'investigar', evidenciaCruzada: 'si' },
-  camus: { proposito: 'comunicar-formal', registro: 'formal' },
+  'comunicacion-formal-impersonal': { proposito: 'comunicar-formal', registro: 'formal' },
 };
 
 describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
@@ -395,9 +395,9 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     assert.equal(porComunidad.tono, 'comunicacion-formal-civica');
   });
 
-  test('el último paso (camus) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
+  test('el último paso (comunicacion-formal-impersonal) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
     const ultima = RUTAS[RUTAS.length - 1];
-    assert.equal(ultima?.tono, 'camus');
+    assert.equal(ultima?.tono, 'comunicacion-formal-impersonal');
     const cuando = ultima?.cuando ?? '';
     assert.match(cuando, /impersonal/u);
     assert.match(cuando, /sin tuteo ni complicidad/u);
@@ -436,7 +436,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
       'divulgacion-de-actualidad',
       'comunicacion-formal-civica',
       'divulgacion-por-lo-concreto',
-      'camus',
+      'comunicacion-formal-impersonal',
     ]);
   });
 
@@ -444,7 +444,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     const s = sugerirTono({ proposito: 'comunicar-formal', registro: 'formal', relatoPropio: 'si' });
     assert.equal(s.destino, 'enrutado');
     assert.equal(s.categoria, 'comunicacion-formal');
-    assert.equal(s.tono, 'camus');
+    assert.equal(s.tono, 'comunicacion-formal-impersonal');
     assert.match(s.porque, /primera persona del singular/u);
     assert.doesNotMatch(s.porque, /acad[ée]mic/iu);
 

@@ -51,7 +51,7 @@ describe('D14: sin pedir APA no actúa ninguna regla ni ninguna excepción', () 
   ].join('\n');
 
   test('ninguna regla de APA aparece entre las de la base, de un tono ni de la pasada de ritmo', () => {
-    const sin = rulesFor('camus', ['humanizar']);
+    const sin = rulesFor('comunicacion-formal-impersonal', ['humanizar']);
     assert.deepEqual(sin.filter((r) => r.id.startsWith('apa-') || r.kind === 'apa-check'), []);
     assert.deepEqual(rulesFor().filter((r) => r.kind === 'apa-check'), []);
   });
@@ -63,7 +63,7 @@ describe('D14: sin pedir APA no actúa ninguna regla ni ninguna excepción', () 
 
   test('ninguna regla de la base trae exenciones: las pone el perfil, en una copia', () => {
     for (const r of BASE_RULES) assert.equal((r as { exenciones?: unknown }).exenciones, undefined, r.id);
-    for (const r of rulesFor('camus', ['humanizar'])) {
+    for (const r of rulesFor('comunicacion-formal-impersonal', ['humanizar'])) {
       assert.equal((r as { exenciones?: unknown }).exenciones, undefined, r.id);
     }
   });
@@ -167,7 +167,11 @@ describe('el formato de los números y la mayúscula de título los decide el co
   test('en la base no hay hallazgo para «2,500.5» ni para «La Historia De La Ciudad»', () => {
     for (const t of ['El total fue 2,500.5 pesos.', 'La Historia De La Ciudad', 'Crece un 25% al año.']) {
       assert.deepEqual(check(t), [], t);
-      assert.deepEqual(check(t, { tone: 'camus' }).filter((f) => /numeros|mayusculas/u.test(f.rule)), [], t);
+      assert.deepEqual(
+        check(t, { tone: 'comunicacion-formal-impersonal' }).filter((f) => /numeros|mayusculas/u.test(f.rule)),
+        [],
+        t,
+      );
     }
   });
 
@@ -966,9 +970,9 @@ describe('la CLI pide el perfil con --pasada', () => {
 
   test('junto a un tono y a humanizar corre sin duplicar reglas', () => {
     const f = archivo('junto.txt', 'Lo dijeron Pérez et. al. (2020) en las pp. 10–20 del libro de la biblioteca.\n');
-    const r = corre([f, '--tono', 'camus', '--pasada', 'humanizar', '--pasada', 'apa']);
+    const r = corre([f, '--tono', 'comunicacion-formal-impersonal', '--pasada', 'humanizar', '--pasada', 'apa']);
     assert.equal(r.codigo, 1, r.salida + r.errores);
-    assert.match(r.salida, /La pasada humanizar releva al tono camus en el ritmo/u);
+    assert.match(r.salida, /La pasada humanizar releva al tono comunicacion-formal-impersonal en el ritmo/u);
     assert.match(r.salida, /El perfil apa levanta de la base, solo mientras corre:/u);
     assert.equal((r.salida.match(/\bapa-et-al-escritura\b/gu) ?? []).length, 1, r.salida);
     assert.doesNotMatch(r.salida, /\berror\s+no-raya\b/u);

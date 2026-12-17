@@ -58,7 +58,7 @@ const AGENTS_CRUDO = lee('AGENTS.md');
  * Va como lista y no como resta para que agregar un tono sin autor obligue a
  * declararlo acá, en vez de correr una cifra de la prosa y dejarla mintiendo.
  */
-const SIN_AUTOR = new Set(['camus', 'investigacion-con-evidencia']);
+const SIN_AUTOR = new Set(['comunicacion-formal-impersonal', 'investigacion-con-evidencia']);
 
 const reglas = allRules();
 const cubiertas = new Set(

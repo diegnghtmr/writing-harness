@@ -107,7 +107,7 @@ export type Rasgos = {
  *
  * - `{ rasgo }`: exige `rasgo === 'si'`. Con `oPropositos`, también la cumple el
  *   propósito indicado siempre que `rasgo !== 'no'` (o siempre si `noDescartaConNo`
- *   está activo, como en `camus`, que cubre tanto comunicación formal impersonal
+ *   está activo, como en `comunicacion-formal-impersonal`, que cubre tanto comunicación formal impersonal
  *   sin relato propio como relato propio formal).
  * - `{ alguno }`: exige que al menos un rasgo de la lista sea `'si'`; con
  *   `oPropositos`, también la cumple el propósito indicado salvo si todos los
@@ -128,7 +128,7 @@ export type Clausula =
   | { propositos: readonly Exclude<Proposito, 'otro'>[] }
   | { registro: Registro };
 
-/** Motivo alternativo cuando un rasgo concreto reclama la ruta (p. ej., `relatoPropio` en `camus`). */
+/** Motivo alternativo cuando un rasgo concreto reclama la ruta (p. ej., `relatoPropio` en `comunicacion-formal-impersonal`). */
 export type MotivoEspecifico = {
   rasgo: RasgoId;
   /** Fragmento literal de la misma celda «Cuándo se usa» en la tabla de la entrada. */
@@ -274,8 +274,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
-    tono: 'camus',
-    skill: 'camus-writing',
+    tono: 'comunicacion-formal-impersonal',
+    skill: 'comunicacion-formal-impersonal-writing',
     categoria: 'comunicacion-formal',
     cuando: 'Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad',
     ancho: 13,

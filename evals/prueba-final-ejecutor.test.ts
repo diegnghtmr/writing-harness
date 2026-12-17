@@ -46,7 +46,7 @@ const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const RASTREADOS: Record<string, string> = {
   'AGENTS.md': '# arnés\n',
   'src/cli.ts': 'export {};\n',
-  'skills/camus-writing/SKILL.md': '# camus\n',
+  'skills/comunicacion-formal-impersonal-writing/SKILL.md': '# comunicacion-formal-impersonal\n',
   'scripts/prueba-final.ts': '// el comando\n',
   'scripts/prueba-final/anclas.ts': '// las anclas\n',
   'evals/prueba-final-ejecutor.test.ts': '// esta prueba\n',
@@ -59,7 +59,7 @@ const EN_LA_COPIA = [
   'CLAUDE.md',
   'open-slide/README.md',
   'writing-harness/AGENTS.md',
-  'writing-harness/skills/camus-writing/SKILL.md',
+  'writing-harness/skills/comunicacion-formal-impersonal-writing/SKILL.md',
   'writing-harness/src/cli.ts',
 ];
 
@@ -233,7 +233,7 @@ const plan = (
   ...extra,
 });
 
-const algunas = () => variantes().filter((v) => ['base', 'camus', 'humanizar'].includes(v.id));
+const algunas = () => variantes().filter((v) => ['base', 'comunicacion-formal-impersonal', 'humanizar'].includes(v.id));
 
 describe('una serie con un agente falso', () => {
   const e = escenario();
@@ -247,7 +247,7 @@ describe('una serie con un agente falso', () => {
     assert.equal(r.codigo, 0, JSON.stringify(r.suite.veredictos.flatMap((v) => v.comprobaciones.filter((c) => c.estado !== 'pasa'))));
     assert.deepEqual(r.suite.veredictos.map((v) => [v.variante, v.estado]), [
       ['base', 'pasa'],
-      ['camus', 'pasa'],
+      ['comunicacion-formal-impersonal', 'pasa'],
       ['humanizar', 'pasa'],
     ]);
   });
@@ -269,7 +269,7 @@ describe('una serie con un agente falso', () => {
   });
 
   test('cada carpeta publicada tiene todo lo de la corrida y su veredicto', () => {
-    const publicados = readdirSync(join(e.carpeta, 'falso', 'camus')).sort();
+    const publicados = readdirSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal')).sort();
     assert.deepEqual(publicados, [
       'entrada.md',
       'prompt.txt',
@@ -281,14 +281,17 @@ describe('una serie con un agente falso', () => {
       'veredicto.json',
       'verificador.txt',
     ]);
-    const v = JSON.parse(readFileSync(join(e.carpeta, 'falso', 'camus', 'veredicto.json'), 'utf8'));
+    const v = JSON.parse(readFileSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'veredicto.json'), 'utf8'));
     assert.equal(v.comprobaciones.length, 11);
     assert.equal(v.metadatos.vencido, false);
-    assert.match(readFileSync(join(e.carpeta, 'falso', 'camus', 'prompt.txt'), 'utf8'), /^Reescribe el texto de `/u);
+    assert.match(
+      readFileSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'prompt.txt'), 'utf8'),
+      /^Reescribe el texto de `/u,
+    );
   });
 
   test('el resumen queda en la carpeta, en Markdown y en JSON, y base.docx no se tocó', () => {
-    assert.match(readFileSync(join(e.carpeta, 'resumen.md'), 'utf8'), /^\| camus \| pasa \|$/mu);
+    assert.match(readFileSync(join(e.carpeta, 'resumen.md'), 'utf8'), /^\| comunicacion-formal-impersonal \| pasa \|$/mu);
     assert.equal(JSON.parse(readFileSync(join(e.carpeta, 'resumen.json'), 'utf8')).codigo, 0);
     assert.equal(sha(readFileSync(e.docx)), sha(DOCX));
   });
@@ -314,7 +317,7 @@ describe('una serie con un agente falso', () => {
   });
 
   test('el veredicto registra cuántos archivos tiene la copia y su huella, la misma en cada corrida', () => {
-    const copias = ['base', 'camus', 'humanizar'].map(
+    const copias = ['base', 'comunicacion-formal-impersonal', 'humanizar'].map(
       (v) => JSON.parse(readFileSync(join(e.carpeta, 'falso', v, 'veredicto.json'), 'utf8')).metadatos.copia,
     );
     for (const c of copias) {
@@ -325,14 +328,16 @@ describe('una serie con un agente falso', () => {
   });
 
   test('lo publicado no lleva la copia', () => {
-    for (const v of ['base', 'camus', 'humanizar']) assert.ok(!existsSync(join(e.carpeta, 'falso', v, 'mix')), v);
+    for (const v of ['base', 'comunicacion-formal-impersonal', 'humanizar']) {
+      assert.ok(!existsSync(join(e.carpeta, 'falso', v, 'mix')), v);
+    }
   });
 });
 
 describe('lo que el ejecutor tiene que cazar', () => {
   test('dos salidas idénticas fallan en el aislamiento, y la serie sale con 1', async () => {
     const e = escenario();
-    const vs = variantes().filter((v) => ['camus', 'divulgacion-por-lo-concreto'].includes(v.id));
+    const vs = variantes().filter((v) => ['comunicacion-formal-impersonal', 'divulgacion-por-lo-concreto'].includes(v.id));
     const r = await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, [], { identica: true })], vs), depsFalsas(e.tmp));
     assert.equal(r.codigo, 1);
     for (const v of r.suite.veredictos) {
@@ -437,11 +442,11 @@ describe('lo que el ejecutor tiene que cazar', () => {
       medidos.push([archivo, banderas]);
       return { codigo: 0, salida: 'sin hallazgos' };
     };
-    const camus = variantes().filter((x) => x.id === 'camus');
-    await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, registro)], camus), depsFalsas(e.tmp, { verificar }));
+    const formal = variantes().filter((x) => x.id === 'comunicacion-formal-impersonal');
+    await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, registro)], formal), depsFalsas(e.tmp, { verificar }));
     const staging = registro[0]?.staging ?? '';
     assert.deepEqual(medidos, [
-      [join(staging, 'salida.md'), camus[0]?.banderas],
+      [join(staging, 'salida.md'), formal[0]?.banderas],
       [join(staging, 'respuesta.txt'), []],
     ]);
   });
@@ -507,10 +512,10 @@ describe('los errores del propio agente', () => {
     });
     assert.equal(r.codigo, 1, 'una corrida que no terminó no es una serie limpia');
     const md = readFileSync(join(e.carpeta, 'resumen.md'), 'utf8');
-    assert.match(md, /## Errores del agente\n\n- agy, camus: cuota agotada \(RESOURCE_EXHAUSTED 429\)/u);
+    assert.match(md, /## Errores del agente\n\n- agy, comunicacion-formal-impersonal: cuota agotada \(RESOURCE_EXHAUSTED 429\)/u);
     assert.match(md, /## Fallas\n\nNinguna\./u);
-    assert.ok(avisos.includes(`agy/camus: error: ${CUOTA}`), avisos.join('\n'));
-    const publicado = JSON.parse(readFileSync(join(e.carpeta, 'agy', 'camus', 'veredicto.json'), 'utf8'));
+    assert.ok(avisos.includes(`agy/comunicacion-formal-impersonal: error: ${CUOTA}`), avisos.join('\n'));
+    const publicado = JSON.parse(readFileSync(join(e.carpeta, 'agy', 'comunicacion-formal-impersonal', 'veredicto.json'), 'utf8'));
     assert.equal(publicado.estado, 'error');
     assert.equal(publicado.error, CUOTA);
   });
@@ -554,7 +559,7 @@ describe('las fallas del propio ejecutor', () => {
     const r = await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, [], { antes: borrar })], vs), depsFalsas(e.tmp));
     assert.deepEqual(estados(r), [
       ['base', 'falla'],
-      ['camus', 'falla'],
+      ['comunicacion-formal-impersonal', 'falla'],
     ]);
     const [primera, segunda] = r.suite.veredictos.map((v) => v.comprobaciones[0]);
     assert.equal(primera?.estado, 'falla');
@@ -563,13 +568,13 @@ describe('las fallas del propio ejecutor', () => {
     assert.equal(r.codigo, 1);
     assert.match(r.suite.docx.despues, /no se pudo leer/u);
     assert.ok(existsSync(join(e.carpeta, 'resumen.md')));
-    assert.ok(existsSync(join(e.carpeta, 'falso', 'camus', 'veredicto.json')));
+    assert.ok(existsSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'veredicto.json')));
   });
 
   test('una excepción del ejecutor en una corrida la deja con su motivo, y las demás siguen y se publican', async () => {
     const e = escenario();
     const propias = (ctx: Contexto) => {
-      if (ctx.prompt.includes('`camus-writing`')) throw new Error('estado ilegible');
+      if (ctx.prompt.includes('`comunicacion-formal-impersonal-writing`')) throw new Error('estado ilegible');
       return [];
     };
     const avisos: string[] = [];
@@ -579,23 +584,29 @@ describe('las fallas del propio ejecutor', () => {
     );
     assert.deepEqual(estados(r), [
       ['base', 'pasa'],
-      ['camus', 'error'],
+      ['comunicacion-formal-impersonal', 'error'],
       ['humanizar', 'pasa'],
     ]);
-    const camus = r.suite.veredictos[1];
-    assert.equal(camus?.error, 'falla del ejecutor: estado ilegible');
-    assert.equal(camus?.comprobaciones[0]?.estado, 'pasa', 'la huella de base.docx se comprueba igual');
-    for (const c of camus?.comprobaciones.slice(1) ?? []) {
+    const formal = r.suite.veredictos[1];
+    assert.equal(formal?.error, 'falla del ejecutor: estado ilegible');
+    assert.equal(formal?.comprobaciones[0]?.estado, 'pasa', 'la huella de base.docx se comprueba igual');
+    for (const c of formal?.comprobaciones.slice(1) ?? []) {
       assert.equal(c.estado, 'sin evaluar', String(c.numero));
       assert.match(c.motivo, /falla del ejecutor: estado ilegible/u);
     }
-    assert.equal(camus?.comprobaciones.length, 11);
+    assert.equal(formal?.comprobaciones.length, 11);
     assert.equal(r.codigo, 1);
-    assert.ok(avisos.includes('falso/camus: error: falla del ejecutor: estado ilegible'), avisos.join('\n'));
-    assert.match(readFileSync(join(e.carpeta, 'resumen.md'), 'utf8'), /- falso, camus: falla del ejecutor: estado ilegible/u);
-    const publicado = JSON.parse(readFileSync(join(e.carpeta, 'falso', 'camus', 'veredicto.json'), 'utf8'));
+    assert.ok(
+      avisos.includes('falso/comunicacion-formal-impersonal: error: falla del ejecutor: estado ilegible'),
+      avisos.join('\n'),
+    );
+    assert.match(
+      readFileSync(join(e.carpeta, 'resumen.md'), 'utf8'),
+      /- falso, comunicacion-formal-impersonal: falla del ejecutor: estado ilegible/u,
+    );
+    const publicado = JSON.parse(readFileSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'veredicto.json'), 'utf8'));
     assert.equal(publicado.estado, 'error');
-    assert.ok(existsSync(join(e.carpeta, 'falso', 'camus', 'salida.md')), 'lo que dejó la corrida se publica igual');
+    assert.ok(existsSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'salida.md')), 'lo que dejó la corrida se publica igual');
     assert.ok(existsSync(join(e.carpeta, 'falso', 'humanizar', 'veredicto.json')));
   });
 
@@ -609,11 +620,11 @@ describe('las fallas del propio ejecutor', () => {
     const r = await correrSuite(plan(e, [agenteFalso('falso', e.carpeta, [])], algunas()), deps);
     assert.deepEqual(estados(r), [
       ['base', 'pasa'],
-      ['camus', 'error'],
+      ['comunicacion-formal-impersonal', 'error'],
       ['humanizar', 'pasa'],
     ]);
     assert.match(r.suite.veredictos[1]?.error ?? '', /^falla del ejecutor: /u);
-    assert.ok(existsSync(join(e.carpeta, 'falso', 'camus', 'veredicto.json')));
+    assert.ok(existsSync(join(e.carpeta, 'falso', 'comunicacion-formal-impersonal', 'veredicto.json')));
     assert.ok(existsSync(join(e.carpeta, 'resumen.json')));
   });
 });
@@ -645,9 +656,9 @@ describe('qué queda en la carpeta de la prueba', () => {
     // raíz, y el resumen del historial contaba una corrida que no estaba ahí.
     const e = escenario();
     await correrSuite(plan(e, [agenteFalso('uno', e.carpeta, []), agenteFalso('dos', e.carpeta, [])], un('base')), depsFalsas(e.tmp, { ahora: fecha(6) }));
-    await correrSuite(plan(e, [agenteFalso('uno', e.carpeta, [])], un('camus')), depsFalsas(e.tmp, { ahora: fecha(7) }));
+    await correrSuite(plan(e, [agenteFalso('uno', e.carpeta, [])], un('comunicacion-formal-impersonal')), depsFalsas(e.tmp, { ahora: fecha(7) }));
     assert.deepEqual(carpetas(e.carpeta), ['historial', 'uno']);
-    assert.deepEqual(readdirSync(join(e.carpeta, 'uno')), ['camus']);
+    assert.deepEqual(readdirSync(join(e.carpeta, 'uno')), ['comunicacion-formal-impersonal']);
     const viejo = join(e.carpeta, 'historial', '2026-10-06T00-00-00-000Z');
     assert.deepEqual(carpetas(viejo), ['dos', 'uno']);
     const previo = JSON.parse(readFileSync(join(viejo, 'resumen.json'), 'utf8'));
@@ -711,47 +722,53 @@ describe('volver a correr solo algunos pares', () => {
 
   test('corren solo los pares pedidos, el viejo pasa al historial y el resto queda', async () => {
     const e = escenario();
-    const vs = variantes().filter((v) => ['base', 'camus'].includes(v.id));
+    const vs = variantes().filter((v) => ['base', 'comunicacion-formal-impersonal'].includes(v.id));
     await correrSuite(
       plan(e, [agenteFalso('uno', e.carpeta, []), agenteFalso('dos', e.carpeta, [])], vs),
       depsFalsas(e.tmp, { ahora: () => new Date('2026-10-06T00:00:00.000Z') }),
     );
     writeFileSync(join(e.carpeta, 'uno', 'base', 'marca.txt'), 'de la primera serie');
-    writeFileSync(join(e.carpeta, 'dos', 'camus', 'marca.txt'), 'de la primera serie');
+    writeFileSync(join(e.carpeta, 'dos', 'comunicacion-formal-impersonal', 'marca.txt'), 'de la primera serie');
     const registro: Registro[] = [];
     const r = await correrSuite(
-      plan(e, [agenteFalso('dos', e.carpeta, registro)], un('camus'), 1, [], { agregar: true, pares: new Set(['dos/camus']) }),
+      plan(e, [agenteFalso('dos', e.carpeta, registro)], un('comunicacion-formal-impersonal'), 1, [], {
+        agregar: true,
+        pares: new Set(['dos/comunicacion-formal-impersonal']),
+      }),
       depsFalsas(e.tmp, { ahora: () => new Date('2026-10-08T00:00:00.000Z') }),
     );
-    assert.deepEqual(registro.map((x) => `${x.agente}/${x.variante}`), ['dos/camus']);
+    assert.deepEqual(registro.map((x) => `${x.agente}/${x.variante}`), ['dos/comunicacion-formal-impersonal']);
     assert.ok(existsSync(join(e.carpeta, 'uno', 'base', 'marca.txt')), 'lo que no corrió quedó donde estaba');
-    assert.ok(!existsSync(join(e.carpeta, 'dos', 'camus', 'marca.txt')), 'el par que corrió se reemplazó');
-    assert.ok(existsSync(join(e.carpeta, 'historial', '2026-10-06T00-00-00-000Z', 'dos', 'camus', 'marca.txt')));
+    assert.ok(!existsSync(join(e.carpeta, 'dos', 'comunicacion-formal-impersonal', 'marca.txt')), 'el par que corrió se reemplazó');
+    assert.ok(
+      existsSync(join(e.carpeta, 'historial', '2026-10-06T00-00-00-000Z', 'dos', 'comunicacion-formal-impersonal', 'marca.txt')),
+    );
     assert.equal(r.suite.veredictos.length, 4, 'el resumen junta los cuatro pares');
   });
 
   test('con varios agentes y variantes, solo el cruce pedido', async () => {
     const e = escenario();
     const registro: Registro[] = [];
-    const vs = variantes().filter((v) => ['base', 'camus'].includes(v.id));
+    const vs = variantes().filter((v) => ['base', 'comunicacion-formal-impersonal'].includes(v.id));
     await correrSuite(
       plan(e, [agenteFalso('uno', e.carpeta, registro), agenteFalso('dos', e.carpeta, registro)], vs, 1, [], {
         agregar: true,
-        pares: new Set(['uno/camus', 'dos/base']),
+        pares: new Set(['uno/comunicacion-formal-impersonal', 'dos/base']),
       }),
       depsFalsas(e.tmp),
     );
-    assert.deepEqual(registro.map((x) => `${x.agente}/${x.variante}`).sort(), ['dos/base', 'uno/camus']);
+    assert.deepEqual(registro.map((x) => `${x.agente}/${x.variante}`).sort(), ['dos/base', 'uno/comunicacion-formal-impersonal']);
   });
 });
 
 describe('las celdas que un cambio posterior dejó desactualizadas', () => {
   test('una corrida vieja que un cambio alcanza queda marcada; la recién corrida, no', async () => {
     const e = escenario();
-    const vs = variantes().filter((v) => ['base', 'camus'].includes(v.id));
-    // Después de la primera serie, en el commit a, cambió el tono camus. La
+    const vs = variantes().filter((v) => ['base', 'comunicacion-formal-impersonal'].includes(v.id));
+    // Después de la primera serie, en el commit a, cambió el tono comunicacion-formal-impersonal. La
     // segunda serie, en el commit b, vuelve a correr solo base.
-    const cambiosDesde = (a: EstadoDelArnes) => (a.commit === 'a'.repeat(40) ? ['skills/camus-writing/SKILL.md'] : []);
+    const cambiosDesde = (a: EstadoDelArnes) =>
+      a.commit === 'a'.repeat(40) ? ['skills/comunicacion-formal-impersonal-writing/SKILL.md'] : [];
     await correrSuite(plan(e, [agenteFalso('uno', e.carpeta, [])], vs), depsFalsas(e.tmp, { cambiosDesde }));
     const r = await correrSuite(
       plan(e, [agenteFalso('uno', e.carpeta, [])], vs.slice(0, 1), 1, [], { agregar: true, traza: { arnes: arnesEn('b'), instaladas: {} } }),
@@ -759,9 +776,9 @@ describe('las celdas que un cambio posterior dejó desactualizadas', () => {
     );
     const md = readFileSync(join(e.carpeta, 'resumen.md'), 'utf8');
     assert.match(md, /^\| base \| pasa \|$/mu);
-    assert.match(md, /^\| camus \| pasa \[desactualizada\] \|$/mu);
-    assert.match(md, /^- uno, camus: desactualizada: .*skills\/camus-writing\/SKILL\.md/mu);
-    assert.equal(r.suite.vigencia?.['uno/camus']?.estado, 'desactualizada');
+    assert.match(md, /^\| comunicacion-formal-impersonal \| pasa \[desactualizada\] \|$/mu);
+    assert.match(md, /^- uno, comunicacion-formal-impersonal: desactualizada: .*skills\/comunicacion-formal-impersonal-writing\/SKILL\.md/mu);
+    assert.equal(r.suite.vigencia?.['uno/comunicacion-formal-impersonal']?.estado, 'desactualizada');
     assert.equal(JSON.parse(readFileSync(join(e.carpeta, 'resumen.json'), 'utf8')).vigencia['uno/base'].estado, 'vigente');
   });
 

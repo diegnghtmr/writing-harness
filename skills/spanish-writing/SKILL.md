@@ -150,8 +150,9 @@ escritura automática y los señala como advertencia; no es un tono ni se pide.
 Encima de ellas va como mucho una skill de tono. Esta base no la elige: si
 corresponde un tono, y cuál, lo decide «redactar-espanol».
 
-En la tabla de «redactar-espanol», todos los tonos salvo `camus-writing` y
-`investigacion-con-evidencia-writing` reconstruyen la forma de exponer de un autor concreto,
+En la tabla de «redactar-espanol», todos los tonos salvo
+`comunicacion-formal-impersonal-writing` e `investigacion-con-evidencia-writing`
+reconstruyen la forma de exponer de un autor concreto,
 medida sobre un corpus de su prosa o de su habla, y cada uno declara en su
 sección de fuentes qué se midió, con qué números y qué no pudo verificarse.
 Ninguno toma la variedad dialectal ni el tratamiento de su modelo: las reglas de

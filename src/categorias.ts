@@ -114,7 +114,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['comunidadAfectada', 'relatoPropio'],
     registro: 'formal',
     ancho: 6,
-    tonos: ['comunicacion-formal-civica', 'camus'],
+    tonos: ['comunicacion-formal-civica', 'comunicacion-formal-impersonal'],
   },
   investigacion: {
     id: 'investigacion',

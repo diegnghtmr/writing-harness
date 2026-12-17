@@ -140,7 +140,7 @@ describe('rechazos: solo se admiten las cinco prohibiciones de casa', () => {
 
   test('rechaza una regla de tono', () => {
     const f = archivo('tono.txt', 'El texto es breve.\n');
-    const r = corre([f, '--tono', 'camus', '--permitir', 'oracion-maxima']);
+    const r = corre([f, '--tono', 'comunicacion-formal-impersonal', '--permitir', 'oracion-maxima']);
     assert.equal(r.codigo, 2);
     assert.equal(r.salida, '');
     const linea = primeraLinea(r.errores);
@@ -194,7 +194,7 @@ describe('rechazos: solo se admiten las cinco prohibiciones de casa', () => {
       [f, '--permitir', ','],
       [f, '--permitir', 'no-raya,'],
       [f, '--permitir', ',no-raya'],
-      ['--permitir', '--tono', 'camus', f],
+      ['--permitir', '--tono', 'comunicacion-formal-impersonal', f],
     ]) {
       const r = corre(args);
       assert.equal(r.codigo, 2, `${args.join(' ')} salió con ${r.codigo}`);
@@ -261,10 +261,10 @@ describe('listas, repeticiones y duplicados', () => {
 });
 
 describe('composición con otras opciones', () => {
-  test('compone con --tono camus', () => {
+  test('compone con --tono comunicacion-formal-impersonal', () => {
     const texto = 'La medida —anunciada ayer— afecta al equipo entero.\n';
-    const f = archivo('camus.txt', texto);
-    const r = corre([f, '--tono', 'camus', '--permitir', 'no-raya']);
+    const f = archivo('formal.txt', texto);
+    const r = corre([f, '--tono', 'comunicacion-formal-impersonal', '--permitir', 'no-raya']);
     assert.equal(r.codigo, 0, r.salida + r.errores);
     assert.match(r.salida, /Reglas de casa permitidas por --permitir/u);
     assert.match(r.salida, /warning\s+no-raya \(permitida por --permitir\)/u);
@@ -376,7 +376,7 @@ describe('preservación de opciones existentes sin --permitir', () => {
     assert.equal(base.codigo, 0);
     assert.equal(base.salida, `${rees}: sin hallazgos\n`);
 
-    const tono = corre([rees, '--tono', 'camus']);
+    const tono = corre([rees, '--tono', 'comunicacion-formal-impersonal']);
     assert.equal(tono.codigo, 0);
     assert.doesNotMatch(tono.salida, /permitida/u);
 

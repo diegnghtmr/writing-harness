@@ -58,7 +58,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Carta de queja al banco por un cobro duplicado en la tarjeta',
@@ -66,7 +66,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: { relatoPropio: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Carta de presentación para una práctica profesional',
@@ -74,7 +74,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Reseña de unos audífonos para un blog',
@@ -220,7 +220,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Texto para convencer a los compañeros de curso de ir a votar',
@@ -257,7 +257,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Instructivo para que los empleados nuevos pidan vacaciones en la plataforma de recursos humanos',
@@ -279,7 +279,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'formal',
     rasgos: { relatoPropio: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Explicación para los vecinos del edificio de por qué subió la cuota de administración y en qué se gasta',

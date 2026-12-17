@@ -177,7 +177,13 @@ describe('codex', () => {
   const t = parsearCodex(fixture('codex-stdout.jsonl'), fixture('codex-sesion.jsonl'));
   const staging = 'C:\\temp\\pf-00000000-0000-4000-8000-000000000001';
   const copia = `${staging}\\mix`;
-  const camus = variantes().find((v) => v.id === 'camus');
+  // Fixture histórica grabada antes del renombre de camus -> comunicacion-formal-impersonal.
+  const camus = {
+    id: 'camus',
+    clase: 'tono' as const,
+    skill: 'camus-writing',
+    banderas: ['--tono', 'camus'],
+  };
 
   test('la respuesta es la del final de la tarea', () => {
     assert.match(t.respuesta ?? '', /^Corregí el texto y lo guardé en `salida\.md`/u);

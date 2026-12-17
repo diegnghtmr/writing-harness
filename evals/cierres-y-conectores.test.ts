@@ -99,7 +99,7 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
 
   test('«por ende» no avisa en un tono formal, ni sin tono', () => {
     for (const tono of [
-      'camus',
+      'comunicacion-formal-impersonal',
       'argumentacion-contra-doctrina',
       'critica-de-epoca',
       'instruccion-de-metodo',
@@ -127,7 +127,7 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
       'divulgacion-de-fundamentos': 'divulgacion',
       'divulgacion-para-actuar': 'divulgacion',
       'divulgacion-de-actualidad': 'divulgacion',
-      camus: 'formal',
+      'comunicacion-formal-impersonal': 'formal',
       'argumentacion-contra-doctrina': 'formal',
       'critica-de-epoca': 'formal',
       'instruccion-de-metodo': 'formal',
@@ -213,13 +213,13 @@ describe('canario: romper estas decisiones tiene que fallar', () => {
   });
 
   test('un tono sin registro o con uno inventado no pasa la comprobación', () => {
-    const tono = TONES['camus']!;
+    const tono = TONES['comunicacion-formal-impersonal']!;
     const original = tono.registro;
     try {
       (tono as { registro?: unknown }).registro = undefined;
-      assert.throws(() => assertRegistros(), /camus/u);
+      assert.throws(() => assertRegistros(), /comunicacion-formal-impersonal/u);
       (tono as { registro?: unknown }).registro = 'coloquial';
-      assert.throws(() => assertRegistros(), /camus/u);
+      assert.throws(() => assertRegistros(), /comunicacion-formal-impersonal/u);
     } finally {
       tono.registro = original;
     }

@@ -70,7 +70,10 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       'critica-de-personaje',
     ]);
     assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['instruccion-de-metodo']);
-    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'comunicacion-formal-civica']);
+    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), [
+      'comunicacion-formal-civica',
+      'comunicacion-formal-impersonal',
+    ]);
     assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['investigacion-con-evidencia']);
   });
 
@@ -108,13 +111,13 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
   });
 
   test('canario: assertCategorias falla si un tono tiene categoría contradictoria o una categoría queda vacía', () => {
-    const camus = TONES.camus!;
-    const origCat = camus.categoria;
+    const impersonal = TONES['comunicacion-formal-impersonal']!;
+    const origCat = impersonal.categoria;
     try {
-      camus.categoria = 'divulgacion';
-      assert.throws(() => assertCategorias(), /camus/u);
+      impersonal.categoria = 'divulgacion';
+      assert.throws(() => assertCategorias(), /comunicacion-formal-impersonal/u);
     } finally {
-      camus.categoria = origCat;
+      impersonal.categoria = origCat;
     }
 
     const origTonos = CATEGORIAS.instruccion.tonos;
@@ -217,7 +220,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     const formal = sugerirTono({ proposito: 'otro', registro: 'formal', relatoPropio: 'si' });
     assert.equal(formal.destino, 'enrutado');
     assert.equal(formal.categoria, 'comunicacion-formal');
-    assert.equal(formal.tono, 'camus');
+    assert.equal(formal.tono, 'comunicacion-formal-impersonal');
     assert.ok(formal.paso1.reclamadoPor.includes('relatoPropio'));
     assert.ok(formal.paso2.reclamadoPor.includes('relatoPropio'));
 
@@ -233,7 +236,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(conProposito.destino, 'enrutado');
     assert.equal(conProposito.categoria, 'comunicacion-formal');
-    assert.equal(conProposito.tono, 'camus');
+    assert.equal(conProposito.tono, 'comunicacion-formal-impersonal');
     assert.ok(conProposito.paso1.reclamadoPor.includes('proposito:comunicar-formal'));
   });
 
@@ -263,7 +266,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r2.paso2.segundo?.id, 'divulgacion-por-lo-concreto');
     assert.equal(r2.paso2.margen, 0);
 
-    // Empate en puntuación y exigencias entre schiavenato (ancho 11) y camus (ancho 13): gana schiavenato.
+    // Empate en puntuación y exigencias entre comunicacion-formal-civica (ancho 11) y comunicacion-formal-impersonal (ancho 13): gana comunicacion-formal-civica.
     const r3 = sugerirTono({
       proposito: 'comunicar-formal',
       comunidadAfectada: 'si',
@@ -272,7 +275,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r3.destino, 'enrutado');
     assert.equal(r3.categoria, 'comunicacion-formal');
     assert.equal(r3.tono, 'comunicacion-formal-civica');
-    assert.equal(r3.paso2.segundo?.id, 'camus');
+    assert.equal(r3.paso2.segundo?.id, 'comunicacion-formal-impersonal');
     assert.equal(r3.paso2.margen, 0);
 
     // Más exigencias gana a menos exigencias (argumentacion-con-adversario 2 vs argumentacion-contra-doctrina 1).
@@ -372,8 +375,14 @@ describe('opción --categoria del CLI (C33)', () => {
   });
 
   test('--categoria válida con --tono coherente produce la misma salida que --tono solo', () => {
-    const soloTono = corre([archivo, '--tono', 'camus']);
-    const conCat = corre([archivo, '--categoria', 'comunicacion-formal', '--tono', 'camus']);
+    const soloTono = corre([archivo, '--tono', 'comunicacion-formal-impersonal']);
+    const conCat = corre([
+      archivo,
+      '--categoria',
+      'comunicacion-formal',
+      '--tono',
+      'comunicacion-formal-impersonal',
+    ]);
     assert.equal(soloTono.codigo, 0, soloTono.errores);
     assert.deepEqual(conCat, soloTono);
   });
@@ -415,6 +424,7 @@ describe('opción --categoria del CLI (C33)', () => {
       ['critica-de-personaje', 'critica-y-ensayo', 'divulgacion'],
       ['critica-de-epoca', 'critica-y-ensayo', 'divulgacion'],
       ['instruccion-de-metodo', 'instruccion', 'divulgacion'],
+      ['comunicacion-formal-impersonal', 'comunicacion-formal', 'divulgacion'],
       ['comunicacion-formal-civica', 'comunicacion-formal', 'divulgacion'],
       ['investigacion-con-evidencia', 'investigacion', 'divulgacion'],
     ];
@@ -439,7 +449,7 @@ describe('opción --categoria del CLI (C33)', () => {
   });
 
   test('--categoria contradictoria con --tono sale con 2 sin medir nada', () => {
-    const r = corre([archivo, '--categoria', 'divulgacion', '--tono', 'camus']);
+    const r = corre([archivo, '--categoria', 'divulgacion', '--tono', 'comunicacion-formal-impersonal']);
     assert.equal(r.codigo, 2);
     assert.equal(r.salida, '');
     assert.match(r.errores, /comunicacion-formal/u);
@@ -576,11 +586,11 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
         return {
           destino: 'enrutado',
           categoria: 'comunicacion-formal',
-          tono: 'camus',
-          skill: 'camus-writing',
+          tono: 'comunicacion-formal-impersonal',
+          skill: 'comunicacion-formal-impersonal-writing',
           porque: 'Respaldo silencioso.',
           paso1: { categoria: 'comunicacion-formal', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
-          paso2: { tono: 'camus', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
+          paso2: { tono: 'comunicacion-formal-impersonal', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
         };
       }
       return s;

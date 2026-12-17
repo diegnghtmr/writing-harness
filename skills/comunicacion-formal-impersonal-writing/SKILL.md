@@ -1,5 +1,5 @@
 ---
-name: camus-writing
+name: comunicacion-formal-impersonal-writing
 description: >
   Skill de tono para español sobrio y formal. Aplica el principio de economía
   expresiva derivado de la prosa de Albert Camus: oraciones cortas y

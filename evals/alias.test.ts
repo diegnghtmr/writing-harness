@@ -73,7 +73,10 @@ describe('--tono acepta el nombre de la skill', () => {
   });
 
   test('la forma corta -t también lo acepta', () => {
-    assert.deepEqual(corre([texto, '-t', 'camus-writing']), corre([texto, '--tono', 'camus']));
+    assert.deepEqual(
+      corre([texto, '-t', 'comunicacion-formal-impersonal-writing']),
+      corre([texto, '--tono', 'comunicacion-formal-impersonal']),
+    );
   });
 
   test('el texto de prueba distingue cada tono de los demás', () => {
@@ -88,10 +91,10 @@ describe('--pasada acepta el nombre de la skill', () => {
   test('cada pasada, pedida por el nombre de su skill, da la misma salida y el mismo código', () => {
     for (const id of CAPA_IDS) {
       const skill = CAPAS_PEDIBLES[id]?.skill as string;
-      const corto = corre([texto, '--tono', 'camus', '--pasada', id]);
+      const corto = corre([texto, '--tono', 'comunicacion-formal-impersonal', '--pasada', id]);
       assert.notEqual(corto.codigo, 2, `${id}: el identificador mismo no se aceptó: ${corto.errores}`);
       assert.deepEqual(
-        corre([texto, '--tono', 'camus', '--pasada', skill]),
+        corre([texto, '--tono', 'comunicacion-formal-impersonal', '--pasada', skill]),
         corto,
         `${skill} no se comporta como ${id}`,
       );
@@ -102,8 +105,8 @@ describe('--pasada acepta el nombre de la skill', () => {
     // Ese aviso imprime el tono y la pasada. Si el nombre se aceptara sin
     // traducirlo, el aviso diría otra cosa, o el verificador ni llegaría a medir.
     assert.deepEqual(
-      corre([texto, '--tono', 'camus-writing', '--pasada', 'humanizar-espanol']),
-      corre([texto, '--tono', 'camus', '--pasada', 'humanizar']),
+      corre([texto, '--tono', 'comunicacion-formal-impersonal-writing', '--pasada', 'humanizar-espanol']),
+      corre([texto, '--tono', 'comunicacion-formal-impersonal', '--pasada', 'humanizar']),
     );
   });
 
@@ -143,6 +146,7 @@ describe('lo que no es ni el identificador ni el nombre de la skill sigue fallan
       'atenas',
       'han',
       'adria-sola',
+      'camus',
       'schiavenato',
       'triangulacion',
     ]) {
@@ -157,7 +161,11 @@ describe('lo que no es ni el identificador ni el nombre de la skill sigue fallan
 
   test('el nombre de una skill no vale en la opción de la otra capa', () => {
     rechazado(['--tono', 'humanizar-espanol'], 'tono desconocido: humanizar-espanol.', TONE_IDS);
-    rechazado(['--pasada', 'camus-writing'], 'pasada desconocida: camus-writing.', CAPA_IDS);
+    rechazado(
+      ['--pasada', 'comunicacion-formal-impersonal-writing'],
+      'pasada desconocida: comunicacion-formal-impersonal-writing.',
+      CAPA_IDS,
+    );
   });
 
   test('una pasada inventada', () => {

@@ -150,7 +150,7 @@ corpus y tonos medidos.
 | `argumentacion` | argumentar | Defiende una idea frente a otra. | `argumentacion-con-adversario-writing`, `argumentacion-contra-doctrina-writing` |
 | `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `critica-de-personaje-writing`, `critica-de-epoca-writing` |
 | `instruccion` | instruir | Enseña un método paso a paso. | `instruccion-de-metodo-writing` |
-| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `comunicacion-formal-civica-writing`, `camus-writing` |
+| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `comunicacion-formal-civica-writing`, `comunicacion-formal-impersonal-writing` |
 | `investigacion` | investigar | Informes, tesis y marcos teóricos. | `investigacion-con-evidencia-writing` |
 
 | Skill de tono | Cuándo se usa | Voz |
@@ -167,7 +167,7 @@ corpus y tonos medidos.
 | `critica-de-personaje-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
 | `argumentacion-con-adversario-writing` | Texto que sostiene una tesis contra quien la niega: ensayo polémico, alegato, réplica, crítica de una disciplina o de una práctica. | Tesis en la primera oración, adversario con turno de palabra, concesión antes de la refutación |
 | `investigacion-con-evidencia-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
-| `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
+| `comunicacion-formal-impersonal-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
 
 Cada tono tiene además un registro, y el registro decide algunas palabras. Los
 cinco de la categoría Divulgación, `divulgacion-por-lo-concreto-writing`,
@@ -198,11 +198,13 @@ ella quiere usar. En ambos pasos, ante un empate de puntuación decide:
 primero, más exigencias cumplidas; segundo, la opción más estrecha según el
 orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
 
-1. Si el asunto es un personaje de una obra de ficción, `critica-de-personaje-writing`.
+1. Si el asunto es un personaje de una obra de ficción,
+   `critica-de-personaje-writing`.
 2. Si la tesis se sostiene contra alguien que la niega y ese alguien tiene
    nombre, `argumentacion-con-adversario-writing`.
 3. Si la tesis se sostiene contra otra doctrina, `argumentacion-contra-doctrina-writing`.
-4. Si es un diagnóstico de la época por oposición de conceptos, `critica-de-epoca-writing`.
+4. Si es un diagnóstico de la época por oposición de conceptos,
+   `critica-de-epoca-writing`.
 5. Si son fundamentos de computación antes que la receta, `divulgacion-de-fundamentos-writing`.
 6. Si el lector recibe un método para ejecutarlo sobre sí mismo,
    `instruccion-de-metodo-writing`.
@@ -218,7 +220,8 @@ orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
     algo concreto, `divulgacion-por-lo-concreto-writing`.
 13. Si el asunto admite voz impersonal, si el texto se dirige a alguien sin
     tuteo ni complicidad o si es el relato de lo que le pasó al propio usuario,
-    en primera persona del singular, en comunicación formal, `camus-writing`.
+    en primera persona del singular, en comunicación formal,
+    `comunicacion-formal-impersonal-writing`.
 
 Los pasos 10 y 11 se cruzan sin que ninguno contenga al otro, y los separa por
 dónde entra el texto: la forma de `divulgacion-de-actualidad-writing` entra por el hecho, así que

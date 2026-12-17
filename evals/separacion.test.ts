@@ -188,7 +188,7 @@ describe('las skills y el verificador no se nombran', () => {
     const disparaVerificador = (archivo: string) =>
       delatoresDeDesarrollo(archivo).some((d) => d.test('el verificador'));
 
-    assert.ok(disparaVerificador(join(SKILLS_DIR, 'camus-writing', 'SKILL.md')));
+    assert.ok(disparaVerificador(join(SKILLS_DIR, 'comunicacion-formal-impersonal-writing', 'SKILL.md')));
     assert.ok(disparaVerificador(join(SKILLS_DIR, ENTRADA, 'references', 'x.md')));
     assert.ok(disparaVerificador(join(SKILLS_DIR, `${ENTRADA}-bis`, 'SKILL.md')));
     assert.ok(!disparaVerificador(join(SKILLS_DIR, ENTRADA, 'SKILL.md')));
@@ -228,7 +228,7 @@ describe('las skills y el verificador no se nombran', () => {
 
   test('el guardián de la invocación caza lo que tiene que cazar', () => {
     const dispara = (t: string) => INVOCACION.some((d) => d.test(t));
-    assert.ok(dispara('--tono camus'));
+    assert.ok(dispara('--tono comunicacion-formal-impersonal'));
     assert.ok(dispara('node src/cli.ts'));
     assert.ok(dispara('python detector/score_es.py'));
     assert.ok(dispara('el verificador de `cli.ts`'));

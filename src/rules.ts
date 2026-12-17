@@ -335,7 +335,7 @@ export type LengthBandRule = Common & {
   /**
    * Proporción máxima, para las skills que declaran la banda como minoría.
    *
-   * `critica-de-epoca-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
+   * `han-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
    * minoría. Una de cada seis baja de diez palabras. No es el ritmo del texto,
    * es su acento». Con solo un piso, un texto hecho enteramente de frases cortas
    * pasaba, y ese es justo el defecto que la sección 15 llama letanía.
@@ -1701,7 +1701,7 @@ export const BASE_RULES: Rule[] = [
         item: '¿El tratamiento al lector es «usted» o «ustedes», sin tuteo ni voseo?',
       },
       {
-        skill: 'camus-writing',
+        skill: 'comunicacion-formal-impersonal-writing',
         item: '¿Se usa tercera persona o primera del plural, o primera del singular si es el relato del propio usuario o la correspondencia formal que él firma, sin tutear al lector?',
       },
       { skill: 'argumentacion-contra-doctrina-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
@@ -1893,9 +1893,9 @@ const ENLACE_AL_FRENTE =
   /^(?:no obstante|sin embargo|empero|por el contrario|en contraste|en cambio|con todo|ahora bien|en consecuencia|por consiguiente|por ende|por tanto|por lo tanto|por ello|de manera que|de modo que|de tal manera que|de ah[íi] que|adem[áa]s|asimismo|adicionalmente|en efecto|de hecho|del mismo modo|igualmente|an[áa]logamente|correlativamente|por cierto|en primer lugar|por un lado|por otro lado|por otra parte|por [úu]ltimo|en suma|con todo ello|es decir|en otras palabras|dicho de otro modo|en pocas palabras|en este sentido|con ello|aun as[íi]|en atenci[óo]n a|de esta manera|de lo contrario)(?:,|\s)/iu;
 
 export const TONES: Record<string, Tone> = {
-  camus: {
-    id: 'camus',
-    skill: 'camus-writing',
+  'comunicacion-formal-impersonal': {
+    id: 'comunicacion-formal-impersonal',
+    skill: 'comunicacion-formal-impersonal-writing',
     categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
@@ -1904,14 +1904,14 @@ export const TONES: Record<string, Tone> = {
         kind: 'sentence-length',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
-        // camus-writing §5.2 recomienda 25 y obliga a dividir por encima de 30.
+        // comunicacion-formal-impersonal-writing §5.2 recomienda 25 y obliga a dividir por encima de 30.
         // El techo medible es 30; 25 es preferencia, no incumplimiento.
         max: 30,
         message: 'La oración supera las 30 palabras.',
         fix: 'Dividirla. La extensión recomendada es 25 palabras.',
-        source: 'camus-writing §5.2',
+        source: 'comunicacion-formal-impersonal-writing §5.2',
         checklist: [
-          { skill: 'camus-writing', item: '¿Las oraciones no superan las 30 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Las oraciones no superan las 30 palabras?' },
         ],
       },
       {
@@ -1923,9 +1923,9 @@ export const TONES: Record<string, Tone> = {
         max: 150,
         message: 'El párrafo supera las 150 palabras.',
         fix: 'Partirlo. La extensión recomendada es de 50 a 100 palabras.',
-        source: 'camus-writing §5.1',
+        source: 'comunicacion-formal-impersonal-writing §5.1',
         checklist: [
-          { skill: 'camus-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
         ],
       },
       {
@@ -1939,14 +1939,14 @@ export const TONES: Record<string, Tone> = {
         min: 50,
         message: 'El párrafo queda por debajo de las 50 palabras recomendadas.',
         fix: 'Desarrollarlo o fundirlo con el vecino, salvo que sea una transición deliberada.',
-        source: 'camus-writing §5.1',
+        source: 'comunicacion-formal-impersonal-writing §5.1',
         checklist: [
-          { skill: 'camus-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
         ],
       },
       variaLongitud(
         'camus-varia-longitud',
-        'camus-writing',
+        'comunicacion-formal-impersonal-writing',
         '¿Se varía la longitud de las oraciones en lugar de igualarlas?',
         '§5.2',
       ),
