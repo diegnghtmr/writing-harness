@@ -319,7 +319,7 @@ function parse(argv: string[]): {
   contra?: string;
 } {
   // --enrutar no mide ningún texto, así que unirlo a opciones de medición no tiene sentido.
-  // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
+  // Se rechaza antes de recorrer nada, para que el error no dependa del orden.
   if (argv.includes('--enrutar') && argv.includes('--conteos')) {
     throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
   }
@@ -348,8 +348,10 @@ function parse(argv: string[]): {
       if (valor === undefined) {
         throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
       }
-      // Se enruta al final, después de validar el resto de los argumentos: un
-      // `--tono` contradictorio que venga detrás no puede pasar en silencio.
+      // El valor se valida acá, al leerlo: un `--help` posterior no puede borrar
+      // su error. Lo que se imprime espera al final, después de validar el resto
+      // de los argumentos: un `--tono` contradictorio detrás tampoco pasa.
+      sugerirTono(parsearRasgosCli(valor));
       if (enrutarCon !== undefined && enrutarCon !== valor) {
         throw new Error(`--enrutar repetido con valores contradictorios: ${enrutarCon} y ${valor}`);
       }

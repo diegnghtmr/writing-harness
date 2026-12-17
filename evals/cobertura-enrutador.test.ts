@@ -1255,3 +1255,24 @@ describe('--enrutar valida los argumentos que vienen detrás', () => {
     assert.deepEqual(corre(['--enrutar', 'proposito=explicar', '--enrutar', 'proposito=explicar']), una);
   });
 });
+
+describe('precedencia de --help y la validación de --enrutar', () => {
+  test('la ayuda no borra un error de enrutamiento anterior', () => {
+    for (const valor of ['proposito=mal', 'registro=formal', '', 'proposito=otro,epocal,epocal=no']) {
+      const sinAyuda = corre(['--enrutar', valor]);
+      assert.equal(sinAyuda.codigo, 2, valor);
+      assert.equal(sinAyuda.salida, '');
+      for (const ayuda of ['--help', '-h']) {
+        assert.deepEqual(corre(['--enrutar', valor, ayuda]), sinAyuda, `${valor} ${ayuda}`);
+      }
+    }
+  });
+
+  test('la ayuda prevalece sobre una consulta válida en ambos órdenes', () => {
+    const consulta = ['--enrutar', 'proposito=explicar'];
+    const ayuda = corre(['--help']);
+    assert.equal(ayuda.codigo, 0);
+    assert.deepEqual(corre([...consulta, '--help']), ayuda);
+    assert.deepEqual(corre(['--help', ...consulta]), ayuda);
+  });
+});
