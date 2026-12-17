@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { check } from '../src/check.ts';
-import { entradasDelZip, extraerDelZip, parrafosDelDocx, parrafosDelXml } from '../scripts/prueba-final/docx.ts';
+import { entradasDelZip, extraerDelZip, parrafosDelDocx, parrafosDelXml } from '../src/docx.ts';
 import { ErrorDeUso } from '../scripts/prueba-final/errores.ts';
 import { comoTexto, completo, fragmento } from '../scripts/prueba-final/fragmento.ts';
 import { CUERPO, construirDocx, construirZip, dibujo, p } from './fixtures/prueba-final/docx.ts';

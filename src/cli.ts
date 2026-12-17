@@ -18,6 +18,7 @@
 
 import { readFileSync } from 'node:fs';
 import { check, conteos, format, levantadas, relevadas, validarPermitidas, type Finding } from './check.ts';
+import { esDocumentoApa, verificarDocumentoApa, type FormatoDocumentoApa } from './documento.ts';
 import { compararConOriginal } from './fidelidad.ts';
 import {
   RASGOS,
@@ -129,6 +130,12 @@ y la cursiva de títulos, «et al.» y referencias (la cursiva decorativa en pro
 avisa y la negrita fuera de encabezados sigue bloqueando). Sin él, ninguna regla
 de APA ni ninguna excepción actúa. Lo que levanta se dice al principio del
 informe. No es una pasada de ritmo: no releva nada al tono.
+Solo con --pasada apa, el verificador también lee documentos .docx y .tex:
+extrae su prosa para correr las reglas de texto y suma avisos provisionales de
+maquetación, encabezados, estructura de referencias y tablas y figuras. En .docx
+las posiciones indican el número de párrafo (base 1); en .tex, la línea exacta
+del archivo fuente. Sin --pasada apa, un .docx se rechaza con código 2 y un
+.tex se mide como texto plano UTF-8.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
 --permitir <regla,...> rebaja a advertencia (sin dejar de correr ni de marcar)
@@ -340,20 +347,65 @@ function main(): void {
       ? files.map((path) => ({ path, bytes: readFileSync(path) }))
       : [{ path: '(entrada estándar)', bytes: readStdin() }];
 
+  const conApa = pasadas.includes('apa');
+
   // Se revisan todas antes de medir ninguna, igual que un archivo que no existe
   // corta la corrida entera. Medir las legibles dejaría un «sin hallazgos» al
   // lado de un texto que nadie leyó.
-  const inputs: { path: string; text: string }[] = [];
+  type EntradaLista =
+    | { path: string; modo: 'texto'; text: string }
+    | { path: string; modo: FormatoDocumentoApa; datos: Uint8Array | string };
+
+  const inputs: EntradaLista[] = [];
   const rechazos: string[] = [];
+  let huboRechazoCodificacion = false;
   for (const { path, bytes } of crudas) {
+    const formatoDoc = path === '(entrada estándar)' ? null : esDocumentoApa(path);
+    if (formatoDoc === 'docx' && !conApa) {
+      rechazos.push(
+        `error: ${path} es un documento .docx; sin --pasada apa el verificador solo lee texto en UTF-8. ` +
+          'Pasa --pasada apa para medirlo, o extrae el texto a un archivo UTF-8. No se mide.',
+      );
+      continue;
+    }
+    if (formatoDoc === 'docx' && conApa) {
+      inputs.push({ path, modo: 'docx', datos: bytes });
+      continue;
+    }
     const r = decodificar(bytes);
-    if ('motivo' in r) rechazos.push(`error: ${path} ${r.motivo}. No se mide.`);
-    else inputs.push({ path, text: r.texto });
+    if ('motivo' in r) {
+      rechazos.push(`error: ${path} ${r.motivo}. No se mide.`);
+      huboRechazoCodificacion = true;
+    } else if (formatoDoc === 'tex' && conApa) {
+      inputs.push({ path, modo: 'tex', datos: r.texto });
+    } else {
+      inputs.push({ path, modo: 'texto', text: r.texto });
+    }
   }
   // Con 2 y no con 1: el 1 dice que el texto tiene errores, y este no llegó a
   // leerse. Sin el uso, porque no es una opción mal escrita.
   if (rechazos.length > 0) {
-    console.error([...rechazos, REMEDIO].join('\n'));
+    console.error((huboRechazoCodificacion ? [...rechazos, REMEDIO] : rechazos).join('\n'));
+    process.exit(2);
+  }
+
+  // En `.docx`, se valida que el zip y su XML se puedan abrir antes de imprimir
+  // encabezados o medir otros archivos.
+  const resueltas: { path: string; modo: 'texto' | FormatoDocumentoApa; text: string; findings?: Finding[] }[] = [];
+  for (const entrada of inputs) {
+    if (entrada.modo === 'texto') {
+      resueltas.push({ path: entrada.path, modo: 'texto', text: entrada.text });
+      continue;
+    }
+    try {
+      const { findings, prose } = verificarDocumentoApa(entrada.modo, entrada.datos, { tone, pasadas, permitir });
+      resueltas.push({ path: entrada.path, modo: entrada.modo, text: prose, findings });
+    } catch (e) {
+      rechazos.push(`error: no se pudo leer ${entrada.path}: ${(e as Error).message}. No se mide.`);
+    }
+  }
+  if (rechazos.length > 0) {
+    console.error(rechazos.join('\n'));
     process.exit(2);
   }
 
@@ -410,14 +462,15 @@ function main(): void {
   let errors = 0;
   const reports: string[] = [];
 
-  for (const { path, text } of inputs) {
+  for (const { path, modo, text, findings: precalculados } of resueltas) {
     // Una reescritura vacía contra un original con datos los perdió todos, así que
     // con --contra se compara aunque no haya nada que medir.
-    if (text.trim() === '' && original === undefined) {
+    if (modo === 'texto' && text.trim() === '' && original === undefined) {
       reports.push(`${path}: vacío`);
       continue;
     }
-    const findings: Finding[] = text.trim() === '' ? [] : check(text, { tone, pasadas, permitir });
+    const findings: Finding[] =
+      precalculados !== undefined ? [...precalculados] : text.trim() === '' ? [] : check(text, { tone, pasadas, permitir });
     if (original !== undefined) findings.push(...compararConOriginal(original, text));
     errors += findings.filter((f) => f.severity === 'error').length;
     const informe = format(findings, path);

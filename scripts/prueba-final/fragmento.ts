@@ -12,7 +12,7 @@
 // sería del ejecutor.
 
 import { countWords } from '../../src/text.ts';
-import type { Parrafo } from './docx.ts';
+import type { Parrafo } from '../../src/docx.ts';
 import { ErrorDeUso } from './errores.ts';
 
 export type Seccion = { titulo: string; palabras: number; parrafos: Parrafo[] };

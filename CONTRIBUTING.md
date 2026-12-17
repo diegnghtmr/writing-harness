@@ -477,7 +477,10 @@ tiene variante. `--pasada` acepta los dos (`CAPAS_PEDIBLES`).
 
 Un perfil trae reglas propias, de la clase `apa-check` si cruzan el cuerpo con la
 lista de referencias o miran una cita (cada una es una función de `src/apa.ts`),
-y puede levantar tramos de reglas de la base con `levanta`. Es la única forma de
+o de la clase `apa-documento` si comprueban la maquetación y estructura de un
+`.docx` o un `.tex` (`src/documento.ts`, con lectores sin dependencias en
+`src/docx.ts` y `src/tex.ts`), y puede levantar tramos de reglas de la base con
+`levanta`. Es la única forma de
 excepción a la base, y tiene cuatro condiciones que `evals/apa.test.ts` hace
 cumplir:
 

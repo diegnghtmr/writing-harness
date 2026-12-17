@@ -204,7 +204,7 @@ describe('el techo de cobertura está declarado', () => {
   // que ir a buscarlos leyendo la prosa.
   const cuenta = (estado: string) => SIN_REGLA.filter((e) => e.estado === estado).length;
 
-  test('325 declaraciones, repartidas como está registrado', () => {
+  test('329 declaraciones, repartidas como está registrado', () => {
     // Eran 282 con las catorce skills de tono. Retirar kenway, medicendai y
     // sekkyoku se llevó 48 declaraciones, y este gate es el que lo dijo. La 235
     // la agregó `solitario-writing` §19: su §7.4 medía la longitud de oración y
@@ -243,8 +243,12 @@ describe('el techo de cobertura está declarado', () => {
     // pedido, y ninguna regla automática lo impone. Sus dos ítems de la base y el
     // patrón 22 del catálogo pasaron a `criterio`, con la prosa reescrita para
     // decirlo.
-    assert.equal(items.length, 325, 'cambió la cantidad de declaraciones en la prosa');
-    assert.equal(claimed.size, 125, 'cambió la cantidad de declaraciones cubiertas por reglas');
+    //
+    // Las cuatro siguientes las agregó U9 a `apa-espanol` §9 (D15): maquetación,
+    // encabezados, estructura de la lista de referencias y tablas y figuras en
+    // `.docx` y `.tex`, todas cubiertas por reglas provisionales de documento.
+    assert.equal(items.length, 329, 'cambió la cantidad de declaraciones en la prosa');
+    assert.equal(claimed.size, 129, 'cambió la cantidad de declaraciones cubiertas por reglas');
     assert.equal(cuenta('mecanizable'), 0);
     assert.equal(cuenta('criterio'), 200);
     assert.equal(cuenta('delegado'), 0);

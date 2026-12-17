@@ -136,6 +136,31 @@ guía no toca sigue el perfil.
 La coma decimal es la de la base. Si el texto lleva decimales con punto, es un
 descuido de coherencia y no una convención: el perfil usa una sola.
 
+En documentos maquetados (Word `.docx` o LaTeX `.tex`), la séptima edición fija
+además la maquetación general, los encabezados y la rotulación de tablas y
+figuras (todos provisionales frente a guías locales y a la edición en español):
+
+- **Maquetación:** márgenes de 2,54 cm (1 pulgada) en los cuatro lados,
+  interlineado doble en todo el documento, sangría de primera línea de 1,27 cm
+  (0,5 pulgadas) en los párrafos del cuerpo, alineación a la izquierda sin
+  justificar y una fuente legible aceptada por APA (Times New Roman 12 pt,
+  Calibri 11 pt, Arial 11 pt, Georgia 11 pt, Lucida Sans Unicode 10 pt o
+  Computer Modern 10 pt).
+- **Encabezados:** hasta cinco niveles jerárquicos, sin saltar niveles (por
+  ejemplo, pasar del nivel 1 al 3) y sin numeración.
+- **Tablas y figuras:** cada tabla y cada figura lleva su número secuencial
+  («Tabla 1», «Figura 1») y su título descriptivo; en LaTeX, cada entorno
+  `table` y `figure` lleva su `\caption{...}`.
+
+En `.docx` se revisan los estilos y propiedades de página del archivo (márgenes,
+interlineado, sangría, alineación, fuente, niveles de encabezado, tablas y
+figuras); en `.tex` se revisan el preámbulo (`geometry`, `setspace` o
+`\linespread`, `\parindent`, `\raggedright`, clase o fuente) y las órdenes de
+estructura del cuerpo (`\section` a `\subparagraph`, `\caption`, entradas de
+referencias). Quedan fuera de esa revisión automática los archivos `.bib`
+externos, la portada y el encabezado de página, el diseño interno de bordes de
+tabla, las notas al pie y la fidelidad visual de la maquetación compilada.
+
 ## 3. Citas en el texto
 
 APA usa autor y fecha. La cita puede ir entre paréntesis, con una coma entre el
@@ -291,3 +316,7 @@ levantan los emojis ni los hashtags.
 19. ¿La IA generativa se cita con la empresa como autora, el descriptor en inglés y una declaración de su uso?
 20. ¿El lenguaje es pertinente y respeta cómo se identifican las personas de las que se habla?
 21. ¿La cursiva se reserva para títulos, «et al.» y referencias, sin énfasis decorativo en prosa ni negrita fuera de encabezados?
+22. ¿La maquetación del documento usa márgenes de 2,54 cm, interlineado doble, sangría de primera línea de 1,27 cm, alineación a la izquierda y una fuente aceptada por APA?
+23. ¿Los encabezados tienen hasta cinco niveles, no saltan niveles y van sin numerar?
+24. ¿La lista de referencias abre con el título «Referencias», ordena sus entradas alfabéticamente por el primer autor y usa sangría francesa de 1,27 cm?
+25. ¿Cada tabla y cada figura lleva su número secuencial y su título?

@@ -2,7 +2,7 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Dieciocho skills en cuatro capas y un perfil opcional, y 122 reglas mecanizadas, con un
+Dieciocho skills en cuatro capas y un perfil opcional, y 126 reglas mecanizadas, con un
 gate que ata cada regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
@@ -153,12 +153,16 @@ bloqueando). Una norma de la RAE no se levanta nunca.
 | Sin APA | La base entera. Ninguna regla de APA ni ninguna excepción actúa |
 | Con `--pasada apa` | La base, menos esos dos tramos que APA exige, y las reglas de APA |
 
-Las reglas de APA son seis errores y once avisos. Un error es una falta que el
-programa afirma con certeza y no depende del texto de El Manual Moderno, que no
-se pudo leer: «et al.» mal escrita, una cita de cuarenta palabras en línea, un
-DOI sin su forma. Todo lo que depende de ese texto o de una decisión de quien
-escribe, como «y» contra «&» o «s. f.», avisa. El verificador dice en la salida
-qué levantó.
+Las reglas de APA son seis errores y quince avisos (once de texto y cuatro de
+documento para `.docx` y `.tex`). Un error es una falta que el programa afirma
+con certeza y no depende del texto de El Manual Moderno, que no se pudo leer:
+«et al.» mal escrita, una cita de cuarenta palabras en línea, un DOI sin su
+forma. Todo lo que depende de ese texto o de una decisión de quien escribe, como
+«y» contra «&», «s. f.» o la maquetación de un `.docx` o un `.tex` (márgenes,
+interlineado, sangría, alineación, fuente, encabezados, estructura de
+referencias y tablas y figuras), avisa. El verificador dice en la salida qué
+levantó. Solo con `--pasada apa` lee `.docx` y `.tex`; sin él, un `.docx` sale
+con código 2 sin medirse y un `.tex` se lee como texto plano UTF-8.
 
 ```
 La pasada humanizar releva al tono camus en el ritmo. Se retiran:
@@ -245,7 +249,7 @@ abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
 contra un original con contenido también sale con 1. La extracción es por
 patrones en CPU, sin modelo, y cada categoría está definida en
 [AGENTS.md](AGENTS.md). Un original que falta o no es UTF-8 sale con 2. Esta
-regla compara dos textos, así que no está entre las 122 de `src/rules.ts`; vive
+regla compara dos textos, así que no está entre las 126 de `src/rules.ts`; vive
 en `src/fidelidad.ts`.
 
 ```bash
@@ -257,8 +261,11 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 122 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 126 reglas como objetos planos y tipados, sin comportamiento |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan el cuerpo con la lista de referencias o cuentan palabras de una cita. Solo corren con `--pasada apa` |
+| `src/docx.ts` | Lector sin dependencias de `.docx` (zip + XML de contenido y estilos), compartido por el verificador APA y la prueba final |
+| `src/tex.ts` | Lector sin dependencias de `.tex` (preámbulo, encabezados, referencias, tablas, figuras y extracción de prosa con líneas exactas) |
+| `src/documento.ts` | Comprobaciones APA de nivel de documento para `.docx` y `.tex`. Solo corren con `--pasada apa` |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
 | `src/fidelidad.ts` | Compara una reescritura con su original: las reglas `fidelidad-de-datos`, `fidelidad-dudosa` y `parrafos-conservados` |
@@ -267,15 +274,16 @@ producto. En las skills no.
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
 | `evals/cobertura.ts` | El registro de qué declara la prosa y todavía no tiene regla |
 
-Las reglas se reparten en veinte tipos. `forbidden-pattern` cubre 53; los otros
-diecinueve existen porque hay cosas que una expresión regular no ve: contar palabras
+Las reglas se reparten en veintiún tipos. `forbidden-pattern` cubre 53; los otros
+veinte existen porque hay cosas que una expresión regular no ve: contar palabras
 por párrafo, detectar rachas de oraciones breves o largas, comparar aperturas
 consecutivas, medir qué proporción del texto cae en una banda de longitud,
 comprobar que la media de oración no abandone la suya, recorrer el texto con
 estado para distinguir niveles de comilla, medir una frecuencia sobre el
 documento entero (`document-frequency`), contar cuántas señales distintas
-coinciden (`signal-cluster`) y cruzar las citas con la lista de referencias
-(`apa-check`).
+coinciden (`signal-cluster`), cruzar las citas con la lista de referencias
+(`apa-check`) y revisar la maquetación y estructura de documentos `.docx` y
+`.tex` (`apa-documento`).
 
 `signal-cluster` es la única regla que bloquea por coincidencia. Cada señal de
 estilo suelta es una advertencia, porque una sola aparición no prueba nada. Con
@@ -333,11 +341,11 @@ resultado y no se parecen en nada más.** El gate distingue las dos cosas.
 
 | Estado | Declaraciones | Qué significa |
 |---|---|---|
-| cubierto | **125** | Tiene regla y test |
+| cubierto | **129** | Tiene regla y test |
 | mecanizable | **0** | Se puede medir, falta construirlo |
 | criterio | 200 | Exige juicio sobre el contenido. Ninguna regla lo va a cubrir |
 
-De las 325 declaraciones, 200 piden juicio: si se conservó toda la información
+De las 329 declaraciones, 200 piden juicio: si se conservó toda la información
 del original, si una analogía está desarrollada o solo mencionada, si una
 expresión es la colocación más previsible del tema. El número creció con los
 once tonos que reconstruyen a un autor, porque describir cómo argumenta una

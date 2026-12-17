@@ -27,7 +27,7 @@ import { REPO_ROOT } from '../src/skills.ts';
 import { EXCLUIDOS, excluido, planDeLaCopia } from '../scripts/prueba-final/copia.ts';
 import { correrSuite, type Agente, type Dependencias, type Plan } from '../scripts/prueba-final/ejecutor.ts';
 import { fragmento } from '../scripts/prueba-final/fragmento.ts';
-import { parrafosDelDocx } from '../scripts/prueba-final/docx.ts';
+import { parrafosDelDocx } from '../src/docx.ts';
 import { correrProceso } from '../scripts/prueba-final/proceso.ts';
 import type { EstadoDelArnes } from '../scripts/prueba-final/traza.ts';
 import { llamada, vacia, type Llamada } from '../scripts/prueba-final/transcripcion.ts';
