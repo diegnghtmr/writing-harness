@@ -1507,7 +1507,7 @@ export const BASE_RULES: Rule[] = [
       { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
       { skill: 'anti-slop-espanol', item: 'Conectores de molde al inicio de oración' },
       // La mitad de este ítem la hace cumplir esta regla y la otra mitad
-      // `triangulacion-conectores-variados`: aquella exige el repertorio ancho
+      // `investigacion-con-evidencia-conectores-variados`: aquella exige el repertorio ancho
       // y esta impide encadenar dos del mismo molde. El ítem pide las dos cosas
       // en una sola frase, así que lo reclaman las dos reglas.
       {
@@ -1811,7 +1811,7 @@ export const BASE_RULES: Rule[] = [
   },
   {
     // C28 (R50). El 30 % es el provisional del consolidado. No choca con el piso
-    // de 16 % de `triangulacion-parrafo-encadenado`: la banda de trabajo de ese
+    // de 16 % de `investigacion-con-evidencia-parrafo-encadenado`: la banda de trabajo de ese
     // tono queda por debajo de este techo. R50 no da muestra mínima: el piso de 2
     // párrafos no sale de la investigación y solo evita que 1 de 1 sea el 100 %.
     id: 'parrafos-que-abren-con-conector',
@@ -1945,7 +1945,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       variaLongitud(
-        'camus-varia-longitud',
+        'comunicacion-formal-impersonal-varia-longitud',
         'comunicacion-formal-impersonal-writing',
         '¿Se varía la longitud de las oraciones en lugar de igualarlas?',
         '§5.2',
@@ -1961,7 +1961,7 @@ export const TONES: Record<string, Tone> = {
       // Fonda es el único tono que se define por lo que exige y no por lo que
       // prohíbe. Sin `must-contain` sus tres ítems eran incomprobables.
       {
-        id: 'fonda-interpela',
+        id: 'divulgacion-por-lo-concreto-interpela',
         kind: 'must-contain',
         severity: 'warning',
         // El corpus de este modelo tutea, y hasta la sección 9.2 de la base
@@ -2002,7 +2002,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'fonda-primera-persona',
+        id: 'divulgacion-por-lo-concreto-primera-persona',
         kind: 'must-contain',
         severity: 'warning',
         // El ítem pide «el yo de quien escribe con su juicio y su opinión
@@ -2031,7 +2031,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       variaLongitud(
-        'fonda-varia-longitud',
+        'divulgacion-por-lo-concreto-varia-longitud',
         'divulgacion-por-lo-concreto-writing',
         '¿Las oraciones van de 12 a 26 palabras, con alguna mínima de tres o cuatro que remacha lo dicho?',
         '§7',
@@ -2119,7 +2119,7 @@ export const TONES: Record<string, Tone> = {
       {
         // §6.4: «Una de cada tres oraciones debe caer entre tres y diez
         // palabras. Es la proporción medida y es la que produce el ritmo».
-        id: 'freddy-banda-corta',
+        id: 'divulgacion-para-actuar-banda-corta',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2138,7 +2138,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       variaLongitud(
-        'freddy-varia-longitud',
+        'divulgacion-para-actuar-varia-longitud',
         'divulgacion-para-actuar-writing',
         '¿Alternan oraciones largas y cortas en lugar de encadenar longitudes parecidas?',
         '§6.4',
@@ -2156,7 +2156,7 @@ export const TONES: Record<string, Tone> = {
         // La mediana medida es 14, así que la banda es la mitad del texto en 14
         // o menos. Se mide la proporción y no la mediana porque es lo que el
         // ítem enuncia, y porque una proporción dice dónde falla.
-        id: 'fonseca-mitad-breve',
+        id: 'divulgacion-de-actualidad-mitad-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2176,7 +2176,7 @@ export const TONES: Record<string, Tone> = {
       },
       {
         // §4.2, y lo dice como prohibición: «Nunca cuatro largas seguidas».
-        id: 'fonseca-cuatro-largas',
+        id: 'divulgacion-de-actualidad-cuatro-largas',
         kind: 'long-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2203,7 +2203,7 @@ export const TONES: Record<string, Tone> = {
       {
         // §6.4: «La oración breve, de menos de 10 palabras, cierra el tramo y
         // fija la idea», y el ítem pide que sean una de cada cuatro.
-        id: 'dotcsv-un-cuarto-breve',
+        id: 'divulgacion-de-mecanismo-un-cuarto-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2223,7 +2223,7 @@ export const TONES: Record<string, Tone> = {
       },
       {
         // §6.4: «Dos oraciones largas seguidas exigen una corta después».
-        id: 'dotcsv-largas-seguidas',
+        id: 'divulgacion-de-mecanismo-largas-seguidas',
         kind: 'long-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2253,7 +2253,7 @@ export const TONES: Record<string, Tone> = {
     registro: 'formal',
     rules: [
       {
-        id: 'han-oracion-maxima',
+        id: 'critica-de-epoca-oracion-maxima',
         kind: 'sentence-length',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2279,7 +2279,7 @@ export const TONES: Record<string, Tone> = {
         // piso se pone en la mitad de lo medido y el techo en el doble, que es
         // la banda dentro de la cual la cifra sigue describiendo un acento. Sin
         // el techo, la letanía que la sección 15 prohíbe pasaba entera.
-        id: 'han-banda-corta',
+        id: 'critica-de-epoca-banda-corta',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2299,7 +2299,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'han-staccato',
+        id: 'critica-de-epoca-staccato',
         kind: 'short-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2322,7 +2322,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'han-copula',
+        id: 'critica-de-epoca-copula',
         kind: 'pattern-ratio',
         severity: 'warning',
         // La cópula es el motor de la frase sentenciosa, que es la caricatura
@@ -2382,7 +2382,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'han-cantidad-sin-cifra',
+        id: 'critica-de-epoca-cantidad-sin-cifra',
         kind: 'forbidden-pattern',
         severity: 'error',
         // El modelo no usa una sola cifra como prueba en 96 oraciones, y ese
@@ -2428,7 +2428,7 @@ export const TONES: Record<string, Tone> = {
       {
         // §10: «Las medias por archivo van de 20,4 a 26,3, una banda muy
         // estrecha que ningún texto del corpus abandona».
-        id: 'bettatech-media-oracion',
+        id: 'divulgacion-de-fundamentos-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2446,7 +2446,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'bettatech-cuartil-breve',
+        id: 'divulgacion-de-fundamentos-cuartil-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2465,7 +2465,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'bettatech-cuartil-largo',
+        id: 'divulgacion-de-fundamentos-cuartil-largo',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2492,7 +2492,7 @@ export const TONES: Record<string, Tone> = {
     registro: 'formal',
     rules: [
       {
-        id: 'schiavenato-relleno-oral',
+        id: 'comunicacion-formal-civica-relleno-oral',
         kind: 'forbidden-pattern',
         severity: 'error',
         // La sección 6.2 cuenta el habla del modelo y saca de ahí tres reglas
@@ -2521,7 +2521,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       {
-        id: 'schiavenato-palabra-repetida',
+        id: 'comunicacion-formal-civica-palabra-repetida',
         kind: 'forbidden-pattern',
         severity: 'warning',
         // El ítem 16 nombra cinco cosas y esta regla cubre una: la repetición
@@ -2562,7 +2562,7 @@ export const TONES: Record<string, Tone> = {
     registro: 'formal',
     rules: [
       variaLongitud(
-        'atenas-varia-longitud',
+        'critica-de-personaje-varia-longitud',
         'critica-de-personaje-writing',
         '¿El texto alterna tramos largos de análisis con golpes cortos de énfasis?',
         '§6',
@@ -2580,7 +2580,7 @@ export const TONES: Record<string, Tone> = {
         // oraciones reconstruidas queda por debajo de 12 palabras, y el 25 % en
         // los pasajes declamados. Se toma el mínimo de las dos, que es lo que
         // se puede afirmar de cualquier texto de este tono.
-        id: 'solitario-cuarto-breve',
+        id: 'argumentacion-con-adversario-cuarto-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2599,7 +2599,7 @@ export const TONES: Record<string, Tone> = {
         ],
       },
       variaLongitud(
-        'solitario-varia-longitud',
+        'argumentacion-con-adversario-varia-longitud',
         'argumentacion-con-adversario-writing',
         '¿Al menos una de cada cuatro oraciones queda por debajo de doce palabras, alternando con los periodos largos del argumento?',
         '§7.4',
@@ -2622,7 +2622,7 @@ export const TONES: Record<string, Tone> = {
         // el piso es la mitad y no una media que se pueda compensar entre
         // tramos. Se mide la proporción y no la mediana porque una proporción
         // dice además dónde falla.
-        id: 'adria-sola-mitad-breve',
+        id: 'instruccion-de-metodo-mitad-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2645,7 +2645,7 @@ export const TONES: Record<string, Tone> = {
         // hace lo que la mediana no puede: la media la arrastra la cola, así
         // que una media dentro de la banda dice que las largas están y que no
         // se comieron el texto.
-        id: 'adria-sola-media-oracion',
+        id: 'instruccion-de-metodo-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2669,7 +2669,7 @@ export const TONES: Record<string, Tone> = {
         //
         // Lo que se comprueba no es que el texto hable del lector, sino que le
         // mande hacer algo. Por eso el patrón son imperativos de acción y no
-        // los de consideración que pide `fonda-interpela`: un texto que invita
+        // los de consideración que pide `divulgacion-por-lo-concreto-interpela`: un texto que invita
         // a fijarse y a pensar cumple aquel tono y no cumple este.
         //
         // Van en usted porque la base lo exige en su §9.2, aunque el corpus
@@ -2689,7 +2689,7 @@ export const TONES: Record<string, Tone> = {
         // de usted es el subjuntivo y cualquier sustantivo acabado en «e» lo
         // parecería, así que la lista se enumera y crece cuando se descubre que
         // le falta un verbo corriente de instrucción.
-        id: 'adria-sola-manda-hacer',
+        id: 'instruccion-de-metodo-manda-hacer',
         kind: 'must-contain',
         severity: 'warning',
         pattern: frases([
@@ -2807,7 +2807,7 @@ export const TONES: Record<string, Tone> = {
         // tiene niveles de verdad, y al que sube se lo dice sin vender nada.
         // Las demás no admiten esa lectura y podrían bloquear; separarlas en
         // dos reglas por eso sería partir en dos lo que la prosa declara junto.
-        id: 'adria-sola-promesa-inflada',
+        id: 'instruccion-de-metodo-promesa-inflada',
         kind: 'forbidden-pattern',
         severity: 'warning',
         pattern: frases([
@@ -2858,7 +2858,7 @@ export const TONES: Record<string, Tone> = {
         // palabras». El piso declarado es del 20 %, bastante por debajo de lo
         // medido, para que la regla acuse a un texto que abandonó el registro y
         // no a uno que respiró.
-        id: 'triangulacion-oracion-larga',
+        id: 'investigacion-con-evidencia-oracion-larga',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2881,7 +2881,7 @@ export const TONES: Record<string, Tone> = {
         // apartados largos la sostienen entre 25,6 y 27,6». La banda declarada
         // va de 21 a 32, más ancha que lo medido y a propósito: con un solo
         // documento detrás, apretarla sería confundir lo medido con lo sabido.
-        id: 'triangulacion-media-oracion',
+        id: 'investigacion-con-evidencia-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2904,7 +2904,7 @@ export const TONES: Record<string, Tone> = {
         // dos de sus 87 párrafos bajan. Un párrafo de esta forma abre con lo que
         // va a sostener, trae la evidencia, la confronta y recién concluye; en
         // 40 palabras eso no cabe.
-        id: 'triangulacion-parrafo-desarrolla',
+        id: 'investigacion-con-evidencia-parrafo-desarrolla',
         kind: 'paragraph-length',
         gobierna: 'ritmo-de-parrafo',
         severity: 'warning',
@@ -2936,7 +2936,7 @@ export const TONES: Record<string, Tone> = {
         // que otra castiga. Se descubrió generando una frase por alternativa y
         // corriéndolas contra la base; el censo dio dos, las dos de este tono,
         // y `evals/colision.test.ts` impide que vuelva a pasar en cualquiera.
-        id: 'triangulacion-conectores-variados',
+        id: 'investigacion-con-evidencia-conectores-variados',
         kind: 'must-contain',
         severity: 'warning',
         pattern:
@@ -2966,7 +2966,7 @@ export const TONES: Record<string, Tone> = {
         // Sobre los diecisiete documentos de prueba y sobre el corpus, las
         // cuatro dan cero, de manera que la regla no puede marcar en falso nada
         // de lo que hay escrito hoy.
-        id: 'triangulacion-andamiaje',
+        id: 'investigacion-con-evidencia-andamiaje',
         kind: 'forbidden-pattern',
         severity: 'warning',
         pattern: frases([
@@ -2999,7 +2999,7 @@ export const TONES: Record<string, Tone> = {
         // Solo acota «porque». No exige «ya que», porque una regla que obligue
         // a una palabra concreta produce prosa que la repite, que es el defecto
         // contrario y peor.
-        id: 'triangulacion-causa-llana',
+        id: 'investigacion-con-evidencia-causa-llana',
         kind: 'pattern-ratio',
         severity: 'warning',
         pattern: /(?<!\p{L})porque(?!\p{L})/iu,
@@ -3030,7 +3030,7 @@ export const TONES: Record<string, Tone> = {
         // 139 palabras: variación del 9 %, la más baja de los dieciséis
         // documentos de prueba del arnés. Una media y un piso no describen un
         // ritmo, y lo que no se pide, converge.
-        id: 'triangulacion-parrafo-disperso',
+        id: 'investigacion-con-evidencia-parrafo-disperso',
         kind: 'paragraph-length-spread',
         gobierna: 'ritmo-de-parrafo',
         severity: 'warning',
@@ -3060,7 +3060,7 @@ export const TONES: Record<string, Tone> = {
         // referencia y se queda con las 35 glosas, que es lo que se quería.
         // Es el cuarto delator de este repositorio que marcaba de más antes de
         // afinarse.
-        id: 'triangulacion-glosa',
+        id: 'investigacion-con-evidencia-glosa',
         kind: 'must-contain',
         severity: 'warning',
         pattern: /\((?!(?:op|cit|ibid|vid|cf|pp?)\b)[a-záéíóúüñ][^)0-9]{3,60}\)/gu,
@@ -3085,7 +3085,7 @@ export const TONES: Record<string, Tone> = {
         // sobra. Al escribirse esta regla, el texto que el arnés producía con
         // este tono traía uno solo en 949 palabras, y ninguno de los otros
         // quince documentos de prueba pasaba de cuatro.
-        id: 'triangulacion-adverbio-variado',
+        id: 'investigacion-con-evidencia-adverbio-variado',
         kind: 'must-contain',
         severity: 'warning',
         pattern: /(?<!\p{L})[a-záéíóúüñ]{4,}mente(?!\p{L})/gu,
@@ -3122,7 +3122,7 @@ export const TONES: Record<string, Tone> = {
         // dicho en la §17.3 en vez de bajarle el piso a la regla, porque ese
         // apartado se apoya en el orden de los pasos y no en la relación entre
         // ellos, y avisarle no es acusarlo en falso.
-        id: 'triangulacion-parrafo-encadenado',
+        id: 'investigacion-con-evidencia-parrafo-encadenado',
         kind: 'paragraph-opening-ratio',
         severity: 'warning',
         pattern: ENLACE_AL_FRENTE,
@@ -3155,7 +3155,7 @@ export const TONES: Record<string, Tone> = {
         // que el registro «cabe holgado» bajo el techo de la base, y el texto lo
         // leyó como permiso en vez de como exigencia: tres corridas seguidas
         // dieron 5,1 %, 7,7 % y 7,3 %. Lo que no se pide, converge.
-        id: 'triangulacion-punto-y-coma',
+        id: 'investigacion-con-evidencia-punto-y-coma',
         kind: 'pattern-ratio-floor',
         severity: 'warning',
         pattern: /;/u,
@@ -3199,9 +3199,9 @@ export const TONES: Record<string, Tone> = {
         // No choca con `conectores-de-molde-seguidos`, que es de la base y es
         // error: aquella prohíbe dos seguidos de una lista de trece, y esta
         // pide una de cada cuatro repartidas. Una de cada cuatro sin dos
-        // seguidas se escribe sin esfuerzo, y `triangulacion-conectores-variados`
+        // seguidas se escribe sin esfuerzo, y `investigacion-con-evidencia-conectores-variados`
         // ya obliga además a que sean cinco distintos.
-        id: 'triangulacion-oracion-encadenada',
+        id: 'investigacion-con-evidencia-oracion-encadenada',
         kind: 'pattern-ratio-floor',
         severity: 'warning',
         pattern: ENLACE_AL_FRENTE,

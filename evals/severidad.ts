@@ -81,12 +81,12 @@ export const ERRORES_PENDIENTES: Record<string, string> = {
   'oracion-maxima': 'sin fila C (tono)',
   'parrafo-maximo': 'sin fila C (tono)',
   coloquialismos: 'sin fila C (tono)',
-  'fonseca-cuatro-largas': 'sin fila C (tono)',
-  'dotcsv-largas-seguidas': 'sin fila C (tono)',
-  'han-oracion-maxima': 'sin fila C (tono)',
-  'han-staccato': 'sin fila C (tono)',
-  'han-cantidad-sin-cifra': 'sin fila C (tono)',
-  'schiavenato-relleno-oral': 'sin fila C (tono)',
+  'divulgacion-de-actualidad-cuatro-largas': 'sin fila C (tono)',
+  'divulgacion-de-mecanismo-largas-seguidas': 'sin fila C (tono)',
+  'critica-de-epoca-oracion-maxima': 'sin fila C (tono)',
+  'critica-de-epoca-staccato': 'sin fila C (tono)',
+  'critica-de-epoca-cantidad-sin-cifra': 'sin fila C (tono)',
+  'comunicacion-formal-civica-relleno-oral': 'sin fila C (tono)',
 };
 
 /** Las reglas de estilo que C1 a C10 y C26 dejan en `warning` provisional. */

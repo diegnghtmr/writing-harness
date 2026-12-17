@@ -167,7 +167,7 @@ con código 2 sin medirse y un `.tex` se lee como texto plano UTF-8.
 ```
 La pasada humanizar releva al tono comunicacion-formal-impersonal en el ritmo. Se retiran:
   oracion-maxima
-  camus-varia-longitud
+  comunicacion-formal-impersonal-varia-longitud
 ```
 
 Esto vivía escrito en dos skills y no en el código. Lo destapó una prueba de uso:

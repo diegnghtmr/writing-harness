@@ -61,7 +61,7 @@ describe('los dominios están declarados donde tienen que estarlo', () => {
       TONES['comunicacion-formal-civica'].rules = [
         ...original,
         {
-          id: 'schiavenato-inventada',
+          id: 'comunicacion-formal-civica-inventada',
           kind: 'sentence-length',
           severity: 'error',
           max: 30,
@@ -197,9 +197,9 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
     // Un texto humanizado de divulgacion-por-lo-concreto sigue teniendo que interpelar al lector: la
     // pasada gobierna el ritmo, no la persona.
     const puestas = ids(rulesFor('divulgacion-por-lo-concreto', ['humanizar']));
-    assert.ok(puestas.includes('fonda-interpela'));
-    assert.ok(puestas.includes('fonda-primera-persona'));
-    assert.ok(!puestas.includes('fonda-varia-longitud'));
+    assert.ok(puestas.includes('divulgacion-por-lo-concreto-interpela'));
+    assert.ok(puestas.includes('divulgacion-por-lo-concreto-primera-persona'));
+    assert.ok(!puestas.includes('divulgacion-por-lo-concreto-varia-longitud'));
   });
 
   test('ninguna regla de la base se retira jamás', () => {
@@ -260,7 +260,10 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   test('relevadas dice qué se retiró y quién lo hizo', () => {
     const cedidas = relevadas('comunicacion-formal-impersonal', ['humanizar']);
     // El párrafo no está en la lista: la pasada no lo gobierna.
-    assert.deepEqual(cedidas.map((c) => c.regla).sort(), ['camus-varia-longitud', 'oracion-maxima']);
+    assert.deepEqual(cedidas.map((c) => c.regla).sort(), [
+      'comunicacion-formal-impersonal-varia-longitud',
+      'oracion-maxima',
+    ]);
     assert.deepEqual([...new Set(cedidas.map((c) => c.por))], ['humanizar']);
   });
 });
@@ -282,13 +285,13 @@ describe('fonda reconoce la primera persona cuando la hay', () => {
 
   test('no dispara sobre un texto lleno de primera persona', () => {
     const hallazgos = check(CON_VOZ, { tone: 'divulgacion-por-lo-concreto' });
-    assert.deepEqual(hallazgos.filter((f) => f.rule === 'fonda-primera-persona'), []);
+    assert.deepEqual(hallazgos.filter((f) => f.rule === 'divulgacion-por-lo-concreto-primera-persona'), []);
   });
 
   test('sigue disparando sobre un texto que de verdad no tiene voz de autor', () => {
     const hallazgos = check(SIN_VOZ, { tone: 'divulgacion-por-lo-concreto' });
     assert.ok(
-      hallazgos.some((f) => f.rule === 'fonda-primera-persona'),
+      hallazgos.some((f) => f.rule === 'divulgacion-por-lo-concreto-primera-persona'),
       'ensanchar el patrón no puede dejarlo sin morder',
     );
   });

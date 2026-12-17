@@ -749,7 +749,11 @@ describe('lo que el texto debe contener', () => {
 
   test('divulgacion-por-lo-concreto reclama interpelación, voz propia y ritmo cuando faltan', () => {
     const f = check(academico, { tone: 'divulgacion-por-lo-concreto' }).map((x) => x.rule).sort();
-    assert.deepEqual(f, ['fonda-interpela', 'fonda-primera-persona', 'fonda-varia-longitud']);
+    assert.deepEqual(f, [
+      'divulgacion-por-lo-concreto-interpela',
+      'divulgacion-por-lo-concreto-primera-persona',
+      'divulgacion-por-lo-concreto-varia-longitud',
+    ]);
   });
 
   test('ya no se exigen preguntas retóricas, porque la prosa dejó de pedirlas', () => {
@@ -769,7 +773,7 @@ describe('lo que el texto debe contener', () => {
 
   test('comunicacion-formal-impersonal no reclama nada de eso', () => {
     const f = check(academico, { tone: 'comunicacion-formal-impersonal' }).map((x) => x.rule);
-    assert.ok(!f.some((r) => r.startsWith('fonda-')));
+    assert.ok(!f.some((r) => r.startsWith('divulgacion-por-lo-concreto-')));
   });
 
   test('argumentacion-contra-doctrina reclama dispositivos de reformulación variados', () => {
@@ -789,14 +793,14 @@ describe('capa de tono', () => {
   test('el relleno oral se marca solo donde es relleno', () => {
     const relleno = 'Es que el contrato no se firmó. Pues el plazo venció. O sea, nadie respondió.';
     assert.equal(
-      check(relleno, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'schiavenato-relleno-oral').length,
+      check(relleno, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'comunicacion-formal-civica-relleno-oral').length,
       3,
     );
     // «pues» causal a mitad de frase es correcto, y «listo», «claro» y
     // «cierto» son adjetivo, adjetivo y sustantivo antes que muletilla.
     const legitimo = 'No vino, pues estaba enfermo, y el trámite quedó listo con el dato claro y cierto.';
     assert.deepEqual(
-      check(legitimo, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'schiavenato-relleno-oral'),
+      check(legitimo, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'comunicacion-formal-civica-relleno-oral'),
       [],
     );
   });
@@ -804,7 +808,7 @@ describe('capa de tono', () => {
   test('la palabra repetida no cruza el corte de párrafo', () => {
     assert.equal(
       check('El caso es muy muy grave y el juez lo lo confirmó.', { tone: 'comunicacion-formal-civica' })
-        .filter((x) => x.rule === 'schiavenato-palabra-repetida').length,
+        .filter((x) => x.rule === 'comunicacion-formal-civica-palabra-repetida').length,
       2,
     );
     // Un título que acaba en una palabra y un párrafo que empieza con esa
@@ -813,7 +817,7 @@ describe('capa de tono', () => {
     assert.deepEqual(
       check('Variedad de español\n\nEspañol colombiano, con el habla de Bogotá.', {
         tone: 'comunicacion-formal-civica',
-      }).filter((x) => x.rule === 'schiavenato-palabra-repetida'),
+      }).filter((x) => x.rule === 'comunicacion-formal-civica-palabra-repetida'),
       [],
     );
   });
@@ -824,7 +828,7 @@ describe('capa de tono', () => {
     // cualquier palabra acabada en esas letras, así que «es profundo» y «es
     // rotundo» salían del recuento. Y contaba «el son» y «esta era», que son
     // sustantivos y no llevan verbo.
-    const copula = allRules().find((r) => r.id === 'han-copula');
+    const copula = allRules().find((r) => r.id === 'critica-de-epoca-copula');
     const re = (copula as { pattern: RegExp }).pattern;
     for (const s of [
       'El argumento es profundo',
@@ -876,7 +880,7 @@ describe('capa de tono', () => {
       'Fíjese en el detalle. Piense en lo que implica. La distinción no es menor. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
     assert.deepEqual(
-      check(conUsted, { tone: 'divulgacion-por-lo-concreto' }).filter((x) => x.rule === 'fonda-interpela'),
+      check(conUsted, { tone: 'divulgacion-por-lo-concreto' }).filter((x) => x.rule === 'divulgacion-por-lo-concreto-interpela'),
       [],
     );
 
@@ -884,7 +888,7 @@ describe('capa de tono', () => {
       'El detalle importa. Lo que implica no es menor. La distinción tampoco. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
     assert.ok(
-      check(sinNadie, { tone: 'divulgacion-por-lo-concreto' }).some((x) => x.rule === 'fonda-interpela'),
+      check(sinNadie, { tone: 'divulgacion-por-lo-concreto' }).some((x) => x.rule === 'divulgacion-por-lo-concreto-interpela'),
     );
   });
 });
