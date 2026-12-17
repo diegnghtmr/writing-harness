@@ -17,7 +17,7 @@
 // darle la invocación.
 
 import { readFileSync } from 'node:fs';
-import { check, conteos, format, levantadas, relevadas, type Finding } from './check.ts';
+import { check, conteos, format, levantadas, relevadas, validarPermitidas, type Finding } from './check.ts';
 import { compararConOriginal } from './fidelidad.ts';
 import {
   RASGOS,
@@ -28,7 +28,7 @@ import {
   rutasQueLeen,
   sugerirTono,
 } from './enrutamiento.ts';
-import { CAPAS_PEDIBLES, CAPA_IDS, PASADAS, TONES, TONE_IDS } from './rules.ts';
+import { CAPAS_PEDIBLES, CAPA_IDS, CASA, PASADAS, TONES, TONE_IDS } from './rules.ts';
 // El nombre de la skill es identidad de la skill, no una ruta: importar esta
 // constante no lee ninguna skill, porque `skills.ts` no tiene efectos
 // secundarios al importarse.
@@ -89,6 +89,7 @@ const PASADA = ejemplo(PASADAS);
 const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>]
                               [--pasada <${CAPA_IDS.join('|')}>] [--conteos]
                               [--contra <original>]
+                              [--permitir <regla,...>]
      node src/cli.ts --enrutar <rasgo,rasgo,...>
 
 Sin --tono corren la capa base, que es la normativa, y el anti-slop, que son los
@@ -130,6 +131,15 @@ de APA ni ninguna excepción actúa. Lo que levanta se dice al principio del
 informe. No es una pasada de ritmo: no releva nada al tono.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
+--permitir <regla,...> rebaja a advertencia (sin dejar de correr ni de marcar)
+una o más prohibiciones de casa, cuando el usuario lo autorizó de forma
+explícita y es realmente necesario. Sin --permitir, las prohibiciones de casa
+bloquean siempre. Se puede repetir y acepta listas separadas por comas. Solo
+admite las cinco prohibiciones de casa:
+${Object.keys(CASA).join(', ')}.
+Ninguna falta objetiva, norma de la RAE, señal anti-slop, regla de tono o regla
+de APA se puede omitir con --permitir. Lo permitido se declara al principio del
+informe y en cada hallazgo.
 
 Pedir una pasada puede relevar al tono en lo que esa pasada gobierna. humanizar
 gobierna el ritmo, así que con --pasada humanizar las reglas de longitud del
@@ -187,6 +197,7 @@ function parse(argv: string[]): {
   files: string[];
   tone?: string;
   pasadas: string[];
+  permitir: string[];
   contar: boolean;
   contra?: string;
 } {
@@ -198,8 +209,12 @@ function parse(argv: string[]): {
   if (argv.includes('--enrutar') && argv.includes('--contra')) {
     throw new Error('--contra compara un texto con su original y --enrutar no mide ninguno: no se combinan');
   }
+  if (argv.includes('--enrutar') && argv.includes('--permitir')) {
+    throw new Error('--permitir solo aplica al medir un texto y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
+  const permitirRaw: string[] = [];
   let tone: string | undefined;
   let contar = false;
   let contra: string | undefined;
@@ -228,6 +243,20 @@ function parse(argv: string[]): {
       // `assertRules` abortaba con «regla duplicada», que es un mensaje interno
       // sobre un error del usuario.
       if (!pasadas.includes(id)) pasadas.push(id);
+    } else if (arg === '--permitir') {
+      const valor = argv[++i];
+      if (valor === undefined || valor.startsWith('-')) {
+        throw new Error(
+          `--permitir necesita al menos una regla de casa. Solo se pueden permitir las prohibiciones de casa: ${Object.keys(CASA).join(', ')}.`,
+        );
+      }
+      const partes = valor.split(',').map((s) => s.trim());
+      if (partes.length === 0 || partes.some((p) => p === '')) {
+        throw new Error(
+          `--permitir no admite valores vacíos. Solo se pueden permitir las prohibiciones de casa: ${Object.keys(CASA).join(', ')}.`,
+        );
+      }
+      permitirRaw.push(...partes);
     } else if (arg === '--conteos') {
       contar = true;
     } else if (arg === '--contra') {
@@ -244,12 +273,13 @@ function parse(argv: string[]): {
       files.push(arg);
     }
   }
+  const permitir = validarPermitidas(permitirRaw);
   // Una comparación tiene una reescritura y un original. Con varios archivos no
   // se sabría contra cuál de ellos medir cada uno, y se rechaza en vez de elegir.
   if (contra !== undefined && files.length > 1) {
     throw new Error('--contra compara una sola reescritura con su original, y se pasaron varios archivos');
   }
-  return { files, tone, pasadas, contar, contra };
+  return { files, tone, pasadas, permitir, contar, contra };
 }
 
 function readStdin(): Uint8Array {
@@ -304,7 +334,7 @@ function decodificar(bytes: Uint8Array): { texto: string } | { motivo: string } 
 }
 
 function main(): void {
-  const { files, tone, pasadas, contar, contra } = parse(process.argv.slice(2));
+  const { files, tone, pasadas, permitir, contar, contra } = parse(process.argv.slice(2));
   const crudas: { path: string; bytes: Uint8Array }[] =
     files.length > 0
       ? files.map((path) => ({ path, bytes: readFileSync(path) }))
@@ -369,6 +399,14 @@ function main(): void {
     console.log('');
   }
 
+  // Lo mismo para --permitir: una prohibición de casa permitida sigue corriendo
+  // como advertencia, y se declara al principio para que conste en la entrega.
+  if (permitir.length > 0) {
+    console.log('Reglas de casa permitidas por --permitir (siguen corriendo como advertencia, sin bloquear):');
+    for (const id of permitir) console.log(`  ${id}: ${CASA[id]}`);
+    console.log('');
+  }
+
   let errors = 0;
   const reports: string[] = [];
 
@@ -379,7 +417,7 @@ function main(): void {
       reports.push(`${path}: vacío`);
       continue;
     }
-    const findings: Finding[] = text.trim() === '' ? [] : check(text, { tone, pasadas });
+    const findings: Finding[] = text.trim() === '' ? [] : check(text, { tone, pasadas, permitir });
     if (original !== undefined) findings.push(...compararConOriginal(original, text));
     errors += findings.filter((f) => f.severity === 'error').length;
     const informe = format(findings, path);

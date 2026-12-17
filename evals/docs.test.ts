@@ -297,6 +297,17 @@ describe('AGENTS.md dice lo que el código mide', () => {
     assert.equal((AGENTS_CRUDO.match(/```mermaid/gu) ?? []).length, 1);
   });
 
+  test('la documentación cubre --permitir y la fuente única de CASA', () => {
+    const CONTRIBUTING = llano(lee('CONTRIBUTING.md'));
+    for (const [nombre, texto] of [
+      ['README.md', README],
+      ['AGENTS.md', AGENTS],
+      ['CONTRIBUTING.md', CONTRIBUTING],
+    ] as const) {
+      assert.match(texto, /--permitir/u, `${nombre} no documenta --permitir`);
+    }
+  });
+
   // El techo de `CLAUDE.md` no se comprueba acá. Vivía en este archivo y en
   // `evals/documentacion.test.ts` con el mismo umbral y el mismo mensaje, que es
   // justo lo que la primera regla de CONTRIBUTING.md prohíbe: un hecho vive una

@@ -1,13 +1,16 @@
 // El verificador. Toma un texto entregado y devuelve lo que incumple.
 
 import { comprobarApa } from './apa.ts';
+import { REGLAS_COMPARATIVAS } from './fidelidad.ts';
 import {
   ANTI_SLOP,
   BASE_RULES,
   CAPA_IDS,
+  CASA,
   PASADAS,
   PERFILES,
   TONES,
+  allRules,
   type Dominio,
   type DocumentFrequencyRule,
   type Rule,
@@ -20,6 +23,8 @@ import { countWords, enNfc, lineAt, positionAt, splitParagraphs } from './text.t
 export type Finding = {
   rule: string;
   severity: Severity;
+  /** Solo presente cuando la regla fue rebajada de `error` a `warning` por `--permitir`. */
+  permitida?: true;
   line: number;
   column: number;
   /** La línea completa donde cae el hallazgo, para poder verlo sin abrir el archivo. */
@@ -37,7 +42,54 @@ export type CheckOptions = {
    * es el único que levanta tramos de la base, y solo mientras corre.
    */
   pasadas?: readonly string[];
+  /**
+   * Prohibiciones de casa permitidas de forma explícita: siguen corriendo, pero
+   * sus hallazgos bajan de `error` a `warning` y salen marcados como permitidos.
+   * Solo se admiten las reglas declaradas en `CASA`.
+   */
+  permitir?: readonly string[];
 };
+
+/**
+ * Valida y deduplica la lista de reglas pasadas a `--permitir`.
+ *
+ * Solo admite las prohibiciones de casa declaradas en `CASA`: el bloqueo es el
+ * comportamiento por defecto (L46, L47) y ninguna falta objetiva, norma de la
+ * RAE, señal anti-slop, regla de tono o regla de APA se puede omitir. Si algún
+ * elemento de la lista es inválido, falla antes de medir nada.
+ */
+export function validarPermitidas(permitir: readonly string[] = []): string[] {
+  const permitibles = Object.keys(CASA);
+  const unicas = [...new Set(permitir)];
+  if (unicas.length === 0) return [];
+
+  const conocidas = new Map<string, Severity>();
+  for (const r of allRules()) conocidas.set(r.id, r.severity);
+  for (const r of Object.values(REGLAS_COMPARATIVAS)) conocidas.set(r.id, r.severity);
+
+  for (const id of unicas) {
+    if (id.trim() === '') {
+      throw new Error(
+        `--permitir no admite valores vacíos. Solo se pueden permitir las prohibiciones de casa: ${permitibles.join(', ')}.`,
+      );
+    }
+    if (Object.hasOwn(CASA, id)) continue;
+    const severidad = conocidas.get(id);
+    if (severidad !== undefined) {
+      const razon =
+        severidad === 'error'
+          ? 'es una falta objetiva o no es una prohibición de casa y no se puede omitir'
+          : 'no es una prohibición de casa bloqueante y no se puede omitir';
+      throw new Error(
+        `no se puede permitir ${id}: ${razon}. Solo se pueden permitir las prohibiciones de casa: ${permitibles.join(', ')}.`,
+      );
+    }
+    throw new Error(
+      `regla desconocida en --permitir: ${id}. Solo se pueden permitir las prohibiciones de casa: ${permitibles.join(', ')}.`,
+    );
+  }
+  return unicas;
+}
 
 /**
  * Las capas, compuestas en el orden en que mandan.
@@ -144,6 +196,7 @@ export function relevadas(tone?: string, pasadas: readonly string[] = []): { reg
 }
 
 export function check(original: string, options: CheckOptions = {}): Finding[] {
+  const permitidas = new Set(validarPermitidas(options.permitir));
   // Las listas de las reglas están en NFC. Un texto copiado de un PDF, o escrito
   // en macOS, puede traer la tilde como un carácter aparte (NFD), y entonces
   // «tú» o «querés» no coincidían con nada. Se mide la forma compuesta, y cada
@@ -694,6 +747,15 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     }
   }
 
+  if (permitidas.size > 0) {
+    for (let i = 0; i < findings.length; i++) {
+      const f = findings[i]!;
+      if (permitidas.has(f.rule) && f.severity === 'error') {
+        findings[i] = { ...f, severity: 'warning', permitida: true };
+      }
+    }
+  }
+
   return findings.sort((a, b) => a.line - b.line || a.column - b.column);
 }
 
@@ -869,7 +931,8 @@ function comillasDePrimerNivel(text: string, protegido: (i: number) => boolean):
 export function format(findings: Finding[], path: string): string {
   if (findings.length === 0) return `${path}: sin hallazgos`;
   const lines = findings.map((f) => {
-    const head = `${path}:${f.line}:${f.column}  ${f.severity}  ${f.rule}  [${f.source}]`;
+    const marca = f.permitida ? ' (permitida por --permitir)' : '';
+    const head = `${path}:${f.line}:${f.column}  ${f.severity}  ${f.rule}${marca}  [${f.source}]`;
     return `${head}\n    ${f.message}\n    ${f.fix}\n    > ${f.excerpt}`;
   });
   const errors = findings.filter((f) => f.severity === 'error').length;
