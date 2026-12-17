@@ -498,6 +498,27 @@ cumplir:
 Una exención nueva es una decisión del usuario. Se agrega con su motivo, con una
 muestra que antes marcaba y ahora no, y con otra que sigue marcando.
 
+**Límite conocido: negrita en varias líneas.** `markdown-en-entrega` no ve una
+negrita que cruza un salto de línea ni la escrita con doble guion bajo. Se intentó
+ampliar el patrón y bloqueó código y aritmética (`__init__.py`, `**/foo` en dos
+líneas, `x**2 * y**2`), que es peor que el defecto. Queda como límite documentado,
+y cualquier intento nuevo tiene que pasar `evals/u8-seguimiento.test.ts`.
+
+**Límite conocido: cursiva anidada.** Con el perfil, una cursiva dentro de una
+negrita se informa dos veces: el error de `markdown-en-entrega` por la negrita y el
+aviso `apa-cursiva-en-prosa` por la cursiva. Si el anidamiento cruza líneas puede
+escaparse o repetirse. Tampoco se corrige: arreglarlo exige leer Markdown con
+estado, y un patrón por línea no lo hace sin falsos positivos.
+
+**Un apellido que es mes, día o estación.** `mayusculas-de-calendario` no marca
+«Abril» cuando hay evidencia de cita (un año o «s. f.» que cierra el paréntesis de
+autor y año, «Según Abril (2020)» o una entrada «Abril, B.» dentro de
+«Referencias»), y sí lo marca tras una preposición o artículo de fecha («el 15 de
+Abril (2020)»). Es un cambio del patrón de la base y no una exención del perfil:
+una exención es solo para prohibiciones de casa y esta es una norma, además de que
+`levanta` se documenta y se cuenta en el README. Por eso vale igual sin
+`--pasada apa`.
+
 ### Las reglas que comparan dos textos
 
 `fidelidad-de-datos` y `parrafos-conservados` viven en `src/fidelidad.ts` y se
