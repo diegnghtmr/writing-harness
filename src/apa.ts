@@ -58,9 +58,45 @@ const mostrarAnio = (anio: string, sufijo: string) => (anio === 'sf' ? 's. f.' :
 /** Tramos de código en Markdown (bloques cercados y código en línea), sin URLs. */
 function zonasDeCodigo(text: string): [number, number][] {
   const out: [number, number][] = [];
-  const re = /^ {0,3}(`{3,}|~{3,})[^`\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$|`[^`\n]+`/gmu;
+  const lineas = text.split('\n');
+  let pos = 0;
+  let apertura: { inicio: number; marca: '`' | '~'; largo: number } | null = null;
+  const rangosBloque: [number, number][] = [];
+
+  for (let idx = 0; idx < lineas.length; idx++) {
+    const raw = lineas[idx] as string;
+    const linea = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+    const fin = pos + raw.length;
+    if (apertura === null) {
+      const m = /^ {0,3}(`{3,}|~{3,})([^\n]*)$/u.exec(linea);
+      if (m !== null) {
+        const marca = (m[1] as string)[0] as '`' | '~';
+        const info = m[2] as string;
+        if (marca === '~' || !info.includes('`')) {
+          apertura = { inicio: pos, marca, largo: (m[1] as string).length };
+        }
+      }
+    } else {
+      const m = /^ {0,3}(`{3,}|~{3,})[ \t]*$/u.exec(linea);
+      if (m !== null && (m[1] as string)[0] === apertura.marca && (m[1] as string).length >= apertura.largo) {
+        rangosBloque.push([apertura.inicio, fin]);
+        apertura = null;
+      }
+    }
+    pos = fin + 1;
+  }
+  out.push(...rangosBloque);
+
+  let bIdx = 0;
+  const enLinea = /`[^`\n]+`/gu;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) out.push([m.index, m.index + m[0].length]);
+  while ((m = enLinea.exec(text)) !== null) {
+    const i = m.index;
+    while (bIdx < rangosBloque.length && (rangosBloque[bIdx] as [number, number])[1] <= i) bIdx++;
+    const b = rangosBloque[bIdx];
+    if (b !== undefined && i >= b[0] && i < b[1]) continue;
+    out.push([i, i + m[0].length]);
+  }
   return out;
 }
 
@@ -281,12 +317,24 @@ function leerAutores(
 
 const PREFIJO = /^(?:véase|ver|cf\.|p\.\s?ej\.|por\s+ejemplo|e\.\s?g\.|como\s+se\s+cit[óo]\s+en|citado\s+en)\s+/iu;
 const CONTIENE_ANIO = new RegExp(ANIO, 'u');
+const ANIO_SOLO = new RegExp(`^\\s*(${ANIO})\\s*$`, 'u');
 const PARTE = new RegExp(
   `^(?<autores>\\p{Lu}[^;]*?)(?<sep>,\\s*|\\s+)(?<anio>${ANIO})(?<resto>(?:\\s*,.*)?)$`,
   'u',
 );
 const SOLO_LETRAS = /^[\p{L}'’\-\s,.&*_[\]]+$/u;
 const SIGLA_TRAS_PALABRAS = /^(?:\p{Lu}[\p{Ll}'’-]*\s+)+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9]{1,9})$/u;
+const SIN_APELLIDOS_CON_CONECTOR: ReadonlySet<string> = new Set();
+
+function aniosExtra(resto: string | undefined): string[] {
+  if (resto === undefined || resto.trim() === '') return [];
+  const out: string[] = [];
+  for (const trozo of resto.split(',')) {
+    const m = ANIO_SOLO.exec(trozo);
+    if (m !== null) out.push(m[1] as string);
+  }
+  return out;
+}
 
 const apellidoCoincide = (citado: string, ref: string) =>
   citado === ref || (!citado.includes(' ') && ref.split(' ').includes(citado));
@@ -303,9 +351,19 @@ function analizar(text: string, protegido: Protegido): Analisis {
   const cuerpo = seccion === null ? text.length : seccion.linea;
   const referencias = leerReferencias(text, seccion);
   const apellidosConConector = new Set<string>();
+  const apellidosConConectorPorAnio = new Map<string, Set<string>>();
   for (const r of referencias) {
+    const ka = `${r.anio}|${r.sufijo}`;
     for (const ap of r.apellidos) {
-      if (/ (?:y|e) /u.test(ap)) apellidosConConector.add(ap);
+      if (/ (?:y|e) /u.test(ap)) {
+        apellidosConConector.add(ap);
+        let delAnio = apellidosConConectorPorAnio.get(ka);
+        if (delAnio === undefined) {
+          delAnio = new Set<string>();
+          apellidosConConectorPorAnio.set(ka, delAnio);
+        }
+        delAnio.add(ap);
+      }
     }
   }
   const citas: Cita[] = [];
@@ -317,45 +375,48 @@ function analizar(text: string, protegido: Protegido): Analisis {
     forma: Cita['forma'];
     autores: string;
     conComa: boolean;
-    anio: string;
+    anios: string[];
     crudo: string;
     nombreDeLaSigla: string | null;
   }) => {
     if (!SOLO_LETRAS.test(c.autores)) return;
-    const a = leerAutores(c.autores, apellidosConConector);
-    if (a.autores.length === 0) return;
-    const { anio, sufijo } = claveDeAnio(c.anio.replace(/\s+/gu, ' '));
-    let autores = a.autores;
-    let completo = a.completo;
-    let sigla = a.sigla;
-    if (a.definida !== null) {
-      definiciones.push({ sigla: a.definida, nombre: completo, offset: c.offset });
-    } else if (sigla !== null && c.nombreDeLaSigla !== null) {
-      definiciones.push({ sigla, nombre: c.nombreDeLaSigla, offset: c.offset });
-      autores = [c.nombreDeLaSigla];
-      completo = c.nombreDeLaSigla;
-      sigla = null;
+    for (let idx = 0; idx < c.anios.length; idx++) {
+      const { anio, sufijo } = claveDeAnio((c.anios[idx] as string).replace(/\s+/gu, ' '));
+      const conConector = apellidosConConectorPorAnio.get(`${anio}|${sufijo}`) ?? SIN_APELLIDOS_CON_CONECTOR;
+      const a = leerAutores(c.autores, conConector);
+      if (a.autores.length === 0) return;
+      let autores = a.autores;
+      let completo = a.completo;
+      let sigla = a.sigla;
+      if (a.definida !== null) {
+        if (idx === 0) definiciones.push({ sigla: a.definida, nombre: completo, offset: c.offset });
+      } else if (sigla !== null && c.nombreDeLaSigla !== null) {
+        if (idx === 0) definiciones.push({ sigla, nombre: c.nombreDeLaSigla, offset: c.offset });
+        autores = [c.nombreDeLaSigla];
+        completo = c.nombreDeLaSigla;
+        sigla = null;
+      }
+      citas.push({
+        offset: c.offset,
+        forma: c.forma,
+        autores,
+        separadores: a.separadores,
+        etAl: a.etAl,
+        primero: normalizar(completo),
+        sigla,
+        anio,
+        sufijo,
+        crudo: c.crudo,
+        conComa: idx === 0 ? c.conComa : true,
+        conAmpersand: idx === 0 && (a.separadores.includes('&') || /\s&\s/u.test(c.autores)),
+        numeroIncierto:
+          c.forma === 'narrativa' && !a.etAl && autores.length > 1 && !a.separadores.some((s) => s === 'y' || s === 'e' || s === '&'),
+        fin: c.fin,
+        sinEntrada: /cit[óo]\s+en|citado\s+en|comunicaci[óo]n\s+personal/iu.test(c.crudo),
+        exactas: [],
+        entradas: [],
+      });
     }
-    citas.push({
-      offset: c.offset,
-      forma: c.forma,
-      autores,
-      separadores: a.separadores,
-      etAl: a.etAl,
-      primero: normalizar(completo),
-      sigla,
-      anio,
-      sufijo,
-      crudo: c.crudo,
-      conComa: c.conComa,
-      conAmpersand: a.separadores.includes('&') || /\s&\s/u.test(c.autores),
-      numeroIncierto:
-        c.forma === 'narrativa' && !a.etAl && autores.length > 1 && !a.separadores.some((s) => s === 'y' || s === 'e' || s === '&'),
-      fin: c.fin,
-      sinEntrada: /cit[óo]\s+en|citado\s+en|comunicaci[óo]n\s+personal/iu.test(c.crudo),
-      exactas: [],
-      entradas: [],
-    });
   };
 
   for (const g of text.slice(0, cuerpo).matchAll(/\(([^()\n]*(?:\n[^()\n]+)*)\)/gu)) {
@@ -364,7 +425,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
     const contenido = g[1] as string;
     const finGrupo = inicio + g[0].length;
 
-    // Narrativa: «Pérez y López (2020)». El paréntesis abre con el año.
+    // Narrativa: «Pérez y López (2020)» o «Rojas (2021a, 2021b)». El paréntesis abre con el año.
     const narrativa = new RegExp(`^\\s*(${ANIO})(?:\\s*,(.*))?$`, 'su').exec(contenido);
     if (narrativa !== null) {
       const antes = text.slice(Math.max(0, inicio - 160), inicio);
@@ -376,7 +437,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
           forma: 'narrativa',
           autores: m[0].trim(),
           conComa: true,
-          anio: narrativa[1] as string,
+          anios: [narrativa[1] as string, ...aniosExtra(narrativa[2])],
           crudo: contenido,
           nombreDeLaSigla: null,
         });
@@ -407,7 +468,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
         forma: nombre === null ? 'parentetica' : 'narrativa',
         autores: autor,
         conComa: (p.groups?.sep as string).includes(','),
-        anio: p.groups?.anio as string,
+        anios: [p.groups?.anio as string, ...aniosExtra(p.groups?.resto)],
         crudo: limpia,
         nombreDeLaSigla: nombre,
       });
@@ -663,10 +724,12 @@ function citasNumeroDeAutores(text: string, protegido: Protegido): Hallazgo[] {
     const debe = esperado(ref.n);
     if (c.etAl) {
       if (ref.n >= 3) {
-        if (ref.n - c.autores.length < 2) {
+        const restantes = ref.n - c.autores.length;
+        if (restantes < 2) {
+          const cola = restantes === 0 ? 'no queda ninguno por abreviar' : 'solo queda uno por abreviar';
           out.push({
             offset: c.offset,
-            detalle: `«et al.» sustituye al menos a dos autores: esta obra tiene ${ref.n} y la cita nombra ${c.autores.length}, así que solo queda uno por abreviar.`,
+            detalle: `«et al.» sustituye al menos a dos autores: esta obra tiene ${ref.n} y la cita nombra ${c.autores.length}, así que ${cola}.`,
           });
         }
         continue;
@@ -892,6 +955,27 @@ function siglaCorporativa(text: string, protegido: Protegido): Hallazgo[] {
   return out;
 }
 
+/** Devuelve el tramo hasta el primer fin de oración fuera de paréntesis completos. */
+function hastaFinDeOracion(s: string): string {
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '(') {
+      const cierre = s.indexOf(')', i + 1);
+      if (cierre !== -1) {
+        const dentro = s.slice(i + 1, cierre);
+        if (!dentro.includes('(') && !dentro.includes('\n')) {
+          i = cierre + 1;
+          continue;
+        }
+      }
+    }
+    if (c === '.' || c === '!' || c === '?' || c === '\n') return s.slice(0, i);
+    i++;
+  }
+  return s;
+}
+
 function localizadorAusente(text: string, protegido: Protegido): Hallazgo[] {
   const a = de(text, protegido);
   const out: Hallazgo[] = [];
@@ -917,11 +1001,10 @@ function localizadorAusente(text: string, protegido: Protegido): Hallazgo[] {
     }
     if (previa === undefined) continue;
     const entre = text.slice(previa.fin, p.abre);
-    if (/[.!?\n]/u.test(entre)) continue;
+    if (hastaFinDeOracion(entre).length < entre.length) continue;
     if (LOCALIZADOR.test(previa.crudo)) continue;
     const cola = text.slice(p.cierra + 1, Math.min(a.cuerpo, p.cierra + 200));
-    const finOracion = cola.search(/[.!?\n]/u);
-    const despues = finOracion === -1 ? cola : cola.slice(0, finOracion);
+    const despues = hastaFinDeOracion(cola);
     const tieneLocDespues = [...despues.matchAll(/\(([^()]*)\)/gu)].some((m) => LOCALIZADOR.test(m[1] as string));
     if (!tieneLocDespues) out.push({ offset: p.abre, detalle });
   }
@@ -1004,42 +1087,69 @@ function separadorDecimal(text: string, protegido: Protegido): Hallazgo[] {
   return out;
 }
 
-const LINEA_DE_REFERENCIA = /^\s*(?:[-*+]\s+|\d+\.\s+)?\p{Lu}[^\n]*\(\s*(?:\d{4}[a-z]?|s\.\s?f\.|n\.\s?d\.|s\/f)(?:\s*,[^)]*)?\)\./u;
-const CURSIVA_MD = /(?<!\*)\*([^*\s](?:[^*\n]*[^*\s])?)\*(?!\*)|(?<![_\w])_([^_\s](?:[^_\n]*[^_\s])?)_(?!_)/gu;
+const APELLIDO_DE_REF = String.raw`${APELLIDO}(?:\s+(?:(?:${PARTICULA}|y|e)\s+)*${APELLIDO})*`;
+const INICIO_AUTOR_REF = new RegExp(`^[ \\t]*(?:[-*+][ \\t]+|\\d+\\.[ \\t]+)?${APELLIDO_DE_REF},[ \\t]*\\p{Lu}\\.`, 'u');
+const FECHA_REF_PUNTO = new RegExp(`\\(\\s*${ANIO}(?:\\s*,[^)]*)?\\)\\.`, 'u');
+const CURSIVA_MD =
+  /(?<!\*)\*([^*\s](?:(?:[^*\r\n]|\r?\n(?![ \t]*\r?\n))*[^*\s])?)\*(?!\*)|(?<![_\w])_([^_\s](?:(?:[^_\r\n]|\r?\n(?![ \t]*\r?\n))*[^_\s])?)_(?![_\w])/gu;
 
-function esTituloEnCuerpo(cuerpo: string, inicio: number, contenido: string, titulosDeRefs: ReadonlySet<string>): boolean {
+function tramoExentoDeLinea(linea: string, lineaInicio: number): [number, number] {
+  const fin = lineaInicio + linea.length;
+  if (/^[ \t]{0,3}#{1,6}[ \t]+/u.test(linea)) return [lineaInicio, fin];
+  const autor = INICIO_AUTOR_REF.exec(linea);
+  if (autor === null) return [-1, -1];
+  const fecha = FECHA_REF_PUNTO.exec(linea.slice(autor[0].length));
+  return fecha === null ? [-1, -1] : [lineaInicio + autor[0].length + fecha.index + fecha[0].length, fin];
+}
+
+function esTituloEnCuerpo(
+  texto: string,
+  inicio: number,
+  fin: number,
+  contenido: string,
+  titulosDeRefs: ReadonlySet<string>,
+): boolean {
   const norm = normalizar(contenido);
   if (norm !== '' && titulosDeRefs.has(norm)) return true;
   if (!/^\p{Lu}/u.test(contenido)) return false;
-  const antes = cuerpo.slice(Math.max(0, inicio - 40), inicio).trimEnd();
+  const antes = texto.slice(Math.max(0, inicio - 40), inicio).trimEnd();
   const alInicioDeOracion = antes === '' || /[.!?:\n]$/u.test(antes);
-  return !alInicioDeOracion || countWords(contenido) >= 2;
+  if (!alInicioDeOracion) return true;
+  return /^\s*\([^()\n]*(?:\d{4}|s\.\s?f\.)/u.test(texto.slice(fin, fin + 60));
 }
 
 function cursivaEnProsa(text: string, protegido: Protegido): Hallazgo[] {
   const a = de(text, protegido);
-  const cuerpo = text.slice(0, a.cuerpo);
   const titulosDeRefs = new Set<string>();
-  if (a.cuerpo < text.length) {
-    for (const m of text.slice(a.cuerpo).matchAll(CURSIVA_MD)) {
+  if (a.seccion !== null) {
+    for (const m of text.slice(a.seccion.desde, a.seccion.hasta).matchAll(CURSIVA_MD)) {
       const n = normalizar((m[1] ?? m[2] ?? '').trim());
       if (n !== '') titulosDeRefs.add(n);
     }
   }
   const out: Hallazgo[] = [];
-  for (const m of cuerpo.matchAll(CURSIVA_MD)) {
+  let lineaInicio = 0;
+  let lineaFin = -1;
+  let exentoDesde = -1;
+  let exentoHasta = -1;
+  for (const m of text.matchAll(CURSIVA_MD)) {
     const inicio = m.index as number;
+    if (a.seccion !== null && inicio >= a.seccion.linea && inicio < a.seccion.hasta) continue;
     if (protegido(inicio)) continue;
     const contenido = (m[1] ?? m[2] ?? '').trim();
     if (/^et\.?\s+al\.?$/iu.test(contenido)) continue;
-    const inicioLinea = cuerpo.lastIndexOf('\n', inicio) + 1;
-    const prefijoLinea = cuerpo.slice(inicioLinea, inicio);
-    if (/^[ \t]{0,3}#{1,6}[ \t]+/u.test(prefijoLinea)) continue;
-    if (LINEA_DE_REFERENCIA.test(prefijoLinea)) continue;
-    if (esTituloEnCuerpo(cuerpo, inicio, contenido, titulosDeRefs)) continue;
+    if (inicio > lineaFin) {
+      lineaInicio = text.lastIndexOf('\n', inicio) + 1;
+      const salto = text.indexOf('\n', inicio);
+      lineaFin = salto === -1 ? text.length : salto;
+      [exentoDesde, exentoHasta] = tramoExentoDeLinea(text.slice(lineaInicio, lineaFin), lineaInicio);
+    }
+    if (inicio >= exentoDesde && inicio < exentoHasta) continue;
+    const fin = inicio + m[0].length;
+    if (esTituloEnCuerpo(text, inicio, fin, contenido, titulosDeRefs)) continue;
     out.push({
       offset: inicio,
-      detalle: `«${contenido}» va en cursiva en la prosa y no parece un título ni «et al.».`,
+      detalle: `«${contenido.replace(/\s+/gu, ' ')}» va en cursiva en la prosa y no parece un título ni «et al.».`,
     });
   }
   return out;

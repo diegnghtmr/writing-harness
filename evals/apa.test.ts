@@ -791,6 +791,79 @@ describe('U8 seguimiento', () => {
     );
     assert.equal(sinEtAl.length, 2);
   });
+
+  test('20. B1 y R2-3/R3-3: énfasis decorativo no escapa con --pasada apa y no cambia sin APA', () => {
+    const negritaConCursiva = 'Fue **muy *útil* para todos**.';
+    const errApa = de(negritaConCursiva, 'markdown-en-entrega');
+    assert.equal(errApa.length, 1);
+    assert.equal(errApa[0]?.severity, 'error');
+    const errSinApa = de(negritaConCursiva, 'markdown-en-entrega', {});
+    assert.equal(errSinApa.length, 1);
+    assert.equal(errSinApa[0]?.severity, 'error');
+
+    const ref = 'Rojas, F. (2021). *La lluvia*. Sal.';
+    const casosAviso = [
+      'Fue *muy\nútil* para medir.',
+      '*Muy pronto* volverá.',
+      `Así lo explica Rojas (2021). Fue *muy útil* para todos.\n\nReferencias\n\n${ref}`,
+      `Rojas (2021) lo midió.\n\n# Referencias\n\n${ref}\n\n# Apéndice\n\nFue *muy útil*.`,
+      'Lo confirmó Rojas (2021). Fue *espectacular*.',
+    ];
+    for (const t of casosAviso) {
+      const f = de(t, 'apa-cursiva-en-prosa');
+      assert.equal(f.length, 1, t);
+      assert.equal(f[0]?.severity, 'warning', t);
+    }
+
+    // Siguen en silencio: título citado en referencias al abrir oración y línea suelta con forma de referencia.
+    assert.deepEqual(de(`*La lluvia* describe el ciclo.\n\nReferencias\n\n${ref}`, 'apa-cursiva-en-prosa'), []);
+    assert.deepEqual(de(ref, 'apa-cursiva-en-prosa'), []);
+  });
+
+  test('21. B2: los años agrupados conservan cada año con sufijo', () => {
+    const refs = 'Referencias\n\nRojas, F. (2021a). Uno. Sal.\n\nRojas, F. (2021b). Dos. Sal.';
+    assert.deepEqual(de(`Rojas (2021a, 2021b) describió el proceso.\n\n${refs}`, 'apa-correspondencia'), []);
+    assert.deepEqual(de(`Se describió el proceso (Rojas, 2021a, 2021b).\n\n${refs}`, 'apa-correspondencia'), []);
+  });
+
+  test('22. B4: un apellido compuesto no absorbe dos autores de otro año', () => {
+    const t = [
+      'Ortega y Gasset (1930) analizó el tema. Ortega y Gasset (2020) disienten.',
+      '',
+      'Referencias',
+      '',
+      'Ortega y Gasset, J. (1930). La rebelión de las masas. Revista de Occidente.',
+      '',
+      'Ortega, A., y Gasset, B. (2020). Estudio conjunto. Editorial.',
+    ].join('\n');
+    assert.deepEqual(de(t, 'apa-correspondencia'), []);
+    assert.deepEqual(de(t, 'apa-citas-numero-de-autores'), []);
+  });
+
+  test('23. B5 y R2-4/R3-4: el punto de «p.» o «pp.» no cierra la oración', () => {
+    assert.deepEqual(de('Rojas (2021) vio «dos zanjas» en la huerta (p. 8).', 'apa-localizador-ausente'), []);
+    assert.equal(de('Rojas (2021) vio «dos zanjas» en la huerta.', 'apa-localizador-ausente').length, 1);
+    assert.deepEqual(de('Rojas (2021) contrapone “antes” y “después” (p. 7).', 'apa-localizador-ausente'), []);
+    assert.deepEqual(de('Rojas (2021) vio «dos zanjas» en la huerta (pp. 8–9).', 'apa-localizador-ausente'), []);
+  });
+
+  test('24. R2-5: el aviso de autores con «et al.» distingue cero de uno', () => {
+    const cero = de(`Lo dijeron Pérez, López, Gómez, et al. (2020) y López (2019).\n\n${REFS_3}`, 'apa-citas-numero-de-autores');
+    assert.equal(cero.length, 1);
+    assert.doesNotMatch(cero[0]?.message ?? '', /solo queda uno/u);
+    assert.match(cero[0]?.message ?? '', /ninguno/u);
+
+    const uno = de(`Lo dijeron Pérez, López, et al. (2020) y López (2019).\n\n${REFS_3}`, 'apa-citas-numero-de-autores');
+    assert.equal(uno.length, 1);
+    assert.match(uno[0]?.message ?? '', /solo queda uno/u);
+  });
+
+  test('25. R1-1: un documento de 20000 caracteres con una cerca «~~~» sin cerrar termina', () => {
+    const largo = `~~~\n${'Texto de muestra. '.repeat(1200)}\nhttps://doi.org/at.678`;
+    assert.ok(largo.length >= 20_000);
+    assert.equal(de(largo, 'apa-doi-formato').length, 1);
+    assert.deepEqual(de('~~~\nhttps://doi.org/at.678\n~~~', 'apa-doi-formato'), []);
+  });
 });
 
 // ---------------------------------------------------------------------------

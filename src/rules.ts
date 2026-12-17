@@ -1424,9 +1424,10 @@ export const BASE_RULES: Rule[] = [
     id: 'markdown-en-entrega',
     kind: 'forbidden-pattern',
     severity: 'error',
-    // Negrita, cursiva con asteriscos, encabezados y viñetas con rótulo. El
-    // guion de viñeta suelto queda fuera: en prosa entregada es un guion.
-    pattern: /\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
+    // Negrita (incluso con cursiva anidada), cursiva con asteriscos, encabezados
+    // y viñetas con rótulo. El guion de viñeta suelto queda fuera: en prosa
+    // entregada es un guion.
+    pattern: /\*\*(?:[^*\n]|\*(?!\*))+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
     message: 'Markdown en el texto entregado: negrita, cursiva, encabezado o lista con rótulo.',
     fix: 'Convertir a prosa corrida. «- **Rendimiento:** mejora» es «La actualización mejora el rendimiento».',
     source: 'spanish-writing §12.1',
@@ -3744,8 +3745,10 @@ export const PASADA_IDS = Object.keys(PASADAS);
 // Se pide como una pasada (`--pasada apa`) y nunca corre sin pedirse (D14).
 // Hace dos cosas que ninguna otra capa hace. Trae las reglas de APA, que miran
 // citas, referencias y bloques. Y levanta, solo mientras corre, tramos de las
-// prohibiciones de estilo de la casa que APA exige romper: la semirraya de un
-// rango de páginas y la cursiva, los encabezados y el DOI.
+// prohibiciones de estilo de la casa que APA exige romper: la semirraya de los
+// rangos numéricos sin espacios (páginas o años), y de Markdown los encabezados
+// de nivel y la cursiva (la cursiva decorativa en prosa avisa como
+// `apa-cursiva-en-prosa` y la negrita fuera de encabezados sigue bloqueando).
 //
 // Lo que levanta es siempre de casa y nunca una norma de la RAE y la ASALE. Esa
 // frontera la hace cumplir `evals/apa.test.ts`: cada exención nombra una regla
