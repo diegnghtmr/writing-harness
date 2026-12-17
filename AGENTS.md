@@ -141,9 +141,10 @@ Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
 deduce automáticamente. Con `--categoria` se valida una de las seis categorías
 (si se combina con `--tono`, exige coherencia o sale con 2). El tono se elige
 con el enrutamiento de dos pasos de `redactar-espanol` (sin tono por defecto: si
-queda «fuera de catálogo», se pregunta al usuario). Las dos opciones aceptan
-también el nombre de la skill: `comunicacion-formal-impersonal-writing` vale por `comunicacion-formal-impersonal`, y
-`humanizar-espanol` por `humanizar`.
+queda «fuera de catálogo» o «tono por decidir», se pregunta al usuario). Tanto
+`--tono` como `--pasada` aceptan también el nombre de su skill:
+`comunicacion-formal-impersonal-writing` vale por
+`comunicacion-formal-impersonal`, y `humanizar-espanol` por `humanizar`.
 
 `--pasada apa` pide el perfil de APA, y solo así corre: sin pedirlo no actúa
 ninguna regla de APA ni ninguna excepción a la base (D14). Con él corren las

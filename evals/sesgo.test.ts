@@ -195,10 +195,13 @@ describe('la batería de pedidos típicos', () => {
       catsAmpliada.reduce((n, f) => n + f.cuenta, 0),
       ampliada.length,
     );
+    const filaDespues = filasAmpliada.find((f) => f.tono === 'comunicacion-formal-impersonal');
     const antes = filasBase.find((f) => f.tono === 'comunicacion-formal-impersonal')?.cuenta ?? 0;
-    const despues = filasAmpliada.find((f) => f.tono === 'comunicacion-formal-impersonal')?.cuenta ?? 0;
+    const despues = filaDespues?.cuenta ?? 0;
     assert.equal(despues, antes + 5);
     assert.ok(despues / ampliada.length > 0.25, 'la prueba debe rebasar el antiguo techo del 25 % sin fallar');
+    assert.equal(filaDespues?.porcentaje, Math.round((despues / ampliada.length) * 100));
+    assert.ok((filaDespues?.porcentaje ?? 0) > 25);
 
     const catAntes = catsBase.find((c) => c.categoria === 'comunicacion-formal')?.cuenta ?? 0;
     const catDespues = catsAmpliada.find((c) => c.categoria === 'comunicacion-formal')?.cuenta ?? 0;
@@ -250,6 +253,66 @@ describe('la alcanzabilidad cae cuando un tono queda sin pedidos', () => {
 });
 
 describe('npm run sesgo imprime el mismo reparto', () => {
+  type FilaTabla = { cuenta: number; total: number; porcentaje: number; pedidos: string[] };
+
+  /**
+   * Divide la salida de `scripts/sesgo.ts` en sus dos tablas (`categoría` y `tono`)
+   * para que una fila o un pedido de una sección nunca pueda satisfacer una comprobación
+   * de la otra.
+   */
+  function parsearTablaPorSeccion(stdout: string, encabezado: 'categoría' | 'tono'): Map<string, FilaTabla> {
+    const bloques = stdout.trim().split(/\r?\n\r?\n/u);
+    const bloque = bloques.find((b) => new RegExp(`^${encabezado} +pedidos +`, 'u').test(b));
+    assert.ok(bloque !== undefined, `falta la sección «${encabezado}» en la salida de sesgo`);
+
+    const filas = new Map<string, FilaTabla>();
+    let actual: FilaTabla | undefined;
+    for (const linea of bloque.split(/\r?\n/u).slice(1)) {
+      const m = /^([a-z0-9-]+) +(\d+)\/(\d+) +(\d+) %(?: {2}(.+))?$/u.exec(linea);
+      if (m) {
+        const nombre = m[1] as string;
+        assert.ok(!filas.has(nombre), `fila duplicada «${nombre}» en sección «${encabezado}»`);
+        actual = {
+          cuenta: Number(m[2]),
+          total: Number(m[3]),
+          porcentaje: Number(m[4]),
+          pedidos: m[5] ? [m[5].trim()] : [],
+        };
+        filas.set(nombre, actual);
+      } else if (actual !== undefined && /^ +\S/u.test(linea)) {
+        actual.pedidos.push(linea.trim());
+      } else {
+        assert.fail(`línea inesperada en sección «${encabezado}»: ${linea}`);
+      }
+    }
+    return filas;
+  }
+
+  function verificarSalidaSesgo(stdout: string): void {
+    const cats = parsearTablaPorSeccion(stdout, 'categoría');
+    const tonos = parsearTablaPorSeccion(stdout, 'tono');
+
+    const esperadasCat = repartoPorCategoria();
+    assert.deepEqual([...cats.keys()], esperadasCat.map((c) => c.categoria));
+    for (const c of esperadasCat) {
+      assert.deepEqual(
+        cats.get(c.categoria),
+        { cuenta: c.cuenta, total: PEDIDOS.length, porcentaje: c.porcentaje, pedidos: c.pedidos },
+        `sección categoría: ${c.categoria}`,
+      );
+    }
+
+    const esperadasTono = reparto();
+    assert.deepEqual([...tonos.keys()], esperadasTono.map((f) => f.tono));
+    for (const f of esperadasTono) {
+      assert.deepEqual(
+        tonos.get(f.tono),
+        { cuenta: f.cuenta, total: PEDIDOS.length, porcentaje: f.porcentaje, pedidos: f.pedidos },
+        `sección tono: ${f.tono}`,
+      );
+    }
+  }
+
   test('package.json lo declara', () => {
     const paquete = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
@@ -263,20 +326,35 @@ describe('npm run sesgo imprime el mismo reparto', () => {
       shell: false,
     });
     assert.equal(r.status, 0, r.stderr);
-    for (const c of repartoPorCategoria()) {
-      assert.match(
-        r.stdout,
-        new RegExp(`^${c.categoria} +${c.cuenta}/${PEDIDOS.length} +${c.porcentaje} %`, 'mu'),
-        c.categoria,
-      );
-    }
-    for (const f of reparto()) {
-      assert.match(
-        r.stdout,
-        new RegExp(`^${f.tono} +${f.cuenta}/${PEDIDOS.length} +${f.porcentaje} %`, 'mu'),
-        f.tono,
-      );
-      for (const p of f.pedidos) assert.ok(r.stdout.includes(p), `la tabla no lista «${p}»`);
-    }
+    verificarSalidaSesgo(r.stdout);
+  });
+
+  test('canario: una fila o un pedido en una sección no puede satisfacer la comprobación de la otra', () => {
+    const r = spawnSync(process.execPath, [join(REPO_ROOT, 'scripts', 'sesgo.ts')], {
+      encoding: 'utf8',
+      shell: false,
+    });
+    assert.equal(r.status, 0, r.stderr);
+    const idxTono = r.stdout.indexOf('\ntono ');
+    assert.ok(idxTono > 0);
+    const seccionCat = r.stdout.slice(0, idxTono);
+    const seccionTono = r.stdout.slice(idxTono);
+
+    // 1. Quitar `fuera-de-catalogo` (y sus pedidos) solo de la sección `tono`:
+    //    aunque siga presente en la sección `categoría`, debe fallar.
+    const sinFueraEnTono =
+      seccionCat + seccionTono.replace(/^fuera-de-catalogo[\s\S]*?(?=\n[a-z])/mu, '');
+    assert.throws(() => verificarSalidaSesgo(sinFueraEnTono));
+
+    // 2. Quitar `fuera-de-catalogo` solo de la sección `categoría`:
+    //    aunque siga presente en la sección `tono`, debe fallar.
+    const sinFueraEnCat =
+      seccionCat.replace(/\nfuera-de-catalogo[\s\S]*$/u, '') + seccionTono;
+    assert.throws(() => verificarSalidaSesgo(sinFueraEnCat));
+
+    // 3. Quitar un pedido solo de la sección `tono` (sigue presente en `categoría`): debe fallar.
+    const pedido = PEDIDOS[0]!.pedido;
+    const sinPedidoEnTono = seccionCat + seccionTono.replace(pedido, 'Pedido sustituido');
+    assert.throws(() => verificarSalidaSesgo(sinPedidoEnTono));
   });
 });

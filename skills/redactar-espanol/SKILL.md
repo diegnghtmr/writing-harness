@@ -179,24 +179,54 @@ es del oficio: ahí «por consiguiente» y «por ende» suenan impostados y conv
 de registro formal, y en ellos esos consecutivos se usan con libertad.
 
 Si el usuario no indica el tono, el enrutamiento decide en dos pasos a partir
-del propósito principal del pedido (obligatorio), del registro y de los rasgos
-de forma, que toman tres valores: «si», «no» o «desconocido» (omitir un rasgo
-equivale a «desconocido», nunca a «no»).
+del propósito principal del pedido (obligatorio), del registro (opcional:
+«formal», «divulgacion» o «desconocido») y de los rasgos de forma, que toman
+tres valores: «si», «no» o «desconocido». Omitir un rasgo equivale a
+«desconocido», nunca a «no». El valor «desconocido» no suma puntos ni descarta
+una exigencia que pueda cubrirse con el propósito. El valor «no» descarta esa
+exigencia de forma explícita (salvo en el relato propio dentro de comunicación
+formal impersonal, donde «no» no impide enrutar por el propósito
+«comunicar-formal»). El propósito «otro» declara que el pedido queda fuera de
+los propósitos de la tabla: nunca suma puntos ni satisface una cláusula de
+propósito, así que con «otro» solo se reclama una categoría si hay rasgos de
+forma explícitos en «si» (o un relato propio en registro formal).
 
 Paso 1, categoría: se puntúan las seis categorías de la tabla anterior. Un
-relato propio en registro formal puntúa en Comunicación formal, que lo incluye.
-Si ninguna categoría reclama el pedido con al menos un rasgo explícito, no hay
-ganadora por defecto: el pedido queda «fuera de catálogo» y se pregunta al
-usuario qué categoría o tono quiere usar.
+propósito coincidente (distinto de «otro») suma 4 puntos y 1 exigencia
+cumplida. Cada rasgo de forma en «si» asociado a la categoría suma 2 puntos y
+1 exigencia cumplida, con tres precisiones: el relato propio en Comunicación
+formal no puntúa si el registro es de divulgación, suma 2 puntos cuando el
+propósito ya es «comunicar-formal» y suma 3 puntos con 1 exigencia cumplida si
+el propósito es otro y el registro es formal; el rasgo de mover a actuar en
+Divulgación solo puntúa junto con mecanismo o divulgación en «si»; y el rasgo
+de obra de ficción en Crítica y ensayo solo puntúa si el rasgo de personaje no
+vale «no». El registro coincidente suma 1 punto de desempate únicamente si la
+categoría ya tiene al menos un reclamo de propósito o de rasgo, y nunca crea
+un reclamo por sí solo. Si ninguna categoría reclama el pedido con puntuación
+positiva, no hay ganadora por defecto: el pedido queda «fuera de catálogo» y
+se pregunta al usuario qué categoría o tono quiere usar.
 
 Paso 2, tono dentro de la categoría: se puntúan únicamente los tonos de la
-categoría ganadora. Si ningún tono de esa categoría reclama el pedido con al
-menos un rasgo explícito, la categoría ganadora se conserva y nunca se borra ni
-se elige un tono por descarte: el resultado queda como «tono por decidir», con
-la lista de tonos de esa categoría, y se pregunta al usuario qué tono dentro de
-ella quiere usar. En ambos pasos, ante un empate de puntuación decide:
-primero, más exigencias cumplidas; segundo, la opción más estrecha según el
-orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
+categoría ganadora. Cada tono debe cumplir todas sus exigencias para ser
+elegible (de lo contrario recibe 0 puntos). Una exigencia cumplida con rasgo en
+«si» (o al menos un «si» en un grupo alternativo) suma 3 puntos y 1 exigencia
+cumplida. Una exigencia cumplida por propósito permitido (cuando el rasgo no
+vale «no», o incluso con «no» en comunicación formal impersonal) o por
+propósito o registro obligatorio suma 2 puntos y 1 exigencia cumplida. Una vez
+elegible, cada rasgo, propósito o registro adicional de apoyo no contado suma
+1 punto sin sumar exigencias cumplidas. Si ningún tono de la categoría
+ganadora resulta elegible, esa categoría se conserva y nunca se borra ni se
+elige un tono por descarte: el resultado queda como «tono por decidir», con la
+lista de tonos de esa categoría, y se pregunta al usuario qué tono dentro de
+ella quiere usar.
+
+Desempate en ambos pasos: ante igual puntuación decide primero el mayor número
+de exigencias cumplidas, luego la opción más estrecha y por último el orden
+alfabético del identificador. En el paso 1, las seis categorías van de más
+estrecha a más amplia en este orden: `critica-y-ensayo`, `argumentacion`,
+`instruccion`, `investigacion`, `divulgacion` y `comunicacion-formal`. En el
+paso 2, los trece tonos van de más estrecho a más amplio según la lista
+numerada siguiente:
 
 1. Si el asunto es un personaje de una obra de ficción,
    `critica-de-personaje-writing`.

@@ -1045,6 +1045,183 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
     assert.ok(informe.sinCategoria.length > 0, 'no detectó sin categoría sin marca');
   });
 
+  test('canario 6: paso1.categoria distinto de categoria, paso2.tono distinto de tono, o tono ajeno a categoria fallan', () => {
+    const paso1Desalineado = (): Sugerencia => {
+      const s = sugerirTono({ proposito: 'explicar', divulgacion: 'si' });
+      assert.equal(s.destino, 'enrutado');
+      return { ...s, paso1: { ...s.paso1, categoria: 'argumentacion' } };
+    };
+    const inf1 = evaluarCobertura(
+      [{ pedido: 'Paso 1 desalineado', rasgos: { proposito: 'explicar', divulgacion: 'si' } }],
+      paso1Desalineado,
+    );
+    assert.ok(inf1.respaldoSilencioso.length > 0, 'no detectó paso1.categoria !== categoria');
+    assert.ok(inf1.categoriasInalcanzables.includes('divulgacion'), 'no debe contar una categoría con paso1 inconsistente');
+
+    const paso2Desalineado = (): Sugerencia => {
+      const s = sugerirTono({ proposito: 'explicar', divulgacion: 'si' });
+      assert.equal(s.destino, 'enrutado');
+      return { ...s, paso2: { ...s.paso2, tono: 'divulgacion-de-actualidad' } };
+    };
+    const inf2 = evaluarCobertura(
+      [{ pedido: 'Paso 2 desalineado', rasgos: { proposito: 'explicar', divulgacion: 'si' } }],
+      paso2Desalineado,
+    );
+    assert.ok(inf2.respaldoSilencioso.length > 0, 'no detectó paso2.tono !== tono');
+    assert.ok(inf2.tonosInalcanzables.includes('divulgacion-por-lo-concreto'), 'no debe contar un tono con paso2 inconsistente');
+
+    const tonoAjeno = (): Sugerencia => {
+      const s = sugerirTono({ proposito: 'explicar', divulgacion: 'si' });
+      assert.equal(s.destino, 'enrutado');
+      return {
+        ...s,
+        tono: 'argumentacion-contra-doctrina',
+        skill: 'argumentacion-contra-doctrina-writing',
+        paso2: { ...s.paso2, tono: 'argumentacion-contra-doctrina' },
+      };
+    };
+    const inf3 = evaluarCobertura(
+      [{ pedido: 'Tono fuera de categoría', rasgos: { proposito: 'explicar', divulgacion: 'si' } }],
+      tonoAjeno,
+    );
+    assert.ok(inf3.respaldoSilencioso.length > 0, 'no detectó tono que no pertenece a s.categoria');
+  });
+
+  test('canario 7: reclamos presentes en la entrada pero ajenos a la categoría o al tono fallan en paso 1 y paso 2', () => {
+    // Paso 1 declara `proposito:explicar` (presente en la entrada) para `comunicacion-formal` (no le pertenece).
+    const reclamoAjenoPaso1 = (): Sugerencia => ({
+      destino: 'enrutado',
+      categoria: 'comunicacion-formal',
+      tono: 'comunicacion-formal-civica',
+      skill: 'comunicacion-formal-civica-writing',
+      porque: 'Reclamo ajeno en paso 1.',
+      paso1: {
+        categoria: 'comunicacion-formal',
+        puntuacion: 4,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['proposito:explicar'],
+        segundo: null,
+        margen: 4,
+        candidatos: [],
+      },
+      paso2: {
+        tono: 'comunicacion-formal-civica',
+        puntuacion: 3,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['comunidadAfectada'],
+        segundo: null,
+        margen: 3,
+        candidatos: [],
+      },
+    });
+    const inf1 = evaluarCobertura(
+      [{ pedido: 'Reclamo ajeno paso 1', rasgos: { proposito: 'explicar', comunidadAfectada: 'si' } }],
+      reclamoAjenoPaso1,
+    );
+    assert.ok(inf1.respaldoSilencioso.length > 0, 'no detectó reclamo de paso 1 ajeno a la categoría');
+
+    // Paso 2 declara `fundamentos` (presente en la entrada) para `divulgacion-de-actualidad` (no lo lee).
+    const reclamoAjenoPaso2 = (): Sugerencia => ({
+      destino: 'enrutado',
+      categoria: 'divulgacion',
+      tono: 'divulgacion-de-actualidad',
+      skill: 'divulgacion-de-actualidad-writing',
+      porque: 'Reclamo ajeno en paso 2.',
+      paso1: {
+        categoria: 'divulgacion',
+        puntuacion: 6,
+        exigenciasCumplidas: 2,
+        reclamadoPor: ['proposito:explicar', 'fundamentos'],
+        segundo: null,
+        margen: 6,
+        candidatos: [],
+      },
+      paso2: {
+        tono: 'divulgacion-de-actualidad',
+        puntuacion: 3,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['fundamentos'],
+        segundo: null,
+        margen: 3,
+        candidatos: [],
+      },
+    });
+    const inf2 = evaluarCobertura(
+      [{ pedido: 'Reclamo ajeno paso 2', rasgos: { proposito: 'explicar', fundamentos: 'si' } }],
+      reclamoAjenoPaso2,
+    );
+    assert.ok(inf2.respaldoSilencioso.length > 0, 'no detectó reclamo de paso 2 ajeno al tono');
+
+    // tono-por-decidir declara `proposito:explicar` (presente en la entrada) para `critica-y-ensayo` (no le pertenece).
+    const reclamoAjenoPorDecidir = (): Sugerencia => ({
+      destino: 'tono-por-decidir',
+      categoria: 'critica-y-ensayo',
+      tono: null,
+      skill: null,
+      tonosDeCategoria: ['critica-de-personaje', 'critica-de-epoca'],
+      porque: 'Reclamo ajeno en tono-por-decidir.',
+      paso1: {
+        categoria: 'critica-y-ensayo',
+        puntuacion: 4,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['proposito:explicar'],
+        segundo: null,
+        margen: 4,
+        candidatos: [],
+      },
+      paso2: null,
+    });
+    const inf3 = evaluarCobertura(
+      [{ pedido: 'Reclamo ajeno tono-por-decidir', rasgos: { proposito: 'explicar' } }],
+      reclamoAjenoPorDecidir,
+    );
+    assert.ok(inf3.respaldoSilencioso.length > 0, 'no detectó reclamo ajeno en tono-por-decidir');
+    assert.deepEqual(inf3.tonoPorDecidir, [], 'un tono-por-decidir con reclamo ajeno no debe contarse');
+  });
+
+  test('canario 8: fuera-de-catalogo con skill, paso2 o reclamos en paso1 falla, y mutar rasgos no engaña al evaluador', () => {
+    const fueraSucio = (): Sugerencia => ({
+      destino: 'fuera-de-catalogo',
+      categoria: null,
+      tono: null,
+      skill: 'comunicacion-formal-impersonal-writing' as unknown as null,
+      porque: 'Sucio.',
+      paso1: {
+        categoria: null,
+        puntuacion: 4,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['proposito:comunicar-formal'],
+        segundo: null,
+        margen: 4,
+        candidatos: [],
+      },
+      paso2: {
+        tono: 'comunicacion-formal-impersonal',
+        puntuacion: 2,
+        exigenciasCumplidas: 1,
+        reclamadoPor: ['proposito:comunicar-formal'],
+        segundo: null,
+        margen: 2,
+        candidatos: [],
+      } as unknown as null,
+    });
+    const infFuera = evaluarCobertura(
+      [{ pedido: 'Fuera sucio', rasgos: { proposito: 'otro' } }],
+      fueraSucio,
+    );
+    assert.ok(infFuera.respaldoSilencioso.length > 0, 'no detectó campos sucios en fuera-de-catalogo');
+    assert.deepEqual(infFuera.fueraDeCatalogo, [], 'un fuera-de-catalogo sucio no puede contarse como válido');
+
+    const entrada: Rasgos = { proposito: 'otro' };
+    const enrutadorMutador = (rasgos: Rasgos): Sugerencia => {
+      rasgos.proposito = 'comunicar-formal';
+      return sugerirTono(rasgos);
+    };
+    const infMut = evaluarCobertura([{ pedido: 'Mutador', rasgos: entrada }], enrutadorMutador);
+    assert.equal(entrada.proposito, 'otro', 'evaluarCobertura no debe permitir que enrutar mute la entrada original');
+    assert.ok(infMut.respaldoSilencioso.length > 0, 'mutar rasgos en enrutar engañó al evaluador');
+  });
+
   test('RUTA_IDS mantiene los trece tonos existentes', () => {
     assert.equal(RUTAS.length, TONE_IDS.length);
     assert.deepEqual([...RUTA_IDS].sort(), [...TONE_IDS].sort());
