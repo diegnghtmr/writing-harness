@@ -864,6 +864,62 @@ describe('U8 seguimiento', () => {
     assert.equal(de(largo, 'apa-doi-formato').length, 1);
     assert.deepEqual(de('~~~\nhttps://doi.org/at.678\n~~~', 'apa-doi-formato'), []);
   });
+
+  test('26. R3-1: línea de referencia corporativa suelta no dispara apa-cursiva-en-prosa', () => {
+    for (const ref of [
+      'Organización Mundial de la Salud. (2021). *Informe anual*. OMS.',
+      'Organización Mundial de la Salud. (2022). *Informe mundial*. https://example.org/informe',
+      'Instituto de Salud. (s. f.). *El agua potable*. https://example.org/agua',
+    ]) {
+      assert.deepEqual(de(ref, 'apa-cursiva-en-prosa'), [], ref);
+    }
+    for (const prosa of [
+      'Así lo explica Rojas (2021). Fue *muy útil* para todos.',
+      'Lo confirmó Rojas (2021). Fue *espectacular*.',
+    ]) {
+      const f = de(prosa, 'apa-cursiva-en-prosa');
+      assert.equal(f.length, 1, prosa);
+      assert.equal(f[0]?.severity, 'warning', prosa);
+    }
+  });
+
+  test('27. R3-2: aniosExtra se detiene al empezar un localizador con páginas de cuatro dígitos', () => {
+    const refRojas = 'Referencias\n\nRojas, F. (2021). *La lluvia*. Sal.';
+    for (const t of [
+      `Rojas (2021, pp. 1998, 2001) describió el ciclo.\n\n${refRojas}`,
+      `Se describió el ciclo (Rojas, 2021, pp. 1998, 2001).\n\n${refRojas}`,
+    ]) {
+      assert.deepEqual(de(t, 'apa-correspondencia'), [], t);
+    }
+    const refMora = 'Referencias\n\nMora, C. (2022). *La huerta*. Río.';
+    for (const cita of ['(Mora, 2022, pp. 1000, 1004)', '(Mora, 2022, pp. 995, 1000)', '(Mora, 2022, pp. 99, 103)']) {
+      assert.deepEqual(de(`El dato aparece en la fuente ${cita}.\n\n${refMora}`, 'apa-correspondencia'), [], cita);
+    }
+  });
+
+  test('28. R3-3: markdown-en-entrega base queda intacto sin APA y APA bloquea cursiva dentro de negrita', () => {
+    const forma = (t: string) =>
+      de(t, 'markdown-en-entrega', {}).map(({ rule, severity, column }) => ({ rule, severity, column }));
+    assert.deepEqual(forma('Fue **muy *útil* para todos**.'), [
+      { rule: 'markdown-en-entrega', severity: 'error', column: 11 },
+    ]);
+    assert.deepEqual(forma('Fue **muy *útil* y *claro* para todos**.'), [
+      { rule: 'markdown-en-entrega', severity: 'error', column: 11 },
+      { rule: 'markdown-en-entrega', severity: 'error', column: 20 },
+    ]);
+    for (const t of ['Fue **muy *útil* para todos**.', 'Fue **muy *útil* y *claro* para todos**.']) {
+      const apa = de(t, 'markdown-en-entrega');
+      assert.ok(apa.length >= 1 && apa.every((h) => h.severity === 'error'), t);
+    }
+    for (const expr of ['x**2 * y**2', 'x**2*y**2', '3**2 * 4**2 = 144.', 'El resultado es x**2 * y**3.', 'x ** 2 * y ** 2']) {
+      assert.deepEqual(de(expr, 'markdown-en-entrega', {}), [], `sin APA: ${expr}`);
+      assert.deepEqual(de(expr, 'markdown-en-entrega'), [], `con APA: ${expr}`);
+    }
+    assert.deepEqual(
+      de('Un **uno** y *et al.* y **dos**.', 'markdown-en-entrega').map((h) => h.column),
+      [4, 25],
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------

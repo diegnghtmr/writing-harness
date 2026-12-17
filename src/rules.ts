@@ -1424,10 +1424,9 @@ export const BASE_RULES: Rule[] = [
     id: 'markdown-en-entrega',
     kind: 'forbidden-pattern',
     severity: 'error',
-    // Negrita (incluso con cursiva anidada), cursiva con asteriscos, encabezados
-    // y viñetas con rótulo. El guion de viñeta suelto queda fuera: en prosa
-    // entregada es un guion.
-    pattern: /\*\*(?:[^*\n]|\*(?!\*))+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
+    // Negrita, cursiva con asteriscos, encabezados y viñetas con rótulo. El
+    // guion de viñeta suelto queda fuera: en prosa entregada es un guion.
+    pattern: /\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|^#{1,6}\s|^\s*[-*+]\s+\*\*/gmu,
     message: 'Markdown en el texto entregado: negrita, cursiva, encabezado o lista con rótulo.',
     fix: 'Convertir a prosa corrida. «- **Rendimiento:** mejora» es «La actualización mejora el rendimiento».',
     source: 'spanish-writing §12.1',
@@ -3988,6 +3987,8 @@ const REGLAS_APA: Rule[] = [
   },
 ];
 
+const SIN_NEGRITA = String.raw`(?:[^*\n]|\*(?!\*))*`;
+
 export const PERFILES: Record<string, Perfil> = {
   apa: {
     id: 'apa',
@@ -4002,12 +4003,15 @@ export const PERFILES: Record<string, Perfil> = {
         motivo: 'APA escribe con semirraya los rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020)',
       },
       {
-        // Encabezados de nivel (incluido su contenido) y cursiva con asteriscos;
-        // la cursiva en prosa que no es título, «et al.» ni referencia avisa
-        // como `apa-cursiva-en-prosa`. La negrita fuera de encabezados y la
-        // viñeta con rótulo en negrita siguen bloqueando.
+        // Encabezados de nivel (incluido su contenido) y cursiva con asteriscos
+        // fuera de un tramo en negrita; la cursiva en prosa que no es título,
+        // «et al.» ni referencia avisa como `apa-cursiva-en-prosa`. La negrita
+        // fuera de encabezados y la viñeta con rótulo en negrita siguen bloqueando.
         regla: 'markdown-en-entrega',
-        tramos: /^#{1,6}[ \t]+[^\n]*|(?<!\*)\*[^*\n]+\*(?!\*)/gmu,
+        tramos: new RegExp(
+          `^#{1,6}[ \\t]+[^\\n]*|(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))(?<!\\*)\\*[^*\\n]+\\*(?!\\*)`,
+          'gmu',
+        ),
         motivo: 'APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando',
       },
     ],

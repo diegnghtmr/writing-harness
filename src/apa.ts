@@ -319,7 +319,7 @@ const PREFIJO = /^(?:véase|ver|cf\.|p\.\s?ej\.|por\s+ejemplo|e\.\s?g\.|como\s+s
 const CONTIENE_ANIO = new RegExp(ANIO, 'u');
 const ANIO_SOLO = new RegExp(`^\\s*(${ANIO})\\s*$`, 'u');
 const PARTE = new RegExp(
-  `^(?<autores>\\p{Lu}[^;]*?)(?<sep>,\\s*|\\s+)(?<anio>${ANIO})(?<resto>(?:\\s*,.*)?)$`,
+  `^(?<autores>\\p{Lu}[^;]*?)(?<sep>,\\s*|\\s+)(?<anio>${ANIO})(?:\\s*,(?<resto>.*))?$`,
   'u',
 );
 const SOLO_LETRAS = /^[\p{L}'’\-\s,.&*_[\]]+$/u;
@@ -331,7 +331,8 @@ function aniosExtra(resto: string | undefined): string[] {
   const out: string[] = [];
   for (const trozo of resto.split(',')) {
     const m = ANIO_SOLO.exec(trozo);
-    if (m !== null) out.push(m[1] as string);
+    if (m === null) break;
+    out.push(m[1] as string);
   }
   return out;
 }
@@ -380,6 +381,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
     nombreDeLaSigla: string | null;
   }) => {
     if (!SOLO_LETRAS.test(c.autores)) return;
+    const sinEntrada = /cit[óo]\s+en|citado\s+en|comunicaci[óo]n\s+personal/iu.test(c.crudo);
     for (let idx = 0; idx < c.anios.length; idx++) {
       const { anio, sufijo } = claveDeAnio((c.anios[idx] as string).replace(/\s+/gu, ' '));
       const conConector = apellidosConConectorPorAnio.get(`${anio}|${sufijo}`) ?? SIN_APELLIDOS_CON_CONECTOR;
@@ -412,7 +414,7 @@ function analizar(text: string, protegido: Protegido): Analisis {
         numeroIncierto:
           c.forma === 'narrativa' && !a.etAl && autores.length > 1 && !a.separadores.some((s) => s === 'y' || s === 'e' || s === '&'),
         fin: c.fin,
-        sinEntrada: /cit[óo]\s+en|citado\s+en|comunicaci[óo]n\s+personal/iu.test(c.crudo),
+        sinEntrada,
         exactas: [],
         entradas: [],
       });
@@ -1087,9 +1089,14 @@ function separadorDecimal(text: string, protegido: Protegido): Hallazgo[] {
   return out;
 }
 
+const INICIO_LISTA = String.raw`^[ \t]*(?:[-*+][ \t]+|\d+\.[ \t]+)?`;
 const APELLIDO_DE_REF = String.raw`${APELLIDO}(?:\s+(?:(?:${PARTICULA}|y|e)\s+)*${APELLIDO})*`;
-const INICIO_AUTOR_REF = new RegExp(`^[ \\t]*(?:[-*+][ \\t]+|\\d+\\.[ \\t]+)?${APELLIDO_DE_REF},[ \\t]*\\p{Lu}\\.`, 'u');
+const INICIO_AUTOR_REF = new RegExp(`${INICIO_LISTA}${APELLIDO_DE_REF},[ \\t]*\\p{Lu}\\.`, 'u');
 const FECHA_REF_PUNTO = new RegExp(`\\(\\s*${ANIO}(?:\\s*,[^)]*)?\\)\\.`, 'u');
+const INICIO_CORP_REF = new RegExp(
+  `${INICIO_LISTA}${APELLIDO}(?:(?:,[ \\t]+|[ \\t]+(?:(?:de|del|la|las|los|el|en|y|e|para|por)[ \\t]+)*)${APELLIDO})*\\.[ \\t]*${FECHA_REF_PUNTO.source}`,
+  'u',
+);
 const CURSIVA_MD =
   /(?<!\*)\*([^*\s](?:(?:[^*\r\n]|\r?\n(?![ \t]*\r?\n))*[^*\s])?)\*(?!\*)|(?<![_\w])_([^_\s](?:(?:[^_\r\n]|\r?\n(?![ \t]*\r?\n))*[^_\s])?)_(?![_\w])/gu;
 
@@ -1097,9 +1104,12 @@ function tramoExentoDeLinea(linea: string, lineaInicio: number): [number, number
   const fin = lineaInicio + linea.length;
   if (/^[ \t]{0,3}#{1,6}[ \t]+/u.test(linea)) return [lineaInicio, fin];
   const autor = INICIO_AUTOR_REF.exec(linea);
-  if (autor === null) return [-1, -1];
-  const fecha = FECHA_REF_PUNTO.exec(linea.slice(autor[0].length));
-  return fecha === null ? [-1, -1] : [lineaInicio + autor[0].length + fecha.index + fecha[0].length, fin];
+  if (autor !== null) {
+    const fecha = FECHA_REF_PUNTO.exec(linea.slice(autor[0].length));
+    return fecha === null ? [-1, -1] : [lineaInicio + autor[0].length + fecha.index + fecha[0].length, fin];
+  }
+  const corp = INICIO_CORP_REF.exec(linea);
+  return corp === null ? [-1, -1] : [lineaInicio + corp[0].length, fin];
 }
 
 function esTituloEnCuerpo(
