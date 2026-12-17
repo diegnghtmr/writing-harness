@@ -236,6 +236,28 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
   });
 });
 
+describe('el renombre conserva las formas de pedir cada tono', () => {
+  // Quitar el autor de una descripción no autoriza a quitar las frases que no
+  // lo nombran. Estas se perdieron por el camino y se restituyeron.
+  const DEBE_ACEPTAR: Record<string, string[]> = {
+    'critica-de-epoca': ['crítica de época', 'crítica de la época', 'ensayo de diagnóstico'],
+    'argumentacion-con-adversario': ['defiende esta tesis', 'rebate esto'],
+    'argumentacion-contra-doctrina': ['análisis sistemático', 'lección magistral'],
+  };
+  test('cada descripción cita sus frases de invocación', () => {
+    for (const [id, frases] of Object.entries(DEBE_ACEPTAR)) {
+      const d = (campoDeFrontmatter(readSkill(`${id}-writing`), 'description') ?? '').replace(/\s+/gu, ' ');
+      for (const f of frases) assert.ok(d.includes(`«${f}»`), `${id}: falta «${f}»`);
+    }
+  });
+
+  test('el corpus de crítica de personaje se describe como transcripciones', () => {
+    const d = (campoDeFrontmatter(readSkill('critica-de-personaje-writing'), 'description') ?? '').replace(/\s+/gu, ' ');
+    assert.match(d, /veinte transcripciones/u);
+    assert.doesNotMatch(d, /guiones medidos/u);
+  });
+});
+
 describe('D21: el modelo de origen figura solo en Fuentes', () => {
   const MODELOS_RENOMBRADOS: Record<string, RegExp> = {
     'divulgacion-por-lo-concreto': /La Fonda|estilo Fonda|Darin|McNabb/iu,
@@ -245,11 +267,48 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     'divulgacion-de-actualidad': /Fonseca|VisualPolitik/iu,
     'argumentacion-con-adversario': /Solitario/u,
     'argumentacion-contra-doctrina': /Rallo|Juan Ram[oó]n/iu,
-    'critica-de-personaje': /Secreto de Atenas|\bAtenas\b/iu,
-    'critica-de-epoca': /Byung[- ]Chul|\bHan\b|M[üu]digkeitsgesellschaft|Saratxaga/u,
-    'instruccion-de-metodo': /Adri[àa]|Solà/iu,
-    'comunicacion-formal-impersonal': /Albert Camus|\bCamus\b|El extranjero/iu,
-    'comunicacion-formal-civica': /[ÁA]ngelo|Schiavenato/iu,
+    // Sin «Atenas» suelta: la ciudad puede aparecer en un ejemplo.
+    'critica-de-personaje': /Secreto\s*de\s*Atenas/iu,
+    // Sin «Han» suelto: «Han llegado» abre oraciones en español.
+    'critica-de-epoca': /Byung[- ]Chul|M[üu]digkeitsgesellschaft|Saratxaga|sociedad\s+del\s+cansancio|estilo\s+Han\b/iu,
+    // Sin «Adrià» suelto: «Adriana» es un nombre común.
+    'instruccion-de-metodo': /Adri[àa]\s+Sol[àa]|Solà/iu,
+    'comunicacion-formal-impersonal': /\bCamus\b|El\s+extranjero|Valente/iu,
+    'comunicacion-formal-civica': /Schiavenato|Rivadeneira/iu,
+  };
+
+  /** Cada atribución por su nombre completo: la regex basta con una, esto exige todas. */
+  const ATRIBUCIONES: Record<string, string[]> = {
+    'divulgacion-por-lo-concreto': ['La Fonda Filosófica', 'Darin McNabb'],
+    'divulgacion-de-mecanismo': ['DotCSV', 'Carlos Santana Vega'],
+    'divulgacion-de-fundamentos': ['BettaTech'],
+    'divulgacion-para-actuar': ['Freddy Vega', 'Platzi'],
+    'divulgacion-de-actualidad': [
+      'Enrique Alberto Fonseca Porras', 'Solo Fonseca', 'VisualPolitik', 'VisualEconomik', 'Only Fons',
+    ],
+    'argumentacion-con-adversario': ['Solitario'],
+    'argumentacion-contra-doctrina': ['Juan Ramón Rallo'],
+    'critica-de-personaje': ['Secreto de Atenas'],
+    'critica-de-epoca': [
+      'Byung-Chul Han', 'La sociedad del cansancio', 'Die Müdigkeitsgesellschaft', 'Arantzazu Saratxaga Arregi',
+    ],
+    'instruccion-de-metodo': ['Adrià Solà Pastor'],
+    'comunicacion-formal-impersonal': ['Albert Camus', 'El extranjero', 'José Ángel Valente'],
+    'comunicacion-formal-civica': ['Ángelo Schiavenato Rivadeneira'],
+  };
+
+  /**
+   * La sección Fuentes y el resto, cortando por encabezados de nivel dos. Lo
+   * que venga después de Fuentes en otra sección cuenta como fuera. Se aplanan
+   * los espacios para que un nombre partido entre dos líneas siga siendo uno.
+   */
+  const separar = (md: string, id: string): { dentro: string; fuera: string } => {
+    const bloques = md.split(/(?=^## )/mu);
+    const esFuentes = (b: string) => /^## \d+\. Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
+    const fuentes = bloques.filter(esFuentes);
+    assert.equal(fuentes.length, 1, `${id}: falta una sección Fuentes única`);
+    const plegar = (s: string) => s.normalize('NFC').replace(/\s+/gu, ' ');
+    return { dentro: plegar(fuentes[0]!), fuera: plegar(bloques.filter((b) => !esFuentes(b)).join('\n')) };
   };
 
   /** Tonos cuyo corpus de origen es anónimo (sin autor ni canal nombrado). */
@@ -261,11 +320,45 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
   };
 
   const verificarD21 = (md: string, modelo: RegExp, id: string) => {
-    const partes = md.split(/^## \d+\. Fuentes\r?$/mu);
-    assert.equal(partes.length, 2, `${id}: falta una sección Fuentes única`);
-    assert.doesNotMatch(partes[0]!, modelo, `${id}: modelo fuera de Fuentes`);
-    assert.match(partes[1]!, modelo, `${id}: falta la procedencia`);
+    const { dentro, fuera } = separar(md, id);
+    assert.doesNotMatch(fuera, modelo, `${id}: modelo fuera de Fuentes`);
+    assert.match(dentro, modelo, `${id}: falta la procedencia`);
   };
+
+  test('cada atribución, por su nombre, está en Fuentes y en ningún otro sitio', () => {
+    assert.deepEqual(Object.keys(ATRIBUCIONES).sort(), Object.keys(MODELOS_RENOMBRADOS).sort());
+    for (const [id, nombres] of Object.entries(ATRIBUCIONES)) {
+      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      for (const nombre of nombres) {
+        assert.ok(dentro.includes(nombre), `${id}: falta ${nombre} en Fuentes`);
+        assert.ok(!fuera.includes(nombre), `${id}: ${nombre} fuera de Fuentes`);
+      }
+    }
+  });
+
+  test('las regex no marcan español común ni nombres ajenos', () => {
+    for (const [id, frase] of [
+      ['critica-de-personaje', 'Visité Atenas el lunes.'],
+      ['critica-de-epoca', 'Han llegado tarde y han medido mal.'],
+      ['instruccion-de-metodo', 'Adriana vendrá sola.'],
+    ] as const) {
+      assert.doesNotMatch(frase, MODELOS_RENOMBRADOS[id]!, `${id}: falso positivo en «${frase}»`);
+    }
+    for (const [id, frase] of [
+      ['critica-de-personaje', 'como @SecretodeAtenas'],
+      ['critica-de-epoca', 'en estilo han'],
+      ['comunicacion-formal-impersonal', 'El\nextranjero'],
+    ] as const) {
+      assert.match(frase, MODELOS_RENOMBRADOS[id]!, `${id}: debería marcar «${frase}»`);
+    }
+  });
+
+  test('lo que va después de Fuentes en otra sección cuenta como fuera', () => {
+    assert.throws(
+      () => verificarD21('## 1. Rol\nLimpio.\n## 2. Fuentes\nSolitario.\n## 3. Notas\nSolitario.\n', /Solitario/u, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
+  });
 
   test('D21: el modelo de origen figura solo en Fuentes en todos los tonos', () => {
     const cubiertos = [...Object.keys(MODELOS_RENOMBRADOS), ...Object.keys(SIN_AUTOR_DE_ORIGEN)].sort();
@@ -275,10 +368,9 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
       verificarD21(readSkill(`${id}-writing`), modelo, id);
     }
     for (const [id, { prohibido, procedencia }] of Object.entries(SIN_AUTOR_DE_ORIGEN)) {
-      const partes = readSkill(`${id}-writing`).split(/^## \d+\. Fuentes\r?$/mu);
-      assert.equal(partes.length, 2, `${id}: falta una sección Fuentes única`);
-      assert.doesNotMatch(partes[0]!, prohibido, `${id}: identificador antiguo fuera de Fuentes`);
-      assert.match(partes[1]!, procedencia, `${id}: falta la procedencia del corpus`);
+      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      assert.doesNotMatch(fuera, prohibido, `${id}: identificador antiguo fuera de Fuentes`);
+      assert.match(dentro, procedencia, `${id}: falta la procedencia del corpus`);
     }
   });
 

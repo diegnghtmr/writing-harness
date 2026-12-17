@@ -3,7 +3,7 @@ name: critica-de-personaje-writing
 description: >
   Skill de tono para crítica de ficción narrativa en español latinoamericano.
   Lee un personaje de ficción a través de un concepto abstracto nombrado, sobre
-  veinte guiones medidos: cada pieza corrige una lectura corriente del
+  veinte transcripciones medidas: cada pieza corrige una lectura corriente del
   personaje, la reorganiza alrededor de ese concepto y la prueba con hechos de
   la obra. Se dirige al público en «ustedes», con léxico político y moral, y
   cierra en una generalización sobre lo humano. Hereda toda la normativa de
@@ -136,8 +136,8 @@ reparto de las personas gramaticales, nunca la ortografía ni los signos.
 Conviene acotar el dominio medido de este tono antes de escribir (la
 procedencia del corpus está en la sección 12).
 
-Esta forma no trata de historia clásica ni de filosofía griega. El corpus medido
-analiza personajes de obras de ficción contemporáneas: 19 de 20 piezas tratan
+El corpus medido no trata de historia clásica ni de filosofía griega: analiza
+personajes de obras de ficción contemporáneas: 19 de 20 piezas tratan
 manga y anime, sobre todo Hunter x Hunter y One Piece, y una trata divulgación
 científica.
 

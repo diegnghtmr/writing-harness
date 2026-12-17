@@ -10,8 +10,8 @@ description: >
   toda la normativa de «spanish-writing». Úsese cuando el usuario pida un
   ensayo breve de crítica cultural, una columna de opinión conceptual, un
   prólogo, un texto de catálogo, una entrada de bitácora filosófica o la
-  apertura de una charla, o cuando pida «crítica de época» o «ensayo de
-  diagnóstico». No se usa en textos que deban probar algo con datos.
+  apertura de una charla, o cuando pida «crítica de época», «crítica de la
+  época» o «ensayo de diagnóstico». No se usa en textos que deban probar algo con datos.
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -584,8 +584,9 @@ es la sentencia que la sección 15 le permite a la última sección.
 ## 14. La trampa del traductor
 
 Todo lo medido en este documento es traducción. El autor del corpus de origen
-escribe en alemán y en español se lo lee traducido (la edición medida y su
-traductora figuran en la sección 20). Otras obras del mismo autor circulan en
+escribe en alemán y en español se lo lee traducido. El colofón de la edición
+medida acredita a una sola traductora; edición y traductora figuran en la
+sección 20. Otras obras del mismo autor circulan en
 español con traductores distintos.
 
 Confundir su prosa con la de sus traductores es el error más fácil de cometer

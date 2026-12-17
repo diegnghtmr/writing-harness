@@ -7,13 +7,13 @@ description: >
   quien la defiende antes de refutarla, objeción anticipada con su nombre,
   concesión que acota la crítica antes de sostenerla, definición del término
   antes de discutirlo, y cierre que remata en la consecuencia sin recapitular.
-  Primera persona del singular que firma cada juicio, y trato de usted al
-  lector. Hereda toda la normativa de «spanish-writing». Úsese cuando el
+  Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
   usuario pida redactar, reescribir o revisar un texto que sostenga una tesis
   discutible contra quien la niega: ensayo polémico, columna de opinión,
-  alegato, réplica, crítica de una disciplina o de una práctica, o manifiesto
+  alegato, réplica, crítica de una disciplina o práctica, o manifiesto
   argumentado. También con «argumentación con adversario», «tono polémico»,
-  «tono de alegato», «escribe una réplica» o «rebate esto».
+  «tono de alegato», «escribe una réplica», «rebate esto» o «defiende esta
+  tesis».
 metadata:
   author: diegnghtmr
   version: "1.0"

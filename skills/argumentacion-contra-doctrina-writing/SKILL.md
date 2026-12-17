@@ -10,10 +10,9 @@ description: >
   consecuencia. Voz de «nosotros» de autor, cortés con el adversario y
   despiadada con su tesis. Hereda toda la normativa de «spanish-writing». Úsese
   cuando el usuario pida redactar, reescribir o revisar guiones de curso o de
-  video, lecciones magistrales, exposiciones teóricas, análisis sistemáticos de
-  un autor o de una doctrina, o textos de economía y filosofía política que
+  video, exposiciones teóricas, análisis de un autor o de una doctrina, o textos de economía y filosofía política que
   sostengan una tesis contra otra. También con «argumentación contra doctrina»,
-  «tono de cátedra» o «lección magistral».
+  «tono de cátedra», «lección magistral» o «análisis sistemático».
 metadata:
   author: diegnghtmr
   version: "1.0"
