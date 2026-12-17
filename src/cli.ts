@@ -1,9 +1,9 @@
 // CLI del verificador.
 //
-//   node src/cli.ts <archivo...> [--tono <id>] [--pasada humanizar]
+//   node src/cli.ts <archivo...> [--tono <id>] [--categoria <id>] [--pasada humanizar]
 //   node src/cli.ts <reescritura> --contra <original> [--pasada humanizar]
 //   cat texto.txt | node src/cli.ts --tono camus
-//   node src/cli.ts --enrutar comunidadAfectada
+//   node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 //
 // Sale con 1 si hay errores, para poder encadenarlo en un hook o en CI. Sale
 // con 2 si no pudo usar la entrada: una opción mal escrita, un archivo que no
@@ -11,25 +11,33 @@
 // `--contra`. En todos esos casos no mide nada.
 //
 // `--enrutar` es la excepción: no mide nada y no lee ningún archivo. Responde
-// qué tono corresponde a una petición y por qué. Está acá porque el
-// enrutamiento tiene que poder consultarse desde fuera, igual que todo lo
-// demás: si hiciera falta que una skill lo invocara, la respuesta no sería
-// darle la invocación.
+// qué categoría y tono corresponden a una petición y por qué (o «fuera de
+// catálogo» si ninguna categoría la reclama). Está acá porque el enrutamiento
+// tiene que poder consultarse desde fuera, igual que todo lo demás: si hiciera
+// falta que una skill lo invocara, la respuesta no sería darle la invocación.
 
 import { readFileSync } from 'node:fs';
+import {
+  CATEGORIAS,
+  CATEGORIA_IDS,
+  PROPOSITOS,
+  type CategoriaId,
+  type Proposito,
+} from './categorias.ts';
 import { check, conteos, format, levantadas, relevadas, validarPermitidas, type Finding } from './check.ts';
 import { esDocumentoApa, verificarDocumentoApa, type FormatoDocumentoApa } from './documento.ts';
 import { compararConOriginal } from './fidelidad.ts';
 import {
-  RASGOS,
-  type Rasgos,
-  RUTAS,
-  rasgosQueAbren,
-  rasgosQueCompletan,
-  rutasQueLeen,
-  sugerirTono,
+  RASGOS_DOS_PASOS as RASGOS,
+  type RasgoId,
+  type RasgosDosPasos as Rasgos,
+  RUTAS_DOS_PASOS as RUTAS,
+  VALORES_RASGO,
+  type ValorRasgo,
+  rutasQueLeenDosPasos as rutasQueLeen,
+  sugerirTonoDosPasos as sugerirTono,
 } from './enrutamiento.ts';
-import { CAPAS_PEDIBLES, CAPA_IDS, CASA, PASADAS, TONES, TONE_IDS } from './rules.ts';
+import { CAPAS_PEDIBLES, CAPA_IDS, CASA, PASADAS, REGISTROS, TONES, TONE_IDS, type Registro } from './rules.ts';
 // El nombre de la skill es identidad de la skill, no una ruta: importar esta
 // constante no lee ninguna skill, porque `skills.ts` no tiene efectos
 // secundarios al importarse.
@@ -46,10 +54,16 @@ const SIGNIFICADOS = RASGOS.map((rasgo) =>
   [
     `  ${rasgo}`,
     ...rutasQueLeen(rasgo).map(
-      (l) => `    paso ${l.paso}, ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
+      (l) =>
+        `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
     ),
   ].join('\n'),
 ).join('\n');
+
+const SIGNIFICADOS_CATEGORIAS = CATEGORIA_IDS.map((id) => {
+  const c = CATEGORIAS[id];
+  return `  ${c.id} (${c.nombre}): ${c.descripcion} Propósito: ${c.propositos.join(', ')}. Tonos: ${c.tonos.join(', ')}.`;
+}).join('\n');
 
 /** Una capa que se pide por su identificador o por el nombre de su skill. */
 type Capa = { skill: string };
@@ -88,15 +102,20 @@ const TONO = ejemplo(TONES);
 const PASADA = ejemplo(PASADAS);
 
 const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>]
+                              [--categoria <${CATEGORIA_IDS.join('|')}>]
                               [--pasada <${CAPA_IDS.join('|')}>] [--conteos]
                               [--contra <original>]
                               [--permitir <regla,...>]
-     node src/cli.ts --enrutar <rasgo,rasgo,...>
+     node src/cli.ts --enrutar proposito=<valor>[,registro=<valor>][,<rasgo>=<si|no|desconocido>,...]
 
 Sin --tono corren la capa base, que es la normativa, y el anti-slop, que son los
 patrones de escritura automática y casi todos salen como aviso. Las dos rigen
 siempre y no se piden.
-Con --tono añade las reglas de ese tono: longitudes, persona, ritmo.
+Con --tono añade las reglas de ese tono: longitudes, persona, ritmo. La
+categoría se deduce del tono elegido.
+Con --categoria valida una de las seis categorías (${CATEGORIA_IDS.join(', ')}). Si se
+combina con --tono, exige que el tono pertenezca a esa categoría; sin --tono,
+mide con la base y el anti-slop.
 Con --pasada añade las reglas de esa pasada, que no corre sola. Igual que la
 skill, humanizar se pide de forma explícita o no interviene, y solo trae ritmo.
 --conteos añade, tras cada texto, los recuentos de documento que informan sin
@@ -154,61 +173,150 @@ tono se retiran y mandan las de la pasada. Ninguna pasada de ritmo levanta nada
 de la base; solo --pasada apa levanta las prohibiciones de casa listadas arriba.
 Cuando eso ocurre, se dice cuáles se retiraron o levantaron y por qué.
 
---enrutar no mide ningún texto: responde qué tono corresponde a una petición y
-por qué, recorriendo la lista de ${ENTRADA} en orden. Siempre devuelve
-uno. Cada rasgo, con los pasos que lo leen y el motivo que da cada paso:
+--enrutar no mide ningún texto: decide en dos pasos (primero categoría, después
+tono dentro de ella) según ${ENTRADA}, con puntuación, desempate determinista y
+margen. Nunca cae en un tono por defecto: si falta \`proposito\`, rechaza la
+entrada con código 2 y lo pide; si ninguna categoría reclama el pedido,
+devuelve «fuera de catálogo» para preguntar al usuario; si una categoría reclama
+el pedido pero ningún tono dentro de ella coincide, conserva la categoría,
+devuelve «tono por decidir» y lista los tonos de esa categoría para preguntar.
+Repetir una misma clave con valores contradictorios sale con código 2.
+
+Ejes obligatorios y opcionales de --enrutar:
+  proposito (obligatorio): ${PROPOSITOS.join(', ')}
+  registro (opcional): ${REGISTROS.join(', ')}, desconocido
+  rasgos de forma (opcionales, valor por defecto si se omiten: desconocido;
+  escribir el nombre sin «=valor» equivale a «=si»): si, no, desconocido
+
+Categorías disponibles:
+${SIGNIFICADOS_CATEGORIAS}
+
+Cada rasgo de forma, con los pasos que lo leen y el motivo que da cada paso:
 ${SIGNIFICADOS}
 
 Lee de la entrada estándar si no se pasa ningún archivo.`;
 
-function enrutar(lista: string): void {
-  const pedidos = lista.split(',').map((s) => s.trim()).filter(Boolean);
-  const desconocidos = pedidos.filter((r) => !RASGOS.includes(r as (typeof RASGOS)[number]));
-  if (desconocidos.length) {
-    throw new Error(`rasgo desconocido: ${desconocidos.join(', ')}. Disponibles: ${RASGOS.join(', ')}`);
+function parsearRasgosCli(lista: string): Rasgos {
+  const tokens = lista
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const rasgos: Rasgos = {};
+  const desconocidos: string[] = [];
+
+  for (const token of tokens) {
+    const eq = token.indexOf('=');
+    const clave = (eq === -1 ? token : token.slice(0, eq)).trim();
+    const valor = eq === -1 ? undefined : token.slice(eq + 1).trim();
+
+    if (clave === 'proposito') {
+      if (valor === undefined || valor === '') {
+        throw new Error(`proposito necesita un valor (proposito=<valor>). Disponibles: ${PROPOSITOS.join(', ')}`);
+      }
+      if (!PROPOSITOS.includes(valor as Proposito)) {
+        throw new Error(`propósito desconocido: ${valor}. Disponibles: ${PROPOSITOS.join(', ')}`);
+      }
+      if (rasgos.proposito !== undefined && rasgos.proposito !== valor) {
+        throw new Error(`proposito repetido con valores contradictorios: ${rasgos.proposito} y ${valor}`);
+      }
+      rasgos.proposito = valor as Proposito;
+      continue;
+    }
+
+    if (clave === 'registro') {
+      if (valor === undefined || valor === '') {
+        throw new Error(`registro necesita un valor (registro=<valor>). Disponibles: ${REGISTROS.join(', ')}, desconocido`);
+      }
+      if (valor !== 'desconocido' && !REGISTROS.includes(valor as Registro)) {
+        throw new Error(`registro desconocido: ${valor}. Disponibles: ${REGISTROS.join(', ')}, desconocido`);
+      }
+      if (rasgos.registro !== undefined && rasgos.registro !== valor) {
+        throw new Error(`registro repetido con valores contradictorios: ${rasgos.registro} y ${valor}`);
+      }
+      rasgos.registro = valor as Registro | 'desconocido';
+      continue;
+    }
+
+    if (!RASGOS.includes(clave as RasgoId)) {
+      desconocidos.push(clave);
+      continue;
+    }
+
+    const v = valor === undefined ? 'si' : valor;
+    if (!VALORES_RASGO.includes(v as ValorRasgo)) {
+      throw new Error(`valor desconocido para ${clave}: ${v}. Disponibles: ${VALORES_RASGO.join(', ')}`);
+    }
+    const previo = rasgos[clave as RasgoId];
+    if (previo !== undefined && previo !== v) {
+      throw new Error(`${clave} repetido con valores contradictorios: ${previo} y ${v}`);
+    }
+    rasgos[clave as RasgoId] = v as ValorRasgo;
   }
-  const rasgos = Object.fromEntries(pedidos.map((r) => [r, true])) as Rasgos;
-  const s = sugerirTono(rasgos);
-  console.log(`${s.skill}`);
-  console.log(`  ${s.porque}`);
-  if (!s.reclamado) {
-    console.log('  Ningún rasgo de los dados es más estrecho que el caso general.');
-  }
-  const posicion = RUTAS.findIndex((r) => r.tono === s.tono) + 1;
-  console.log(`  Paso ${posicion} de ${RUTAS.length} de la lista de ${ENTRADA}.`);
-  // Varias rutas piden dos rasgos. Quien pasaba uno solo recibía el último paso
-  // sin aviso, y lo tomaba por una decisión cuando le faltaba declarar algo. Y
-  // quien no pasaba ninguno, o uno que no completaba nada, tampoco se enteraba
-  // de las rutas que un rasgo abre por sí solo.
-  const completan = rasgosQueCompletan(rasgos);
-  const abren = rasgosQueAbren(rasgos);
-  const linea = (c: { rasgo: string; paso: number }) => `    + ${c.rasgo}: ${RUTAS[c.paso - 1]?.skill}, paso ${c.paso}`;
-  if (completan.length > 0 || abren.length > 0) {
-    console.log(
-      pedidos.length === 0
-        ? '  Aviso: no se dio ningún rasgo, así que la respuesta es el último paso.'
-        : '  Aviso: los rasgos dados no completan ninguna ruta de la lista, así que la respuesta es el último paso.',
+
+  if (desconocidos.length > 0) {
+    throw new Error(
+      `rasgo desconocido: ${desconocidos.join(', ')}. Disponibles: proposito, registro, ${RASGOS.join(', ')}`,
     );
   }
-  if (completan.length > 0) {
-    console.log('  Con uno de estos rasgos más, la ruta sería otra:');
-    for (const c of completan) console.log(linea(c));
+  return rasgos;
+}
+
+function enrutar(lista: string): void {
+  const rasgos = parsearRasgosCli(lista);
+  const s = sugerirTono(rasgos);
+  if (s.destino === 'fuera-de-catalogo') {
+    console.log('fuera de catálogo');
+    console.log(`  ${s.porque}`);
+    console.log(
+      `  Acción: pregunta al usuario qué categoría o tono quiere usar. Categorías disponibles: ${CATEGORIA_IDS.join(', ')}.`,
+    );
+    return;
   }
-  if (abren.length > 0) {
-    console.log('  Estos rasgos abren una ruta por sí solos:');
-    for (const c of abren) console.log(linea(c));
+
+  if (s.destino === 'tono-por-decidir') {
+    const cat = CATEGORIAS[s.categoria];
+    const seg1 = s.paso1.segundo ? `${s.paso1.segundo.id} (${s.paso1.segundo.puntuacion})` : 'ninguna (0)';
+    const tonos = s.tonosDeCategoria.map((t) => `${t} (${t}-writing)`).join(', ');
+    console.log(`tono por decidir (categoría ${s.categoria})`);
+    console.log(`  ${s.porque}`);
+    console.log(
+      `  Categoría: ${s.categoria} (${cat.nombre}), puntuación ${s.paso1.puntuacion}, segundo: ${seg1}, margen ${s.paso1.margen}.`,
+    );
+    console.log(`  Reclamado por: paso 1 (${s.paso1.reclamadoPor.join(', ')}).`);
+    console.log(`  Tonos disponibles en ${s.categoria}: ${tonos}.`);
+    console.log(`  Acción: pregunta al usuario qué tono de ${s.categoria} quiere usar.`);
+    return;
   }
+
+  const cat = CATEGORIAS[s.categoria];
+  const seg1 = s.paso1.segundo ? `${s.paso1.segundo.id} (${s.paso1.segundo.puntuacion})` : 'ninguna (0)';
+  const seg2 = s.paso2.segundo ? `${s.paso2.segundo.id} (${s.paso2.segundo.puntuacion})` : 'ninguno (0)';
+  const posicion = RUTAS.findIndex((r) => r.tono === s.tono) + 1;
+
+  console.log(s.skill);
+  console.log(`  ${s.porque}`);
+  console.log(
+    `  Categoría: ${s.categoria} (${cat.nombre}), puntuación ${s.paso1.puntuacion}, segundo: ${seg1}, margen ${s.paso1.margen}.`,
+  );
+  console.log(
+    `  Tono: ${s.tono} (${s.skill}), puntuación ${s.paso2.puntuacion}, segundo: ${seg2}, margen ${s.paso2.margen}.`,
+  );
+  console.log(
+    `  Reclamado por: paso 1 (${s.paso1.reclamadoPor.join(', ')}); paso 2 (${s.paso2.reclamadoPor.join(', ')}).`,
+  );
+  console.log(`  Paso ${posicion} de ${RUTAS.length} de la lista de ${ENTRADA} (categoría ${s.categoria}).`);
 }
 
 function parse(argv: string[]): {
   files: string[];
   tone?: string;
+  categoria?: CategoriaId;
   pasadas: string[];
   permitir: string[];
   contar: boolean;
   contra?: string;
 } {
-  // --enrutar no mide ningún texto, así que unirlo a --conteos no tiene sentido.
+  // --enrutar no mide ningún texto, así que unirlo a opciones de medición no tiene sentido.
   // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
   if (argv.includes('--enrutar') && argv.includes('--conteos')) {
     throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
@@ -219,10 +327,14 @@ function parse(argv: string[]): {
   if (argv.includes('--enrutar') && argv.includes('--permitir')) {
     throw new Error('--permitir solo aplica al medir un texto y --enrutar no mide ninguno: no se combinan');
   }
+  if (argv.includes('--enrutar') && argv.includes('--categoria')) {
+    throw new Error('--categoria solo aplica al medir un texto y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
   const permitirRaw: string[] = [];
   let tone: string | undefined;
+  let categoria: CategoriaId | undefined;
   let contar = false;
   let contra: string | undefined;
 
@@ -230,7 +342,9 @@ function parse(argv: string[]): {
     const arg = argv[i] as string;
     if (arg === '--enrutar') {
       const valor = argv[++i];
-      if (valor === undefined) throw new Error('--enrutar necesita al menos un rasgo');
+      if (valor === undefined) {
+        throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
+      }
       enrutar(valor);
       process.exit(0);
     } else if (arg === '--tono' || arg === '-t') {
@@ -240,6 +354,18 @@ function parse(argv: string[]): {
       // dicen `camus` aunque se haya pedido `camus-writing`.
       tone = identificador(valor, TONES);
       if (tone === undefined) throw desconocido('tono desconocido', valor, TONES);
+    } else if (arg === '--categoria') {
+      const valor = argv[++i];
+      if (valor === undefined || valor.startsWith('-')) {
+        throw new Error(`--categoria necesita un valor. Disponibles: ${CATEGORIA_IDS.join(', ')}`);
+      }
+      if (!CATEGORIA_IDS.includes(valor as CategoriaId)) {
+        throw new Error(`categoría desconocida: ${valor}. Disponibles: ${CATEGORIA_IDS.join(', ')}`);
+      }
+      if (categoria !== undefined && categoria !== valor) {
+        throw new Error(`--categoria repetida con valores contradictorios: ${categoria} y ${valor}`);
+      }
+      categoria = valor as CategoriaId;
     } else if (arg === '--pasada' || arg === '-p') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--pasada necesita un valor');
@@ -281,12 +407,17 @@ function parse(argv: string[]): {
     }
   }
   const permitir = validarPermitidas(permitirRaw);
+  if (categoria !== undefined && tone !== undefined && TONES[tone]?.categoria !== categoria) {
+    throw new Error(
+      `el tono ${tone} pertenece a la categoría ${TONES[tone]?.categoria}, no a ${categoria} (con --tono la categoría se deduce)`,
+    );
+  }
   // Una comparación tiene una reescritura y un original. Con varios archivos no
   // se sabría contra cuál de ellos medir cada uno, y se rechaza en vez de elegir.
   if (contra !== undefined && files.length > 1) {
     throw new Error('--contra compara una sola reescritura con su original, y se pasaron varios archivos');
   }
-  return { files, tone, pasadas, permitir, contar, contra };
+  return { files, tone, categoria, pasadas, permitir, contar, contra };
 }
 
 function readStdin(): Uint8Array {

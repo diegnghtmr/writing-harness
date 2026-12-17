@@ -220,7 +220,7 @@ describe('rechazos: solo se admiten las cinco prohibiciones de casa', () => {
   });
 
   test('no se combina con --enrutar', () => {
-    const r = corre(['--enrutar', 'comunidadAfectada', '--permitir', 'no-raya']);
+    const r = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si', '--permitir', 'no-raya']);
     assert.equal(r.codigo, 2);
     assert.equal(r.salida, '');
   });
@@ -384,7 +384,7 @@ describe('preservación de opciones existentes sin --permitir', () => {
     assert.equal(contra.codigo, 0);
     assert.match(contra.salida, /Conteos \(informativos, sin umbral\):/u);
 
-    const enr = corre(['--enrutar', 'comunidadAfectada']);
+    const enr = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si']);
     assert.equal(enr.codigo, 0);
     assert.match(enr.salida, /^schiavenato-writing/u);
   });

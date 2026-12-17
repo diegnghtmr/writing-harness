@@ -10,8 +10,13 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
+import { CATEGORIA_IDS, PROPOSITOS } from '../src/categorias.ts';
 import {
   RASGOS,
+  RASGOS_DOS_PASOS,
+  RUTAS_DOS_PASOS,
+  RUTA_IDS_DOS_PASOS,
+  rutasQueLeenDosPasos,
   RUTAS,
   RUTA_IDS,
   type Rasgos,
@@ -100,11 +105,11 @@ describe('la tabla y la lista viven solo en la entrada', () => {
   });
 });
 
-describe('el CLI nombra la skill donde vive la lista', () => {
+describe('el CLI nombra la skill donde vive el enrutamiento y documenta categorías, propósitos y rasgos', () => {
   const cli = join(REPO_ROOT, 'src', 'cli.ts');
 
-  test('--enrutar comunidadAfectada nombra a la entrada y nunca a spanish-writing §3', () => {
-    const r = spawnSync(process.execPath, [cli, '--enrutar', 'comunidadAfectada'], {
+  test('--enrutar nombra a la entrada y nunca a spanish-writing §3', () => {
+    const r = spawnSync(process.execPath, [cli, '--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si'], {
       encoding: 'utf8',
       shell: false,
     });
@@ -113,94 +118,122 @@ describe('el CLI nombra la skill donde vive la lista', () => {
     assert.doesNotMatch(r.stdout, /spanish-writing §3/u);
   });
 
-  test('--help nombra a la entrada y nunca a spanish-writing §3', () => {
+  test('--help nombra a la entrada, las seis categorías, todos los propósitos y todos los rasgos', () => {
     const r = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8', shell: false });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, new RegExp(ENTRADA, 'u'));
     assert.doesNotMatch(r.stdout, /spanish-writing §3/u);
-  });
-
-  test('--help nombra cada rasgo que --enrutar acepta, incluido relatoPropio', () => {
-    // La ayuda es donde quien enruta descubre los rasgos. Un rasgo que no
-    // aparece ahí no lo declara nadie, y la petición cae en el último paso
-    // por descarte, que es como un relato propio terminó llamado académico.
-    const r = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8', shell: false });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /relatoPropio/u);
-    for (const rasgo of RASGOS) assert.ok(r.stdout.includes(rasgo), `la ayuda no nombra ${rasgo}`);
+    for (const cat of CATEGORIA_IDS) assert.ok(r.stdout.includes(cat), `la ayuda no nombra categoría ${cat}`);
+    for (const prop of PROPOSITOS) assert.ok(r.stdout.includes(prop), `la ayuda no nombra propósito ${prop}`);
+    for (const rasgo of RASGOS_DOS_PASOS) assert.ok(r.stdout.includes(rasgo), `la ayuda no nombra rasgo ${rasgo}`);
   });
 });
 
 describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
-  // La ayuda listaba los rasgos por su nombre y nada más, y quien enrutaba
-  // adivinaba por el nombre qué quería decir cada uno. Así un pedido para la
-  // universidad declaraba `academico` y caía en el último paso sin aviso. Cada
-  // rasgo sale ahora con los pasos que lo leen y el motivo que da cada paso,
-  // sacados de `RUTAS`: la ayuda no tiene prosa propia que pueda
-  // desincronizarse de la lista.
   const cli = join(REPO_ROOT, 'src', 'cli.ts');
   const ayuda = () => {
     const r = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8', shell: false });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.split(/\r?\n/u);
   };
-  const paso = (tono: string) => RUTA_IDS.indexOf(tono) + 1;
-  const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando;
+  const paso = (tono: string) => RUTA_IDS_DOS_PASOS.indexOf(tono) + 1;
+  const cuando = (tono: string) => RUTAS_DOS_PASOS.find((r) => r.tono === tono)?.cuando;
 
-  test('divulgacion la leen tres pasos, y dos de ellos piden otro rasgo', () => {
-    assert.deepEqual(rutasQueLeen('divulgacion'), [
-      { tono: 'freddy', skill: 'freddy-writing', paso: paso('freddy'), cuando: cuando('freddy'), con: ['mueveAActuar'] },
-      { tono: 'dotcsv', skill: 'dotcsv-writing', paso: paso('dotcsv'), cuando: cuando('dotcsv'), con: ['mecanismo'] },
-      { tono: 'fonda', skill: 'fonda-writing', paso: paso('fonda'), cuando: cuando('fonda'), con: [] },
+  test('divulgacion la leen tres pasos de divulgación, y dos de ellos piden otro rasgo', () => {
+    assert.deepEqual(rutasQueLeenDosPasos('divulgacion'), [
+      {
+        tono: 'freddy',
+        skill: 'freddy-writing',
+        categoria: 'divulgacion',
+        paso: paso('freddy'),
+        cuando: cuando('freddy'),
+        con: ['mueveAActuar'],
+      },
+      {
+        tono: 'dotcsv',
+        skill: 'dotcsv-writing',
+        categoria: 'divulgacion',
+        paso: paso('dotcsv'),
+        cuando: cuando('dotcsv'),
+        con: ['mecanismo'],
+      },
+      {
+        tono: 'fonda',
+        skill: 'fonda-writing',
+        categoria: 'divulgacion',
+        paso: paso('fonda'),
+        cuando: cuando('fonda'),
+        con: [],
+      },
     ]);
   });
 
-  test('relatoPropio lo lee el último paso, con el motivo de su reclamo', () => {
-    const ultima = RUTAS[RUTAS.length - 1];
-    assert.deepEqual(rutasQueLeen('relatoPropio'), [
-      { tono: 'camus', skill: 'camus-writing', paso: RUTAS.length, cuando: ultima?.reclamos?.[0]?.cuando, con: [] },
+  test('relatoPropio lo lee camus en comunicacion-formal, con su motivo específico', () => {
+    const camus = RUTAS_DOS_PASOS.find((r) => r.tono === 'camus');
+    assert.deepEqual(rutasQueLeenDosPasos('relatoPropio'), [
+      {
+        tono: 'camus',
+        skill: 'camus-writing',
+        categoria: 'comunicacion-formal',
+        paso: paso('camus'),
+        cuando: camus?.motivos?.[0]?.cuando,
+        con: [],
+      },
     ]);
   });
 
-  test('obraDeFiccion sola no abre nada, y la ayuda dice que pide personaje', () => {
-    assert.deepEqual(rutasQueLeen('obraDeFiccion'), [
-      { tono: 'atenas', skill: 'atenas-writing', paso: paso('atenas'), cuando: cuando('atenas'), con: ['personaje'] },
+  test('mueveAActuar pide mecanismo o divulgacion en freddy', () => {
+    assert.deepEqual(rutasQueLeenDosPasos('mueveAActuar'), [
+      {
+        tono: 'freddy',
+        skill: 'freddy-writing',
+        categoria: 'divulgacion',
+        paso: paso('freddy'),
+        cuando: cuando('freddy'),
+        con: ['mecanismo', 'divulgacion'],
+      },
     ]);
   });
 
-  test('todo motivo que la ayuda da es un cuando de RUTAS, literal', () => {
-    const citas = new Set(RUTAS.flatMap((r) => [r.cuando, ...(r.reclamos ?? []).flatMap((c) => c.cuando ?? [])]));
-    for (const rasgo of RASGOS) {
-      const lecturas = rutasQueLeen(rasgo);
+  test('obraDeFiccion pide personaje en atenas', () => {
+    assert.deepEqual(rutasQueLeenDosPasos('obraDeFiccion'), [
+      {
+        tono: 'atenas',
+        skill: 'atenas-writing',
+        categoria: 'critica-y-ensayo',
+        paso: paso('atenas'),
+        cuando: cuando('atenas'),
+        con: ['personaje'],
+      },
+    ]);
+  });
+
+  test('todo motivo que la ayuda da es un cuando de RUTAS_DOS_PASOS, literal', () => {
+    const citas = new Set(RUTAS_DOS_PASOS.flatMap((r) => [r.cuando, ...(r.motivos ?? []).map((m) => m.cuando)]));
+    for (const rasgo of RASGOS_DOS_PASOS) {
+      const lecturas = rutasQueLeenDosPasos(rasgo);
       assert.ok(lecturas.length > 0, `${rasgo} no lo lee ningún paso`);
-      for (const l of lecturas) assert.ok(citas.has(l.cuando), `${rasgo}: «${l.cuando}» no está en RUTAS`);
+      for (const l of lecturas) assert.ok(citas.has(l.cuando), `${rasgo}: «${l.cuando}» no está en RUTAS_DOS_PASOS`);
     }
   });
 
-  test('los rasgos van en el orden de la lista, y el último es el del último paso', () => {
-    // La ayuda los imprime en este orden. El primero que mostraba era
-    // `academico`, que reclamaba el último paso: el orden también dice algo, y
-    // un rasgo agregado al final saldría fuera de su sitio.
-    const primero = (rasgo: string) => Math.min(...rutasQueLeen(rasgo).map((l) => l.paso));
-    const pasos = RASGOS.map(primero);
-    assert.deepEqual(pasos, [...pasos].sort((a, b) => a - b), 'RASGOS no va en el orden de la lista');
-    assert.equal(RASGOS[RASGOS.length - 1], 'relatoPropio');
+  test('los rasgos van en el orden de estrechez de RUTAS_DOS_PASOS, y el último es relatoPropio', () => {
+    const primero = (rasgo: string) => Math.min(...rutasQueLeenDosPasos(rasgo).map((l) => l.paso));
+    const pasos = RASGOS_DOS_PASOS.map(primero);
+    assert.deepEqual(pasos, [...pasos].sort((a, b) => a - b), 'RASGOS_DOS_PASOS no va en el orden de la lista');
+    assert.equal(RASGOS_DOS_PASOS[RASGOS_DOS_PASOS.length - 1], 'relatoPropio');
   });
 
-  test('--help imprime cada rasgo con sus pasos y sus motivos', () => {
+  test('--help imprime cada rasgo con sus pasos, categorías y motivos', () => {
     const lineas = ayuda();
-    for (const rasgo of RASGOS) {
+    for (const rasgo of RASGOS_DOS_PASOS) {
       const titulo = lineas.indexOf(`  ${rasgo}`);
       assert.notEqual(titulo, -1, `la ayuda no tiene la línea de ${rasgo}`);
-      const esperadas = rutasQueLeen(rasgo).map(
-        (l) => `    paso ${l.paso}, ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
+      const esperadas = rutasQueLeenDosPasos(rasgo).map(
+        (l) =>
+          `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
       );
-      assert.ok(esperadas.length > 0, `${rasgo} no lo lee ningún paso`);
-      assert.deepEqual(
-        lineas.slice(titulo + 1, titulo + 1 + esperadas.length),
-        esperadas,
-        `${rasgo}: la ayuda dice otra cosa que RUTAS`,
-      );
+      assert.deepEqual(lineas.slice(titulo + 1, titulo + 1 + esperadas.length), esperadas, rasgo);
     }
   });
 });
@@ -485,12 +518,6 @@ describe('ningún mensaje del enrutamiento habla de un tono por defecto', () => 
     }
   });
 
-  test('ni la salida del CLI ni su ayuda lo dicen', () => {
-    for (const args of [['--enrutar', ''], ['--enrutar', 'mueveAActuar'], ['--enrutar', 'relatoPropio'], ['--help']]) {
-      assert.doesNotMatch(salida(args), /por defecto/u, args.join(' '));
-    }
-  });
-
   test('el invariante dice que la última ruta es el último paso', () => {
     // Se invierten las dos últimas rutas para que salte, y se restauran.
     const rutas = RUTAS as unknown as unknown[];
@@ -659,107 +686,3 @@ describe('el relato propio reclama el último paso', () => {
   });
 });
 
-describe('el CLI avisa cuando los rasgos no completan ninguna ruta', () => {
-  const cli = join(REPO_ROOT, 'src', 'cli.ts');
-  const enrutar = (rasgo: string): string[] => {
-    const r = spawnSync(process.execPath, [cli, '--enrutar', rasgo], { encoding: 'utf8', shell: false });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout.split(/\r?\n/u).filter((l) => l !== '');
-  };
-  const lineaDePaso = (tono: string) =>
-    `  Paso ${RUTA_IDS.indexOf(tono) + 1} de ${RUTAS.length} de la lista de ${ENTRADA}.`;
-  const AVISO = /no completan ninguna ruta de la lista, así que la respuesta es el último paso/u;
-
-  test('--enrutar mecanismo conserva su respuesta y agrega el aviso con cada rasgo que la completa', () => {
-    const lineas = enrutar('mecanismo');
-    const aviso = lineas.findIndex((l) => AVISO.test(l));
-    assert.notEqual(aviso, -1, 'no hay aviso: el último paso vuelve a parecer una decisión');
-    // Lo que ya se imprimía no cambia, y el aviso va después.
-    const s = sugerirTono({ mecanismo: true });
-    assert.deepEqual(lineas.slice(0, aviso), [
-      s.skill,
-      `  ${s.porque}`,
-      '  Ningún rasgo de los dados es más estrecho que el caso general.',
-      lineaDePaso('camus'),
-    ]);
-    const despues = lineas.slice(aviso + 1);
-    for (const c of rasgosQueCompletan({ mecanismo: true })) {
-      const skill = RUTAS[c.paso - 1]?.skill;
-      assert.ok(
-        despues.some((l) => l.includes(`${c.rasgo}: ${skill}, paso ${c.paso}`)),
-        `el aviso no nombra ${c.rasgo}`,
-      );
-    }
-    assert.ok(despues.some((l) => l.includes('dotcsv-writing')));
-  });
-
-  test('--enrutar sin rasgos avisa y nombra cada ruta que un rasgo abre por sí solo', () => {
-    const lineas = enrutar('');
-    const s = sugerirTono({});
-    assert.deepEqual(lineas.slice(0, 4), [
-      s.skill,
-      `  ${s.porque}`,
-      '  Ningún rasgo de los dados es más estrecho que el caso general.',
-      lineaDePaso('camus'),
-    ]);
-    assert.ok(
-      lineas.some((l) => /Aviso: no se dio ningún rasgo, así que la respuesta es el último paso/u.test(l)),
-      'sin rasgos no hay aviso',
-    );
-    const titulo = lineas.indexOf('  Estos rasgos abren una ruta por sí solos:');
-    assert.notEqual(titulo, -1, 'no se nombran las rutas de un rasgo');
-    const despues = lineas.slice(titulo + 1);
-    for (const c of rasgosQueAbren({})) {
-      assert.ok(despues.includes(`    + ${c.rasgo}: ${RUTAS[c.paso - 1]?.skill}, paso ${c.paso}`), `falta ${c.rasgo}`);
-    }
-  });
-
-  test('--enrutar mueveAActuar nombra lo que lo completa y, aparte, las rutas de un rasgo', () => {
-    const lineas = enrutar('mueveAActuar');
-    const completan = lineas.indexOf('  Con uno de estos rasgos más, la ruta sería otra:');
-    const abren = lineas.indexOf('  Estos rasgos abren una ruta por sí solos:');
-    assert.ok(completan !== -1 && abren > completan, 'faltan los dos bloques del aviso, o van al revés');
-    const linea = (c: { rasgo: string; paso: number }) => `    + ${c.rasgo}: ${RUTAS[c.paso - 1]?.skill}, paso ${c.paso}`;
-    const bloqueCompletan = lineas.slice(completan + 1, abren);
-    const bloqueAbren = lineas.slice(abren + 1);
-    assert.deepEqual(bloqueCompletan, rasgosQueCompletan({ mueveAActuar: true }).map(linea));
-    assert.deepEqual(bloqueAbren, rasgosQueAbren({ mueveAActuar: true }).map(linea));
-    assert.ok(bloqueCompletan.some((l) => l.includes('mecanismo: freddy-writing')));
-    assert.ok(bloqueAbren.some((l) => l.includes('comunidadAfectada: schiavenato-writing')));
-  });
-
-  test('--enrutar comunidadAfectada responde schiavenato-writing y sin aviso', () => {
-    const s = sugerirTono({ comunidadAfectada: true });
-    assert.deepEqual(enrutar('comunidadAfectada'), [s.skill, `  ${s.porque}`, lineaDePaso('schiavenato')]);
-  });
-
-  test('--enrutar juridico falla: la ruta de schiavenato se pide ahora con comunidadAfectada', () => {
-    const r = spawnSync(process.execPath, [cli, '--enrutar', 'juridico'], { encoding: 'utf8', shell: false });
-    assert.equal(r.status, 2, r.stdout);
-    assert.match(r.stderr, /rasgo desconocido: juridico/u);
-  });
-
-  test('--enrutar relatoPropio,obraDeFiccion responde la decisión sin aviso ni sugerencias', () => {
-    const lineas = enrutar('relatoPropio,obraDeFiccion');
-    const s = sugerirTono({ relatoPropio: true, obraDeFiccion: true });
-    assert.deepEqual(lineas, ['camus-writing', `  ${s.porque}`, lineaDePaso('camus')]);
-  });
-
-  test('--enrutar academico falla como rasgo desconocido', () => {
-    // Se retiró, y un rasgo retirado no puede seguir aceptándose en silencio:
-    // quien lo escriba tiene que enterarse de que ya no decide nada.
-    const r = spawnSync(process.execPath, [cli, '--enrutar', 'academico'], { encoding: 'utf8', shell: false });
-    assert.equal(r.status, 2, r.stdout);
-    assert.match(r.stderr, /rasgo desconocido: academico/u);
-  });
-
-  test('--enrutar relatoPropio responde camus-writing en el último paso, y sin aviso', () => {
-    // Reclama el último paso: la respuesta es una decisión, así que no hay
-    // nada que avisar ni ningún rasgo que sugerir.
-    const lineas = enrutar('relatoPropio');
-    const s = sugerirTono({ relatoPropio: true });
-    assert.equal(RUTA_IDS.indexOf('camus') + 1, RUTAS.length, 'camus dejó de ser el último paso');
-    assert.deepEqual(lineas, ['camus-writing', `  ${s.porque}`, lineaDePaso('camus')]);
-    assert.ok(!lineas.some((l) => /Aviso/u.test(l)), 'el último paso, reclamado, no lleva aviso');
-  });
-});

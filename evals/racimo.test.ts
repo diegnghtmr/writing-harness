@@ -504,7 +504,10 @@ describe('--conteos', () => {
   });
 
   test('B3: --conteos con --enrutar sale con 2 y lo dice en stderr, en los dos órdenes', () => {
-    for (const args of [['--conteos', '--enrutar', 'comunidadAfectada'], ['--enrutar', 'comunidadAfectada', '--conteos']]) {
+    for (const args of [
+      ['--conteos', '--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si'],
+      ['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si', '--conteos'],
+    ]) {
       const r = spawnSync('node', [join(REPO_ROOT, 'src', 'cli.ts'), ...args], { encoding: 'utf8' });
       assert.equal(r.status, 2, args.join(' '));
       assert.match(r.stderr, /--conteos/u);

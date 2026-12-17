@@ -10,7 +10,11 @@
 //    inalcanzables, con canarios que rompen cada condición a propósito.
 
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
 import {
   CATEGORIAS,
   CATEGORIA_IDS,
@@ -29,9 +33,16 @@ import {
   sugerirTonoDosPasos as sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONES, TONE_IDS, assertCategorias } from '../src/rules.ts';
+import { REPO_ROOT } from '../src/skills.ts';
 import { evaluarCobertura } from './categorias.ts';
 import { PEDIDOS, rasgosDe } from './pedidos.ts';
 
+const CLI = join(REPO_ROOT, 'src', 'cli.ts');
+
+function corre(args: string[]): { codigo: number | null; salida: string; errores: string } {
+  const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', shell: false });
+  return { codigo: r.status, salida: r.stdout, errores: r.stderr };
+}
 
 describe('taxonomía de dos niveles (C33, §2.2)', () => {
   test('declara exactamente las seis categorías con los trece tonos vigentes', () => {
@@ -274,9 +285,137 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r5.paso1.margen, 0);
   });
 
-  test('entrada sin proposito falla en sugerirTono', () => {
+  test('entrada sin proposito falla en sugerirTono y sale con código 2 en --enrutar pidiéndolo', () => {
     assert.throws(() => sugerirTono({} as Rasgos), /proposito/u);
     assert.throws(() => sugerirTono({ comunidadAfectada: 'si' } as Rasgos), /proposito/u);
+
+    for (const arg of ['comunidadAfectada', '', 'registro=formal']) {
+      const r = corre(['--enrutar', arg]);
+      assert.equal(r.codigo, 2, `--enrutar "${arg}" debía salir con 2`);
+      assert.equal(r.salida, '');
+      assert.match(r.errores, /proposito/u);
+    }
+  });
+
+  test('--enrutar imprime categoría, tono, puntuación, segundo mejor y margen; tono por decidir y fuera de catálogo cuando corresponde', () => {
+    const ok = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si']);
+    assert.equal(ok.codigo, 0, ok.errores);
+    assert.match(ok.salida, /^schiavenato-writing/u);
+    assert.match(ok.salida, /comunicacion-formal/u);
+    assert.match(ok.salida, /margen/u);
+    assert.match(ok.salida, /segundo:/u);
+
+    const porDecidir = corre(['--enrutar', 'proposito=interpretar,obraDeFiccion=si,personaje=no,epocal=no']);
+    assert.equal(porDecidir.codigo, 0, porDecidir.errores);
+    assert.match(porDecidir.salida, /tono por decidir/u);
+    assert.match(porDecidir.salida, /critica-y-ensayo/u);
+    assert.match(porDecidir.salida, /atenas/u);
+    assert.match(porDecidir.salida, /han/u);
+    assert.doesNotMatch(porDecidir.salida, /fuera de catálogo/u);
+
+    const fuera = corre(['--enrutar', 'proposito=otro']);
+    assert.equal(fuera.codigo, 0, fuera.errores);
+    assert.match(fuera.salida, /fuera de catálogo/u);
+    assert.match(fuera.salida, /pregunta al usuario/iu);
+  });
+
+  test('B1: --enrutar rechaza duplicados contradictorios con código 2 y acepta duplicados idénticos', () => {
+    for (const arg of [
+      'proposito=explicar,proposito=investigar',
+      'proposito=explicar,registro=formal,registro=divulgacion',
+      'proposito=explicar,actualidad=si,actualidad=no',
+      'proposito=explicar,actualidad,actualidad=no',
+    ]) {
+      const r = corre(['--enrutar', arg]);
+      assert.equal(r.codigo, 2, `--enrutar "${arg}" debía salir con 2`);
+      assert.equal(r.salida, '');
+      assert.match(r.errores, /contradictori/iu);
+    }
+
+    const unaVez = corre(['--enrutar', 'proposito=informar,registro=divulgacion,actualidad=si']);
+    const repetido = corre([
+      '--enrutar',
+      'proposito=informar,proposito=informar,registro=divulgacion,registro=divulgacion,actualidad,actualidad=si',
+    ]);
+    assert.equal(unaVez.codigo, 0, unaVez.errores);
+    assert.deepEqual(repetido, unaVez);
+  });
+});
+
+describe('opción --categoria del CLI (C33)', () => {
+  let dir: string;
+  let archivo: string;
+
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'categoria-cli-'));
+    archivo = join(dir, 'muestra.txt');
+    writeFileSync(archivo, 'El informe recoge doce casos en Lima.\n', 'utf8');
+  });
+
+  after(() => {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+
+  test('--categoria válida con --tono coherente produce la misma salida que --tono solo', () => {
+    const soloTono = corre([archivo, '--tono', 'camus']);
+    const conCat = corre([archivo, '--categoria', 'comunicacion-formal', '--tono', 'camus']);
+    assert.equal(soloTono.codigo, 0, soloTono.errores);
+    assert.deepEqual(conCat, soloTono);
+  });
+
+  test('--categoria sola acepta cualquiera de las seis categorías y mide con base y anti-slop', () => {
+    const soloBase = corre([archivo]);
+    for (const cat of CATEGORIA_IDS) {
+      const r = corre([archivo, '--categoria', cat]);
+      assert.deepEqual(r, soloBase, cat);
+    }
+  });
+
+  test('--categoria contradictoria con --tono sale con 2 sin medir nada', () => {
+    const r = corre([archivo, '--categoria', 'divulgacion', '--tono', 'camus']);
+    assert.equal(r.codigo, 2);
+    assert.equal(r.salida, '');
+    assert.match(r.errores, /comunicacion-formal/u);
+  });
+
+  test('--categoria desconocida o sin valor sale con 2 listando las categorías', () => {
+    const inv = corre([archivo, '--categoria', 'inventada']);
+    assert.equal(inv.codigo, 2);
+    assert.equal(inv.salida, '');
+    for (const cat of CATEGORIA_IDS) assert.match(inv.errores, new RegExp(cat, 'u'));
+
+    const vacia = corre([archivo, '--categoria']);
+    assert.equal(vacia.codigo, 2);
+    assert.equal(vacia.salida, '');
+  });
+
+  test('B1: --categoria repetida con valores contradictorios sale con 2; duplicado idéntico aplica una sola vez', () => {
+    const contra = corre([archivo, '--categoria', 'investigacion', '--categoria', 'divulgacion', '--tono', 'fonda']);
+    assert.equal(contra.codigo, 2);
+    assert.equal(contra.salida, '');
+    assert.match(contra.errores, /--categoria/u);
+    assert.match(contra.errores, /contradictori/iu);
+
+    const contraSinTono = corre([archivo, '--categoria', 'investigacion', '--categoria', 'divulgacion']);
+    assert.equal(contraSinTono.codigo, 2);
+    assert.equal(contraSinTono.salida, '');
+
+    const unaVez = corre([archivo, '--categoria', 'divulgacion', '--tono', 'fonda']);
+    const duplicada = corre([archivo, '--categoria', 'divulgacion', '--categoria', 'divulgacion', '--tono', 'fonda']);
+    assert.equal(unaVez.codigo, 0, unaVez.errores);
+    assert.deepEqual(duplicada, unaVez);
+  });
+
+  test('--categoria no se combina con --enrutar', () => {
+    for (const args of [
+      ['--categoria', 'divulgacion', '--enrutar', 'proposito=explicar'],
+      ['--enrutar', 'proposito=explicar', '--categoria', 'divulgacion'],
+    ]) {
+      const r = corre(args);
+      assert.equal(r.codigo, 2, args.join(' '));
+      assert.equal(r.salida, '');
+      assert.match(r.errores, /--categoria/u);
+    }
   });
 });
 
