@@ -1,0 +1,10 @@
+{
+  "grupos": ["ensayo-corto"],
+  "entradas": [
+    { "archivo": "f1-corto.txt", "grupo": "base" },
+    { "archivo": "f2-raya.txt", "grupo": "base" },
+    { "archivo": "f3-mtld.txt", "grupo": "ensayo-corto" },
+    { "archivo": "f4-fiel.txt", "grupo": "comunicacion-formal-impersonal", "original": "f4-original.txt" },
+    { "archivo": "f4-alterado.txt", "grupo": "comunicacion-formal-impersonal", "original": "f4-original.txt" }
+  ]
+}

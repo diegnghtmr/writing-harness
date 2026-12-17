@@ -834,3 +834,56 @@ hogares de `~/.cache/prueba-final/codex/` llevan una marca con el proceso que
 los armó, y se borran solo los de un proceso que ya no corre. Fuera de esa
 carpeta, y fuera de las carpetas con el nombre de una corrida, el barrido no
 toca nada.
+
+
+## Línea base en CPU
+
+Para fijar una línea base reproducible antes de calibrar umbrales o comparar un
+modelo ajustado, `scripts/linea-base.ts` mide en CPU un directorio de textos
+(`.txt` o `.md`) clasificados por un manifiesto JSON o CSV. No modifica ninguna
+regla ni el verificador: reutiliza en modo solo lectura `check`, `conteos`,
+`compararConOriginal`, `splitParagraphs`, `splitSentences` y `countWords`.
+
+```bash
+node scripts/linea-base.ts --dir <carpeta> --manifiesto <manifiesto.json>
+npm run -s linea-base -- --dir <carpeta> --manifiesto <manifiesto.csv> --json
+```
+
+El manifiesto asigna a cada `archivo` un `grupo` (un identificador de tono, una
+categoría vigente, `base`, o una etiqueta de género declarada en el campo
+`grupos` del JSON o con `--grupos`) y, de forma opcional, `tono` y `original`.
+Cuando `grupo` es un tono vigente y no se declara `tono`, el verificador corre
+automáticamente con ese tono. Ante un manifiesto ausente, un grupo o tono
+desconocido o un archivo ilegible o fuera de UTF-8, el comando sale con código 2
+e imprime `error: ...` en la primera línea de stderr.
+
+El informe calcula por archivo y agregado por grupo:
+
+- **Hallazgos del verificador por 1.000 palabras, por regla**: errores y
+  advertencias totales y desglosados por regla, usando el tono del manifiesto.
+- **Dispersión de longitud de oración**: media, desviación típica poblacional
+  (igual que `dispersion-de-oracion` en `src/check.ts`), coeficiente de
+  variación, P10, mediana y P90 sobre la segmentación de `src/text.ts`.
+- **Distribuciones P5 y P95**: conectores de molde (`CONECTORES_DE_MOLDE`),
+  punto y coma (`;`) y dos puntos (reutilizando `conteos()` de `src/check.ts`),
+  todos por 1.000 palabras excluyendo zonas protegidas (bloques cercados, URLs y
+  código en línea) y agregados entre archivos del grupo con palabras > 0; y
+  tamaño de párrafo en palabras agregado sobre todos los párrafos del grupo.
+  Todos los percentiles usan interpolación lineal R-7 (Hyndman y Fan, 1996):
+  `h = (p / 100) * (n - 1)`, `v[floor(h)] + (h - floor(h)) * (v[ceil(h)] - v[floor(h)])`.
+- **Conservación frente al original (C30)**: cuando el manifiesto indica
+  `original`, cuenta los cambios no autorizados en cifras, cantidades con
+  unidad, fechas, nombres propios y citas mediante `compararConOriginal`. El
+  criterio de aceptación es 0 cambios no autorizados.
+- **Diversidad léxica (MTLD)**: Measure of Textual Lexical Diversity
+  bidireccional estándar con umbral TTR de 0,72 sobre tokens léxicos Unicode en
+  minúscula tras NFC, siguiendo a McCarthy, P. M. y Jarvis, S. (2010), *MTLD,
+  vocd-D, and HD-D: A validation study of sophisticated approaches to lexical
+  diversity assessment*, Behavior Research Methods, 42(2), 381 a 392.
+
+Cada informe registra su procedencia: el commit de Git del arnés, la huella
+sha256 de la serialización canónica de todas las definiciones de reglas
+(incluidas expresiones regulares con su patrón y flags), la versión de Node y el
+sha256 de cada archivo de entrada y original. Dos corridas solo son comparables
+si comparten la misma huella de reglas.
+
