@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { CATEGORIA_IDS } from '../src/categorias.ts';
-import { RUTA_IDS_DOS_PASOS as RUTA_IDS, sugerirTonoDosPasos as sugerirTono } from '../src/enrutamiento.ts';
+import { RUTA_IDS, sugerirTono } from '../src/enrutamiento.ts';
 import { TONE_IDS } from '../src/rules.ts';
 import { REPO_ROOT } from '../src/skills.ts';
 import {

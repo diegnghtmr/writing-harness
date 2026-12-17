@@ -28,14 +28,14 @@ import { check, conteos, format, levantadas, relevadas, validarPermitidas, type 
 import { esDocumentoApa, verificarDocumentoApa, type FormatoDocumentoApa } from './documento.ts';
 import { compararConOriginal } from './fidelidad.ts';
 import {
-  RASGOS_DOS_PASOS as RASGOS,
+  RASGOS,
   type RasgoId,
-  type RasgosDosPasos as Rasgos,
-  RUTAS_DOS_PASOS as RUTAS,
+  type Rasgos,
+  RUTAS,
   VALORES_RASGO,
   type ValorRasgo,
-  rutasQueLeenDosPasos as rutasQueLeen,
-  sugerirTonoDosPasos as sugerirTono,
+  rutasQueLeen,
+  sugerirTono,
 } from './enrutamiento.ts';
 import { CAPAS_PEDIBLES, CAPA_IDS, CASA, PASADAS, REGISTROS, TONES, TONE_IDS, type Registro } from './rules.ts';
 // El nombre de la skill es identidad de la skill, no una ruta: importar esta

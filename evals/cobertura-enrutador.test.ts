@@ -24,13 +24,13 @@ import {
   type CategoriaId,
 } from '../src/categorias.ts';
 import {
-  RUTAS_DOS_PASOS as RUTAS,
-  RUTA_IDS_DOS_PASOS as RUTA_IDS,
+  RUTAS,
+  RUTA_IDS,
   VALORES_RASGO,
   type Clausula,
-  type RasgosDosPasos as Rasgos,
-  type SugerenciaDosPasos as Sugerencia,
-  sugerirTonoDosPasos as sugerirTono,
+  type Rasgos,
+  type Sugerencia,
+  sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONES, TONE_IDS, assertCategorias } from '../src/rules.ts';
 import { REPO_ROOT } from '../src/skills.ts';

@@ -24,13 +24,13 @@
 
 import { CATEGORIA_IDS, type CategoriaId, type Proposito } from '../src/categorias.ts';
 import {
-  RASGOS_DOS_PASOS as RASGOS,
-  RUTA_IDS_DOS_PASOS as RUTA_IDS,
+  RASGOS,
+  RUTA_IDS,
   type RasgoId,
-  type RasgosDosPasos as Rasgos,
+  type Rasgos,
   type RegistroRasgo,
   type ValorRasgo,
-  sugerirTonoDosPasos as sugerirTono,
+  sugerirTono,
 } from '../src/enrutamiento.ts';
 
 export type Rasgo = RasgoId;

@@ -5,7 +5,7 @@
 // conjunto de pedidos reales de U10b mañana.
 
 import { CATEGORIAS, CATEGORIA_IDS, type CategoriaId } from '../src/categorias.ts';
-import { RASGOS_DOS_PASOS as RASGOS, RUTA_IDS_DOS_PASOS as RUTA_IDS, type RasgoId, type RasgosDosPasos as Rasgos, type SugerenciaDosPasos as Sugerencia } from '../src/enrutamiento.ts';
+import { RASGOS, RUTA_IDS, type RasgoId, type Rasgos, type Sugerencia } from '../src/enrutamiento.ts';
 
 export type CasoDeEvaluacion = {
   pedido: string;

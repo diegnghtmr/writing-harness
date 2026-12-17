@@ -14,14 +14,14 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { CATEGORIAS, CATEGORIA_IDS, PROPOSITOS } from '../src/categorias.ts';
 import {
-  RASGOS_DOS_PASOS as RASGOS,
-  RUTAS_DOS_PASOS as RUTAS,
-  RUTA_IDS_DOS_PASOS as RUTA_IDS,
-  type RasgosDosPasos as Rasgos,
-  assertRutasDosPasos as assertRutas,
-  rasgosSinRutaDosPasos as rasgosSinRuta,
-  rutasQueLeenDosPasos as rutasQueLeen,
-  sugerirTonoDosPasos as sugerirTono,
+  RASGOS,
+  RUTAS,
+  RUTA_IDS,
+  type Rasgos,
+  assertRutas,
+  rasgosSinRuta,
+  rutasQueLeen,
+  sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONE_IDS, assertCategorias } from '../src/rules.ts';
 import { ENTRADA, REPO_ROOT, readSkill, skillNames } from '../src/skills.ts';
@@ -256,7 +256,7 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
 describe('el enrutamiento decide antes de que exista el texto', () => {
   test('Rasgos solo admite conjuntos cerrados (Proposito, RegistroRasgo, ValorRasgo), nunca cadenas libres', () => {
     const fuente = readFileSync(join(REPO_ROOT, 'src', 'enrutamiento.ts'), 'utf8');
-    const cuerpo = /export type RasgosDosPasos = \{([\s\S]*?)\n\};/u.exec(fuente);
+    const cuerpo = /export type Rasgos = \{([\s\S]*?)\n\};/u.exec(fuente);
     assert.ok(cuerpo, 'no se encontró el tipo Rasgos');
     const campos = [...(cuerpo[1] as string).matchAll(/^\s{2}(\w+)\?:\s*([^;]+);/gmu)];
     const permitidos = new Set(['Proposito', 'RegistroRasgo', 'ValorRasgo']);
@@ -265,14 +265,14 @@ describe('el enrutamiento decide antes de que exista el texto', () => {
       [],
       'un campo de Rasgos dejó de ser un conjunto cerrado: si por ahí entra un texto libre, enrutar midiendo vuelve a estar sobre la mesa',
     );
-    assert.match(fuente, /el enrutamiento decide antes\n\/\/ de que exista el texto/u);
+    assert.match(fuente, /el enrutamiento decide antes de que exista el texto/u);
   });
 });
 
 describe('la lista de rasgos y el tipo que los documenta coinciden', () => {
   test('cada rasgo de RASGOS está declarado en Rasgos como ValorRasgo, y al revés', () => {
     const fuente = readFileSync(join(REPO_ROOT, 'src', 'enrutamiento.ts'), 'utf8');
-    const cuerpo = /export type RasgosDosPasos = \{([\s\S]*?)\n\};/u.exec(fuente);
+    const cuerpo = /export type Rasgos = \{([\s\S]*?)\n\};/u.exec(fuente);
     assert.ok(cuerpo, 'no se encontró el tipo Rasgos');
     const enElTipo = [...(cuerpo[1] as string).matchAll(/^\s{2}(\w+)\?:\s*ValorRasgo;/gmu)].map((m) => m[1]);
     assert.deepEqual([...enElTipo].sort(), [...RASGOS].sort());
