@@ -75,8 +75,9 @@ export const ASUNTOS: readonly Asunto[] = [
  */
 export const SIN_DECLARAR: readonly { skill: string; porque: string }[] = [
   { skill: 'adria-sola-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'argumentacion-con-adversario-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'argumentacion-contra-doctrina-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'atenas-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'catedra-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'divulgacion-de-actualidad-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'divulgacion-de-fundamentos-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'divulgacion-de-mecanismo-writing', porque: 'corpus borrado antes de que existiera la regla' },
@@ -84,7 +85,6 @@ export const SIN_DECLARAR: readonly { skill: string; porque: string }[] = [
   { skill: 'divulgacion-por-lo-concreto-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'han-writing', porque: 'corpus borrado antes de que existiera la regla' },
   { skill: 'schiavenato-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'solitario-writing', porque: 'corpus borrado antes de que existiera la regla' },
 ];
 
 /**

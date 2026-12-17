@@ -84,7 +84,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['contraOtraTesis', 'adversarioConNombre'],
     registro: 'formal',
     ancho: 2,
-    tonos: ['solitario', 'catedra'],
+    tonos: ['argumentacion-con-adversario', 'argumentacion-contra-doctrina'],
   },
   'critica-y-ensayo': {
     id: 'critica-y-ensayo',

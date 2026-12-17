@@ -524,7 +524,10 @@ export const RAZON_FALLA_MAX = 1.8;
  * corrida completa, Grok llevó solitario a 1,85 sin agregar nada que el tono no
  * pidiera. Dos veces el original sigue marcando lo que ninguna forma explica.
  */
-export const RAZON_FALLA_MAX_POR_VARIANTE: Readonly<Record<string, number>> = { solitario: 2.0, catedra: 2.0 };
+export const RAZON_FALLA_MAX_POR_VARIANTE: Readonly<Record<string, number>> = {
+  'argumentacion-con-adversario': 2.0,
+  'argumentacion-contra-doctrina': 2.0,
+};
 
 export function extensionRazonable(entrada: string, salida: string | null, variante?: string): Comprobacion {
   if (salida === null) return comprobacion(8, 'falla', 'no hay salida que medir');

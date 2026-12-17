@@ -1,5 +1,5 @@
 ---
-name: solitario-writing
+name: argumentacion-con-adversario-writing
 description: >
   Skill de tono para la polémica razonada en español latinoamericano.
   Reconstruye la forma de argumentar medida en treinta piezas del proyecto

@@ -290,8 +290,8 @@ describe('la lista de rasgos y el tipo que los documenta coinciden', () => {
 /** Un conjunto de rasgos que alcanza cada uno de los trece tonos en su categoría. */
 const UN_CASO_POR_TONO: Record<string, Rasgos> = {
   atenas: { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
-  solitario: { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
-  catedra: { proposito: 'argumentar', contraOtraTesis: 'si' },
+  'argumentacion-con-adversario': { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
+  'argumentacion-contra-doctrina': { proposito: 'argumentar', contraOtraTesis: 'si' },
   han: { proposito: 'interpretar', epocal: 'si' },
   schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
   'divulgacion-de-actualidad': { proposito: 'informar', actualidad: 'si' },
@@ -317,7 +317,7 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('lo específico gana a lo general dentro de cada categoría', () => {
     const a = sugerirTono({ proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si', divulgacion: 'si' });
-    assert.equal(a.tono, 'solitario');
+    assert.equal(a.tono, 'argumentacion-con-adversario');
 
     const b = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'si', mueveAActuar: 'si' });
     assert.equal(b.tono, 'divulgacion-para-actuar');
@@ -425,8 +425,8 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
   test('la lista de estrechez conserva el orden de estrecho a amplio', () => {
     assert.deepEqual(RUTA_IDS, [
       'atenas',
-      'solitario',
-      'catedra',
+      'argumentacion-con-adversario',
+      'argumentacion-contra-doctrina',
       'han',
       'divulgacion-de-fundamentos',
       'adria-sola',

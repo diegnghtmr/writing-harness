@@ -1,5 +1,5 @@
 ---
-name: catedra-writing
+name: argumentacion-contra-doctrina-writing
 description: >
   Skill de tono para exposición analítica y polémica en español latinoamericano.
   Reconstruye la forma de argumentar de Juan Ramón Rallo, medida en sus libros y

@@ -191,8 +191,8 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
    */
   const POR_SU_NOMBRE: Record<string, string> = {
     'adria-sola-writing': 'estilo adrià solà',
+    'argumentacion-contra-doctrina-writing': 'tono de cátedra',
     'atenas-writing': 'estilo secreto de atenas',
-    'catedra-writing': 'tono de cátedra',
     'divulgacion-de-actualidad-writing': 'estilo fonseca',
     'divulgacion-de-fundamentos-writing': 'en estilo bettatech',
     'divulgacion-de-mecanismo-writing': 'estilo dotcsv',

@@ -69,8 +69,9 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
     // conserva la cuenta y no conserva el hecho.
     assert.deepEqual([...sinDeclarar].sort(), [
       'adria-sola-writing',
+      'argumentacion-con-adversario-writing',
+      'argumentacion-contra-doctrina-writing',
       'atenas-writing',
-      'catedra-writing',
       'divulgacion-de-actualidad-writing',
       'divulgacion-de-fundamentos-writing',
       'divulgacion-de-mecanismo-writing',
@@ -78,7 +79,6 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
       'divulgacion-por-lo-concreto-writing',
       'han-writing',
       'schiavenato-writing',
-      'solitario-writing',
     ]);
   });
 

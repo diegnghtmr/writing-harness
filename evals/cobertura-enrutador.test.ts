@@ -61,7 +61,10 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       'divulgacion-para-actuar',
       'divulgacion-por-lo-concreto',
     ]);
-    assert.deepEqual([...CATEGORIAS.argumentacion.tonos].sort(), ['catedra', 'solitario']);
+    assert.deepEqual([...CATEGORIAS.argumentacion.tonos].sort(), [
+      'argumentacion-con-adversario',
+      'argumentacion-contra-doctrina',
+    ]);
     assert.deepEqual([...CATEGORIAS['critica-y-ensayo'].tonos].sort(), ['atenas', 'han']);
     assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['adria-sola']);
     assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'schiavenato']);
@@ -266,7 +269,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r3.paso2.segundo?.id, 'camus');
     assert.equal(r3.paso2.margen, 0);
 
-    // Más exigencias gana a menos exigencias (solitario 2 vs catedra 1).
+    // Más exigencias gana a menos exigencias (argumentacion-con-adversario 2 vs argumentacion-contra-doctrina 1).
     const r4 = sugerirTono({
       proposito: 'argumentar',
       contraOtraTesis: 'si',
@@ -274,7 +277,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r4.destino, 'enrutado');
     assert.equal(r4.categoria, 'argumentacion');
-    assert.equal(r4.tono, 'solitario');
+    assert.equal(r4.tono, 'argumentacion-con-adversario');
     assert.ok(r4.paso2.margen > 0);
 
     // Empate en paso 1 (categoría): actualidad (divulgacion, ancho 5) frente a
@@ -385,6 +388,19 @@ describe('opción --categoria del CLI (C33)', () => {
       assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria argumentacion`);
       assert.equal(otraCat.salida, '');
       assert.match(otraCat.errores, /divulgacion/u);
+    }
+  });
+
+  test('los ids renombrados de argumentación se resuelven en --tono y encajan en --categoria argumentacion', () => {
+    for (const id of ['argumentacion-con-adversario', 'argumentacion-contra-doctrina']) {
+      const soloTono = corre([archivo, '--tono', id]);
+      assert.notEqual(soloTono.codigo, 2, `${id}: ${soloTono.errores}`);
+      const conCat = corre([archivo, '--categoria', 'argumentacion', '--tono', id]);
+      assert.deepEqual(conCat, soloTono, id);
+      const otraCat = corre([archivo, '--categoria', 'divulgacion', '--tono', id]);
+      assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria divulgacion`);
+      assert.equal(otraCat.salida, '');
+      assert.match(otraCat.errores, /argumentacion/u);
     }
   });
 

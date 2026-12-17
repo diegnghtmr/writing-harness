@@ -98,7 +98,16 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
   });
 
   test('«por ende» no avisa en un tono formal, ni sin tono', () => {
-    for (const tono of ['camus', 'catedra', 'han', 'adria-sola', 'solitario', 'triangulacion', 'schiavenato', 'atenas']) {
+    for (const tono of [
+      'camus',
+      'argumentacion-contra-doctrina',
+      'han',
+      'adria-sola',
+      'argumentacion-con-adversario',
+      'triangulacion',
+      'schiavenato',
+      'atenas',
+    ]) {
       assert.deepEqual(cultos(TEXTO, { tone: tono }), [], tono);
     }
     assert.deepEqual(cultos(TEXTO), []);
@@ -119,10 +128,10 @@ describe('D6: los consecutivos cultos se regulan por registro', () => {
       'divulgacion-para-actuar': 'divulgacion',
       'divulgacion-de-actualidad': 'divulgacion',
       camus: 'formal',
-      catedra: 'formal',
+      'argumentacion-contra-doctrina': 'formal',
       han: 'formal',
       'adria-sola': 'formal',
-      solitario: 'formal',
+      'argumentacion-con-adversario': 'formal',
       triangulacion: 'formal',
       schiavenato: 'formal',
       atenas: 'formal',

@@ -716,10 +716,10 @@ describe('8. la extensión', () => {
     assert.equal(extensionRazonable(entrada, null).estado, 'falla');
   });
 
-  test('solitario y catedra fallan recién por encima de su propio borde; los demás, en el general', () => {
+  test('argumentacion-con-adversario y argumentacion-contra-doctrina fallan recién por encima de su propio borde; los demás, en el general', () => {
     // El turno del adversario y la tesis rival son forma legítima de esos dos
     // tonos: Grok llevó solitario a 1,85 sin agregar nada que no correspondiera.
-    for (const id of ['solitario', 'catedra']) {
+    for (const id of ['argumentacion-con-adversario', 'argumentacion-contra-doctrina']) {
       const borde = RAZON_FALLA_MAX_POR_VARIANTE[id] as number;
       assert.ok(borde > RAZON_FALLA_MAX, id);
       const mucho = (r: number) => extensionRazonable(entrada, palabras(Math.round(100 * r)), id);

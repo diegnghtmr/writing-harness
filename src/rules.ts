@@ -1171,7 +1171,7 @@ export const BASE_RULES: Rule[] = [
       { skill: 'anti-slop-espanol', item: 'Cierres anunciados' },
       { skill: 'divulgacion-por-lo-concreto-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
-        skill: 'catedra-writing',
+        skill: 'argumentacion-contra-doctrina-writing',
         item: '¿El cierre remata en una consecuencia breve, sin recapitular ni anunciarse como cierre?',
       },
     ],
@@ -1484,7 +1484,7 @@ export const BASE_RULES: Rule[] = [
       // catedra lo repite en su propia lista. Es la misma prohibición. fonda
       // dejó de repetirlo al reescribirse, porque duplicaba el ítem 10 de la
       // base, así que ahí no queda nada que reclamar.
-      { skill: 'catedra-writing', item: '¿No hay markdown ni asteriscos en el texto entregado?' },
+      { skill: 'argumentacion-contra-doctrina-writing', item: '¿No hay markdown ni asteriscos en el texto entregado?' },
     ],
   },
   {
@@ -1642,7 +1642,7 @@ export const BASE_RULES: Rule[] = [
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay formas de «vosotros» ni léxico peninsular?' },
       {
-        skill: 'catedra-writing',
+        skill: 'argumentacion-contra-doctrina-writing',
         item: '¿No se usa español peninsular (sin «vosotros», sin «coger» con sentido de «tomar», sin «vale» como muletilla)?',
       },
       {
@@ -1666,7 +1666,7 @@ export const BASE_RULES: Rule[] = [
       // no la reclamaba nadie: quedaba anotada como criterio, es decir como
       // algo que solo una persona puede juzgar, cuando dos reglas ya la medían.
       {
-        skill: 'solitario-writing',
+        skill: 'argumentacion-con-adversario-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
@@ -1704,7 +1704,7 @@ export const BASE_RULES: Rule[] = [
         skill: 'camus-writing',
         item: '¿Se usa tercera persona o primera del plural, o primera del singular si es el relato del propio usuario o la correspondencia formal que él firma, sin tutear al lector?',
       },
-      { skill: 'catedra-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
+      { skill: 'argumentacion-contra-doctrina-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
       {
         skill: 'atenas-writing',
         item: '¿El público recibe tratamiento de «ustedes», sin alternar con el tuteo ni con el vos?',
@@ -1740,7 +1740,7 @@ export const BASE_RULES: Rule[] = [
       // Las mismas dos de la regla anterior: un solo ítem que prohíbe el tuteo,
       // el voseo y lo peninsular a la vez.
       {
-        skill: 'solitario-writing',
+        skill: 'argumentacion-con-adversario-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
@@ -2038,9 +2038,9 @@ export const TONES: Record<string, Tone> = {
       ),
     ],
   },
-  catedra: {
-    id: 'catedra',
-    skill: 'catedra-writing',
+  'argumentacion-contra-doctrina': {
+    id: 'argumentacion-contra-doctrina',
+    skill: 'argumentacion-contra-doctrina-writing',
     categoria: 'argumentacion',
     registro: 'formal',
     rules: [
@@ -2066,10 +2066,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Coloquialismo en un texto de cátedra.',
         fix: 'Sustituir por la formulación analítica. «O sea» es «es decir».',
-        source: 'catedra-writing §11.2',
+        source: 'argumentacion-contra-doctrina-writing §11.2',
         checklist: [
           {
-            skill: 'catedra-writing',
+            skill: 'argumentacion-contra-doctrina-writing',
             item: '¿No hay coloquialismos, humor ni anécdotas personales?',
           },
         ],
@@ -2096,10 +2096,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'Faltan dispositivos de reformulación variados, que son el esqueleto de este tono.',
         fix: 'Formular la idea, reformularla con «es decir» o equivalente, y cerrar con la consecuencia con «por tanto».',
-        source: 'catedra-writing §9.1',
+        source: 'argumentacion-contra-doctrina-writing §9.1',
         checklist: [
           {
-            skill: 'catedra-writing',
+            skill: 'argumentacion-contra-doctrina-writing',
             item: '¿Los dispositivos de reformulación («es decir», «por tanto») están presentes y variados?',
           },
         ],
@@ -2569,9 +2569,9 @@ export const TONES: Record<string, Tone> = {
       ),
     ],
   },
-  solitario: {
-    id: 'solitario',
-    skill: 'solitario-writing',
+  'argumentacion-con-adversario': {
+    id: 'argumentacion-con-adversario',
+    skill: 'argumentacion-con-adversario-writing',
     categoria: 'argumentacion',
     registro: 'formal',
     rules: [
@@ -2590,17 +2590,17 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Faltan oraciones breves: este tono golpea con ellas entre los periodos de argumento.',
         fix: 'Dejar caer la afirmación corta después del razonamiento largo, en lugar de igualar todas las oraciones.',
-        source: 'solitario-writing §7.4',
+        source: 'argumentacion-con-adversario-writing §7.4',
         checklist: [
           {
-            skill: 'solitario-writing',
+            skill: 'argumentacion-con-adversario-writing',
             item: '¿Al menos una de cada cuatro oraciones queda por debajo de doce palabras, alternando con los periodos largos del argumento?',
           },
         ],
       },
       variaLongitud(
         'solitario-varia-longitud',
-        'solitario-writing',
+        'argumentacion-con-adversario-writing',
         '¿Al menos una de cada cuatro oraciones queda por debajo de doce palabras, alternando con los periodos largos del argumento?',
         '§7.4',
       ),

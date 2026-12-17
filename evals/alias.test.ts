@@ -132,7 +132,7 @@ describe('lo que no es ni el identificador ni el nombre de la skill sigue fallan
   });
 
   test('D21: los identificadores antiguos renombrados no tienen alias, ni con -writing', () => {
-    for (const antiguo of ['fonda', 'dotcsv', 'bettatech', 'freddy', 'fonseca']) {
+    for (const antiguo of ['fonda', 'dotcsv', 'bettatech', 'freddy', 'fonseca', 'solitario', 'catedra']) {
       rechazado(['--tono', antiguo], `tono desconocido: ${antiguo}.`, TONE_IDS);
       rechazado(['--tono', `${antiguo}-writing`], `tono desconocido: ${antiguo}-writing.`, TONE_IDS);
     }

@@ -100,7 +100,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si' },
     categoria: 'argumentacion',
-    tono: 'catedra',
+    tono: 'argumentacion-contra-doctrina',
   },
   {
     // Cambio anotado (U10a): camus -> fonda (divulgacion). Antes caía por
@@ -177,14 +177,14 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si', adversarioConNombre: 'si' },
     categoria: 'argumentacion',
-    tono: 'solitario',
+    tono: 'argumentacion-con-adversario',
   },
   {
     pedido: 'Crítica de la asistencia obligatoria a clase',
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si' },
     categoria: 'argumentacion',
-    tono: 'catedra',
+    tono: 'argumentacion-contra-doctrina',
   },
   {
     pedido: 'Informe de investigación que cruza encuestas y entrevistas',

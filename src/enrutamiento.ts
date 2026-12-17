@@ -175,8 +175,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['interpretar'] }],
   },
   {
-    tono: 'solitario',
-    skill: 'solitario-writing',
+    tono: 'argumentacion-con-adversario',
+    skill: 'argumentacion-con-adversario-writing',
     categoria: 'argumentacion',
     cuando: 'Texto que sostiene una tesis contra quien la niega',
     ancho: 2,
@@ -184,8 +184,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['argumentar'] }],
   },
   {
-    tono: 'catedra',
-    skill: 'catedra-writing',
+    tono: 'argumentacion-contra-doctrina',
+    skill: 'argumentacion-contra-doctrina-writing',
     categoria: 'argumentacion',
     cuando: 'Exposición que sostiene una tesis contra otra',
     ancho: 3,

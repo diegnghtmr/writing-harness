@@ -523,7 +523,7 @@ describe('capa base', () => {
     // camus y catedra tenían cada uno la suya. Con la base encima habrían sido
     // tres hallazgos por cada «tú», que es como se deja de leer una salida.
     const t = 'Si tienes dudas puedes revisar el anexo.';
-    for (const tone of ['camus', 'catedra']) {
+    for (const tone of ['camus', 'argumentacion-contra-doctrina']) {
       const f = check(t, { tone }).filter((x) => /tuteo|usted/u.test(x.rule));
       assert.equal(f.length, 2, `${tone} marcó ${f.length} veces en vez de una por marca`);
       assert.deepEqual([...new Set(f.map((x) => x.rule))], ['tratamiento-de-usted']);
@@ -692,7 +692,10 @@ describe('falsos positivos que costaron caro', () => {
     // Marcaba «dentro de una sociedad mercantil». Como coloquialismo
     // rioplatense existe, pero aparece en cualquier párrafo del idioma.
     const t = 'Como dentro de una sociedad mercantil los productores trabajan separados.';
-    assert.deepEqual(check(t, { tone: 'catedra' }).filter((x) => x.rule === 'coloquialismos'), []);
+    assert.deepEqual(
+      check(t, { tone: 'argumentacion-contra-doctrina' }).filter((x) => x.rule === 'coloquialismos'),
+      [],
+    );
   });
 
   test('el formato de los números y la mayúscula de título no los mide la base', () => {
@@ -769,13 +772,13 @@ describe('lo que el texto debe contener', () => {
     assert.ok(!f.some((r) => r.startsWith('fonda-')));
   });
 
-  test('catedra reclama dispositivos de reformulación variados', () => {
+  test('argumentacion-contra-doctrina reclama dispositivos de reformulación variados', () => {
     assert.ok(
-      check(academico, { tone: 'catedra' }).some((x) => x.rule === 'reformuladores-presentes'),
+      check(academico, { tone: 'argumentacion-contra-doctrina' }).some((x) => x.rule === 'reformuladores-presentes'),
     );
     const conReformuladores = `${academico} Es decir, el valor es social. Por tanto, no es natural.`;
     assert.ok(
-      !check(conReformuladores, { tone: 'catedra' }).some(
+      !check(conReformuladores, { tone: 'argumentacion-contra-doctrina' }).some(
         (x) => x.rule === 'reformuladores-presentes',
       ),
     );
@@ -857,8 +860,8 @@ describe('capa de tono', () => {
     assert.deepEqual(check(larga), []);
   });
 
-  test('catedra tolera la oración larga a propósito', () => {
-    assert.deepEqual(check(larga, { tone: 'catedra' }), []);
+  test('argumentacion-contra-doctrina tolera la oración larga a propósito', () => {
+    assert.deepEqual(check(larga, { tone: 'argumentacion-contra-doctrina' }), []);
   });
 
   test('un tono inexistente falla en vez de pasar en silencio', () => {
@@ -1040,9 +1043,9 @@ describe('reglas estructurales', () => {
     assert.equal(fCorto?.severity, 'warning');
   });
 
-  test('catedra no hereda los límites de párrafo de camus', () => {
+  test('argumentacion-contra-doctrina no hereda los límites de párrafo de camus', () => {
     const corto = 'Un párrafo breve de transición que no llega a las cincuenta palabras.';
-    assert.deepEqual(check(corto, { tone: 'catedra' }), []);
+    assert.deepEqual(check(corto, { tone: 'argumentacion-contra-doctrina' }), []);
   });
 });
 
