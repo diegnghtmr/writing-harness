@@ -347,7 +347,7 @@ function parse(argv: string[]): {
         throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
       }
       enrutar(valor);
-      process.exit(0);
+      throw new Salida(0);
     } else if (arg === '--tono' || arg === '-t') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--tono necesita un valor');
@@ -400,7 +400,7 @@ function parse(argv: string[]): {
       contra = valor;
     } else if (arg === '--help' || arg === '-h') {
       console.log(USAGE);
-      process.exit(0);
+      throw new Salida(0);
     } else if (arg.startsWith('-')) {
       throw new Error(`opción desconocida: ${arg}`);
     } else {
@@ -419,6 +419,23 @@ function parse(argv: string[]): {
     throw new Error('--contra compara una sola reescritura con su original, y se pasaron varios archivos');
   }
   return { files, tone, categoria, pasadas, permitir, contar, contra };
+}
+
+/**
+ * Terminar con un código después de haber impreso lo que había que imprimir.
+ *
+ * No se termina el proceso en seco: en una tubería la escritura grande es
+ * asíncrona, y salir en seco corta lo impreso sin que quien lee se entere. Se
+ * lanza esto, el `catch` de abajo fija `exitCode`, y el proceso termina solo
+ * cuando stdout y stderr se vaciaron. `evals/salida.test.ts` impide que vuelva
+ * la salida en seco.
+ */
+class Salida extends Error {
+  readonly codigo: number;
+  constructor(codigo: number) {
+    super(`salida con código ${codigo}`);
+    this.codigo = codigo;
+  }
 }
 
 function readStdin(): Uint8Array {
@@ -518,7 +535,7 @@ function main(): void {
   // leerse. Sin el uso, porque no es una opción mal escrita.
   if (rechazos.length > 0) {
     console.error((huboRechazoCodificacion ? [...rechazos, REMEDIO] : rechazos).join('\n'));
-    process.exit(2);
+    throw new Salida(2);
   }
 
   // En `.docx`, se valida que el zip y su XML se puedan abrir antes de imprimir
@@ -538,7 +555,7 @@ function main(): void {
   }
   if (rechazos.length > 0) {
     console.error(rechazos.join('\n'));
-    process.exit(2);
+    throw new Salida(2);
   }
 
   // El original se valida antes de medir nada, con la misma regla que la
@@ -556,11 +573,11 @@ function main(): void {
     const r = decodificar(bytes);
     if ('motivo' in r) {
       console.error(`error: el original ${contra} ${r.motivo}. No se mide.\n${REMEDIO}`);
-      process.exit(2);
+      throw new Salida(2);
     }
     if (r.texto.trim() === '') {
       console.error(`error: el original ${contra} está vacío: no hay nada que conservar. No se mide.`);
-      process.exit(2);
+      throw new Salida(2);
     }
     original = r.texto;
   }
@@ -622,7 +639,11 @@ function main(): void {
 try {
   main();
 } catch (err) {
-  console.error(`error: ${(err as Error).message}\n`);
-  console.error(USAGE);
-  process.exit(2);
+  if (err instanceof Salida) {
+    process.exitCode = err.codigo;
+  } else {
+    console.error(`error: ${(err as Error).message}\n`);
+    console.error(USAGE);
+    process.exitCode = 2;
+  }
 }

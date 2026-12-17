@@ -42,4 +42,34 @@ describe('el informe llega entero por una tubería', () => {
     assert.equal(Buffer.byteLength(porTuberia.stdout), Buffer.byteLength(completa));
     assert.equal(porTuberia.stdout, completa);
   });
+
+  test('los rechazos llegan enteros por stderr, con código 2', () => {
+    // Cuatrocientos `.docx` sin `--pasada apa` se rechazan uno por uno, y la
+    // lista pasa de sobra el búfer de la tubería.
+    const docs = Array.from({ length: 400 }, (_, i) => {
+      const p = join(dir, `documento-${String(i).padStart(3, '0')}.docx`);
+      writeFileSync(p, 'x');
+      return p;
+    });
+    const r = spawnSync(process.execPath, [CLI, ...docs], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, '');
+    const lineas = r.stderr.trimEnd().split('\n');
+    assert.ok(Buffer.byteLength(r.stderr) > 64 * 1024, `el caso no supera el búfer: ${Buffer.byteLength(r.stderr)} bytes`);
+    assert.equal(lineas.length, 400);
+    assert.match(lineas.at(-1) ?? '', /documento-399\.docx/u);
+  });
+});
+
+describe('ninguna salida del CLI corta lo que imprimió', () => {
+  test('src/cli.ts no llama a process.exit: toda salida fija exitCode y deja vaciar', () => {
+    // La ayuda y el uso miden unos diez kilobytes. Caben en la tubería por
+    // defecto, pero no en una de ocho, y quien lee no se entera del corte. Una
+    // sola forma de terminar evita que una ruta nueva vuelva a cortar.
+    const src = readFileSync(CLI, 'utf8');
+    assert.deepEqual(
+      src.split('\n').flatMap((l, i) => (/process\.exit\(/u.test(l) ? [`${i + 1}: ${l.trim()}`] : [])),
+      [],
+    );
+  });
 });
