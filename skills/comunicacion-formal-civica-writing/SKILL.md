@@ -38,8 +38,10 @@ gestión pública, rendiciones de cuentas, derecho explicado a público no
 jurista y método de estudio o productividad para una audiencia propia, o
 cuando se pide este tono por su nombre. Rige cuando el texto le pide cuentas a
 alguien con poder o le explica a una comunidad algo que la afecta, y el autor
-firma lo que afirma; no se usa para textos académicos, documentación técnica
-ni divulgación filosófica o humanística (sección 1).
+firma lo que afirma; al enrutar, no se usa para textos académicos,
+documentación técnica ni divulgación filosófica o humanística, pero si se pide
+por su nombre se aplica igual y la línea del tono declara qué condición falta
+(sección 1).
 
 ### Reglas duras
 
@@ -118,7 +120,10 @@ No se usa para textos académicos ni para documentación técnica, que son del
 tono formal. Tampoco para divulgación filosófica o humanística, que tiene su
 propio tono conversacional. La frontera es sencilla: este skill se usa cuando
 el texto le pide cuentas a alguien con poder, o le explica a una comunidad algo
-que la afecta, y el autor firma lo que afirma.
+que la afecta, y el autor firma lo que afirma. Si el usuario pidió este tono
+por su nombre y esa precondición no se cumple, esta forma se aplica igual y la
+línea del tono declara qué condición falta; la reescritura conserva el
+contenido sin inventar una comunidad ni una firma que el original no traiga.
 
 **Precondición de forma:** hay una comunidad a la que el asunto la afecta y el
 autor firma lo que afirma. El derecho y la gestión pública son el dominio del

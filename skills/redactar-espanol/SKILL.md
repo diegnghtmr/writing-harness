@@ -88,8 +88,10 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 3. Leer entera la skill del tono y escribir con los hechos dados (sección 3).
 4. Releer oración por oración y quitar lo que el usuario no afirmó ni su
    pedido implica (sección 3).
-5. Medir con el verificador, corregir y volver a medir (sección 3).
-6. Entregar con la línea del tono y las advertencias aparte (sección 3).
+5. Medir, corregir y volver a medir. Las instrucciones del proyecto, en el
+   `AGENTS.md` de la carpeta de trabajo, dicen cómo medir (sección 3).
+6. Entregar con la línea del tono y las advertencias aparte. La línea del tono
+   lleva el nombre exacto de la skill, la categoría y el porqué (sección 3).
 
 ### Entrega
 
@@ -269,10 +271,12 @@ decidir», se muestran sus tonos y se pregunta al usuario cuál aplicar.
 **La lista enruta, no cerca.** Algunas filas nombran el caso donde ese tono se
 encuentra casi siempre, que es además el caso que midió su corpus, y otras
 piden ya lo que su forma necesita. Ninguna dice qué se puede escribir con esa
-forma. Un tono es una forma, y una forma se pide
-para cualquier asunto que cumpla su precondición, que cada skill de tono declara
-al final de su sección 1. Si el usuario pide un tono, ese tono se aplica y el
-enrutamiento no se recorre.
+forma. Un tono es una forma, y el enrutamiento la elige para cualquier asunto que
+cumpla su precondición, que cada skill de tono declara al final de su sección 1.
+Si el usuario pide un tono, ese tono se aplica y el enrutamiento no se recorre.
+Aunque su precondición falle, el texto se escribe con ese tono y la línea del
+tono declara la condición que no se cumple; nunca se rechaza el pedido ni se
+responde con una pregunta.
 
 
 ## 3. La entrega
@@ -308,8 +312,9 @@ enrutamiento no se recorre.
    o dio un documento para que fuera en él, el texto va ahí tal cual y la
    respuesta dice dónde quedó, sin repetirlo. En los dos casos, la respuesta
    lleva la línea del tono y las advertencias que queden.
-6. Elegido el tono, se dice cuál y por qué en una línea. La línea incluye
-   también la categoría. Si el usuario lo nombró, el porqué es su pedido. Si no,
+6. Elegido el tono, se dice cuál y por qué en una línea. La línea incluye el
+   nombre exacto de la skill y la categoría. Si el usuario lo nombró, el porqué
+   es su pedido. Si no,
    es la categoría y el tono que reclamaron el pedido con sus rasgos. Si el
    pedido quedó con «tono por decidir», se informa la categoría ganadora con
    sus tonos disponibles y se pregunta al usuario cuál aplicar antes de
