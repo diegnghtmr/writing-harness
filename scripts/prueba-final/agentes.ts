@@ -27,6 +27,12 @@
 //   primera corrida de humo, la medición la hizo un subagente. La salida
 //   estándar no trae nada de los subagentes, así que la fuente es el rollout,
 //   junto con los de sus subagentes, y la salida estándar queda de respaldo.
+// - Claude Code (`claude -p --output-format stream-json --verbose`) escribe
+//   NDJSON en la salida estándar con `system/init`, mensajes `assistant` con
+//   bloques `tool_use`, mensajes `user` con bloques `tool_result` y una línea
+//   final `result` con la respuesta, el error, el costo y la duración. La
+//   transcripción en `~/.claude/projects/<cwd>/<sesion>.jsonl` queda de
+//   respaldo.
 //
 // Las lecturas toleran líneas que no son JSON. Una CLI que mezcla un aviso
 // suelto en su salida no puede tirar abajo la lectura de la corrida entera.
@@ -359,8 +365,14 @@ export function parsearAgy(stdout: string, transcripcion: string | null, log: st
   return t;
 }
 
+/** El modelo con que corre agy en la prueba, elegido por el usuario. */
+export const MODELO_DE_AGY = 'gemini-4-hydrogen-medium';
+
 /** El modelo con que corre codex en la prueba. */
 export const MODELO_DE_CODEX = 'gpt-6-luna';
+
+/** El modelo con que corre claude en la prueba, elegido por el usuario. */
+export const MODELO_DE_CLAUDE = 'claude-haiku-5-5';
 
 /** El id del hilo de codex, que viene en la primera línea de su salida `--json`. */
 export function hiloDeCodex(stdout: string): string | null {
@@ -1017,6 +1029,101 @@ export function parsearCodex(stdout: string, sesiones: string | null): Transcrip
   return t;
 }
 
+/** Codifica una carpeta como el nombre que Claude Code usa bajo `~/.claude/projects/`. */
+export const carpetaDeProyectoDeClaude = (cwd: string): string => cwd.replace(/[^A-Za-z0-9]/gu, '-');
+
+/** El código de salida de un comando Bash de Claude, sacado de su resultado. */
+function codigoDeResultadoClaude(evento: Objeto, bloque: Objeto): number | null {
+  const resultado = obj(evento.tool_use_result);
+  const directo = num(resultado.exitCode) ?? num(resultado.exit_code);
+  if (directo !== null) return directo;
+  const texto = textoDeResultado(bloque.content);
+  try {
+    const j = obj(JSON.parse(texto));
+    const delJson = num(j.exit_code) ?? num(j.exitCode);
+    if (delJson !== null) return delJson;
+  } catch {
+    // La salida habitual de Bash en Claude es texto plano, no JSON.
+  }
+  const m = /^Exit code (-?\d+)\b/imu.exec(texto);
+  if (m !== null) return Number(m[1]);
+  if (bloque.is_error === true) return 1;
+  if (bloque.is_error === false && resultado.interrupted !== true) return 0;
+  return null;
+}
+
+/**
+ * La sesión de Claude Code (`claude -p --output-format stream-json --verbose`).
+ *
+ * La salida estándar es el flujo entero, con bloques `tool_use` y
+ * `tool_result` en la forma de la API de Mensajes. Si viene vacía, cae a la
+ * transcripción en `~/.claude/projects/<cwd>/<sesion>.jsonl`. Un evento
+ * `result` con `is_error` o con un subtipo distinto de `success` cuenta siempre
+ * como error del agente y nunca como respuesta válida.
+ */
+export function parsearClaude(stdout: string, transcripcion: string | null = null): Transcripcion {
+  const t = vacia();
+  const porId = new Map<string, Llamada>();
+  const fuente = stdout.trim() !== '' ? stdout : (transcripcion ?? '');
+  let ultimoTexto: string | null = null;
+  let errorDeAsistente: string | null = null;
+  let huboResultado = false;
+  for (const j of lineas(fuente)) {
+    if (j.type === 'system' && j.subtype === 'init') {
+      t.modelo = str(j.model) ?? t.modelo;
+      t.sesion = str(j.session_id) ?? t.sesion;
+      t.version = str(j.claude_code_version) ?? t.version;
+    }
+    const mensaje = obj(j.message);
+    if (j.type === 'assistant') {
+      t.modelo = str(mensaje.model) ?? t.modelo;
+      t.sesion ??= str(j.session_id);
+      const err = str(j.error);
+      if (err !== null && err.trim() !== '') errorDeAsistente = motivoDeError(err);
+    }
+    for (const bloque of arr(mensaje.content)) {
+      const b = obj(bloque);
+      if (j.type === 'assistant' && b.type === 'text') {
+        const texto = str(b.text);
+        if (texto !== null && texto.trim() !== '') ultimoTexto = texto;
+      }
+      if (j.type === 'assistant' && b.type === 'tool_use') {
+        const l = llamada(str(b.name) ?? '?', b.input);
+        if (l.clase === 'skill' && l.skill !== null && l.skill.startsWith('/')) l.skill = l.skill.slice(1);
+        t.llamadas.push(l);
+        const id = str(b.id);
+        if (id !== null) porId.set(id, l);
+      }
+      if (j.type === 'user' && b.type === 'tool_result') {
+        const l = porId.get(str(b.tool_use_id) ?? '');
+        if (l === undefined || l.clase !== 'shell') continue;
+        l.codigo = codigoDeResultadoClaude(j, b);
+      }
+    }
+    if (j.type === 'result') {
+      huboResultado = true;
+      const subtipo = str(j.subtype);
+      if (j.is_error === true || (subtipo !== null && subtipo !== 'success')) {
+        const errores = arr(j.errors).map(str);
+        const aviso = [str(j.result), str(j.error), ...errores, subtipo].find((x) => x !== null && x.trim() !== '');
+        t.error = motivoDeError(aviso ?? 'error');
+        t.respuesta = null;
+      } else {
+        t.respuesta = str(j.result);
+      }
+      const usd = num(j.total_cost_usd);
+      if (usd !== null) t.costo = { valor: usd, unidad: 'USD' };
+      t.duracionMs = num(j.duration_ms);
+      t.sesion ??= str(j.session_id);
+    }
+  }
+  if (!huboResultado && t.error === null) {
+    if (errorDeAsistente !== null) t.error = errorDeAsistente;
+    else t.respuesta = ultimoTexto;
+  }
+  return t;
+}
+
 export const AGENTES: Record<string, DefinicionDeAgente> = {
   copilot: {
     id: 'copilot',
@@ -1071,8 +1178,12 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     ejecutable: 'agy',
     // Su tiempo de espera por defecto es de cinco minutos, y en el sondeo una
     // corrección de dos oraciones tardó seis. Se le da el mismo límite que el
-    // ejecutor le pone a la corrida.
+    // ejecutor le pone a la corrida. El analizador de opciones de agy deja de
+    // leer opciones en el primer argumento posicional, así que `-p` y el prompt
+    // van al final.
     argumentos: (ctx) => [
+      '--model',
+      MODELO_DE_AGY,
       '--output-format',
       'stream-json',
       '--dangerously-skip-permissions',
@@ -1155,5 +1266,47 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     version: ['--version'],
     // Lee las skills del usuario del mismo directorio que Copilot.
     skills: (home) => join(home, '.agents', 'skills'),
+  },
+  claude: {
+    id: 'claude',
+    ejecutable: 'claude',
+    // La entrada estándar está cerrada (ver `proceso.ts`), así que el prompt va
+    // como argumento al final, detrás de `-p`. `--add-dir` y `--mcp-config` son
+    // opciones variádicas en Claude Code, así que cada una va seguida por otra
+    // bandera para que nunca consuman el prompt.
+    //
+    // Aislamiento sin mover credenciales ni tocar `CLAUDE_CONFIG_DIR`:
+    // `--setting-sources project,local` omite la configuración global del
+    // usuario (`~/.claude/settings.json`, hooks, plugins y `~/.claude/CLAUDE.md`)
+    // y conserva `CLAUDE.md` dentro de la copia de la corrida;
+    // `--strict-mcp-config` con un `--mcp-config` vacío descarta todos los
+    // servidores MCP globales. Se comparten con el usuario las credenciales en
+    // `~/.claude`, el directorio de proyectos `~/.claude/projects/` donde se
+    // guarda la transcripción y `~/.claude/skills`.
+    argumentos: (ctx) => [
+      '--model',
+      MODELO_DE_CLAUDE,
+      '--output-format',
+      'stream-json',
+      '--verbose',
+      '--session-id',
+      ctx.sesion,
+      '--dangerously-skip-permissions',
+      '--add-dir',
+      ctx.staging,
+      '--mcp-config',
+      '{"mcpServers":{}}',
+      '--strict-mcp-config',
+      '--setting-sources',
+      'project,local',
+      '-p',
+      ctx.prompt,
+    ],
+    transcripcion: (home, ctx) => join(home, '.claude', 'projects', carpetaDeProyectoDeClaude(ctx.cwd), `${ctx.sesion}.jsonl`),
+    log: () => null,
+    estadoPropio: (home, ctx) => [join(home, '.claude', 'projects', carpetaDeProyectoDeClaude(ctx.cwd))],
+    parsear: (stdout, transcripcion) => parsearClaude(stdout, transcripcion),
+    version: ['--version'],
+    skills: (home) => join(home, '.claude', 'skills'),
   },
 };

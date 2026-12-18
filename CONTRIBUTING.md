@@ -830,9 +830,10 @@ anota nada de esto, así que su celda queda marcada `[sin traza]`: no se sabe co
 qué se probó, y no se da por vigente.
 
 Cada agente lee su propia copia de las skills, no la del repositorio: Copilot y
-Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills` y Antigravity la de
-`~/.gemini/config/skills`, declaradas junto a cada agente en
-`scripts/prueba-final/agentes.ts`. Antes de correr, cada archivo de cada skill
+Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills`, Antigravity la de
+`~/.gemini/config/skills` y Claude Code la de `~/.claude/skills`, declaradas
+junto a cada agente en `scripts/prueba-final/agentes.ts`. Antes de correr, cada
+archivo de cada skill
 del arnés se compara byte a byte con la copia de cada agente elegido. Si algo
 falta, difiere o sobra, la serie no corre y el comando lista los archivos. La
 prueba no sincroniza esas copias, porque son del usuario; con `--simular`,

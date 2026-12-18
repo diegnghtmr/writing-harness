@@ -684,10 +684,11 @@ No forma parte de `npm test`, y no puede formar parte: llama a servicios
 externos, gasta la cuota de cada uno y una serie completa tarda horas. Cada
 corrida tiene un límite de tiempo, y al vencer se corta el árbol entero de
 procesos del agente. Necesita los CLI de los agentes instalados y con la sesión
-iniciada: Copilot, Grok, Antigravity y Codex, este último con el modelo que fija
-`MODELO_DE_CODEX` en `scripts/prueba-final/agentes.ts` y sin subagentes, para
-que todo lo corra ese modelo. Si falta alguno de los elegidos, sale sin correr
-nada.
+iniciada: Copilot, Grok, Antigravity, Codex y Claude Code. Antigravity corre con
+el modelo que fija `MODELO_DE_AGY` en `scripts/prueba-final/agentes.ts`, Codex
+con `MODELO_DE_CODEX` y sin subagentes, para que todo lo corra ese modelo, y
+Claude Code con `MODELO_DE_CLAUDE`; Copilot y Grok corren sin bandera de modelo.
+Si falta alguno de los elegidos, sale sin correr nada.
 
 Cada corrida trabaja en una carpeta propia del directorio temporal, y los
 resultados se publican en la carpeta de la prueba recién al terminar la serie,
@@ -710,6 +711,15 @@ El estado de la sandbox es de cada corrida: compartido, quince corridas en
 paralelo lo escribían a la vez, los comandos colgaban minutos y tres corridas no
 entregaron nada. El registro de la sandbox de cada corrida queda en su carpeta,
 como `codex-sandbox.log`.
+
+Claude Code tampoco carga la configuración global del usuario: corre con
+`--setting-sources project,local`, que deja fuera `~/.claude/settings.json`, los
+hooks y plugins del usuario y `~/.claude/CLAUDE.md`, y con
+`--strict-mcp-config` junto a un `--mcp-config` vacío, que descarta los
+servidores MCP globales. No se cambia `CLAUDE_CONFIG_DIR` para no mover ni
+copiar credenciales: quedan compartidos con el usuario la autenticación en
+`~/.claude`, la carpeta `~/.claude/projects/` donde guarda cada transcripción
+(`<carpeta-codificada>/<sesion>.jsonl`) y `~/.claude/skills`.
 
 El agente tampoco trabaja en mix. Trabaja en una copia que se arma dentro de la
 carpeta de su corrida, con las instrucciones de mix y lo que git rastrea del

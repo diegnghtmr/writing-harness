@@ -121,13 +121,14 @@ describe('la comparación con las skills instaladas', () => {
 });
 
 describe('dónde lee cada agente sus skills', () => {
-  test('copilot, grok, agy y codex, cada uno en su directorio', () => {
+  test('copilot, grok, agy, codex y claude, cada uno en su directorio', () => {
     const home = join('home', 'prueba');
     assert.equal(AGENTES.copilot?.skills(home), join(home, '.agents', 'skills'));
     assert.equal(AGENTES.grok?.skills(home), join(home, '.grok', 'skills'));
     assert.equal(AGENTES.agy?.skills(home), join(home, '.gemini', 'config', 'skills'));
     // Codex lee las skills del usuario del mismo directorio que Copilot.
     assert.equal(AGENTES.codex?.skills(home), join(home, '.agents', 'skills'));
+    assert.equal(AGENTES.claude?.skills(home), join(home, '.claude', 'skills'));
   });
 });
 
@@ -166,7 +167,7 @@ describe('el comando, antes de correr', () => {
     });
     assert.ok(git !== null, 'git no está en el PATH');
     const carpetaDeGit = dirname(git.comando);
-    for (const agente of ['copilot', 'grok', 'agy', 'codex']) {
+    for (const agente of ['copilot', 'grok', 'agy', 'codex', 'claude']) {
       assert.ok(!readdirSync(carpetaDeGit).some((f) => f.toLowerCase().startsWith(`${agente}.`) || f === agente), `${agente} está junto a git`);
     }
     const env: NodeJS.ProcessEnv = {};
@@ -190,7 +191,9 @@ describe('el comando, antes de correr', () => {
     const e = sinInstalar();
     const r = correr(e.home, '--dir', e.carpeta, '--simular');
     assert.equal(r.status, 0, r.stderr);
-    for (const agente of ['copilot', 'grok', 'agy']) assert.match(r.stdout, new RegExp(`^ {2}${agente}: .*faltan \\d+`, 'mu'), agente);
+    for (const agente of ['copilot', 'grok', 'agy', 'codex', 'claude']) {
+      assert.match(r.stdout, new RegExp(`^ {2}${agente}: .*faltan \\d+`, 'mu'), agente);
+    }
     assert.deepEqual(readdirSync(e.carpeta), ['base.docx']);
   });
 });
