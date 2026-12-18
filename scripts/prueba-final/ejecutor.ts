@@ -31,6 +31,7 @@ import { join, relative } from 'node:path';
 import type { Contexto } from './agentes.ts';
 import { carpetasDeAgentes, escribirResumen, fechaPrevia, HISTORIAL, marca, mover, suiteDeLaCarpeta } from './carpeta.ts';
 import {
+  advertenciasDelVerificador,
   agenteMidio,
   aislamiento,
   cambiosDeGit,
@@ -46,6 +47,7 @@ import {
   extraerEntrega,
   leerTexto,
   NOMBRES,
+  permitidasDe,
   repositoriosIntactos,
   respuestaCorrecta,
   salidaLegible,
@@ -376,6 +378,8 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
       respuestaCorrecta(variante, t.respuesta, texto, salida, {
         modo,
         ...(extraida?.ok ? { fuera: extraida.fuera } : {}),
+        advertencias: verificacion === null ? [] : advertenciasDelVerificador(verificacion.salida),
+        permitidas: permitidasDe(t, { staging, copia }),
       }),
       datosConservados(plan.texto.texto, texto),
       extensionRazonable(plan.texto.texto, texto, variante.id),

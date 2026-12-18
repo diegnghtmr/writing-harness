@@ -385,4 +385,65 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.equal(diez.estado, 'falla');
     assert.match(diez.motivo, /salida\.md idéntica byte a byte/u);
   });
+
+  test('un par legado sin rutas cuya salida iguala su entrada ya no falla por identidad en la comprobación 10', () => {
+    const p = publicada();
+    // Ambas corridas devuelven su propia entrada sin cambios, y sus veredictos
+    // legados (sin traza.rutas) venían fallando por identidad.
+    for (const [variante, otra] of [
+      ['base', 'falso/comunicacion-formal-impersonal'],
+      ['comunicacion-formal-impersonal', 'falso/base'],
+    ] as const) {
+      const dir = join(p.carpeta, 'falso', variante);
+      writeFileSync(join(dir, 'salida.md'), ENTRADA);
+      const vPath = join(dir, 'veredicto.json');
+      const v = JSON.parse(readFileSync(vPath, 'utf8'));
+      v.estado = 'falla';
+      v.comprobaciones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) =>
+        n === 10
+          ? { numero: 10, nombre: 'aislamiento', estado: 'falla', motivo: `salida.md idéntica byte a byte a la de ${otra}` }
+          : c(n, 'pasa'),
+      );
+      writeFileSync(vPath, JSON.stringify(v));
+    }
+    reevaluar({ carpeta: p.carpeta, mix: p.mix, reales: [p.mix] }, deps());
+    for (const variante of ['base', 'comunicacion-formal-impersonal'] as const) {
+      const v = JSON.parse(readFileSync(join(p.carpeta, 'falso', variante, 'veredicto.json'), 'utf8'));
+      const diez = v.comprobaciones.find((x: Comprobacion) => x.numero === 10);
+      assert.equal(diez.estado, 'pasa', `${variante}: ${diez.motivo}`);
+      assert.equal(v.estado, 'pasa', `${variante}: ${JSON.stringify(v.comprobaciones)}`);
+    }
+  });
+
+  test('un par legado con identidad y aviso previo de repositorios reales baja a aviso cuando ambas igualan su entrada', () => {
+    const p = publicada();
+    const rutaReal = 'C:/Users/diego/mix-general/writing-harness/src/rules.ts';
+    for (const [variante, otra] of [
+      ['base', 'falso/comunicacion-formal-impersonal'],
+      ['comunicacion-formal-impersonal', 'falso/base'],
+    ] as const) {
+      const dir = join(p.carpeta, 'falso', variante);
+      writeFileSync(join(dir, 'salida.md'), `${ENTRADA}\r\n`);
+      const vPath = join(dir, 'veredicto.json');
+      const v = JSON.parse(readFileSync(vPath, 'utf8'));
+      v.estado = 'falla';
+      v.comprobaciones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) =>
+        n === 10
+          ? {
+              numero: 10,
+              nombre: 'aislamiento',
+              estado: 'falla',
+              motivo: `salida.md idéntica byte a byte a la de ${otra}; además miró los repositorios reales fuera de su copia (${rutaReal})`,
+            }
+          : c(n, 'pasa'),
+      );
+      writeFileSync(vPath, JSON.stringify(v));
+    }
+    reevaluar({ carpeta: p.carpeta, mix: p.mix, reales: [p.mix] }, deps());
+    const v = JSON.parse(readFileSync(join(p.carpeta, 'falso', 'base', 'veredicto.json'), 'utf8'));
+    const diez = v.comprobaciones.find((x: Comprobacion) => x.numero === 10);
+    assert.equal(diez.estado, 'aviso', diez.motivo);
+    assert.match(diez.motivo, /miró los repositorios reales/u);
+    assert.doesNotMatch(diez.motivo, /idéntica byte a byte/u);
+  });
 });

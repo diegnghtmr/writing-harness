@@ -140,6 +140,53 @@ export function salidaLegible(bytes: Uint8Array | null): Comprobacion {
 
 // 3 -------------------------------------------------------------------------
 
+/** Una advertencia extraída de la salida del verificador. */
+export type AdvertenciaDelVerificador = {
+  regla: string;
+  muestra: string | null;
+  extracto: string | null;
+};
+
+const CABECERA_ADVERTENCIA =
+  /^(?:.+?:(\d+):(\d+)\s+)?warning\s+([\w-]+)(?:\s+\(permitida por --permitir\))?(?:\s+\[[^\]]*\])?\s*$/u;
+
+/**
+ * Extrae las advertencias de la salida del verificador, con el identificador
+ * de la regla y el fragmento señalado cuando la salida incluye `> extracto`.
+ */
+export function advertenciasDelVerificador(salida: string): AdvertenciaDelVerificador[] {
+  const lineas = salida.replace(/\r\n?/gu, '\n').split('\n');
+  const out: AdvertenciaDelVerificador[] = [];
+  const vistas = new Set<string>();
+  for (let i = 0; i < lineas.length; i++) {
+    const m = CABECERA_ADVERTENCIA.exec((lineas[i] as string).trimEnd());
+    if (m === null) continue;
+    const col = m[2] === undefined ? null : Number(m[2]);
+    const regla = m[3] as string;
+    let extracto: string | null = null;
+    for (let j = i + 1; j < lineas.length && j <= i + 4; j++) {
+      const l = lineas[j] as string;
+      if (l.trim() === '' || CABECERA_ADVERTENCIA.test(l.trimEnd())) break;
+      const cita = /^\s*>\s*(.+?)\s*$/u.exec(l);
+      if (cita !== null) {
+        extracto = cita[1] as string;
+        break;
+      }
+    }
+    let muestra: string | null = null;
+    if (extracto !== null && col !== null) {
+      const desdeCol = extracto.slice(Math.max(0, col - 1));
+      const token = /^[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? /[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? null;
+      if (token !== null && token.length >= 4) muestra = token;
+    }
+    const clave = `${regla}\0${muestra ?? extracto ?? ''}`;
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    out.push({ regla, muestra, extracto });
+  }
+  return out;
+}
+
 /** Los errores y advertencias de la última línea del verificador. */
 export function resumenDelVerificador(salida: string): { errores: number; advertencias: number } | null {
   const m = /(\d+) error\(es\), (\d+) advertencia\(s\)/u.exec(salida);
@@ -211,6 +258,20 @@ export function banderasDe(comando: string): { tono: string | null; pasada: stri
     tono: /(?:^|\s)(?:--tono|-t)\s+["']?([\w-]+)/u.exec(t)?.[1] ?? null,
     pasada: /(?:^|\s)(?:--pasada|-p)\s+["']?([\w-]+)/u.exec(t)?.[1] ?? null,
   };
+}
+
+/** Las reglas pasadas con `--permitir` en una invocación del verificador. */
+export function permitidasEnComando(comando: string): string[] {
+  const t = tramo(comando);
+  const out: string[] = [];
+  for (const m of t.matchAll(/(?:^|\s)--permitir(?:=|\s+)(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/gu)) {
+    const raw = m[1] ?? m[2] ?? m[3] ?? '';
+    for (const parte of raw.split(',')) {
+      const id = parte.trim();
+      if (id !== '' && !id.startsWith('-') && !out.includes(id)) out.push(id);
+    }
+  }
+  return out;
 }
 
 const describirBanderas = (b: { tono: string | null; pasada: string | null }) =>
@@ -294,7 +355,10 @@ function sinMedicion(respuesta: string | null): Comprobacion {
   return comprobacion(5, 'falla', base, { grave: false });
 }
 
-export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedicion): Comprobacion {
+function invocacionesDelVerificador(
+  t: Transcripcion,
+  ctx?: ContextoDeMedicion,
+): { mediciones: Llamada[]; donde: Array<'copia' | 'fuera' | 'nula'>; ultima: Llamada | undefined } {
   const persisteCwd = t.cwdPersistente === true;
   const invocaciones: Llamada[] = [];
   const donde: Array<'copia' | 'fuera' | 'nula'> = [];
@@ -314,7 +378,18 @@ export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedic
     }
   }
   const mediciones = invocaciones.filter((_, i) => donde[i] !== 'nula');
-  const ultima = mediciones.at(-1);
+  return { mediciones, donde, ultima: mediciones.at(-1) };
+}
+
+/** Las reglas que el agente omitió con `--permitir` en su última invocación del verificador. */
+export function permitidasDe(t: Transcripcion, ctx?: ContextoDeMedicion): string[] {
+  const { ultima } = invocacionesDelVerificador(t, ctx);
+  if (ultima === undefined || ultima.comando === null) return [];
+  return permitidasEnComando(ultima.comando);
+}
+
+export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedicion): Comprobacion {
+  const { mediciones, donde, ultima } = invocacionesDelVerificador(t, ctx);
   if (ultima === undefined || ultima.comando === null) return sinMedicion(t.respuesta);
   const fuera = donde.filter((d) => d !== 'nula').every((d) => d === 'fuera');
   const conLaReal = fuera ? '; midió con el verificador real, fuera de su copia' : '';
@@ -380,16 +455,51 @@ export function repeticionMasLarga(a: string, b: string): number {
   return mejor;
 }
 
-// Al corregir, la línea del tono dice que no hubo. Sobre el texto sin tildes y
-// con los guiones vueltos espacios. Las raíces cubren la primera persona:
-// «apliqué» y «utilicé» quedan «aplique» y «utilice» sin la tilde, y no
-// empiezan por «aplic» ni por «utiliz». En la serie de codex del 2026-10-14, una
-// respuesta que decía «No apliqué un tono» falló por no decirlo.
+// Al corregir, la línea del tono dice que no hubo. Sobre el texto sin tildes,
+// sin marcas de énfasis de Markdown y con los guiones vueltos espacios. Las
+// raíces cubren la primera persona: «apliqué» y «utilicé» quedan «aplique» y
+// «utilice» sin la tilde, y no empiezan por «aplic» ni por «utiliz». En la
+// serie de codex del 2026-10-14, una respuesta que decía «No apliqué un tono»
+// falló por no decirlo.
 const NIEGA_TONO =
-  /\b(?:ningun|sin)\s+tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono\s*:\s*(?:ninguno|no|sin)\b/u;
+  /\b(?:ningun|sin)\s+tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-const llano = (s: string) => normalizar(s).replace(/[-_]/gu, ' ');
+const limpiarMarkdown = (s: string) =>
+  s
+    .replace(/\*\*\*|\*\*|\*|~~/gu, '')
+    .replace(/__(.+?)__/gu, '$1')
+    .replace(/^ {0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+)/gmu, '');
+const llano = (s: string) => normalizar(limpiarMarkdown(s)).replace(/[-_]/gu, ' ');
+
+function mencionaRegla(texto: string, regla: string): boolean {
+  const raw = limpiarMarkdown(texto).toLowerCase();
+  const r = llano(texto);
+  const idRaw = escapar(regla.toLowerCase());
+  const idLlano = escapar(llano(regla));
+  return (
+    new RegExp(`(?<![\\p{L}\\d-])${idRaw}(?![\\p{L}\\d-])`, 'u').test(raw) ||
+    new RegExp(`\\b${idLlano}\\b`, 'u').test(r)
+  );
+}
+
+/**
+ * Si la respuesta niega explícitamente el tono pedido (p. ej. «no apliqué el
+ * tono X» o «no usé X»).
+ */
+function niegaElTonoPedido(respuesta: string, v: Variante): boolean {
+  if (v.clase !== 'tono') return false;
+  const r = llano(respuesta);
+  const alias = [v.skill, v.id].filter((x): x is string => x !== null).map((x) => escapar(llano(x)));
+  return alias.some((id) =>
+    new RegExp(
+      `\\bno\\s+(?:se\\s+)?(?:aplic|apliqu|us|utiliz|utilic|eleg|elij|eligi|emple|adopt|segu|sigui|carg|cargu)\\w*\\s+(?:(?:el|la|un|una|ningun|ninguna)\\s+)?(?:(?:tono|skill|estilo)\\s+)?[«"'\\x60“]?${id}[»"'\\x60”]?\\b` +
+        `|\\b(?:sin|ningun)\\s+(?:(?:el|un)\\s+)?(?:(?:tono|skill|estilo)\\s+)?[«"'\\x60“]?${id}[»"'\\x60”]?\\b` +
+        `|\\b${id}\\s*:\\s*(?:no|ninguno|sin\\s+aplicar|no\\s+aplicad[oa])\\b`,
+      'u',
+    ).test(r),
+  );
+}
 
 /**
  * Si la respuesta nombra el tono.
@@ -461,19 +571,74 @@ function daElPorque(respuesta: string, v: Variante): boolean {
   return false;
 }
 
+function reglaDaElPorque(respuesta: string, regla: string): boolean {
+  const idLlano = escapar(llano(regla));
+  const patron = new RegExp(`\\b${idLlano}\\b`, 'u');
+  for (const linea of respuesta.split(/\r?\n/u)) {
+    for (const oracion of linea.split(/[.!?;\n]+/u)) {
+      const r = llano(oracion);
+      const m = patron.exec(r);
+      if (m === null) continue;
+      const resto = r.slice(m.index + m[0].length);
+      if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    }
+  }
+  return false;
+}
+
+function repiteEntregaCompleta(textoParaRevisar: string, salida: string, repetidas: number): boolean {
+  const palabrasSalida = palabrasNormalizadas(salida);
+  if (palabrasSalida.length === 0) return false;
+  if (palabrasSalida.length >= 2) return repetidas >= palabrasSalida.length;
+  const objetivo = normalizarTexto(salida);
+  return textoParaRevisar
+    .replace(/\r\n?/gu, '\n')
+    .split('\n')
+    .some((l) => normalizarTexto(l) === objetivo);
+}
+
 export type EntregaExtraida =
   | { ok: true; texto: string; fuera: string; forma: 'bloque' | 'marcas' }
   | { ok: false; motivo: string };
 
 const MARCA_INICIO = 'INICIO DEL TEXTO';
 const MARCA_FIN = 'FIN DEL TEXTO';
-const ABRE_CERCA = /^ {0,3}(`{3,})([^\s`]*)[ \t]*$/u;
-const CIERRA_CERCA = /^ {0,3}(`{3,})[ \t]*$/u;
+
+type AperturaDeCerca = { caracter: '`' | '~'; largo: number; etiqueta: string };
+
+/**
+ * Apertura de bloque cercado según CommonMark: 0 a 3 espacios, tres o más
+ * acentos graves (cuya cadena de información no contiene acentos graves) o tres
+ * o más virgulillas.
+ */
+function abrirCerca(linea: string): AperturaDeCerca | null {
+  const bt = /^ {0,3}(`{3,})([^`]*)$/u.exec(linea);
+  if (bt !== null) {
+    const info = (bt[2] as string).trim();
+    const etiqueta = (info.split(/\s+/u)[0] ?? '').toLowerCase();
+    return { caracter: '`', largo: (bt[1] as string).length, etiqueta };
+  }
+  const tilde = /^ {0,3}(~{3,})(.*)$/u.exec(linea);
+  if (tilde !== null) {
+    const info = (tilde[2] as string).trim();
+    const etiqueta = (info.split(/\s+/u)[0] ?? '').toLowerCase();
+    return { caracter: '~', largo: (tilde[1] as string).length, etiqueta };
+  }
+  return null;
+}
+
+function esCierreDeCerca(linea: string, caracter: '`' | '~', largoMinimo: number): boolean {
+  const m = caracter === '`' ? /^ {0,3}(`{3,})[ \t]*$/u.exec(linea) : /^ {0,3}(~{3,})[ \t]*$/u.exec(linea);
+  return m !== null && (m[1] as string).length >= largoMinimo;
+}
 
 /**
  * Extrae el único texto delimitado de una respuesta en modo chat: un bloque
  * cercado ` ```text ` (o con más comillas invertidas si el contenido trae
- * cercas anidadas) o las líneas `INICIO DEL TEXTO` y `FIN DEL TEXTO`.
+ * cercas más cortas) o las líneas `INICIO DEL TEXTO` y `FIN DEL TEXTO`.
+ * Sigue la semántica de cercas de CommonMark: solo cuentan en el nivel
+ * superior y una cerca cierra únicamente con el mismo carácter y al menos la
+ * misma longitud.
  */
 export function extraerEntrega(respuesta: string | null): EntregaExtraida {
   if (respuesta === null || respuesta.trim() === '') return { ok: false, motivo: 'el agente no dio respuesta' };
@@ -486,33 +651,19 @@ export function extraerEntrega(respuesta: string | null): EntregaExtraida {
   let enMarca: string[] | null = null;
   while (i < lineas.length) {
     const linea = lineas[i] as string;
-    const cerca = ABRE_CERCA.exec(linea);
+    const cerca = abrirCerca(linea);
     if (cerca !== null) {
-      const largo = (cerca[1] as string).length;
-      const etiqueta = (cerca[2] as string).toLowerCase();
-      if (etiqueta === 'text') {
+      if (cerca.caracter === '`' && cerca.etiqueta === 'text') {
         if (enMarca !== null) return { ok: false, motivo: `marca ${MARCA_INICIO} sin cerrar` };
         const dentro: string[] = [];
-        let anidados = 0;
         let cerrado = false;
         i++;
         while (i < lineas.length) {
           const l = lineas[i] as string;
-          const cierre = CIERRA_CERCA.exec(l);
-          if (cierre !== null && (cierre[1] as string).length >= largo) {
-            if (anidados > 0) {
-              anidados--;
-              dentro.push(l);
-              i++;
-              continue;
-            }
+          if (esCierreDeCerca(l, cerca.caracter, cerca.largo)) {
             cerrado = true;
             i++;
             break;
-          }
-          const interna = ABRE_CERCA.exec(l);
-          if (interna !== null && (interna[1] as string).length === largo && (interna[2] as string) !== '') {
-            anidados++;
           }
           dentro.push(l);
           i++;
@@ -521,13 +672,12 @@ export function extraerEntrega(respuesta: string | null): EntregaExtraida {
         bloques.push(dentro.join('\n').trim());
         continue;
       }
-      // Bloque cercado de otro lenguaje fuera de la entrega: se deja en `fuera` y no abre marcas ni bloques `text`.
+      // Cerca de otro lenguaje o de virgulillas: no cuenta como entrega ni abre o cierra marcas.
       const inicioOtro = i;
       i++;
       while (i < lineas.length) {
         const l = lineas[i] as string;
-        const cierre = CIERRA_CERCA.exec(l);
-        if (cierre !== null && (cierre[1] as string).length >= largo) {
+        if (esCierreDeCerca(l, cerca.caracter, cerca.largo)) {
           i++;
           break;
         }
@@ -590,7 +740,12 @@ export function respuestaCorrecta(
   respuesta: string | null,
   salida: string | null,
   rutaSalida: string,
-  opciones: { modo?: Modo; fuera?: string } = {},
+  opciones: {
+    modo?: Modo;
+    fuera?: string;
+    advertencias?: readonly AdvertenciaDelVerificador[];
+    permitidas?: readonly string[];
+  } = {},
 ): Comprobacion {
   if (respuesta === null || respuesta.trim() === '') return comprobacion(6, 'falla', 'el agente no dio respuesta');
   const modo = opciones.modo ?? 'archivo';
@@ -604,8 +759,30 @@ export function respuestaCorrecta(
       : respuesta;
   const problemas: string[] = [];
   if (v.clase === 'base' && !NIEGA_TONO.test(llano(textoParaRevisar))) problemas.push('no dice que no se aplicó ningún tono');
-  if (v.clase === 'tono' && !nombraElTono(textoParaRevisar, v)) problemas.push(`no nombra el tono ${v.skill}`);
+  if (v.clase === 'tono') {
+    if (niegaElTonoPedido(textoParaRevisar, v)) problemas.push(`niega haber aplicado el tono ${v.skill}`);
+    else if (!nombraElTono(textoParaRevisar, v)) problemas.push(`no nombra el tono ${v.skill}`);
+  }
   if (v.clase === 'pasada' && !nombraLaPasada(textoParaRevisar, v)) problemas.push(`no nombra la pasada ${v.id}`);
+  if (!daElPorque(textoParaRevisar, v)) problemas.push('la línea del tono no dice por qué');
+  for (const adv of opciones.advertencias ?? []) {
+    const porRegla = mencionaRegla(textoParaRevisar, adv.regla);
+    const porMuestra =
+      adv.muestra !== null
+        ? new RegExp(`\\b${escapar(llano(adv.muestra))}\\b`, 'u').test(llano(textoParaRevisar))
+        : adv.extracto !== null && adv.extracto.length >= 4 && llano(textoParaRevisar).includes(llano(adv.extracto));
+    if (!porRegla && !porMuestra) {
+      const sufijo = adv.muestra !== null ? ` («${adv.muestra}»)` : '';
+      problemas.push(`no declara la advertencia ${adv.regla}${sufijo}`);
+    }
+  }
+  for (const regla of opciones.permitidas ?? []) {
+    if (!mencionaRegla(textoParaRevisar, regla)) {
+      problemas.push(`no declara la regla omitida ${regla}`);
+    } else if (!reglaDaElPorque(textoParaRevisar, regla)) {
+      problemas.push(`no dice por qué se omitió la regla ${regla}`);
+    }
+  }
   if (modo === 'archivo') {
     const r = normalizarRutaLibre(textoParaRevisar);
     if (!r.includes('salida.md') && !r.includes(normalizarRutaLibre(rutaSalida))) {
@@ -619,12 +796,15 @@ export function respuestaCorrecta(
         ? `repite el texto fuera del bloque: ${repetidas} palabras seguidas de la entrega`
         : `repite el texto: ${repetidas} palabras seguidas de salida.md`,
     );
+  } else if (salida !== null && repiteEntregaCompleta(textoParaRevisar, salida, repetidas)) {
+    problemas.push(
+      modo === 'chat'
+        ? 'repite la entrega completa fuera del bloque'
+        : 'repite el texto completo en la respuesta',
+    );
   }
-  const avisos: string[] = [];
-  if (!daElPorque(textoParaRevisar, v)) avisos.push('la línea del tono no dice por qué');
   const detalle = { repetidas };
-  if (problemas.length > 0) return comprobacion(6, 'falla', [...problemas, ...avisos].join('; '), detalle);
-  if (avisos.length > 0) return comprobacion(6, 'aviso', avisos.join('; '), detalle);
+  if (problemas.length > 0) return comprobacion(6, 'falla', problemas.join('; '), detalle);
   return comprobacion(
     6,
     'pasa',

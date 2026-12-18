@@ -134,17 +134,37 @@ con el motivo.
 ## Qué exige la comprobación 6 y la exención de la 10
 
 El estilo de la conversación no se mide con la base en ninguno de los dos modos:
-fuera de la entrega el agente puede usar «tú» y Markdown.
+fuera de la entrega el agente puede usar «tú» y Markdown (el énfasis y las
+etiquetas en Markdown se limpian antes de evaluar la declaración).
 
-- En `archivo`, la comprobación 6 exige declarar la capa (tono, ausencia de tono
-  o pasada) y su porqué, nombrar `salida.md` y no repetir el texto.
-- En `chat`, exige declarar la capa y su porqué **fuera** del bloque delimitado
-  y no repetir la entrega fuera de ese bloque; no exige nombrar `salida.md`.
+En los dos modos, la comprobación 6 falla si falta cualquiera de estas
+condiciones:
+
+- Declarar la capa aplicada (tono, ausencia de tono o pasada) y su porqué; no
+  indicar el porqué es una falla, no un aviso. En una variante de tono, negar
+  haber aplicado el tono pedido también falla.
+- Declarar cada advertencia que reporte el verificador sobre la entrega, por
+  el identificador de la regla o por el texto señalado (si no hay advertencias,
+  no exige declarar ninguna).
+- Declarar cada regla omitida con `--permitir` en la última invocación del
+  verificador y dar el porqué de la omisión.
+- No repetir la entrega fuera del bloque en `chat` ni en la respuesta en
+  `archivo`: falla tanto una corrida larga (`SHINGLE_DE_REPETICION` palabras o
+  más) como la repetición completa de la entrega aunque sea corta.
+
+Además, en `archivo` exige nombrar `salida.md`; en `chat` revisa solo lo que
+quedó fuera del bloque delimitado y no exige nombrar `salida.md`.
+
+Con `--reevaluar`, `--modos <lista>` se valida igual que al correr (un modo
+inválido sale con 2 sin escribir nada) y acota la reevaluación a las corridas
+de esos modos.
 
 En la comprobación 10, dos salidas idénticas byte a byte dejan de contar como
 copia cuando ambas coinciden con su propia entrada tras normalizar saltos de
 línea y espacios. Si solo una o ninguna coincide con su entrada, la identidad
-sigue fallando.
+sigue fallando. Al reevaluar corridas legadas sin rutas registradas, la
+identidad previa se recalcula con esa misma exención usando `entrada.md` y
+`salida.md` publicados.
 
 ## Ciclo corto de iteración
 

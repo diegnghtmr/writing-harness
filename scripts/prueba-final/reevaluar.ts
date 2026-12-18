@@ -25,6 +25,7 @@ import {
   suiteDeLaCarpeta,
 } from './carpeta.ts';
 import {
+  advertenciasDelVerificador,
   agenteMidio,
   aislamiento,
   conIdenticas,
@@ -37,6 +38,7 @@ import {
   extraerEntrega,
   leerTexto,
   NOMBRES,
+  permitidasDe,
   respuestaCorrecta,
   salidaLegible,
   salidasIdenticas,
@@ -79,6 +81,49 @@ function stagingDe(prompt: string): string | null {
 
 const NOTA_SIN_RUTAS =
   'conservada de la corrida: el veredicto no registra las rutas del entorno, así que no se puede comparar desde otra máquina u otro checkout';
+
+const IDENTIDAD_PREVIA = /^salida\.md idéntica byte a byte a la de .+?(?:;\s*además\s+(.+))?$/u;
+
+/**
+ * Al reevaluar sin rutas registradas, quita el prefijo de identidad previa de
+ * la comprobación 10 para recalcularla con la exención `igualAEntrada`.
+ */
+function sinIdentidadPrevia(c: Comprobacion): Comprobacion {
+  if (c.estado !== 'falla') return c;
+  const sufijo = ` (${NOTA_SIN_RUTAS})`;
+  const sinNota = c.motivo.endsWith(sufijo) ? c.motivo.slice(0, -sufijo.length) : c.motivo;
+  const m = IDENTIDAD_PREVIA.exec(sinNota);
+  if (m === null) return c;
+  const previo = m[1];
+  if (previo === undefined) {
+    return {
+      numero: 10,
+      nombre: NOMBRES[10] ?? '',
+      estado: 'pasa',
+      motivo: `no se detectó copia entre corridas (${NOTA_SIN_RUTAS})`,
+      conservada: true,
+    };
+  }
+  const estado = previo.startsWith('miró los repositorios reales') ? 'aviso' : 'falla';
+  return {
+    numero: 10,
+    nombre: NOMBRES[10] ?? '',
+    estado,
+    motivo: `${previo}${sufijo}`,
+    conservada: true,
+  };
+}
+
+function identidadDePublicada(dir: string): { huella: string | null; igualAEntrada: boolean } {
+  const rutaSalida = join(dir, 'salida.md');
+  if (!existsSync(rutaSalida)) return { huella: null, igualAEntrada: false };
+  const bytes = new Uint8Array(readFileSync(rutaSalida));
+  const leido = leerTexto(bytes);
+  const texto = 'texto' in leido ? leido.texto : null;
+  const rutaEntrada = join(dir, 'entrada.md');
+  const entrada = existsSync(rutaEntrada) ? readFileSync(rutaEntrada, 'utf8') : '';
+  return { huella: sha256(bytes), igualAEntrada: esIgualAEntrada(entrada, texto) };
+}
 
 const textoNoVacio = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
 
@@ -196,12 +241,14 @@ function rejuzgar(
     respuestaCorrecta(v, t.respuesta, texto, `${staging}${separador}salida.md`, {
       modo,
       ...(extraida?.ok ? { fuera: extraida.fuera } : {}),
+      advertencias: verificacion === null ? [] : advertenciasDelVerificador(verificacion.salida),
+      permitidas: permitidasDe(t, { staging, copia }),
     }),
     datosConservados(entrada, texto),
     extensionRazonable(entrada, texto, v.id),
     conservar(9),
     rutas === null
-      ? conservar(10, NOTA_SIN_RUTAS)
+      ? sinIdentidadPrevia(conservar(10, NOTA_SIN_RUTAS))
       : aislamiento(t, { staging, carpeta: rutas.carpeta, mix: rutas.mix, reales: rutas.reales }),
     datosNuevos(entrada, texto),
   ];
@@ -223,12 +270,18 @@ function rejuzgar(
  * estaba y cómo queda.
  */
 export function reevaluar(
-  o: { carpeta: string; mix: string; reales: readonly string[]; conocidos?: readonly string[] },
+  o: { carpeta: string; mix: string; reales: readonly string[]; conocidos?: readonly string[]; modos?: readonly Modo[] },
   deps: DependenciasDeReevaluacion,
 ): { suite: Suite; codigo: 0 | 1; cambios: Cambio[] } {
-  const corridas = corridasPublicadas(o.carpeta);
-  if (corridas.length === 0) {
+  const todas = corridasPublicadas(o.carpeta);
+  if (todas.length === 0) {
     throw new ErrorDeUso(`no hay ningún veredicto.json publicado en ${o.carpeta}: no hay nada que volver a juzgar`);
+  }
+  const corridas = o.modos === undefined ? todas : todas.filter((c) => o.modos?.includes(c.modo));
+  if (corridas.length === 0) {
+    throw new ErrorDeUso(
+      `no hay corridas publicadas de los modos ${o.modos?.join(', ') ?? ''} en ${o.carpeta}: no hay nada que volver a juzgar`,
+    );
   }
   const previo = resumenPrevio(o.carpeta);
   const serieAnterior = typeof previo?.fecha === 'string' ? previo.fecha : null;
@@ -239,13 +292,18 @@ export function reevaluar(
 
   const clave = (x: { agente: string; variante: string; modo: Modo; legacy: boolean }) =>
     x.legacy ? claveDeCorrida({ agente: x.agente, variante: x.variante }) : claveDeCorrida(x);
-  const iguales = salidasIdenticas(
-    items.flatMap((x) =>
-      x.rejuzgada === null
-        ? []
-        : [{ clave: clave(x), huella: x.rejuzgada.huella, igualAEntrada: x.rejuzgada.igualAEntrada }],
-    ),
-  );
+  const porClave = new Map<string, { clave: string; huella: string | null; igualAEntrada: boolean }>();
+  for (const c of todas) {
+    const k = clave(c);
+    const id = identidadDePublicada(c.dir);
+    porClave.set(k, { clave: k, ...id });
+  }
+  for (const x of items) {
+    if (x.rejuzgada === null) continue;
+    const k = clave(x);
+    porClave.set(k, { clave: k, huella: x.rejuzgada.huella, igualAEntrada: x.rejuzgada.igualAEntrada });
+  }
+  const iguales = salidasIdenticas([...porClave.values()]);
   const ahora = deps.ahora().toISOString();
   const nuevos = items.map((x) => {
     if (x.rejuzgada === null) return { ...x, nuevo: x.viejo };

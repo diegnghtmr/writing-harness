@@ -120,7 +120,8 @@ servicios externos, tarda y gasta cuota.
                        comparan los cambios. Por defecto, el de la serie.
   --reevaluar          No corre ningún agente: vuelve a juzgar las corridas ya
                        publicadas en <carpeta> con las comprobaciones de hoy, e
-                       imprime qué cambió en cada una.
+                       imprime qué cambió en cada una. Con --modos acota a esos
+                       modos.
   --agentes <lista>    Separados por coma. Por defecto: ${Object.keys(AGENTES).join(',')}.
   --variantes <lista>  Por identificador o por nombre de skill. Por defecto, todas:
 ${envolver(`${TODAS.map((v) => v.id).join(', ')}.`, 23)}
@@ -492,11 +493,17 @@ function imprimirPlan(
  * `--reevaluar`: vuelve a juzgar lo publicado en la carpeta, sin correr ningún
  * agente, e imprime cómo estaba y cómo queda cada corrida.
  */
-function reevaluarCarpeta(carpeta: string): 0 | 1 {
+function reevaluarCarpeta(carpeta: string, modos?: readonly Modo[]): 0 | 1 {
   existeLaCarpeta(carpeta);
   const mix = dirname(carpeta);
   const { suite, codigo, cambios } = reevaluar(
-    { carpeta, mix, reales: [...new Set([mix, REPO_ROOT.replace(/[\\/]$/u, '')])], conocidos: Object.keys(AGENTES) },
+    {
+      carpeta,
+      mix,
+      reales: [...new Set([mix, REPO_ROOT.replace(/[\\/]$/u, '')])],
+      conocidos: Object.keys(AGENTES),
+      ...(modos === undefined ? {} : { modos }),
+    },
     {
       verificar: verificarConElArnes,
       parsear: (agente, _variante, a) => AGENTES[agente]?.parsear(a.stdout, a.transcripcion, a.log, a.stderr) ?? null,
@@ -523,8 +530,9 @@ async function main(argv: readonly string[]): Promise<number> {
     return 0;
   }
   if (o.dir === undefined) throw new ErrorDeUso('falta --dir <carpeta>');
+  const modos = elegirModos(o.modos);
   const carpeta = resolve(o.dir);
-  if (o.reevaluar) return reevaluarCarpeta(carpeta);
+  if (o.reevaluar) return reevaluarCarpeta(carpeta, o.modos === undefined ? undefined : modos);
   // Las fallidas se leen antes que el documento: sin una serie publicada no
   // hay nada que volver a correr, haya o no base.docx.
   const deLaRaiz = o.fallidas ? seleccionarFallidas(carpeta, o) : null;

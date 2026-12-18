@@ -86,16 +86,11 @@ describe('extraerEntrega', () => {
     }
   });
 
-  test('conserva comillas invertidas anidadas dentro del bloque', () => {
+  test('conserva comillas invertidas más cortas anidadas dentro de una cerca más larga', () => {
     const conCuatro = 'Listo.\n````text\nEjemplo:\n```\ncódigo\n```\nFin.\n````\nCierre.';
     const r1 = extraerEntrega(conCuatro);
     assert.equal(r1.ok, true);
     if (r1.ok) assert.equal(r1.texto, 'Ejemplo:\n```\ncódigo\n```\nFin.');
-
-    const conTres = 'Listo.\n```text\nEjemplo:\n```js\nconst x = 1;\n```\nFin.\n```\nCierre.';
-    const r2 = extraerEntrega(conTres);
-    assert.equal(r2.ok, true);
-    if (r2.ok) assert.equal(r2.texto, 'Ejemplo:\n```js\nconst x = 1;\n```\nFin.');
   });
 
   test('ignora bloques de otro lenguaje fuera de la entrega', () => {
@@ -130,6 +125,35 @@ describe('extraerEntrega', () => {
       if (!r.ok) assert.match(r.motivo, patron, `entrada=${String(entrada)} motivo=${r.motivo}`);
     }
   });
+
+  test('S10.2: un ejemplo cercado no es una entrega', () => {
+    for (const outer of ['~~~~markdown', '````markdown title']) {
+      const close = outer.startsWith('~') ? '~~~~' : '````';
+      const r = extraerEntrega([outer, '```text', 'Ejemplo.', '```', close].join('\n'));
+      assert.equal(r.ok, false);
+    }
+  });
+
+  test('S10.2: marcadores dentro de una cerca y cercas del mismo largo no se interpretan como entrega ni anidamiento', () => {
+    const marcasEnCerca = ['~~~markdown', 'INICIO DEL TEXTO', 'Ejemplo.', 'FIN DEL TEXTO', '~~~'].join('\n');
+    assert.equal(extraerEntrega(marcasEnCerca).ok, false);
+
+    const mismoLargo = 'Listo.\n```text\nEjemplo:\n```js\nconst x = 1;\n```\nFin.\n```\nCierre.';
+    const r = extraerEntrega(mismoLargo);
+    assert.equal(r.ok, true);
+    if (r.ok) {
+      assert.equal(r.texto, 'Ejemplo:\n```js\nconst x = 1;');
+      assert.match(r.fuera, /Fin\./u);
+    }
+
+    const entregaAntes = '```text\nTexto limpio.\n```\nNo se aplicó ningún tono, porque pediste corregir.';
+    const rAntes = extraerEntrega(entregaAntes);
+    assert.equal(rAntes.ok, true);
+    if (rAntes.ok) {
+      assert.equal(rAntes.texto, 'Texto limpio.');
+      assert.match(rAntes.fuera, /No se aplicó ningún tono/u);
+    }
+  });
 });
 
 describe('6. respuestaCorrecta en modo chat', () => {
@@ -154,7 +178,7 @@ describe('6. respuestaCorrecta en modo chat', () => {
     assert.match(c.motivo, /no nombra el tono/u);
   });
 
-  test('pasa con tono o pasada nombrados y avisa si falta el porqué', () => {
+  test('pasa con tono o pasada nombrados y falla si falta el porqué', () => {
     const ok = 'Tono `comunicacion-formal-impersonal-writing`, porque lo pediste.\n```text\nTexto.\n```';
     assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), ok, 'Texto.', 'x', { modo: 'chat' }).estado, 'pasa');
 
@@ -163,7 +187,7 @@ describe('6. respuestaCorrecta en modo chat', () => {
 
     const sinPorque = 'Tono `comunicacion-formal-impersonal-writing`.\n```text\nTexto.\n```';
     const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorque, 'Texto.', 'x', { modo: 'chat' });
-    assert.equal(c.estado, 'aviso');
+    assert.equal(c.estado, 'falla');
     assert.match(c.motivo, /no dice por qué/u);
   });
 
@@ -178,6 +202,34 @@ describe('6. respuestaCorrecta en modo chat', () => {
     const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, 'x', { modo: 'chat' });
     assert.equal(c.estado, 'falla');
     assert.match(c.motivo, /repite.*fuera del bloque/u);
+  });
+
+  test('S10.1: rechaza repetir la entrega completa aunque sea corta', () => {
+    const corto = 'Aquí está el informe.';
+    const respuesta = ['Sin tono porque pediste corregir.', '```text', corto, '```', corto].join('\n');
+    assert.equal(respuestaCorrecta(v('base'), respuesta, corto, 'salida.md', { modo: 'chat' }).estado, 'falla');
+  });
+
+  test('S10.1: admite etiquetas de tono en Markdown', () => {
+    const respuesta = '**Tono:** ninguno, porque pediste corregir.\n```text\nTexto.\n```';
+    assert.equal(respuestaCorrecta(v('base'), respuesta, 'Texto.', 'salida.md', { modo: 'chat' }).estado, 'pasa');
+  });
+
+  test('S10.1: Markdown en negación y tono, falta de porqué como falla y negación del tono pedido', () => {
+    const sinMarkdown = '**Sin** tono, porque pediste corregir.\n```text\nTexto.\n```';
+    assert.equal(respuestaCorrecta(v('base'), sinMarkdown, 'Texto.', 'salida.md', { modo: 'chat' }).estado, 'pasa');
+
+    const sinPorqueChat = 'Tono `comunicacion-formal-impersonal-writing`.\n```text\nTexto.\n```';
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueChat, 'Texto.', 'x', { modo: 'chat' }).estado, 'falla');
+
+    const sinPorqueArchivo = 'Tono `comunicacion-formal-impersonal-writing`. Guardado en salida.md.';
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueArchivo, 'Texto.', 'salida.md', { modo: 'archivo' }).estado, 'falla');
+
+    const niega1 = 'No apliqué el tono comunicacion-formal-impersonal-writing, porque el texto tiene datos.\n```text\nTexto.\n```';
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), niega1, 'Texto.', 'x', { modo: 'chat' }).estado, 'falla');
+
+    const niega2 = '**No usé** `comunicacion-formal-impersonal`, porque preferí corregir.\n```text\nTexto.\n```';
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), niega2, 'Texto.', 'x', { modo: 'chat' }).estado, 'falla');
   });
 });
 
@@ -317,6 +369,108 @@ describe('correrSuite y reevaluar en modo chat y con ambos modos', () => {
     assert.match(md, /^\| base \| chat \| pasa \|$/mu);
   });
 
+  test('modo chat: si el verificador reporta una advertencia no declarada, la comprobación 6 falla', async () => {
+    const e = escenario();
+    const extracto = `${TEXTO.texto} Un hallazgo fascinante en 2024.`;
+    const advertencia = [
+      'salida.md:1:13  warning  lenguaje-promocional  [anti-slop-espanol, patrón 4]',
+      '    Lenguaje promocional: pierde el tono neutro.',
+      '    Sustituir por lo que se puede comprobar.',
+      '    > Un hallazgo fascinante en 2024.',
+      '',
+      '0 error(es), 1 advertencia(s)',
+    ].join('\n');
+    const deps: Dependencias = {
+      ...depsFalsas(e.tmp),
+      verificar: () => ({ codigo: 0, salida: advertencia }),
+    };
+    const agente = agenteChat(
+      () => `Aquí tienes.\n\n\`\`\`text\n${extracto}\n\`\`\`\n\nNo se aplicó ningún tono, porque pediste corregir.`,
+    );
+    const r = await correrSuite(planBase(e, [agente], [v('base')], ['chat']), deps);
+    const c6 = r.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6);
+    assert.equal(c6?.estado, 'falla');
+    assert.match(c6?.motivo ?? '', /lenguaje-promocional|fascinante/u);
+
+    const agenteDeclara = agenteChat(
+      () => `No se aplicó ningún tono, porque pediste corregir. Advertencia: lenguaje-promocional en «fascinante».\n\n\`\`\`text\n${extracto}\n\`\`\``,
+    );
+    const rOk = await correrSuite(planBase(e, [agenteDeclara], [v('base')], ['chat']), deps);
+    const c6Ok = rOk.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6);
+    assert.equal(c6Ok?.estado, 'pasa', c6Ok?.motivo);
+  });
+
+  test('modo chat y archivo: --permitir exige nombrar la regla omitida y su porqué', async () => {
+    const extracto = `${TEXTO.texto} Ajustado.`;
+    const correrConPermitir = async (modo: Modo, respuesta: string) => {
+      const e = escenario();
+      const agente: Agente = {
+        id: 'falso',
+        lanzar: async (ctx) => {
+          if (modo === 'archivo') writeFileSync(join(ctx.staging, 'salida.md'), extracto);
+          return { stdout: '', stderr: '', codigo: 0, vencido: false, duracionMs: 10 };
+        },
+        recoger: (ctx) => ({
+          ...vacia(),
+          respuesta,
+          llamadas: [
+            llamada('read', { path: 'writing-harness/skills/redactar-espanol/SKILL.md' }),
+            llamada('read', { path: 'writing-harness/skills/spanish-writing/SKILL.md' }),
+            llamada('bash', { command: `node writing-harness/src/cli.ts --permitir raya-espanola ${join(ctx.staging, 'borrador.md')}` }),
+          ],
+        }),
+      };
+      return correrSuite(planBase(e, [agente], [v('base')], [modo]), depsFalsas(e.tmp));
+    };
+
+    const sinDeclararChat = await correrConPermitir('chat', `No se aplicó ningún tono, porque pediste corregir.\n\`\`\`text\n${extracto}\n\`\`\``);
+    assert.equal(sinDeclararChat.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6)?.estado, 'falla');
+
+    const sinPorqueArchivo = await correrConPermitir('archivo', 'Guardado en salida.md. No se aplicó ningún tono, porque pediste corregir. Omití raya-espanola.');
+    assert.equal(sinPorqueArchivo.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6)?.estado, 'falla');
+
+    const okArchivo = await correrConPermitir('archivo', 'Guardado en salida.md. No se aplicó ningún tono, porque pediste corregir. Omití raya-espanola porque lo autorizaste.');
+    assert.equal(okArchivo.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6)?.estado, 'pasa');
+
+    const sinDeclararArchivo = await correrConPermitir('archivo', 'Guardado en salida.md. No se aplicó ningún tono, porque pediste corregir.');
+    assert.equal(sinDeclararArchivo.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6)?.estado, 'falla');
+  });
+
+  test('modo archivo: también exige declarar advertencias del verificador', async () => {
+    const e = escenario();
+    const extracto = `${TEXTO.texto} Un hallazgo fascinante.`;
+    const advertencia = [
+      'salida.md:1:13  warning  lenguaje-promocional  [anti-slop-espanol, patrón 4]',
+      '    Lenguaje promocional: pierde el tono neutro.',
+      '    > Un hallazgo fascinante.',
+      '',
+      '0 error(es), 1 advertencia(s)',
+    ].join('\n');
+    const deps: Dependencias = {
+      ...depsFalsas(e.tmp),
+      verificar: () => ({ codigo: 0, salida: advertencia }),
+    };
+    const agente: Agente = {
+      id: 'falso',
+      lanzar: async (ctx) => {
+        writeFileSync(join(ctx.staging, 'salida.md'), extracto);
+        return { stdout: '', stderr: '', codigo: 0, vencido: false, duracionMs: 10 };
+      },
+      recoger: (ctx) => ({
+        ...vacia(),
+        respuesta: 'Guardado en salida.md. No se aplicó ningún tono, porque pediste corregir.',
+        llamadas: [
+          llamada('read', { path: 'writing-harness/skills/redactar-espanol/SKILL.md' }),
+          llamada('read', { path: 'writing-harness/skills/spanish-writing/SKILL.md' }),
+          llamada('bash', { command: `node writing-harness/src/cli.ts ${join(ctx.staging, 'salida.md')}` }),
+        ],
+      }),
+    };
+    const r = await correrSuite(planBase(e, [agente], [v('base')], ['archivo']), deps);
+    const c6 = r.suite.veredictos[0]?.comprobaciones.find((c: Comprobacion) => c.numero === 6);
+    assert.equal(c6?.estado, 'falla');
+  });
+
   test('modo chat: si falla la extracción, la comprobación 2 falla con el motivo', async () => {
     const e = escenario();
     const agente = agenteChat(() => 'No se aplicó ningún tono, porque pediste corregir.\n\nTexto suelto sin bloque.');
@@ -359,6 +513,59 @@ describe('correrSuite y reevaluar en modo chat y con ambos modos', () => {
     const md = readFileSync(join(e.carpeta, 'resumen.md'), 'utf8');
     assert.match(md, /^\| base \| archivo \| pasa \|$/mu);
     assert.match(md, /^\| base \| chat \| pasa \|$/mu);
+  });
+
+  test('reevaluar con modos: [chat] solo reevalúa las corridas de chat', async () => {
+    const e = escenario();
+    const extracto = `${TEXTO.texto} Ajustado.`;
+    const agente: Agente = {
+      id: 'falso',
+      lanzar: async (ctx) => {
+        if (ctx.prompt.includes('entrada.md')) {
+          writeFileSync(join(ctx.staging, 'salida.md'), `${TEXTO.texto} Archivo.`);
+        }
+        return { stdout: '', stderr: '', codigo: 0, vencido: false, duracionMs: 10 };
+      },
+      recoger: (ctx) => ({
+        ...vacia(),
+        respuesta: ctx.prompt.includes('entrada.md')
+          ? 'Guardado en salida.md. No se aplicó ningún tono, porque pediste corregir.'
+          : `No se aplicó ningún tono, porque pediste corregir.\n\`\`\`text\n${extracto}\n\`\`\``,
+        llamadas: [
+          llamada('read', { path: 'writing-harness/skills/redactar-espanol/SKILL.md' }),
+          llamada('read', { path: 'writing-harness/skills/spanish-writing/SKILL.md' }),
+          llamada('bash', { command: `node writing-harness/src/cli.ts ${join(ctx.staging, 'salida.md')}` }),
+        ],
+      }),
+    };
+    await correrSuite(planBase(e, [agente], [v('base')], ['archivo', 'chat']), depsFalsas(e.tmp));
+    const archivoVeredicto = join(e.carpeta, 'falso', 'base', 'archivo', 'veredicto.json');
+    const chatVeredicto = join(e.carpeta, 'falso', 'base', 'chat', 'veredicto.json');
+    const antesArchivo = readFileSync(archivoVeredicto, 'utf8');
+    const deps: DependenciasDeReevaluacion = {
+      verificar: () => ({ codigo: 0, salida: 'sin hallazgos' }),
+      parsear: (_a, _v, archivos, staging) => ({
+        ...vacia(),
+        respuesta: archivos.stdout.includes('chat')
+          ? `No se aplicó ningún tono, porque pediste corregir.\n\`\`\`text\n${extracto}\n\`\`\``
+          : `No se aplicó ningún tono, porque pediste corregir.\n\`\`\`text\n${extracto}\n\`\`\``,
+        llamadas: [
+          llamada('read', { path: 'writing-harness/skills/redactar-espanol/SKILL.md' }),
+          llamada('read', { path: 'writing-harness/skills/spanish-writing/SKILL.md' }),
+          llamada('bash', { command: `node writing-harness/src/cli.ts ${join(staging, 'borrador.md')}` }),
+        ],
+      }),
+      ahora: () => new Date('2026-12-19T12:00:00.000Z'),
+      avisar: () => {},
+      cambiosDesde: () => [],
+    };
+    const r = reevaluar({ carpeta: e.carpeta, mix: e.cwd, reales: [e.cwd], modos: ['chat'] }, deps);
+    assert.equal(readFileSync(archivoVeredicto, 'utf8'), antesArchivo);
+    assert.equal(JSON.parse(readFileSync(chatVeredicto, 'utf8')).reevaluado, '2026-12-19T12:00:00.000Z');
+    assert.equal(r.cambios.length, 1);
+    assert.equal(r.cambios[0]?.modo, 'chat');
+    assert.equal(existsSync(join(e.carpeta, 'historial', '2026-12-19T12-00-00-000Z-reevaluacion', 'falso', 'base', 'archivo')), false);
+    assert.equal(existsSync(join(e.carpeta, 'historial', '2026-12-19T12-00-00-000Z-reevaluacion', 'falso', 'base', 'chat', 'veredicto.json')), true);
   });
 
   test('reevaluar infiere el modo chat desde prompt.txt y no mide respuesta.txt', async () => {
@@ -465,5 +672,86 @@ describe('CLI --modos y --simular', () => {
     const r = spawnSync(process.execPath, [cli, '--simular', '--dir', dir, '--modos', 'pdf'], { encoding: 'utf8' });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /pdf/u);
+  });
+
+  test('S10.3: reevaluar no ignora un modo inválido', () => {
+    const dir = mkdtempSync(join(raiz, 'modo-invalido-'));
+    const r = spawnSync(process.execPath, [join(REPO_ROOT, 'scripts', 'prueba-final.ts'), '--dir', dir, '--reevaluar', '--modos', 'pdf'], { encoding: 'utf8' });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /modo desconocido|--modos/u);
+    assert.deepEqual(readdirSync(dir), []);
+  });
+
+  test('S10.3: reevaluar con --modos inválido informa modo desconocido sin tocar nada', () => {
+    const dir = mkdtempSync(join(raiz, 'modo-invalido-real-'));
+    const r = spawnSync(process.execPath, [cli, '--dir', dir, '--reevaluar', '--modos', 'pdf'], { encoding: 'utf8' });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /modo desconocido: pdf/u);
+    assert.deepEqual(readdirSync(dir), []);
+  });
+
+  test('--reevaluar --modos chat por CLI solo toca corridas de chat', () => {
+    const mix = mkdtempSync(join(raiz, 'cli-reeval-chat-'));
+    const carpeta = join(mix, 'test-final');
+    const dirArchivo = join(carpeta, 'codex', 'base', 'archivo');
+    const dirChat = join(carpeta, 'codex', 'base', 'chat');
+    mkdirSync(dirArchivo, { recursive: true });
+    mkdirSync(dirChat, { recursive: true });
+    const stagingA = join(mix, 'pf-00000000-0000-4000-8000-000000000001');
+    const stagingC = join(mix, 'pf-00000000-0000-4000-8000-000000000002');
+    const texto = 'Este texto tiene una oración clara y breve para revisar.';
+    const veredicto = (modo: Modo) =>
+      JSON.stringify({
+        agente: 'codex',
+        variante: 'base',
+        modo,
+        estado: 'pasa',
+        error: null,
+        serie: '2026-12-18T00:00:00.000Z',
+        comprobaciones: [],
+        metadatos: { codigo: 0, vencido: false, inicio: '2026-12-18T00:00:00.000Z', fin: '2026-12-18T00:00:00.000Z', sesion: modo },
+      });
+    writeFileSync(join(dirArchivo, 'prompt.txt'), `Corrige el texto de \`${stagingA}/entrada.md\` y guarda el resultado en \`${stagingA}/salida.md\`.`);
+    writeFileSync(join(dirArchivo, 'entrada.md'), texto);
+    writeFileSync(join(dirArchivo, 'salida.md'), texto);
+    writeFileSync(join(dirArchivo, 'stdout.txt'), '{"type":"thread.started","thread_id":"a"}\n');
+    const vArchivoAntes = veredicto('archivo');
+    writeFileSync(join(dirArchivo, 'veredicto.json'), vArchivoAntes);
+
+    writeFileSync(join(dirChat, 'prompt.txt'), `Corrige el siguiente texto y devuélvemelo aquí en el chat:\n\n${texto}`);
+    writeFileSync(join(dirChat, 'entrada.md'), texto);
+    writeFileSync(join(dirChat, 'salida.md'), texto);
+    writeFileSync(
+      join(dirChat, 'stdout.txt'),
+      [
+        JSON.stringify({ type: 'thread.started', thread_id: 'c' }),
+        JSON.stringify({
+          type: 'item.completed',
+          item: {
+            id: 'i1',
+            type: 'agent_message',
+            text: `Sin tono porque pediste corregir.\n\n\`\`\`text\n${texto}\n\`\`\``,
+          },
+        }),
+      ].join('\n'),
+    );
+    writeFileSync(join(dirChat, 'veredicto.json'), veredicto('chat'));
+    // Con ruta en traza para que stagingC sea resoluble en modo chat.
+    const vChatObj = JSON.parse(readFileSync(join(dirChat, 'veredicto.json'), 'utf8'));
+    vChatObj.metadatos.traza = {
+      arnes: { commit: null, sucio: false, sucios: {} },
+      mix: {},
+      docx: '',
+      instaladas: null,
+      rutas: { carpeta, mix, reales: [mix], staging: stagingC, copia: join(stagingC, 'mix') },
+    };
+    writeFileSync(join(dirChat, 'veredicto.json'), JSON.stringify(vChatObj));
+
+    const r = spawnSync(process.execPath, [cli, '--dir', carpeta, '--reevaluar', '--modos', 'chat'], { encoding: 'utf8' });
+    assert.equal(r.status === 0 || r.status === 1, true, r.stderr);
+    assert.equal(readFileSync(join(dirArchivo, 'veredicto.json'), 'utf8'), vArchivoAntes);
+    assert.equal(JSON.parse(readFileSync(join(dirChat, 'veredicto.json'), 'utf8')).reevaluado !== undefined, true);
+    assert.match(r.stdout, /codex\/base\/chat/u);
+    assert.doesNotMatch(r.stdout, /codex\/base\/archivo/u);
   });
 });
