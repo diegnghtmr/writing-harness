@@ -45,7 +45,8 @@ test('S7: gerundio de posterioridad conserva su excepción', () => {
 test('S7: fundir cortas es permitido, no obligatorio', () => {
   const l = contrato('humanizar-espanol').split('\n')
     .find(x => /cortas seguidas/u.test(x)) ?? '';
-  assert.ok(/pueden fundirse/iu.test(l) && !/se funden/iu.test(l));
+  assert.ok(/(?<!no )pueden fundirse/iu.test(l) && !/se funden/iu.test(l)
+    && !/no pueden fundirse/iu.test(l));
 });
 
 test('S7: concreto, la interpelación es opcional', () => {
@@ -54,18 +55,23 @@ test('S7: concreto, la interpelación es opcional', () => {
 });
 
 test('S7: concreto, el punto y coma se conserva en su empleo', () => {
-  assert.ok(/punto y coma[^\n]*miembros[^\n]*oraciones/iu
-    .test(contrato('divulgacion-por-lo-concreto-writing')));
+  const t = contrato('divulgacion-por-lo-concreto-writing');
+  assert.ok(/punto y coma[^\n]*\|\s*Conservarlo[^\n]*miembros[^\n]*oraciones/iu
+    .test(t));
+  assert.doesNotMatch(t, /no usar[^\n]*punto y coma/iu);
 });
 
 test('S7: concreto, «de hecho» y «básicamente» con función real', () => {
-  assert.ok(/«De hecho», «básicamente»[^\n]*función/iu
-    .test(contrato('divulgacion-por-lo-concreto-writing')));
+  const t = contrato('divulgacion-por-lo-concreto-writing');
+  assert.ok(/«De hecho», «básicamente»[^\n|]*\|\s*Solo con función real/iu
+    .test(t));
+  assert.doesNotMatch(t, /aunque tengan función/iu);
 });
 
 test('S7: mecanismo, solo se prohíben interpelaciones de plataforma', () => {
-  assert.ok(/interpelaciones de plataforma/iu
-    .test(contrato('divulgacion-de-mecanismo-writing')));
+  const t = contrato('divulgacion-de-mecanismo-writing');
+  assert.ok(/\bsin [^\n]*ni interpelaciones de plataforma/iu.test(t));
+  assert.doesNotMatch(t, /admitir[^\n]*interpelaciones/iu);
 });
 
 test('S7: para-actuar distingue dato no verificable de estudio y propio', () => {
@@ -84,9 +90,40 @@ test('S7: las referencias obligatorias se leen antes de escribir', () => {
     'comunicacion-formal-civica', 'argumentacion-con-adversario',
     'investigacion-con-evidencia']) {
     const r = referencias(id + '-writing');
-    assert.ok(/antes de (escribir|redactar)/u.test(r), id);
-    assert.ok(!/antes de entregar/u.test(r), id);
+    const lineas = r.split('\n').filter(l => /`references\//u.test(l)
+      && !/fuentes\.md/u.test(l));
+    assert.ok(lineas.length > 0, id);
+    for (const l of lineas) {
+      assert.ok(/antes de (escribir|redactar)/u.test(l), id + ': ' + l);
+      assert.ok(!/antes de entregar/u.test(l), id + ': ' + l);
+    }
   }
   assert.ok(/modo-y-entrega\.md`: léela entera antes de redactar o corregir/u
     .test(contrato('redactar-espanol')));
+});
+
+test('S7: atribución del estudio en la misma oración', () => {
+  const t = contrato('divulgacion-para-actuar-writing');
+  assert.match(t, /estudio[^\n]*institución o (?:el )?autor[^\n]*misma oración/iu);
+});
+test('S7: solo la pausa decorativa se cambia por punto', () => {
+  const t = contrato('divulgacion-por-lo-concreto-writing');
+  assert.match(t, /punto y coma[^\n]*solo[^\n]*pausa/iu);
+  assert.doesNotMatch(t, /si no punto/iu);
+});
+test('S7: actualidad distingue el público del lector solo', () => {
+  const t = contrato('divulgacion-de-actualidad-writing');
+  assert.doesNotMatch(t, /siempre en «ustedes»/iu);
+  assert.match(t, /lector solo[^\n]*«usted»/iu);
+});
+test('S7: fundamento no toma analogías de otra técnica', () => {
+  const t = contrato('divulgacion-de-fundamentos-writing');
+  assert.match(t, /analogía[^\n]*(?:no técnica|nunca de otro concepto técnico)/iu);
+  assert.match(t, /analogía[^\n]*(?:sostener|sostiene|sostenida)/iu);
+});
+test('S7: método conserva límites y plazos', () => {
+  const t = contrato('instruccion-de-metodo-writing');
+  assert.doesNotMatch(t, /sin intensificadores/iu);
+  assert.match(t, /pregunta[^\n]*(?:inmediat|párrafo siguiente)/iu);
+  assert.match(t, /mostrar al menos una vez/iu);
 });

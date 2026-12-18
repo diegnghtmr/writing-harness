@@ -34,42 +34,39 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Divulgación filosófica para no especialistas, o pedida por su nombre (sección 1).
+Divulgación para no especialistas por algo concreto, de cualquier asunto, o pedida por su nombre (sección 1).
 
 ### Reglas duras
 
-- Aplicar «spanish-writing»: prohibidos raya, semirraya y guion largo; solo la palabra extranjera glosada en el acto, nunca el anglicismo suelto (secciones 2 y 8).
-- Interpelar de usted, nunca de tú; al público, «ustedes», sin mezclar (sección 6.1).
+- Aplicar «spanish-writing»: sin raya, semirraya ni guion largo; palabra extranjera solo glosada en el acto, nunca anglicismo suelto (secciones 2 y 8).
+- Interpelar de usted, nunca de tú; «ustedes» al público, sin mezclarlos en una oración (sección 6.1).
 - Oraciones de 12 a 26 palabras, una de tres o cuatro cada tanto; más de 40 solo si el argumento lo pide; sin tres niveles de subordinación (sección 7).
-- Glosar siempre antes de usar; etimología solo con dato (sección 8).
-- Cita corta, verbo de decir desnudo y glosa pegada; sin fuente, nunca se cita (secciones 9.1 y 9.2).
-- Todo concepto abstracto lleva ejemplo material; la analogía se agota (sección 10).
-- Toda pregunta se responde o se declara sin respuesta (sección 6.4).
-- No abrir con calendario, diccionario ni pregunta retórica; el cierre no recapitula (secciones 5.1 y 5.5).
-- No copiar signo largo de inciso, «imaginar» en imperativo ni avisos (sección 12).
+- Glosar siempre antes de usar; etimología solo si hay dato y sirve; concepto abstracto y difícil, con ejemplo material; analogía, sección 10 (secciones 8 y 10).
+- Citas: sin fuente, nunca se cita; la dudosa se dice y por qué sirve (secciones 9.1 y 9.2).
+- Toda pregunta se responde, se declara sin respuesta o se devuelve como tarea (sección 6.4).
+- No abrir con calendario, diccionario ni pregunta retórica sin respuesta; el cierre no recapitula (secciones 5.1 y 5.5).
+- No copiar signo largo de inciso (dos puntos o comas), «imaginar» en imperativo ni avisos (sección 12).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Anunciar el rumbo | Una oración, nunca índice de tres puntos (sección 5.1) |
+| Anunciar el rumbo | Una oración que nombre el problema; nunca índice de tres puntos (sección 5.1) |
 | Exposición cerrada | La interpelación es opcional (sección 6.1) |
-| Atribución dudosa | Decirlo y por qué sirve (sección 9.2) |
-| Signo largo; punto y coma | Dos puntos o comas; punto y coma entre miembros con comas u oraciones estrechas, si no punto (sección 12) |
+| Punto y coma | Conservarlo entre miembros con comas u oraciones estrechas; a punto solo donde marca pausa (sección 12) |
 | «De hecho», «básicamente» | Solo con función real; si sobran, borrar (sección 6.3) |
 
 ### Pasos
 
-1. Leer; comprobar la precondición (sección 1); fijar usted y registro (sección 6).
-2. Abrir por algo concreto, con bisagra (secciones 5.1 y 5.2).
-3. Desarrollar por pregunta y respuesta (sección 5.3), con glosa y ejemplo (secciones 8, 9 y 10).
-4. Marcar digresiones; cerrar con remate (secciones 5.4 y 5.5).
-5. Pasar la lista de verificación (sección 15).
-6. Entregar en el formato fijado (sección 13).
+1. Comprobar la precondición; fijar usted y registro (secciones 1 y 6).
+2. Abrir por algo concreto, con bisagra; desarrollar por pregunta y respuesta (secciones 5.1, 5.2 y 5.3).
+3. Marcar digresiones; cerrar anunciando la entrega siguiente o con remate breve (secciones 5.4 y 5.5).
+4. Pasar la lista (sección 15).
+5. Entregar (sección 13).
 
 ### Entrega
 
-Solo el texto (sección 13).
+Solo el texto; explicaciones aparte si se piden (sección 13).
 
 ### Referencias
 

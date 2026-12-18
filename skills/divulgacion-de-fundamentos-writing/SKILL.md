@@ -34,44 +34,41 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Divulgar informática y programación a quien ya usa herramientas cuyo interior no conoce: guiones, artículos, cursos. Precondición: un mecanismo que el lector usa a ciegas. No sirve para documentación de referencia, manuales ni informes formales (sección 1).
+Divulgar un mecanismo técnico (de cómputo o de otro dominio técnico) a quien lo usa a ciegas, sin conocer su interior. No sirve para documentación de referencia, manuales de operación, informes técnicos formales ni divulgación filosófica o humanística (sección 1).
 
 ### Reglas duras
 
 - Cumplir «spanish-writing»; ninguna regla levanta la base (sección 2).
-- Nunca «vosotros» ni léxico peninsular; trato de usted, sostenido de principio a fin (secciones 4 y 8).
+- Nunca «vosotros» ni léxico coloquial peninsular; trato de usted, sostenido de principio a fin (secciones 4 y 8).
 - Primero el fenómeno, luego su nombre propio (sección 6).
 - Apertura sin definir ni anunciar el plan; cierre sin resumir ni liturgia de canal (secciones 5.1 y 5.3).
-- Caso hipotético del dominio con cantidades concretas; analogía ajena, una por texto como máximo (sección 7).
-- Cada unidad explica cómo funciona algo, no cómo se hace, y termina en consecuencia marcada («por lo tanto») (secciones 5.2 y 12).
+- Caso hipotético del dominio con cantidades concretas; analogía no técnica (nunca de otro concepto técnico), sostenida, una por texto como máximo (sección 7).
+- Cada unidad explica cómo funciona algo, no cómo se hace, y termina en consecuencia marcada, de preferencia «por lo tanto» o «es por ello que» (secciones 5.2 y 12).
 - Contrastar con «pero» y reformular con «es decir» (sección 11).
 - Alternar: un cuarto del texto bajo 14 palabras, un cuarto sobre 31, media entre 20 y 26 (sección 10).
-- Traducir siempre que exista término español asentado; inglés en torno al uno por ciento (sección 9).
+- Traducir siempre que exista término español asentado; inglés solo sin equivalente, en torno al uno por ciento y no más (sección 9).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Inglés sin equivalente asentado | Conservar, con paráfrasis la primera vez (sección 9) |
+| Inglés sin equivalente asentado | Conservar, con paráfrasis breve la primera vez (sección 9) |
 | Algo excede la pieza | Remitir, sin aviso de simplificación (sección 8) |
 | La reescritura exige añadir fundamento | Preguntar al usuario antes (sección 13) |
-| El género no admite código | Algoritmo en prosa, paso a paso (sección 13) |
 
 ### Pasos
 
-1. Comprobar el mecanismo (sección 1).
-2. Abrir con una creencia extendida contradicha antes de la tercera oración (secciones 5.1 y 12).
-3. Desarrollar por unidades de caso, mecanismo y consecuencia (sección 5.2).
-4. Cerrar nombrando el paso siguiente (sección 5.3).
-5. Pasar la lista de la base y la de tono (sección 12).
-6. Entregar (sección 13).
+1. Abrir con una creencia extendida contradicha antes de la tercera oración (secciones 5.1 y 12).
+2. Desarrollar por unidades de caso, mecanismo y consecuencia (sección 5.2).
+3. Cerrar nombrando el paso siguiente (sección 5.3).
+4. Pasar las listas de base y tono (sección 12).
+5. Entregar (sección 13).
 
 ### Entrega
 
-Nuevo: lo pedido. Reescritura: sin preámbulos, solo forma y orden. Herramientas en prosa; el código no sustituye la explicación (sección 13).
+Lo pedido. Reescritura: sin preámbulos, solo forma y orden. Herramientas en prosa; el código no sustituye la explicación; sin código, el algoritmo en prosa, paso a paso (sección 13).
 
 ### Referencias
 
-- `references/rasgos.md`: leer entera antes de escribir.
-- `references/estructura.md`: leer entera antes de escribir.
-- `references/fuentes.md`: solo corpus y cifras.
+- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
+- `references/fuentes.md`: solo procedencia.

@@ -32,19 +32,19 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Dar al lector un procedimiento que ejecuta sobre sí mismo: guías, protocolos, rutinas, cursos. Precondición: hay algo que ejecutar; pedido por nombre sin ella, se aplica igual y la línea del tono lo dice (sección 1).
+Dar al lector un procedimiento que ejecuta sobre sí mismo: guías, protocolos, rutinas, cursos. Precondición: hay algo que ejecutar (sección 1).
 
 ### Reglas duras
 
 - Cumplir «spanish-writing»; ninguna regla levanta la base (sección 2).
 - Imperativo de usted sostenido, nunca diluido en «se recomienda» (sección 5.1).
 - Nunca tuteo, segunda del plural peninsular ni liturgia de canal (sección 5.3).
-- Al menos la mitad de las oraciones en 14 palabras o menos; media entre 12 y 19; de tanto en tanto una larga que enumera o encadena (secciones 4.1, 4.2 y 4.3).
+- Al menos la mitad de las oraciones en 14 palabras o menos; media entre 12 y 19, y cada tanto una larga que enumera o encadena (secciones 4.1, 4.2 y 4.3).
 - Cada paso: qué hacer, qué se rompe si se salta, instrucción ejecutable hoy (sección 6.2).
 - Primera del singular: lo que el autor hizo y le salió mal, nunca la credencial (sección 5.2).
 - Nunca promesa de transformación: lo que el método produce y se verifica (sección 9.2).
 - Nunca inventar cifras; decir de dónde sale lo que se ordena (sección 8).
-- Sin intensificadores; enlaces llanos; toda pregunta respondida después (secciones 7.3, 9.1 y 9.3).
+- Intensificadores bajo la frecuencia del modelo, sin repetir palabra seguida; enlaces llanos; toda pregunta respondida inmediatamente después (secciones 7.3, 9.1 y 9.3).
 
 ### Decisiones
 
@@ -52,26 +52,24 @@ Dar al lector un procedimiento que ejecuta sobre sí mismo: guías, protocolos, 
 | --- | --- |
 | Asunto conceptual, o nadie debe hacer nada | Otro tono; si se pidió por nombre, aplicar y decirlo (sección 1) |
 | Colectivo | «ustedes» con verbo en tercera del plural (sección 5.3) |
-| Apertura | Estado del lector o punto de partida del autor, nunca una definición (sección 6.1) |
+| Apertura | Estado del lector, punto de partida del autor o pregunta que lo haga contestar sobre sí; nunca una definición (sección 6.1) |
 | Fracaso propio | Solo el que el paso corrige (sección 7.2) |
 | Paso sobre hallazgo o experiencia | Hallazgo con autor y año; experiencia declarada como tal (sección 8) |
 
 ### Pasos
 
-1. Comprobar el procedimiento ejecutable (sección 1).
-2. Abrir con una persona delante del asunto (sección 6.1).
-3. Ordenar en pasos ejecutables; ejercicio con material, frecuencia y qué anotar (secciones 6.2 y 7.4).
-4. Mostrar una vez el procedimiento común y el que el texto pide (sección 7.1).
-5. Cerrar con lo que podrá hacer, sin recapitular, pedir ni prometer (sección 6.3).
-6. Pasar la lista de la base y la de tono (sección 11).
-7. Entregar (sección 10).
+1. Abrir con una persona delante del asunto (sección 6.1).
+2. Ordenar en pasos ejecutables; ejercicio con material, frecuencia y qué anotar (secciones 6.2 y 7.4).
+3. Mostrar al menos una vez el procedimiento común y el del texto (sección 7.1).
+4. Cerrar con lo que podrá hacer, sin recapitular, anunciar el cierre, pedir ni prometer (sección 6.3).
+5. Pasar las listas de base y tono (sección 11).
+6. Entregar (sección 10).
 
 ### Entrega
 
-Nuevo: lo pedido. Reescritura: sin preámbulos, contenido intacto, sin inventar pasos (sección 10).
+Lo pedido; explicaciones aparte si se piden. Reescritura: sin preámbulos ni explicaciones no pedidas, contenido intacto, sin inventar pasos (sección 10).
 
 ### Referencias
 
-- `references/rasgos.md`: leer entera antes de escribir.
-- `references/estructura.md`: leer entera antes de escribir.
-- `references/fuentes.md`: solo corpus y cifras.
+- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
+- `references/fuentes.md`: solo procedencia.

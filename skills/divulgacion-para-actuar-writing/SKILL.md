@@ -33,7 +33,7 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Explicar un asunto complejo a un público general para que cambie de opinión o de conducta, para decir en voz alta: guiones, charlas, clases, boletines. Precondición: hay un mecanismo que explicar (sección 1).
+Explicar un asunto complejo a un público para que cambie de opinión o de conducta, dicho en voz alta (guiones, charlas, clases, boletines). Precondición: un mecanismo que explicar (sección 1).
 
 ### Reglas duras
 
@@ -42,7 +42,7 @@ Explicar un asunto complejo a un público general para que cambie de opinión o 
 - Explicar cómo funciona antes de calificar (sección 4.1).
 - Toda cifra con magnitud, unidad y período; nunca inventar cifras, estudios ni frases de terceros (secciones 3, 4.2 y 8).
 - Desmontar la creencia, no a quien la sostiene; nunca culpar al lector ni presentar el esfuerzo como virtud (secciones 4.3, 4.5 y 7.2).
-- Oraciones de 8 a 25 palabras, con picos de hasta 40; una de cada tres de tres a diez; párrafos de dos a cinco oraciones, o una si es el veredicto (sección 6.4).
+- Oraciones de 8 a 25 palabras en el tramo explicativo, con picos de hasta 40 si enumeran o acumulan datos; una de cada tres de tres a diez; párrafos de dos a cinco oraciones, o una si es el veredicto (sección 6.4).
 - Nunca abrir con anécdota propia ni cerrar recapitulando o con llamada comercial; sin muletillas escritas (secciones 5.4, 6.1 y 6.3).
 
 ### Decisiones
@@ -52,24 +52,23 @@ Explicar un asunto complejo a un público general para que cambie de opinión o 
 | Género académico, técnico o institucional | Otro tono (sección 1) |
 | Sin cifra que sostenga | Caso con nombre propio, admitido como caso (sección 4.2) |
 | Dato no verificable | Sustituirlo por observación propia o suprimirlo (sección 8) |
-| Dato de estudio o propio | Nombrar el estudio; marcar el propio, sin disfrazarlo (secciones 7.5 y 8) |
-| Guion hablado | «yo creo que» y «por ejemplo» con función real, uno por página (sección 5.4) |
+| Dato de estudio o propio | Del estudio, nombrar la institución o el autor en la misma oración; marcar el propio (secciones 7.5 y 8) |
+| Guion hablado | «yo creo que» y «por ejemplo» si marcan opinión o abren un caso, máximo una vez por página (sección 5.4) |
 
 ### Pasos
 
 1. Comprobar la precondición; elegir la creencia a desarmar (secciones 1 y 4.3).
 2. Abrir con afirmación discutible, cifra sola o pregunta respondida (sección 6.1).
-3. Alternar cifra, mecanismo e instrucción, definiendo cada término técnico (sección 6.2).
+3. Alternar cifra, mecanismo e instrucción; definir cada término (sección 6.2).
 4. Cerrar con consecuencia u orden breve (sección 6.3).
-5. Pasar la lista de la base y la de tono (sección 11).
+5. Pasar las listas de base y tono (sección 11).
 6. Entregar (sección 9).
 
 ### Entrega
 
-Nuevo: lo pedido, notas aparte si se piden. Reescritura: sin preámbulos, contenido intacto (sección 9).
+Lo pedido; explicaciones aparte si se piden. Reescritura: sin preámbulos ni explicaciones no pedidas, contenido intacto (sección 9).
 
 ### Referencias
 
-- `references/rasgos.md`: leer entera antes de escribir; alcance, medición, voz.
-- `references/estructura.md`: leer entera antes de escribir; estructura, recursos, verificación.
-- `references/fuentes.md`: solo corpus y cifras.
+- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
+- `references/fuentes.md`: solo procedencia.
