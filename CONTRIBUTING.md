@@ -789,7 +789,15 @@ Una comprobación nueva o un umbral corregido se prueban primero con
 `--reevaluar` sobre la carpeta publicada, antes de gastar otra corrida.
 Recalcula cada veredicto con el código de hoy sin correr ningún agente. Lo que
 no se puede volver a medir, que es la huella del documento y el estado de los
-repositorios y de la copia, se conserva marcado. El resumen y cada veredicto
+repositorios y de la copia, se conserva marcado. La comprobación de aislamiento
+también se conserva marcada cuando el veredicto no registra las rutas reales del
+entorno en `metadatos.traza.rutas`, porque comparar la sesión contra las rutas
+de la máquina actual desde otro sistema operativo, otro usuario u otro checkout
+daría por limpia una corrida que miró los repositorios reales. Si un veredicto
+trae `metadatos.traza.rutas`, `--reevaluar` recalcula el aislamiento con esas
+rutas; registrarlas en corridas nuevas queda pendiente en
+`scripts/prueba-final/ejecutor.ts` para no marcar como desactualizadas las
+series publicadas por un cambio solo de metadatos. El resumen y cada veredicto
 anterior quedan en `historial/`, bajo la fecha de la reevaluación.
 
 Una serie completa son quince variantes por agente, y cada corrida tarda minutos

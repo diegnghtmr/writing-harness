@@ -33,6 +33,19 @@ export type EstadoDelArnes = {
   sucios: Record<string, string | null>;
 };
 
+/**
+ * Las rutas del entorno donde corrió la prueba. Sin ellas, `--reevaluar` no
+ * puede comparar las rutas del registro de sesión contra los repositorios
+ * reales ni contra la carpeta de la prueba desde otra máquina u otro checkout.
+ */
+export type RutasDeLaCorrida = {
+  carpeta: string;
+  mix: string;
+  reales: string[];
+  staging?: string;
+  copia?: string;
+};
+
 export type Traza = {
   arnes: EstadoDelArnes;
   /** La huella de cada instrucción de mix que entró a la copia de la corrida. */
@@ -41,10 +54,12 @@ export type Traza = {
   docx: string;
   /** Las skills instaladas que lee el agente: dónde están y la huella de las del arnés. */
   instaladas: { directorio: string; huella: string } | null;
+  /** Las rutas reales de la máquina donde corrió, cuando el ejecutor las registra. */
+  rutas?: RutasDeLaCorrida;
 };
 
-/** La traza de una serie entera: la de sus corridas, sin las instaladas, que son de cada agente. */
-export type TrazaDeLaSerie = Omit<Traza, 'instaladas'>;
+/** La traza de una serie entera: la de sus corridas, sin lo propio de cada agente o máquina. */
+export type TrazaDeLaSerie = Omit<Traza, 'instaladas' | 'rutas'>;
 
 export type Vigencia = { estado: 'vigente' | 'desactualizada' | 'desconocida'; motivo: string };
 
