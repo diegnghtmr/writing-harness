@@ -29,40 +29,38 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Dar forma sobria y formal a un texto: académico, técnico o institucional, carta o correo sin tuteo, o relato propio del usuario. También por nombre o por «formal», «académico», «sobrio». Sin pedido de tono, es el último paso de la lista de «redactar-espanol» (sección 1).
+El texto admite una de tres voces. Se usa cuando el usuario no pidió un tono y ningún paso anterior corresponde, y lo que lo decide es la voz que el texto admite, no el ámbito del pedido (sección 1).
 
 ### Reglas duras
 
-- Cumplir «spanish-writing»; ninguna regla levanta la base; la raya sigue prohibida (sección 2).
-- Voz en tercera persona, preferida, o primera del plural; primera del singular solo en posiciones autorales, relato del usuario y correspondencia que firma (sección 4.1).
-- Nunca tutear ni buscar complicidad con el lector (secciones 4.1 y 4.2).
-- En el relato del usuario, la emoción se infiere de los hechos: nunca nombrar la que él no nombró ni calificar lo que no calificó (sección 1).
-- Dividir las oraciones de más de 30 palabras; no pasar de 25 (sección 5.2).
-- Un tema por párrafo, de 50 a 100 palabras; 150 solo de forma excepcional (sección 5.1).
-- No maximizar la brevedad: variar la longitud; dos oraciones seguidas no empiezan con la misma estructura (secciones 3.1 y 5.3).
-- Al reescribir, preservar el contenido y cambiar solo la forma (sección 7).
+- Ninguna regla de este documento levanta una prohibición de la base. En particular, la raya y el guion largo siguen prohibidos (sección 2).
+- Evitar primera persona del singular salvo en tres casos: las posiciones autorales explícitas, el relato que el usuario hace de lo que le pasó, que va entero en esa persona, y la correspondencia formal que el usuario firma, como una carta o un correo, donde quien escribe habla en esa persona sin tutear a quien lee (sección 4.1).
+- El trato es el de la sección 4: sin tuteo y sin buscar complicidad con quien lee (sección 1).
+- La emoción se deja inferir de los hechos, y el texto no nombra ninguna que el usuario no haya nombrado. Ningún adjetivo califica lo que el usuario no calificó (sección 1).
+- Dividir oraciones que superen 30 palabras. Extensión recomendada: máximo 25 palabras (sección 5.2).
+- Un tema por párrafo. Extensión recomendada: 50 a 100 palabras. Máximo: 150 palabras en casos excepcionales (sección 5.1).
+- La brevedad es un recurso, no una métrica que haya que maximizar (sección 3.1).
+- No comenzar dos oraciones consecutivas con la misma estructura (sección 5.3).
+- El contenido original se preserva, solo se modifica la forma (sección 7).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Sin pedido de tono y ningún paso anterior corresponde | Aplicar este tono (sección 1) |
-| Ninguna de las tres voces cabe, como un discurso cálido | Aplicar igual y decirlo en la línea del tono (sección 1) |
-| Relato del usuario | Primera del singular y el hecho antes que el juicio (secciones 1 y 4.1) |
-| Carta o correo que firma | Primera del singular sin tutear (sección 4.1) |
-| Pidió humanizar | El ritmo lo decide «humanizar-espanol» (sección 3.1) |
+| Sin pedido de tono | Es el último paso de la lista de «redactar-espanol» (sección 1) |
+| Ninguna de las tres voces cabe | Si el texto no admite ninguna de las tres voces de la precondición, como un discurso que pide calidez, esta forma se aplica igual y la línea que anuncia el tono lo dice (sección 1) |
+| Pidió humanizar | Cuando el usuario pide de forma explícita humanizar un texto, la pasada de «humanizar-espanol» decide el ritmo y puede fundir cadenas de oraciones cortas (sección 3.1) |
 
 ### Pasos
 
 1. Comprobar qué voz admite el texto (sección 1).
-2. Fijar persona, registro y conectores (sección 4).
-3. Redactar con un tema por párrafo y lo nuevo al final de la oración (sección 5).
-4. Pasar la lista de la base y la de tono (sección 6).
-5. Entregar (sección 7).
+2. Fijar persona y registro (sección 4); redactar (sección 5).
+3. Pasar las listas (sección 6).
+4. Entregar en el formato fijado (sección 7).
 
 ### Entrega
 
-Nuevo: lo pedido, notas aparte si se piden. Reescritura: sin preámbulos, contenido intacto (sección 7).
+Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 7).
 
 ### Referencias
 

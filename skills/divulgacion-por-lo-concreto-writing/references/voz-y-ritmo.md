@@ -52,6 +52,8 @@ Primera persona del plural para recorrer el argumento con quien lee: «veamos»,
 «tomemos», «vamos a ver». El bloque de primera persona del plural inclusiva
 suma 290 apariciones y está en los 30 guiones.
 
+La interpelación va de usted, nunca de tú; al público como cuerpo, «ustedes», sin mezclar las dos formas en una oración.
+
 ### 6.2. Registro
 
 Culto y coloquial a la vez, sin escalón intermedio. En la misma oración caben

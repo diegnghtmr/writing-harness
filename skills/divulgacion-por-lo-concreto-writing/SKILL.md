@@ -34,39 +34,35 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Divulgación para no especialistas por algo concreto, de cualquier asunto, o pedida por su nombre (sección 1).
+Hay un lector que no es del oficio y hay algo concreto por donde entrar (sección 1).
 
 ### Reglas duras
 
-- Aplicar «spanish-writing»: sin raya, semirraya ni guion largo; palabra extranjera solo glosada en el acto, nunca anglicismo suelto (secciones 2 y 8).
-- Interpelar de usted, nunca de tú; «ustedes» al público, sin mezclarlos en una oración (sección 6.1).
-- Oraciones de 12 a 26 palabras, una de tres o cuatro cada tanto; más de 40 solo si el argumento lo pide; sin tres niveles de subordinación (sección 7).
-- Glosar siempre antes de usar; etimología solo si hay dato y sirve; concepto abstracto y difícil, con ejemplo material; analogía, sección 10 (secciones 8 y 10).
-- Citas: sin fuente, nunca se cita; la dudosa se dice y por qué sirve (secciones 9.1 y 9.2).
-- Toda pregunta se responde, se declara sin respuesta o se devuelve como tarea (sección 6.4).
-- No abrir con calendario, diccionario ni pregunta retórica sin respuesta; el cierre no recapitula (secciones 5.1 y 5.5).
-- No copiar signo largo de inciso (dos puntos o comas), «imaginar» en imperativo ni avisos (sección 12).
+- Ninguna regla de este documento levanta una prohibición de la base. En particular siguen prohibidos la raya, la semirraya y el guion largo, el punto y coma se usa según el §6.7 de la base, y sigue vigente el inventario de léxico vedado (sección 2).
+- La ampliación no autoriza el anglicismo suelto, que la base prohíbe y aquí también se prohíbe (sección 2).
+- La interpelación va de usted, sostenida a lo largo del texto: «fíjese en», «piense en», «como usted sabe», «no sé si se ha dado cuenta». Cuando se habla al público como cuerpo, la forma es «ustedes» con verbo en tercera del plural (sección 6.1).
+- Se escribe en oraciones de 12 a 26 palabras. Se evita la subordinación de tres niveles (sección 7).
+- Toda pregunta planteada se responde, se declara sin respuesta o se devuelve al lector como tarea (sección 6.4).
+- El texto termina sin recapitular (sección 5.5).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Anunciar el rumbo | Una oración que nombre el problema; nunca índice de tres puntos (sección 5.1) |
-| Exposición cerrada | La interpelación es opcional (sección 6.1) |
-| Punto y coma | Conservarlo entre miembros con comas u oraciones estrechas; a punto solo donde marca pausa (sección 12) |
-| «De hecho», «básicamente» | Solo con función real; si sobran, borrar (sección 6.3) |
+| Exposición cerrada | Cuando el asunto es una exposición cerrada, la interpelación puede desaparecer sin que el tono se caiga (sección 6.1) |
+| Punto y coma | Se conserva donde separa miembros con comas internas o une dos oraciones de relación estrecha, y se pasa a punto y seguido donde solo marcaba una pausa, que además favorece la oración mediana que este tono pide (sección 12) |
+| «De hecho», «básicamente» | Ver (sección 6.3) |
 
 ### Pasos
 
-1. Comprobar la precondición; fijar usted y registro (secciones 1 y 6).
-2. Abrir por algo concreto, con bisagra; desarrollar por pregunta y respuesta (secciones 5.1, 5.2 y 5.3).
-3. Marcar digresiones; cerrar anunciando la entrega siguiente o con remate breve (secciones 5.4 y 5.5).
-4. Pasar la lista (sección 15).
-5. Entregar (sección 13).
+1. Comprobar la precondición (sección 1).
+2. Abrir por algo concreto y tender la bisagra hacia el autor (secciones 5.1 y 5.2); desarrollar (sección 5.3).
+3. Marcar cada digresión y cerrar con anuncio de lo que viene, remate breve o renuncia declarada al cierre (secciones 5.4 y 5.5).
+4. Pasar la lista (sección 15) y entregar en el formato fijado (sección 13).
 
 ### Entrega
 
-Solo el texto; explicaciones aparte si se piden (sección 13).
+Al redactar texto nuevo, entregar el texto solicitado (sección 13).
 
 ### Referencias
 

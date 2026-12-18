@@ -24,6 +24,8 @@ relleno, un segundo nivel de perplejidad semántica y los portadores que no se
 ven. Cada patrón trae sus formas hispanas concretas y un ejemplo de antes y
 después.
 
+No se pide ni se desactiva: acompaña a la base.
+
 ## 2. Qué se vigila y con qué severidad
 
 La severidad no es igual para todo, y confundirla produce las dos fallas

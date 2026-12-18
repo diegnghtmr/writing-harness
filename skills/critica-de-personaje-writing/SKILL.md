@@ -33,41 +33,35 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Crítica de ficción (personajes, manga, cine, series, video ensayos). Precondición: figura y lectura corriente que corregir; por nombre sin ellas, aplicar y declarar falta (sección 1).
+Hay una figura que el texto puede tratar como personaje y hay una lectura corriente de ella que el texto va a corregir (sección 1).
 
 ### Reglas duras
 
-- Cumplir «spanish-writing»; nada levanta la base ni toma puntuación de la fuente (sección 2).
-- «Ustedes» al público, «usted» a uno, «uno» general, nunca «tú»; plural indicativo («vemos», no «veamos»); singular solo para juicio o lectura propia (secciones 5.1 y 11).
-- Un concepto en apertura y cierre; nunca modo enumerativo (secciones 4.1 y 4.3).
-- Apoyar todo en la obra; separar hechos e interpretación; citas literales o escena; nunca atribuir intenciones no mostradas (secciones 4.4 y 7.3).
-- Sin saludo ni anuncio del recorrido; responder toda pregunta directa, máximo dos (secciones 6.1 y 6.6).
-- Eje político y moral; sin techo de oración: un movimiento por párrafo, tramos largos y golpes cortos (secciones 5.3, 6.5 y 8).
+- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
+- Al público se le habla en «ustedes», con verbo en tercera del plural. No se alterna entre «ustedes» y «usted» dentro de un mismo texto. La generalización va con «uno», nunca con «tú» (sección 5.1).
+- El modo enumerativo produce inventarios de rasgos y este tono no los admite (sección 4.1).
+- Las citas de la obra son literales o no son citas. No se atribuyen intenciones al autor de la obra que la obra no muestre (sección 7.3).
+- La interpretación se marca como interpretación (sección 5.2).
+- Un movimiento del argumento por párrafo (sección 6.5).
+- Concepto, apertura y cierre: ver (secciones 4.3, 6.1, 6.4 y 6.6)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Sin figura ni lectura corriente | Otro tono; por nombre, aplicar y declarar falta (sección 1) |
-| Historia o filosofía griega sin precondición | No corresponde (secciones 1 y 3) |
-| Concepto no cabe en frase breve | Es resumen (sección 4.3) |
-| Varias versiones | Declarar al inicio (sección 7.1) |
-| Escena contradice tesis | Citar y explicar por qué no la derriba (sección 6.2) |
-| Guion para publicar | Bloque final breve, «ustedes»; sin pedido, omitir (sección 6.4) |
+| Sin figura ni lectura corriente | Si no hay figura, o no hay lectura corriente que corregir, la forma se queda sin su primer movimiento y corresponde otro tono (sección 1) |
+| Tono pedido por su nombre | Si el usuario pidió este tono por su nombre, esta forma se aplica igual y la línea del tono declara qué condición no se cumple (sección 1) |
+| Escena contradice tesis | Cuando la obra ofrece una escena que contradice la tesis, se cita esa escena y se explica por qué no la derriba (sección 6.2) |
 
 ### Pasos
 
-1. Comprobar precondición (sección 1).
-2. Fijar concepto en frase breve (sección 4.3).
-3. Abrir: lectura corriente, corrección, concepto (sección 6.1).
-4. Desarrollar por caras del concepto, no trama (sección 6.2).
-5. Cerrar con concepto y afirmación general (sección 6.4).
-6. Revisar base y tono (sección 11).
-7. Entregar (sección 9).
+1. Comprobar la precondición (sección 1); formular el concepto (sección 4.3).
+2. Abrir (sección 6.1); desarrollar (sección 6.2); cerrar (sección 6.4).
+3. Revisar base y tono (sección 11) y entregar (sección 9).
 
 ### Entrega
 
-Nuevo: lo pedido; notas aparte si se piden. Reescritura: sin preámbulos, contenido intacto. Voz alta: sin formato (sección 9).
+Si el usuario pide explicaciones sobre decisiones de forma, estas van separadas del texto producido. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite. Cuando el texto va a leerse en voz alta, se entrega sin marcas de formato (sección 9).
 
 ### Referencias
 

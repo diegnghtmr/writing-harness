@@ -33,43 +33,33 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Doctrina con defensores serios (sección 1).
+Hay otra posición sostenida por gente seria, y el texto puede exponerla mejor de lo que ella se expone antes de refutarla (sección 1).
 
 ### Reglas duras
 
-- Se heredan íntegras las reglas de «spanish-writing»; ninguna levanta una prohibición de la base, raya incluida (sección 2).
-- Nunca inventar cita, dato ni atribución; ante la duda, no citar (sección 9.2).
-- Criticar proposiciones, nunca a la persona: sin ironía, mala fe, diagnóstico psicológico ni resumen deformado (secciones 5.2 y 11.5).
-- Voz de «nosotros» de autor; no usar «tú» ni «usted» (sección 5.1).
-- No abrir con generalidad, pregunta retórica ni resumen (sección 4.1).
-- Definir con la definición del bando contrario y exponer su tesis más fuerte antes de refutar (secciones 4.2, 4.3 y 4.4).
-- Formular la objeción anticipada más dañina, conceder lo cierto y refutar con material del adversario (sección 8).
-- Cerrar sin resumir ni anunciarse: extraer la consecuencia y detenerse (sección 4.5).
-- Nunca cuatro largas seguidas; responder toda pregunta enseguida (secciones 6 y 10).
-- Sin coloquialismos, humor, anécdotas, «vosotros» ni «vale» (secciones 5.2 y 11.1).
+- Ninguna regla de este documento levanta una prohibición de la base. En particular, la raya y el guion largo siguen prohibidos, el punto y coma se usa según el §6.7 de la base, y sigue vigente el inventario de léxico vedado (sección 2).
+- Ninguna cita se inventa. Ante la duda entre una cita verosímil y ninguna cita, no se cita (sección 9.2).
+- Prohibido en consecuencia: la ironía a costa del adversario, la atribución de mala fe, el diagnóstico psicológico del rival y el resumen deformado de su posición (sección 5.2).
+- No se usa «tú» ni «usted» ni para interpelar ni para generalizar (sección 5.1).
+- Lo que no se hace: abrir con una generalidad de calendario, con una pregunta retórica desnuda, con un resumen de conclusiones o con una descalificación del adversario (sección 4.1).
+- Toda pregunta se responde en el texto inmediatamente posterior (sección 10).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Adversario localizable | Citar su objeción (sección 8) |
-| Objeción lateral | Cuerpo o fuera, nunca sin respuesta (secciones 8 y 11.4) |
-| Cátedra / hecho concreto | Dato cierra discusión, o sostiene el cuerpo con fuente (sección 9.3) |
-| Voz alta | Techo de cuarenta palabras (sección 6) |
-| Rivales incompletos | Declararlo parcial (sección 7) |
+| Objeción lateral | En textos sin aparato de notas, la objeción lateral se integra en el cuerpo o se deja fuera (sección 8) |
+| Voz alta | Si el texto se destina a ser leído en voz alta, el techo baja a cuarenta palabras y la proporción de oraciones breves sube, que es lo que él mismo hace (sección 6) |
 
 ### Pasos
 
-1. Leer las referencias; comprobar el rival (sección 1).
-2. Abrir con el peso del rival, la tesis y las partes (sección 4.1).
-3. Definir y reconstruir la tesis rival (secciones 4.2 y 4.3).
-4. Refutar por proposiciones, con objeción anticipada (secciones 4.4, 8 y 9.1).
-5. Pasar la lista de verificación (sección 14).
-6. Entregar en el formato fijado (sección 12).
+1. Comprobar el rival (sección 1); abrir con el peso de la posición rival, la tesis, el propósito y la cuenta de las partes (sección 4.1).
+2. Refutar por proposiciones, con la objeción anticipada y un comentario tras cada cita (secciones 4.4, 8 y 9.1).
+3. Pasar la lista (sección 14); entregar en el formato fijado (sección 12).
 
 ### Entrega
 
-Solo el texto (sección 12).
+Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 12).
 
 ### Referencias
 

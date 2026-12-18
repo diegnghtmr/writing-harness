@@ -34,39 +34,35 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Divulgar un mecanismo técnico (de cómputo o de otro dominio técnico) a quien lo usa a ciegas, sin conocer su interior. No sirve para documentación de referencia, manuales de operación, informes técnicos formales ni divulgación filosófica o humanística (sección 1).
+La forma no depende de que el mecanismo sea de cómputo, sino de que haya un mecanismo y un lector que lo usa a ciegas (sección 1).
 
 ### Reglas duras
 
-- Cumplir «spanish-writing»; ninguna regla levanta la base (sección 2).
-- Nunca «vosotros» ni léxico coloquial peninsular; trato de usted, sostenido de principio a fin (secciones 4 y 8).
-- Primero el fenómeno, luego su nombre propio (sección 6).
-- Apertura sin definir ni anunciar el plan; cierre sin resumir ni liturgia de canal (secciones 5.1 y 5.3).
-- Caso hipotético del dominio con cantidades concretas; analogía no técnica (nunca de otro concepto técnico), sostenida, una por texto como máximo (sección 7).
-- Cada unidad explica cómo funciona algo, no cómo se hace, y termina en consecuencia marcada, de preferencia «por lo tanto» o «es por ello que» (secciones 5.2 y 12).
-- Contrastar con «pero» y reformular con «es decir» (sección 11).
-- Alternar: un cuarto del texto bajo 14 palabras, un cuarto sobre 31, media entre 20 y 26 (sección 10).
-- Traducir siempre que exista término español asentado; inglés solo sin equivalente, en torno al uno por ciento y no más (sección 9).
+- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
+- El texto se escribe en el español americano que fija la base, sin «vosotros», sin sus formas verbales y sin léxico coloquial peninsular (sección 4).
+- La interpelación al lector es sostenida y no admite alternancia (sección 8).
+- Primero el fenómeno descrito en español corriente, después la etiqueta (sección 6).
+- La apertura no abre anunciando. El cierre no resume (secciones 5.1 y 5.3).
+- La analogía que se usa se sostiene. Cuando se usa, se toma de la casa, de la cocina, del transporte o de la organización del trabajo, y nunca de otro concepto técnico (sección 7).
+- Se traduce siempre que exista término español asentado, y se conserva el inglés cuando nombra una práctica o una capa que en español no tiene nombre propio (sección 9).
+- Unidades, ritmo y conectores: ver (secciones 5.2, 10 y 11)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Inglés sin equivalente asentado | Conservar, con paráfrasis breve la primera vez (sección 9) |
-| Algo excede la pieza | Remitir, sin aviso de simplificación (sección 8) |
-| La reescritura exige añadir fundamento | Preguntar al usuario antes (sección 13) |
+| Inglés sin equivalente asentado | El término conservado se acompaña de una paráfrasis breve la primera vez (sección 9) |
+| La reescritura exige añadir fundamento | Si la reescritura obliga a añadir el fundamento que el original no tenía, eso ya no es reescritura: se le dice al usuario y se le pregunta antes de agregar contenido nuevo (sección 13) |
 
 ### Pasos
 
-1. Abrir con una creencia extendida contradicha antes de la tercera oración (secciones 5.1 y 12).
-2. Desarrollar por unidades de caso, mecanismo y consecuencia (sección 5.2).
-3. Cerrar nombrando el paso siguiente (sección 5.3).
-4. Pasar las listas de base y tono (sección 12).
-5. Entregar (sección 13).
+1. Abrir (sección 5.1).
+2. Desarrollar (sección 5.2); cerrar (sección 5.3).
+3. Pasar las listas (sección 12) y entregar en el formato fijado (sección 13).
 
 ### Entrega
 
-Lo pedido. Reescritura: sin preámbulos, solo forma y orden. Herramientas en prosa; el código no sustituye la explicación; sin código, el algoritmo en prosa, paso a paso (sección 13).
+Al reescribir texto existente, entregar el texto reescrito sin preámbulos. Un fragmento de código no sustituye la explicación del mecanismo. Si el género no admite código, el algoritmo se describe en prosa paso a paso (sección 13).
 
 ### Referencias
 
