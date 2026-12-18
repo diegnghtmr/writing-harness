@@ -780,3 +780,13 @@ describe('las descripciones no contradicen ni recortan sus referencias', () => {
     assert.match(d, /caso con nombre propio cuando no hay cifra/u);
   });
 });
+
+describe('S9/T23: la descripción de concreto conserva sus condiciones', () => {
+  test('trato y oración larga con la condición de la referencia', () => {
+    const d = (campoDeFrontmatter(readSkill('divulgacion-por-lo-concreto-writing'), 'description') ?? '')
+      .replace(/\s+/gu, ' ')
+      .toLowerCase();
+    assert.match(d, /usted al lector y de «ustedes» al público/u);
+    assert.match(d, /más de 40 palabras si el argumento la pide/u);
+  });
+});
