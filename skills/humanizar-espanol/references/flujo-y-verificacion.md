@@ -134,7 +134,8 @@ Rige la entrega de la sección 12 de la base. Al humanizar, dentro del texto
 delimitado (o en el archivo pedido) va únicamente la versión final humanizada,
 sin preámbulos ni explicaciones. Si el usuario pide el detalle de los cambios,
 el borrador, los tells detectados y el resumen de cambios van fuera del texto
-delimitado, en la conversación libre del chat, claramente separados.
+delimitado y después del texto, en la conversación libre del chat, claramente
+separados.
 
 
 ## Archivos de referencia

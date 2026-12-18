@@ -186,4 +186,56 @@ describe('S10: entrega en chat separada de la conversación', () => {
       'apa-espanol perfil.md debe remitir a la sección 12 o al texto delimitado',
     );
   });
+
+  test('humanizar-espanol §9 conserva «después del texto» fuera del texto delimitado para el detalle de los cambios', () => {
+    const sec9 = plano(formatoDeEntregaDe('humanizar-espanol').texto);
+    assert.match(
+      sec9,
+      /borrador,\s*los tells detectados y el resumen de cambios.*?fuera del texto delimitado.*?despu[eé]s del texto/iu,
+      'humanizar-espanol §9 debe ubicar borrador, tells y resumen fuera del texto delimitado y después del texto',
+    );
+    assert.match(
+      sec9,
+      /conversaci[oó]n libre/iu,
+      'humanizar-espanol §9 debe mantener el detalle en la conversación libre',
+    );
+  });
+
+  test('redactar-espanol modo-y-entrega.md §3.7 exige cada contradicción «en una línea aparte» fuera del texto delimitado', () => {
+    const modoEntrega = leerRef('redactar-espanol', 'modo-y-entrega.md');
+    const sec3 = seccion(modoEntrega, /^##\s+3\.\s+La entrega\s*$/u);
+    const paso7Match = /(?:^|\n)7\.\s+([\s\S]*?)(?=\n\n|$)/u.exec(sec3);
+    assert.ok(paso7Match, 'no se encontró el paso 7 en §3');
+    const paso7 = plano(paso7Match[1]!);
+    assert.match(
+      paso7,
+      /en una l[ií]nea aparte,\s*fuera del texto delimitado,\s*cada contradicci[oó]n.*?dos versiones que se conservaron/iu,
+      '§3.7 debe declarar cada contradicción en una línea aparte, fuera del texto delimitado, conservando las dos versiones',
+    );
+  });
+
+  test('los 11 tonos restaurados y critica-de-epoca mandan fuera del texto delimitado las explicaciones pedidas al reescribir', () => {
+    const tonos = [
+      'argumentacion-con-adversario',
+      'argumentacion-contra-doctrina',
+      'comunicacion-formal-civica',
+      'comunicacion-formal-impersonal',
+      'critica-de-epoca',
+      'critica-de-personaje',
+      'divulgacion-de-actualidad',
+      'divulgacion-de-fundamentos',
+      'divulgacion-de-mecanismo',
+      'divulgacion-para-actuar',
+      'divulgacion-por-lo-concreto',
+      'instruccion-de-metodo',
+    ];
+    for (const id of tonos) {
+      const { file, texto } = formatoDeEntregaDe(`${id}-writing`);
+      assert.match(
+        plano(texto),
+        /Al reescribir[^.]*?cualquier explicaci[oó]n que (?:pida|solicite) el usuario va fuera del texto delimitado,\s*en la conversaci[oó]n libre\./iu,
+        `${id}-writing (${file}) debe aclarar al reescribir que cualquier explicación pedida por el usuario va fuera del texto delimitado, en la conversación libre`,
+      );
+    }
+  });
 });

@@ -93,8 +93,9 @@ excepciones actúa.
    ningún tono y por qué: la forma es de su autor.
 7. Cada advertencia que quede se nombra aparte, fuera del texto delimitado y en
    la conversación libre, con el motivo por el que el contexto la justifica.
-   También va aparte, fuera del texto delimitado, cada contradicción que traiga
-   el original, con las dos versiones que se conservaron. Y lo mismo cada
+   También va en una línea aparte, fuera del texto delimitado, cada
+   contradicción que traiga el original, con las dos versiones que se
+   conservaron. Y lo mismo cada
    agregado que la forma del tono pidió y el original no decía, y cada pieza de
    esa forma que no se escribió porque el original no daba con qué. Si se omitió
    alguna prohibición de la casa con permiso explícito del usuario, también se

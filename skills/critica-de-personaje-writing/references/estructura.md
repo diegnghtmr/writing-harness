@@ -221,7 +221,9 @@ Si el usuario pide explicaciones sobre decisiones de forma, van fuera del texto
 delimitado, en la conversación libre.
 
 Al reescribir texto existente, dentro del texto delimitado (o en el archivo
-pedido) va el texto reescrito sin preámbulos ni explicaciones. El contenido
+pedido) va el texto reescrito sin preámbulos ni explicaciones; cualquier
+explicación que pida el usuario va fuera del texto delimitado, en la
+conversación libre. El contenido
 original se preserva y solo se modifica la forma.
 
 Cuando el texto va a leerse en voz alta, se entrega sin marcas de formato.

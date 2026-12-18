@@ -38,7 +38,9 @@ Si el usuario pide explicaciones sobre decisiones estilísticas, van fuera del
 texto delimitado, en la conversación libre.
 
 Al reescribir texto existente, dentro del texto delimitado (o en el archivo
-pedido) va el texto reescrito sin preámbulos ni explicaciones. El contenido
+pedido) va el texto reescrito sin preámbulos ni explicaciones; cualquier
+explicación que pida el usuario va fuera del texto delimitado, en la
+conversación libre. El contenido
 original se preserva, solo se modifica la forma.
 
 Si el texto de partida contiene afirmaciones que este tono trataría de otra
