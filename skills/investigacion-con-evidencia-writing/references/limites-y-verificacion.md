@@ -93,7 +93,8 @@ tiene verbo, colgado tras coma o tras punto y coma, y no abre una nueva.
 
 ## 14. Formato de entrega
 
-Se entrega el texto solo, sin preámbulo.
+Rige la entrega de la sección 12 de la base. Dentro del texto delimitado (o en
+el archivo pedido) va únicamente el texto, sin preámbulo.
 
 Si falta una de las clases de evidencia para sostener una afirmación, se dice
 cuál falta en vez de escribir la afirmación sin ella.

@@ -49,8 +49,9 @@ provisionales, manda la guía y se aplica igual en todo el texto. Lo que la
 guía no toca sigue el perfil.
 
 **Entrega.** El texto con sus citas y su lista de referencias, en el formato que
-APA exige (sección 8). Aparte, cada detalle provisional que se aplicó y cada
-aviso que quedó con su motivo.
+APA exige (sección 8) y entregado según la sección 12 de la base. Aparte,
+cada detalle provisional que se aplicó y cada aviso que quedó con su motivo.
+Estas declaraciones van fuera del texto delimitado, en la conversación libre.
 
 Pasar la lista de verificación (sección 9) y entregar con lo provisional dicho
 aparte.

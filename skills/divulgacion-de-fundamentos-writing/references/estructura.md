@@ -143,14 +143,16 @@ Se ejecuta después de la lista normativa de la base.
 
 ## 13. Formato de entrega
 
-Al redactar texto nuevo, entregar el texto solicitado. Si el usuario pide
-explicaciones sobre decisiones estilísticas, van separadas del texto producido.
+Rige la entrega de la sección 12 de la base. Al redactar texto nuevo, dentro
+del texto delimitado (o en el archivo pedido) va únicamente el texto solicitado.
+Si el usuario pide explicaciones sobre decisiones estilísticas, van fuera del
+texto delimitado, en la conversación libre.
 
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos. El
-contenido original se preserva y solo se modifica la forma y el orden de
-exposición. Si la reescritura obliga a añadir el fundamento que el original no
-tenía, eso ya no es reescritura: se le dice al usuario y se le pregunta antes de
-agregar contenido nuevo.
+Al reescribir texto existente, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos. El contenido original se preserva
+y solo se modifica la forma y el orden de exposición. Si la reescritura obliga a
+añadir el fundamento que el original no tenía, eso ya no es reescritura: se le
+dice al usuario y se le pregunta antes de agregar contenido nuevo.
 
 Los nombres de lenguajes, herramientas y protocolos se escriben en prosa
 corriente, sin marcas de formato, como exige la base. Un fragmento de código no

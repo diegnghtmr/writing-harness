@@ -1,8 +1,11 @@
 ## 17. Formato de entrega
 
-Rigen las reglas de la base. Al redactar texto nuevo, se entrega el texto
-solicitado. Al reescribir, se entrega el texto reescrito sin preámbulos ni
-explicaciones, salvo que el usuario las pida.
+Rigen las reglas y la entrega de la sección 12 de la base. Al redactar texto
+nuevo, dentro del texto delimitado (o en el archivo pedido) va únicamente el
+texto solicitado. Al reescribir, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos ni explicaciones; cualquier
+explicación que pida el usuario va fuera del texto delimitado, en la
+conversación libre.
 
 Particularidad de este tono: los títulos de sección son parte del texto
 entregado, porque la sección corta con título es la unidad de composición.

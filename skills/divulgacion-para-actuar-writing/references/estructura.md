@@ -136,13 +136,14 @@ verificar un dato, lo sustituye por una observación propia o lo suprime.
 
 ## 9. Formato de entrega
 
-Al redactar texto nuevo, entregar el texto solicitado. Si el usuario pide
-explicaciones sobre decisiones estilísticas, estas van separadas del texto
-producido.
+Rige la entrega de la sección 12 de la base. Al redactar texto nuevo, dentro
+del texto delimitado (o en el archivo pedido) va únicamente el texto solicitado.
+Si el usuario pide explicaciones sobre decisiones estilísticas, van fuera del
+texto delimitado, en la conversación libre.
 
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni
-explicaciones, salvo que el usuario las pida. El contenido original se preserva
-y solo se modifica la forma.
+Al reescribir texto existente, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos ni explicaciones. El contenido
+original se preserva y solo se modifica la forma.
 
 ## 10. Ejemplo de aplicación
 

@@ -56,14 +56,15 @@ lee en una página, pertenecía al canal y no al argumento.
 
 ## 17. Formato de entrega
 
-Al redactar texto nuevo, entregar el texto solicitado. Si el usuario pide
-explicaciones sobre decisiones de criterio, estas van separadas del texto
-producido.
+Rige la entrega de la sección 12 de la base. Al redactar texto nuevo, dentro
+del texto delimitado (o en el archivo pedido) va únicamente el texto solicitado.
+Si el usuario pide explicaciones sobre decisiones de criterio, van fuera del
+texto delimitado, en la conversación libre.
 
-Al reescribir un texto existente, entregar el texto reescrito sin preámbulos ni
-explicaciones, salvo que el usuario las solicite. La tesis del autor original se
-respeta. Se reordenan los movimientos, se le exige prueba al juicio y se le
-quita el insulto, pero no se cambia la tesis por otra.
+Al reescribir un texto existente, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos ni explicaciones. La tesis del
+autor original se respeta. Se reordenan los movimientos, se le exige prueba al
+juicio y se le quita el insulto, pero no se cambia la tesis por otra.
 
 Si el texto original afirma sin ninguna prueba y el agente no dispone del dato,
 se marca el hueco y se pide el dato en vez de inventarlo.

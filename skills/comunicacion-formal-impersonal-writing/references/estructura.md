@@ -37,13 +37,14 @@ Se ejecuta después de la lista normativa de la base.
 
 ## 7. Formato de entrega
 
-Al redactar texto nuevo, entregar el texto solicitado. Si el usuario pide
-explicaciones o comentarios sobre decisiones estilísticas, estos van separados
-del texto producido.
+Rige la entrega de la sección 12 de la base. Al redactar texto nuevo, dentro
+del texto delimitado (o en el archivo pedido) va únicamente el texto solicitado.
+Si el usuario pide explicaciones o comentarios sobre decisiones estilísticas,
+van fuera del texto delimitado, en la conversación libre.
 
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni
-explicaciones, salvo que el usuario las solicite. El contenido original se
-preserva, solo se modifica la forma.
+Al reescribir texto existente, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos ni explicaciones. El contenido
+original se preserva, solo se modifica la forma.
 
 ## 8. Ejemplo de aplicación
 
