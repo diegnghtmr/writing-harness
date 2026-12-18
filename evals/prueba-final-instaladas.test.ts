@@ -1,8 +1,9 @@
 // Antes de correr, las skills instaladas tienen que ser las del repositorio.
 //
 // Cada agente lee su propia copia de las skills, no la del repositorio:
-// Copilot la de `~/.agents/skills`, Grok la de `~/.grok/skills` y Antigravity
-// la de `~/.gemini/config/skills`. Una serie corrida con una copia vieja prueba
+// Copilot y Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills`,
+// Antigravity la de `~/.gemini/skills` cuando existe o `~/.gemini/config/skills`
+// si no, y Claude Code la de `~/.claude/skills`. Una serie corrida con una copia vieja prueba
 // las skills de antes y publica el resultado como si fuera de las de ahora, y
 // nada en el veredicto lo delata. Por eso, antes de lanzar un agente, cada
 // archivo de cada skill del arnés se compara byte a byte con la copia de cada
@@ -129,6 +130,19 @@ describe('dónde lee cada agente sus skills', () => {
     // Codex lee las skills del usuario del mismo directorio que Copilot.
     assert.equal(AGENTES.codex?.skills(home), join(home, '.agents', 'skills'));
     assert.equal(AGENTES.claude?.skills(home), join(home, '.claude', 'skills'));
+  });
+
+  test('agy prefiere ~/.gemini/skills cuando existe (Linux) y cae a ~/.gemini/config/skills si no (Windows)', () => {
+    const homeConSkills = join(raiz, `agy-linux-${++n}`);
+    const target = join(homeConSkills, '.claude', 'skills');
+    mkdirSync(target, { recursive: true });
+    mkdirSync(join(homeConSkills, '.gemini'), { recursive: true });
+    symlinkSync(target, join(homeConSkills, '.gemini', 'skills'), 'junction');
+    assert.equal(AGENTES.agy?.skills(homeConSkills), join(homeConSkills, '.gemini', 'skills'));
+
+    const homeSinSkills = join(raiz, `agy-win-${++n}`);
+    mkdirSync(join(homeSinSkills, '.gemini', 'config', 'skills'), { recursive: true });
+    assert.equal(AGENTES.agy?.skills(homeSinSkills), join(homeSinSkills, '.gemini', 'config', 'skills'));
   });
 });
 

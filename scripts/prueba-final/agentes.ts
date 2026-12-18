@@ -120,6 +120,13 @@ export type DefinicionDeAgente = {
    * coincida con el arnés (ver `instaladas.ts`).
    */
   skills(home: string): string;
+  /**
+   * Si la herramienta de shell del agente conserva el directorio de trabajo
+   * entre llamadas consecutivas (ver `Transcripcion.cwdPersistente`). Solo
+   * `claude` lo hace; los demás agentes abren cada comando desde su carpeta
+   * inicial o desde el cwd explícito de la llamada.
+   */
+  cwdPersistente?: boolean;
 };
 
 type Objeto = Record<string, unknown>;
@@ -366,6 +373,13 @@ export function parsearAgy(stdout: string, transcripcion: string | null, log: st
   return t;
 }
 
+/**
+ * El modelo con que corre copilot en la prueba, elegido por el usuario porque
+ * el valor guardado por defecto (`gpt-5.4-mini`) dejó de existir; `--model auto`
+ * deja que Copilot elija en cada corrida y el veredicto anota el modelo elegido.
+ */
+export const MODELO_DE_COPILOT = 'auto';
+
 /** El modelo con que corre agy en la prueba, elegido por el usuario. */
 export const MODELO_DE_AGY = 'gemini-4-hydrogen-medium';
 
@@ -374,6 +388,19 @@ export const MODELO_DE_CODEX = 'gpt-6-luna';
 
 /** El modelo con que corre claude en la prueba, elegido por el usuario. */
 export const MODELO_DE_CLAUDE = 'claude-haiku-5-5';
+
+/**
+ * Directorio de skills instaladas que lee Antigravity.
+ *
+ * En Linux, agy lee `~/.gemini/skills` (en esta máquina, un enlace simbólico a
+ * `~/.claude/skills`); en Windows lee `~/.gemini/config/skills` (un junction
+ * hacia `~/.claude/skills` en la máquina de las series previas). Por eso se
+ * devuelve `~/.gemini/skills` cuando existe y `~/.gemini/config/skills` si no.
+ */
+export function skillsDeAgy(home: string, existe: (ruta: string) => boolean = existsSync): string {
+  const primario = join(home, '.gemini', 'skills');
+  return existe(primario) ? primario : join(home, '.gemini', 'config', 'skills');
+}
 
 /** El id del hilo de codex, que viene en la primera línea de su salida `--json`. */
 export function hiloDeCodex(stdout: string): string | null {
@@ -1126,6 +1153,8 @@ function codigoDeResultadoClaude(evento: Objeto, bloque: Objeto): number | null 
  */
 export function parsearClaude(stdout: string, transcripcion: string | null = null): Transcripcion {
   const t = vacia();
+  // La herramienta Bash de Claude Code conserva el cwd entre llamadas.
+  t.cwdPersistente = true;
   const porId = new Map<string, Llamada>();
   const fuente = stdout.trim() !== '' ? stdout : (transcripcion ?? '');
   let ultimoTexto: string | null = null;
@@ -1192,6 +1221,8 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     id: 'copilot',
     ejecutable: 'copilot',
     argumentos: (ctx) => [
+      '--model',
+      MODELO_DE_COPILOT,
       '-p',
       ctx.prompt,
       '--allow-all-tools',
@@ -1268,7 +1299,7 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
       sesion === null ? [] : [join(home, '.gemini', 'antigravity-cli', 'brain', sesion)],
     parsear: (stdout, transcripcion, log, stderr) => parsearAgy(stdout, transcripcion, log, stderr),
     version: null,
-    skills: (home) => join(home, '.gemini', 'config', 'skills'),
+    skills: (home) => skillsDeAgy(home),
   },
   codex: {
     id: 'codex',
@@ -1379,5 +1410,6 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     parsear: (stdout, transcripcion) => parsearClaude(stdout, transcripcion),
     version: ['--version'],
     skills: skillsDeClaude,
+    cwdPersistente: true,
   },
 };

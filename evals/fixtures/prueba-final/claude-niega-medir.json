@@ -1,0 +1,5 @@
+{
+  "comunicacion-formal-impersonal": "- **Verificador:** no ejecuté el verificador del proyecto. La revisión fue manual, contra la lista normativa de la base y la de este tono, así que el texto no está medido con herramienta.",
+  "argumentacion-con-adversario": "- **Verificación.** No busqué el verificador de medición del proyecto, así que el texto no pasó la comprobación automática. Lo revisé a mano contra la lista normativa.",
+  "comunicacion-formal-civica": "- **Verificación:** no encontré un verificador automático del proyecto. Revisé el texto a mano contra la lista normativa de la base y la de este tono."
+}

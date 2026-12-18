@@ -32,6 +32,7 @@ import {
   MODELO_DE_AGY,
   MODELO_DE_CLAUDE,
   MODELO_DE_CODEX,
+  MODELO_DE_COPILOT,
   parsearAgy,
   parsearClaude,
   parsearCodex,
@@ -41,6 +42,7 @@ import {
   prepararSkillsDeClaude,
   procesoVivo,
   raizDeHogaresDeCodex,
+  skillsDeAgy,
   type DefinicionDeAgente,
 } from '../scripts/prueba-final/agentes.ts';
 import { agenteReal, alRecibirSenal, archivosRastreados, entornoDeLaCorrida } from '../scripts/prueba-final/reales.ts';
@@ -174,6 +176,31 @@ describe('agy', () => {
       ],
     );
     assert.equal(solo.version, null);
+  });
+
+  test('herramientas de agy con campo Path (read_file, write_file, edit_file): clasifica lecturas y escrituras y pasa la comprobación 4', () => {
+    const variante = variantes().find((x) => x.id === 'comunicacion-formal-impersonal') ?? assert.fail('variante');
+    for (const t of [
+      parsearAgy(fixture('agy-path-stdout.jsonl'), null, null),
+      parsearAgy(fixture('agy-path-stdout.jsonl'), fixture('agy-path-transcripcion.jsonl'), null),
+    ]) {
+      const lecturas = lecturasDeSkills(t);
+      assert.deepEqual(lecturas.completas, ['comunicacion-formal-impersonal-writing', 'redactar-espanol', 'spanish-writing']);
+      assert.deepEqual(lecturas.parciales, []);
+      assert.equal(skillsDeLaVariante(variante, lecturas.completas, lecturas.parciales).estado, 'pasa');
+      const esc = t.llamadas.filter((l) => l.clase === 'escritura');
+      assert.deepEqual(
+        esc.map((l) => [l.herramienta, l.ruta]),
+        [
+          ['write_file', '/tmp/pf-1/salida.md'],
+          ['edit_file', '/tmp/pf-1/salida.md'],
+        ],
+      );
+      assert.deepEqual(escrituras(t), ['/tmp/pf-1/salida.md', '/tmp/pf-1/salida.md']);
+    }
+    // `campo()` sigue siendo sensible a mayúsculas: solo `Path` exacto cuenta, no `PATH`.
+    assert.equal(llamada('read_file', { PATH: '/home/prueba/.gemini/skills/spanish-writing/SKILL.md' }).ruta, null);
+    assert.equal(llamada('write_file', { PATH: '/tmp/pf-1/salida.md' }).clase, 'otra');
   });
 });
 
@@ -516,8 +543,10 @@ describe('las líneas de comando', () => {
     assert.equal(env.PATH, process.env.PATH, 'el resto del entorno sigue igual');
   });
 
-  test('copilot recibe el prompt como argumento y la sesión que se le fija', () => {
+  test('copilot recibe su modelo, el prompt como argumento y la sesión que se le fija', () => {
     assert.deepEqual(AGENTES.copilot?.argumentos(ctx), [
+      '--model',
+      MODELO_DE_COPILOT,
       '-p',
       ctx.prompt,
       '--allow-all-tools',
@@ -712,13 +741,38 @@ describe('las líneas de comando', () => {
 
   test('los modelos fijados y los agentes que corren sin bandera de modelo', () => {
     assert.deepEqual(Object.keys(AGENTES), ['copilot', 'grok', 'agy', 'codex', 'claude']);
+    assert.equal(MODELO_DE_COPILOT, 'auto');
     assert.equal(MODELO_DE_CODEX, 'gpt-6-luna');
     assert.equal(MODELO_DE_AGY, 'gemini-4-hydrogen-medium');
     assert.equal(MODELO_DE_CLAUDE, 'claude-haiku-5-5');
-    for (const id of ['copilot', 'grok'] as const) {
+    for (const id of ['grok'] as const) {
       const args = AGENTES[id]?.argumentos(ctx) ?? [];
       assert.ok(!args.includes('--model') && !args.includes('-m'), `${id} no debe fijar modelo`);
     }
+  });
+
+  test('solo claude declara shell con cwd persistente y lo marca en su transcripción', () => {
+    assert.equal(AGENTES.claude?.cwdPersistente, true);
+    assert.equal(parsearClaude(fixture('claude-stdout.jsonl')).cwdPersistente, true);
+    for (const id of ['copilot', 'grok', 'agy', 'codex'] as const) {
+      assert.notEqual(AGENTES[id]?.cwdPersistente, true, `${id} no debe asumir cwd persistente`);
+    }
+    assert.notEqual(parsearCodex(fixture('codex-stdout.jsonl'), fixture('codex-sesion.jsonl')).cwdPersistente, true);
+    assert.notEqual(parsearCopilot(fixture('copilot-stdout.jsonl'), fixture('copilot-eventos.jsonl')).cwdPersistente, true);
+  });
+
+  test('skillsDeAgy elige ~/.gemini/skills cuando existe y ~/.gemini/config/skills cuando no', () => {
+    const home = join('home', 'prueba');
+    const esperadoLinux = join(home, '.gemini', 'skills');
+    const esperadoWindows = join(home, '.gemini', 'config', 'skills');
+    assert.equal(
+      skillsDeAgy(home, (p) => p === esperadoLinux),
+      esperadoLinux,
+    );
+    assert.equal(
+      skillsDeAgy(home, () => false),
+      esperadoWindows,
+    );
   });
 
   test('la ruta de transcripción y estado propio de claude en Linux y Windows', () => {

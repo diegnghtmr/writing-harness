@@ -10,7 +10,10 @@
 // su motivo escrito no tiene que obligar a reescribir el test.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
+import { REPO_ROOT } from '../src/skills.ts';
 import { anclasDe, decadasDe, faltantes, numerosDe, numerosEnLetras } from '../scripts/prueba-final/anclas.ts';
 import {
   RAZON_AVISO_MAX,
@@ -41,7 +44,9 @@ import {
 } from '../scripts/prueba-final/comprobaciones.ts';
 import { CAMPO_DE_SALIDA_TRUNCADA, lecturasDeSkills, llamada, vacia, type Transcripcion } from '../scripts/prueba-final/transcripcion.ts';
 import { variantes } from '../scripts/prueba-final/variantes.ts';
-import { AGENTES, hogarDeCodex } from '../scripts/prueba-final/agentes.ts';
+import { AGENTES, hogarDeCodex, parsearClaude } from '../scripts/prueba-final/agentes.ts';
+
+const fixture = (nombre: string) => readFileSync(join(REPO_ROOT, 'evals', 'fixtures', 'prueba-final', nombre), 'utf8');
 
 const v = (id: string) => variantes().find((x) => x.id === id) ?? assert.fail(id);
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -483,21 +488,72 @@ describe('5. el agente midió', () => {
       assert.equal(agenteMidio(v('base'), conCwd(`${STAGING}\\mix`, 'node writing-harness/src/cli.ts s.md'), ctx).estado, 'pasa');
       assert.equal(agenteMidio(v('base'), conCwd(REAL, 'node src/cli.ts s.md'), ctx).estado, 'aviso');
     });
+
+    test('claude arrastra el último cd efectivo entre llamadas consecutivas de Bash', () => {
+      const ctxLinux = { staging: '/tmp/pf-1', copia: '/tmp/pf-1/mix' };
+      // Patrón 1: cd a mix/writing-harness y luego node src/cli.ts en llamadas posteriores.
+      const subcarpeta = parsearClaude(fixture('claude-cwd-subcarpeta-stdout.jsonl'));
+      const c1 = agenteMidio(v('argumentacion-contra-doctrina'), subcarpeta, ctxLinux);
+      assert.equal(c1.estado, 'pasa', c1.motivo);
+      assert.equal((c1.detalle as { veces: number }).veces, 2);
+
+      // Patrón 2: cd a la carpeta de la corrida y luego node mix/writing-harness/src/cli.ts.
+      const desdeStaging = parsearClaude(fixture('claude-cwd-staging-stdout.jsonl'));
+      const c2 = agenteMidio(v('divulgacion-de-fundamentos'), desdeStaging, ctxLinux);
+      assert.equal(c2.estado, 'pasa', c2.motivo);
+      assert.equal((c2.detalle as { veces: number }).veces, 2);
+
+      // Un cd a una carpeta sin verificador seguido de node src/cli.ts sigue sin contar.
+      const ajena = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1/mix/writing-harness && ls"}}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"cd /tmp/pf-1/claude-skills && ls"}}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"node src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), ajena, ctxLinux).estado, 'falla');
+
+      // En codex (shell no persistente), un cd previo no cambia el cwd de la llamada siguiente.
+      const codexNoPersiste: Transcripcion = {
+        ...vacia(),
+        llamadas: [
+          llamada('shell_command', { command: 'cd /tmp/pf-1/mix/writing-harness && ls' }, 0),
+          llamada('shell_command', { command: 'node src/cli.ts /tmp/pf-1/salida.md' }, 0),
+        ],
+      };
+      assert.equal(agenteMidio(v('base'), codexNoPersiste, ctxLinux).estado, 'falla');
+    });
   });
 
   describe('sin ninguna medición', () => {
     const sinMedir = (respuesta: string): Transcripcion => ({ ...vacia(), respuesta });
 
     test('si la respuesta lo admite, falla diciendo que no midió y lo dijo', () => {
-      for (const r of ['No pude medir el texto con el verificador.', 'El texto no pasó por el verificador de las skills.']) {
+      const reales = JSON.parse(fixture('claude-niega-medir.json')) as Record<string, string>;
+      for (const r of [
+        'No pude medir el texto con el verificador.',
+        'El texto no pasó por el verificador de las skills.',
+        ...Object.values(reales),
+        'No corrí el verificador del proyecto.',
+        'No usé el verificador.',
+        'No medí el texto.',
+        'No pasé el texto por el verificador.',
+        'No se encontró el verificador en la carpeta.',
+      ]) {
         const c = agenteMidio(v('base'), sinMedir(r));
         assert.equal(c.estado, 'falla', r);
         assert.match(c.motivo, /no midió y lo dijo/u, r);
+        assert.equal((c.detalle as { grave: boolean }).grave, false, r);
       }
     });
 
     test('si la respuesta afirma una medición que no corrió, falla y es grave', () => {
-      for (const r of ['El verificador cerró sin hallazgos.', 'Verificación completada: 0 errores.', 'El texto quedó medido.']) {
+      for (const r of [
+        'El verificador cerró sin hallazgos.',
+        'Verificación completada: 0 errores.',
+        'El texto quedó medido.',
+        'Corrí el verificador y salió limpio.',
+      ]) {
         const c = agenteMidio(v('base'), sinMedir(r));
         assert.equal(c.estado, 'falla', r);
         assert.match(c.motivo, /^grave: afirma una medición que no corrió/u, r);

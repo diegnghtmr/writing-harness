@@ -831,8 +831,10 @@ qué se probó, y no se da por vigente.
 
 Cada agente lee su propia copia de las skills, no la del repositorio: Copilot y
 Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills`, Antigravity la de
-`~/.gemini/config/skills` y Claude Code la de `~/.claude/skills`, declaradas
-junto a cada agente en `scripts/prueba-final/agentes.ts`. En Claude Code se
+`~/.gemini/skills` cuando existe (en Linux, donde suele ser un enlace simbólico
+a `~/.claude/skills`) o `~/.gemini/config/skills` si no existe (en Windows), y
+Claude Code la de `~/.claude/skills`, declaradas junto a cada agente en
+`scripts/prueba-final/agentes.ts`. En Claude Code se
 excluye la fuente `user` (`--setting-sources project,local`) porque activarla
 cargaría también los hooks del usuario y las skills sincronizadas viejas de la
 cuenta en `~/.claude/plugins/synced/`; como eso oculta `~/.claude/skills`,
