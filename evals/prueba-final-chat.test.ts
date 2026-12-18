@@ -755,3 +755,38 @@ describe('CLI --modos y --simular', () => {
     assert.doesNotMatch(r.stdout, /codex\/base\/archivo/u);
   });
 });
+
+test('S10.1: elegir un tono no explica por qué se eligió', () => {
+  const tono = 'comunicacion-formal-impersonal';
+  const r = `Elegí el tono ${tono}.\n\`\`\`text\nVolvió a casa.\n\`\`\``;
+  const c = respuestaCorrecta(v(tono), r, 'Volvió a casa.', 'salida.md', { modo: 'chat' });
+  assert.equal(c.estado, 'falla');
+  assert.match(c.motivo, /por qué/u);
+});
+
+test('S10.1: el porqué de otra oración no explica la ausencia de tono', () => {
+  const r = 'Sin tono. Dejé "fascinante" porque reproduce la opinión de la autora.\n```text\nVolvió a casa.\n```';
+  const c = respuestaCorrecta(v('base'), r, 'Volvió a casa.', 'salida.md', { modo: 'chat' });
+  assert.equal(c.estado, 'falla');
+  assert.match(c.motivo, /por qué/u);
+});
+
+test('S10.1: el porqué en la misma oración sigue valiendo', () => {
+  const r = 'Sin tono, porque pediste corregir.\n```text\nVolvió a casa.\n```';
+  assert.equal(respuestaCorrecta(v('base'), r, 'Volvió a casa.', 'salida.md', { modo: 'chat' }).estado, 'pasa');
+});
+
+test('S10.1: una advertencia declarada no pierde letras por la sangría', async () => {
+  const { advertenciasDelVerificador } = await import('../scripts/prueba-final/comprobaciones.ts');
+  const texto = 'El informe describe el lugar.\n\n  Un hallazgo fascinante en 2024.';
+  const advertencias = advertenciasDelVerificador(
+    'salida.md:3:15  warning  lenguaje-promocional  [anti-slop-espanol, patrón 4]\n' +
+      '    Lenguaje promocional: pierde el tono neutro.\n' +
+      '    Sustituir por lo que se puede comprobar.\n' +
+      '    > Un hallazgo fascinante en 2024.\n',
+  );
+  assert.equal(advertencias[0]?.muestra, 'fascinante');
+  const r = ['Sin tono porque pediste corregir.', 'Dejé "fascinante" porque es una cita.', '```text', texto, '```'].join('\n');
+  const c = respuestaCorrecta(v('base'), r, texto, 'salida.md', { modo: 'chat', advertencias });
+  assert.equal(c.estado, 'pasa', c.motivo);
+});

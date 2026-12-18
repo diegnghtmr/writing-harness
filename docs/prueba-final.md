@@ -140,8 +140,9 @@ etiquetas en Markdown se limpian antes de evaluar la declaración).
 En los dos modos, la comprobación 6 falla si falta cualquiera de estas
 condiciones:
 
-- Declarar la capa aplicada (tono, ausencia de tono o pasada) y su porqué; no
-  indicar el porqué es una falla, no un aviso. En una variante de tono, negar
+- Declarar la capa aplicada (tono, ausencia de tono o pasada) y su porqué, en
+  la misma oración o tras dos puntos; no indicar el porqué es una falla, no un
+  aviso. «Elegí el tono X» no da el porqué. En una variante de tono, negar
   haber aplicado el tono pedido también falla.
 - Declarar cada advertencia que reporte el verificador sobre la entrega, por
   el identificador de la regla o por el texto señalado (si no hay advertencias,

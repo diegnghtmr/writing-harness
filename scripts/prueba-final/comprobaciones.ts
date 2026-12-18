@@ -175,7 +175,18 @@ export function advertenciasDelVerificador(salida: string): AdvertenciaDelVerifi
     }
     let muestra: string | null = null;
     if (extracto !== null && col !== null) {
-      const desdeCol = extracto.slice(Math.max(0, col - 1));
+      // PORQUE: la columna es de la línea original y el extracto llega sin la
+      // sangría inicial, así que se busca el primer inicio de palabra que
+      // quede en la columna al descontar una sangría de 0 o más espacios.
+      let inicio = -1;
+      for (let sangria = 0; sangria < col; sangria++) {
+        const k = col - 1 - sangria;
+        if (k >= extracto.length) continue;
+        const enPalabra = /[\p{L}\d]/u.test(extracto[k] as string);
+        const previa = k === 0 ? '' : (extracto[k - 1] as string);
+        if (enPalabra && (k === 0 || !/[\p{L}\d]/u.test(previa))) { inicio = k; break; }
+      }
+      const desdeCol = extracto.slice(Math.max(0, inicio < 0 ? col - 1 : inicio));
       const token = /^[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? /[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? null;
       if (token !== null && token.length >= 4) muestra = token;
     }
@@ -537,7 +548,7 @@ const normalizarRutaLibre = (s: string) => s.replace(/\\/gu, '/').toLowerCase();
 
 /** Lo que da el porqué en la línea del tono. */
 const DA_EL_PORQUE =
-  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|el[ei]gi\w*|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
+  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|elegist\w*|(?:el\s+usuario|usted)\s+(?:lo\s+|la\s+)?el[ei]gi\w*|elegid[oa]\s+por|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
 
 /**
  * Si la línea del tono dice por qué.
@@ -546,27 +557,37 @@ const DA_EL_PORQUE =
  * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. Se
  * revisa cada línea que nombra el tono o dice que no lo hubo (en la serie del
  * 2026-12-18 la primera línea de Claude nombraba el tono al informar el
- * verificador y la segunda daba el porqué), y el porqué vale en cualquier punto
- * de esa línea, o tras dos puntos después del nombre o la negación. Se omitió
+ * verificador y la segunda daba el porqué), y el porqué vale en la oración que
+ * nombra el tono o lo niega, o tras dos puntos después del nombre o la negación.
+ * «Elegí» no es un porqué; «el usuario eligió» o «elegido por» sí. Se omitió
  * «por» suelto para no dar por válido un «por» ajeno en otra oración ni el
  * propio nombre de `divulgacion-por-lo-concreto`.
  */
 function daElPorque(respuesta: string, v: Variante): boolean {
   for (const linea of respuesta.split(/\r?\n/u)) {
     const r = llano(linea);
-    let fin = -1;
+    const tramos: [number, number][] = [];
     if (v.clase === 'tono') {
       for (const nombre of [v.skill, v.id]) {
         if (nombre === null) continue;
-        for (const m of r.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) fin = Math.max(fin, m.index + m[0].length);
+        for (const m of r.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) tramos.push([m.index, m.index + m[0].length]);
       }
     } else {
       const m = NIEGA_TONO.exec(r);
-      if (m !== null) fin = m.index + m[0].length;
+      if (m !== null) tramos.push([m.index, m.index + m[0].length]);
     }
-    if (fin < 0) continue;
-    const resto = r.slice(fin);
-    if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    for (const [ini, fin] of tramos) {
+      // PORQUE: el porqué tiene que estar en la oración del tono; el de otra
+      // oración explica otra cosa (una advertencia, por ejemplo).
+      const antes = r.slice(0, ini);
+      const corteAntes = Math.max(antes.search(/[.!?;][^.!?;]*$/u), -1);
+      const desde = corteAntes < 0 ? 0 : corteAntes + 1;
+      const despues = r.slice(fin);
+      const corte = despues.search(/[.!?;](?:\s|$)/u);
+      const oracion = r.slice(desde, corte < 0 ? r.length : fin + corte);
+      const resto = r.slice(fin, corte < 0 ? r.length : fin + corte);
+      if (DA_EL_PORQUE.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    }
   }
   return false;
 }
