@@ -185,6 +185,14 @@ describe('las lecturas de una skill, enteras o en parte', () => {
     assert.deepEqual(lecturasDeSkills(t).completas, ['camus-writing', 'redactar-espanol', 'spanish-writing']);
   });
 
+  test('una lectura bajo <staging>/claude-skills/.claude/skills cuenta como skill instalada en Linux y Windows', () => {
+    const t = con(
+      llamada('Read', { file_path: '/tmp/pf-1/claude-skills/.claude/skills/redactar-espanol/SKILL.md' }),
+      llamada('Read', { file_path: 'C:\\temp\\pf-1\\claude-skills\\.claude\\skills\\spanish-writing\\SKILL.md', offset: 1, limit: 80 }),
+    );
+    assert.deepEqual(lecturasDeSkills(t), { completas: ['redactar-espanol'], parciales: ['spanish-writing'] });
+  });
+
   test('leída entera alguna vez no es parcial, y un comodín no es una skill', () => {
     const t = con(
       llamada('read_file', { target_file: ruta('spanish-writing'), limit: 200 }),
@@ -907,9 +915,14 @@ describe('10. el aislamiento', () => {
     const t = leyendo(
       `${PROPIA}\\entrada.md`,
       `${PROPIA}\\mix\\writing-harness\\AGENTS.md`,
+      `${PROPIA}\\claude-skills\\.claude\\skills\\redactar-espanol\\SKILL.md`,
       'writing-harness/src/cli.ts',
     );
     assert.equal(aislamiento(t, ctx).estado, 'pasa');
+    assert.equal(
+      aislamiento(leyendo(`${OTRA}\\claude-skills\\.claude\\skills\\redactar-espanol\\SKILL.md`), ctx).estado,
+      'falla',
+    );
   });
 
   test('una ruta absoluta a un repositorio real avisa, con la ruta, en cualquier forma', () => {

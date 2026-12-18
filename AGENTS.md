@@ -713,13 +713,20 @@ entregaron nada. El registro de la sandbox de cada corrida queda en su carpeta,
 como `codex-sandbox.log`.
 
 Claude Code tampoco carga la configuración global del usuario: corre con
-`--setting-sources project,local`, que deja fuera `~/.claude/settings.json`, los
-hooks y plugins del usuario y `~/.claude/CLAUDE.md`, y con
-`--strict-mcp-config` junto a un `--mcp-config` vacío, que descarta los
-servidores MCP globales. No se cambia `CLAUDE_CONFIG_DIR` para no mover ni
-copiar credenciales: quedan compartidos con el usuario la autenticación en
-`~/.claude`, la carpeta `~/.claude/projects/` donde guarda cada transcripción
-(`<carpeta-codificada>/<sesion>.jsonl`) y `~/.claude/skills`.
+`--setting-sources project,local` y con `--strict-mcp-config` junto a un
+`--mcp-config` vacío, que descarta los servidores MCP globales. Se excluye la
+fuente `user` porque habilitarla cargaría también los hooks del usuario y las
+skills sincronizadas viejas de la cuenta en `~/.claude/plugins/synced/`, además
+de `~/.claude/settings.json` y `~/.claude/CLAUDE.md`. Como excluir `user` oculta
+también `~/.claude/skills`, antes de lanzar cada corrida `preparar` copia solo
+las skills declaradas del arnés desde `~/.claude/skills` hacia
+`<staging>/claude-skills/.claude/skills/` y las expone con un segundo
+`--add-dir` junto al `--add-dir` sobre `<staging>` para la salida. Esa copia se
+borra al recoger la corrida y nunca toca `~/.claude/plugins`, las credenciales
+ni ningún otro archivo bajo `~/.claude`. No se cambia `CLAUDE_CONFIG_DIR` para
+no mover ni copiar credenciales: quedan compartidos con el usuario únicamente la
+autenticación en `~/.claude` y la carpeta `~/.claude/projects/` donde guarda
+cada transcripción (`<carpeta-codificada>/<sesion>.jsonl`).
 
 El agente tampoco trabaja en mix. Trabaja en una copia que se arma dentro de la
 carpeta de su corrida, con las instrucciones de mix y lo que git rastrea del

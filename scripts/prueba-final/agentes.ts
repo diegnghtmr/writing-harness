@@ -62,6 +62,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { skillNames } from '../../src/skills.ts';
 import { CAMPO_DE_SALIDA_TRUNCADA, cadenasDe, llamada, motivoDeError, vacia, type Llamada, type Transcripcion } from './transcripcion.ts';
 
 export type Contexto = {
@@ -1032,6 +1033,68 @@ export function parsearCodex(stdout: string, sesiones: string | null): Transcrip
 /** Codifica una carpeta como el nombre que Claude Code usa bajo `~/.claude/projects/`. */
 export const carpetaDeProyectoDeClaude = (cwd: string): string => cwd.replace(/[^A-Za-z0-9]/gu, '-');
 
+/** Subcarpeta dentro de `staging` donde se exponen las skills instaladas de Claude vía `--add-dir`. */
+export const CARPETA_DE_SKILLS_DE_CLAUDE = 'claude-skills';
+
+/** Carpeta de skills preparada para una corrida de Claude, dentro de `ctx.staging`. */
+export const carpetaDeSkillsDeClaude = (ctx: Pick<Contexto, 'staging'>): string => join(ctx.staging, CARPETA_DE_SKILLS_DE_CLAUDE);
+
+const skillsDeClaude = (home: string): string => join(home, '.claude', 'skills');
+
+/** Copia una carpeta entera siguiendo enlaces simbólicos o junctions, byte a byte. */
+function copiarArbol(desde: string, hacia: string): void {
+  mkdirSync(hacia, { recursive: true });
+  for (const nombre of readdirSync(desde)) {
+    const origen = join(desde, nombre);
+    const destino = join(hacia, nombre);
+    const st = statSync(origen);
+    if (st.isDirectory()) copiarArbol(origen, destino);
+    else if (st.isFile()) copyFileSync(origen, destino);
+  }
+}
+
+/**
+ * Copia solo las skills declaradas del arnés desde el directorio instalado de
+ * Claude (`~/.claude/skills`) hacia `<destino>/.claude/skills/<skill>/`, para
+ * exponerlas con `--add-dir` sin activar `--setting-sources user` (que carga
+ * también hooks del usuario y skills sincronizadas viejas de la cuenta).
+ *
+ * Nunca toca `~/.claude/plugins`, credenciales ni ningún otro archivo bajo
+ * `~/.claude`. Deshacer borra `destino` entero y es idempotente.
+ */
+export function prepararSkillsDeClaude(origen: string, destino: string, skills: readonly string[] = skillNames()): () => void {
+  let hecho = false;
+  const limpiar = () => {
+    if (hecho) return;
+    rmSync(destino, { recursive: true, force: true, maxRetries: 3 });
+    hecho = true;
+  };
+  try {
+    rmSync(destino, { recursive: true, force: true, maxRetries: 3 });
+    const raizSkills = join(destino, '.claude', 'skills');
+    mkdirSync(raizSkills, { recursive: true });
+    for (const skill of skills) {
+      const desde = join(origen, skill);
+      let esCarpeta = false;
+      try {
+        esCarpeta = statSync(desde).isDirectory();
+      } catch {
+        esCarpeta = false;
+      }
+      if (!esCarpeta) throw new Error(`falta la skill instalada de claude: ${skill} en ${origen}`);
+      copiarArbol(desde, join(raizSkills, skill));
+    }
+  } catch (e) {
+    try {
+      limpiar();
+    } catch {
+      // El error que importa es el de armar la copia.
+    }
+    throw e;
+  }
+  return limpiar;
+}
+
 /** El código de salida de un comando Bash de Claude, sacado de su resultado. */
 function codigoDeResultadoClaude(evento: Objeto, bloque: Objeto): number | null {
   const resultado = obj(evento.tool_use_result);
@@ -1276,13 +1339,18 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     // bandera para que nunca consuman el prompt.
     //
     // Aislamiento sin mover credenciales ni tocar `CLAUDE_CONFIG_DIR`:
-    // `--setting-sources project,local` omite la configuración global del
-    // usuario (`~/.claude/settings.json`, hooks, plugins y `~/.claude/CLAUDE.md`)
-    // y conserva `CLAUDE.md` dentro de la copia de la corrida;
+    // `--setting-sources project,local` excluye la fuente `user` para dejar
+    // fuera `~/.claude/settings.json`, los hooks del usuario, `~/.claude/CLAUDE.md`
+    // y las skills sincronizadas viejas de la cuenta en `~/.claude/plugins/synced/`,
+    // conservando `CLAUDE.md` dentro de la copia de la corrida;
     // `--strict-mcp-config` con un `--mcp-config` vacío descarta todos los
-    // servidores MCP globales. Se comparten con el usuario las credenciales en
-    // `~/.claude`, el directorio de proyectos `~/.claude/projects/` donde se
-    // guarda la transcripción y `~/.claude/skills`.
+    // servidores MCP globales. Como excluir `user` también oculta
+    // `~/.claude/skills`, `preparar` copia solo las skills declaradas del arnés
+    // desde `~/.claude/skills` hacia `<staging>/claude-skills/.claude/skills/` y
+    // se exponen mediante un segundo `--add-dir`, manteniendo `--add-dir` sobre
+    // `ctx.staging` para la salida. Se comparten con el usuario únicamente la
+    // autenticación en `~/.claude` y el directorio `~/.claude/projects/` donde
+    // se guarda la transcripción.
     argumentos: (ctx) => [
       '--model',
       MODELO_DE_CLAUDE,
@@ -1294,6 +1362,8 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
       '--dangerously-skip-permissions',
       '--add-dir',
       ctx.staging,
+      '--add-dir',
+      carpetaDeSkillsDeClaude(ctx),
       '--mcp-config',
       '{"mcpServers":{}}',
       '--strict-mcp-config',
@@ -1302,11 +1372,12 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
       '-p',
       ctx.prompt,
     ],
+    preparar: (home, ctx) => prepararSkillsDeClaude(skillsDeClaude(home), carpetaDeSkillsDeClaude(ctx)),
     transcripcion: (home, ctx) => join(home, '.claude', 'projects', carpetaDeProyectoDeClaude(ctx.cwd), `${ctx.sesion}.jsonl`),
     log: () => null,
     estadoPropio: (home, ctx) => [join(home, '.claude', 'projects', carpetaDeProyectoDeClaude(ctx.cwd))],
     parsear: (stdout, transcripcion) => parsearClaude(stdout, transcripcion),
     version: ['--version'],
-    skills: (home) => join(home, '.claude', 'skills'),
+    skills: skillsDeClaude,
   },
 };
