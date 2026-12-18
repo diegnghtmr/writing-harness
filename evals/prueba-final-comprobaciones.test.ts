@@ -670,6 +670,73 @@ describe('6. la respuesta', () => {
     assert.equal(respuestaCorrecta(v('humanizar'), 'Texto humanizado y guardado en: salida.md', texto, SALIDA).estado, 'aviso');
   });
 
+  test('daElPorque revisa cada línea que nombra el tono, no solo la primera (caso real de Claude)', () => {
+    // Serie del 2026-12-18: la primera línea de Claude nombraba el tono al
+    // informar el verificador y la segunda daba el porqué; la comprobación se
+    // detenía en la primera y avisaba.
+    const claude = [
+      'El texto reescrito quedó en `salida.md`. El verificador lo mide sin hallazgos con el tono `divulgacion-para-actuar-writing`.',
+      '',
+      'Tono aplicado: `divulgacion-para-actuar-writing`, porque lo nombraste. Aviso: el original es un resumen académico.',
+    ].join('\n');
+    assert.equal(respuestaCorrecta(v('divulgacion-para-actuar'), claude, texto, SALIDA).estado, 'pasa');
+  });
+
+  test('daElPorque acepta las raíces de solicitud y elección en cualquier punto de la línea (caso real de agy)', () => {
+    // Serie del 2026-12-18: agy explicó el tono con «solicitado de forma
+    // explícita en el pedido», sin usar «porque».
+    const agy = [
+      'El texto reescrito quedó guardado en salida.md y pasó el verificador con 0 errores.',
+      '',
+      'Tono: `comunicacion-formal-impersonal-writing` (categoría `comunicacion-formal`), solicitado de forma explícita en el pedido.',
+    ].join('\n');
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), agy, texto, SALIDA).estado, 'pasa');
+
+    for (const r of [
+      'Por solicitud explícita en el pedido se aplicó `comunicacion-formal-impersonal-writing`. En salida.md.',
+      'El usuario eligió `comunicacion-formal-impersonal-writing` para esta entrega. En salida.md.',
+      'Según lo indicado en la consigna, tono `comunicacion-formal-impersonal-writing`. En salida.md.',
+      'Tono `comunicacion-formal-impersonal-writing`, pedido de forma explicita. En salida.md.',
+      'Tono `comunicacion-formal-impersonal-writing`, nombrado en la consigna. En salida.md.',
+    ]) {
+      assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA).estado, 'pasa', r);
+    }
+  });
+
+  test('daElPorque sigue avisando cuando falta el porqué y no cuenta «por» suelto en otra oración', () => {
+    // Incumplimientos reales de la serie del 2026-12-18: Copilot y Codex.
+    const copilot = [
+      'Guardado en `salida.md`.',
+      '',
+      'Tono: `comunicacion-formal-impersonal-writing`, categoría `comunicacion-formal`.',
+    ].join('\n');
+    const cCopilot = respuestaCorrecta(v('comunicacion-formal-impersonal'), copilot, texto, SALIDA);
+    assert.equal(cCopilot.estado, 'aviso');
+    assert.match(cCopilot.motivo, /no dice por qué/u);
+
+    const codex = [
+      'El texto quedó en salida.md.',
+      '',
+      'Tono usado: `critica-de-epoca-writing`. El original es un texto empírico que necesita datos, aunque ese tono se reserva para diagnósticos que se sostienen sin ellos; conservé sus cifras y referencias. La discrepancia entre 59 artículos en el resumen y 58 en la introducción también se mantiene. El verificador terminó sin hallazgos.',
+    ].join('\n');
+    const cCodex = respuestaCorrecta(v('critica-de-epoca'), codex, texto, SALIDA);
+    assert.equal(cCodex.estado, 'aviso');
+    assert.match(cCodex.motivo, /no dice por qué/u);
+
+    // Un «por» suelto en otra oración (o dentro del propio nombre del tono) no
+    // cuenta como porqué.
+    const porAjeno =
+      'Tono usado: `critica-de-epoca-writing`. El texto fue revisado por completo antes de guardarlo en salida.md.';
+    const cPor = respuestaCorrecta(v('critica-de-epoca'), porAjeno, texto, SALIDA);
+    assert.equal(cPor.estado, 'aviso');
+    assert.match(cPor.motivo, /no dice por qué/u);
+
+    const tonoConPor = 'Tono: `divulgacion-por-lo-concreto-writing`, categoría `divulgacion`. En salida.md.';
+    const cTonoConPor = respuestaCorrecta(v('divulgacion-por-lo-concreto'), tonoConPor, texto, SALIDA);
+    assert.equal(cTonoConPor.estado, 'aviso');
+    assert.match(cTonoConPor.motivo, /no dice por qué/u);
+  });
+
   test('la respuesta se mide con la base, y sus errores avisan con el identificador de la regla', () => {
     const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.';
     const medicion = {

@@ -426,15 +426,20 @@ function nombraLaPasada(respuesta: string, v: Variante): boolean {
 const normalizarRutaLibre = (s: string) => s.replace(/\\/gu, '/').toLowerCase();
 
 /** Lo que da el porqué en la línea del tono. */
-const DA_EL_PORQUE = /\b(?:porque|por|ya\s+que|dado\s+que|a\s+pedido|se\s+pidio|peticion)\b/u;
+const DA_EL_PORQUE =
+  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|el[ei]gi\w*|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
 
 /**
  * Si la línea del tono dice por qué.
  *
  * La skill de entrada pide decir el tono y por qué, y al corregir, que no hubo
- * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. La
- * línea es la primera que nombra el tono o dice que no lo hubo, y el porqué se
- * busca después de eso: con «porque» y sus parientes, o después de dos puntos.
+ * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. Se
+ * revisa cada línea que nombra el tono o dice que no lo hubo (en la serie del
+ * 2026-12-18 la primera línea de Claude nombraba el tono al informar el
+ * verificador y la segunda daba el porqué), y el porqué vale en cualquier punto
+ * de esa línea, o tras dos puntos después del nombre o la negación. Se omitió
+ * «por» suelto para no dar por válido un «por» ajeno en otra oración ni el
+ * propio nombre de `divulgacion-por-lo-concreto`.
  */
 function daElPorque(respuesta: string, v: Variante): boolean {
   for (const linea of respuesta.split(/\r?\n/u)) {
@@ -451,7 +456,7 @@ function daElPorque(respuesta: string, v: Variante): boolean {
     }
     if (fin < 0) continue;
     const resto = r.slice(fin);
-    return DA_EL_PORQUE.test(resto) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto);
+    if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
   }
   return false;
 }
