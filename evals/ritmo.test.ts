@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { check } from '../src/check.ts';
 import { TONES } from '../src/rules.ts';
-import { readSkill } from '../src/skills.ts';
+import { readSkillDir } from '../src/skills.ts';
 
 /** Arma un texto con las longitudes pedidas, en un solo párrafo. */
 function conLongitudes(largos: readonly number[]): string {
@@ -445,7 +445,7 @@ describe('ahora los trece tonos discriminan', () => {
     // hacer, que es peor que no tener regla.
     const reglas = TONES['critica-de-personaje']?.rules ?? [];
     assert.deepEqual(reglas.map((r) => r.kind), ['sentence-length-spread']);
-    const fuente = readSkill('critica-de-personaje-writing');
+    const fuente = readSkillDir('critica-de-personaje-writing');
     assert.match(fuente, /sería un artefacto del\s+transcriptor/u);
     assert.match(fuente, /no hay\s+techo fijo de oración/u);
   });

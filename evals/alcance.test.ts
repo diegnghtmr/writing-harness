@@ -26,11 +26,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { TONE_IDS } from '../src/rules.ts';
-import { ENTRADA, readSkill, skillNames } from '../src/skills.ts';
+import { type ArchivoDeSkill, ENTRADA, readSkillDir, readSkillFiles, skillNames } from '../src/skills.ts';
 
 const MARCA = '**Precondición de forma:**';
 /** Plegado a espacios simples: el texto de la entrada se envuelve a ochenta columnas. */
-const TEXTO_ENTRADA = readSkill(ENTRADA).replace(/\s+/gu, ' ');
+const TEXTO_ENTRADA = readSkillDir(ENTRADA).replace(/\s+/gu, ' ');
 
 /**
  * En qué sección de cada tono dice la entrada que vive la precondición.
@@ -48,21 +48,36 @@ function seccionQueApuntaLaEntrada(texto: string): number {
 /**
  * Cuántas veces aparece la marca dentro de esa sección.
  *
- * Devuelve -1 cuando el documento no tiene esa sección, para distinguir «no la
- * declara» de «no hay dónde declararla».
+ * Acepta un texto plano o la lista de archivos del directorio de la skill, para
+ * que una sección movida a `references/*.md` se encuentre sin depender del
+ * orden alfabético entre archivos. Devuelve -1 cuando ningún archivo contiene
+ * esa sección.
  */
-function marcasEnSeccion(texto: string, n: number): number {
-  const desde = texto.indexOf(`\n## ${n}.`);
-  const hasta = texto.indexOf(`\n## ${n + 1}.`);
-  if (desde === -1 || hasta <= desde) return -1;
-  return texto.slice(desde, hasta).split(MARCA).length - 1;
+function marcasEnSeccion(fuente: string | readonly ArchivoDeSkill[], n: number): number {
+  const contenidos = typeof fuente === 'string' ? [fuente] : fuente.map((a) => a.content);
+  const inicioRe = new RegExp(`^## ${n}\\.`, 'mu');
+  let encontrada = false;
+  let total = 0;
+
+  for (const crudo of contenidos) {
+    const texto = crudo.replace(/\r\n/gu, '\n');
+    const m = inicioRe.exec(texto);
+    if (!m) continue;
+    encontrada = true;
+    const resto = texto.slice(m.index + m[0].length);
+    const sig = resto.search(/^## /mu);
+    const bloque = sig === -1 ? resto : resto.slice(0, sig);
+    total += bloque.split(MARCA).length - 1;
+  }
+
+  return encontrada ? total : -1;
 }
 
 const SECCION = seccionQueApuntaLaEntrada(TEXTO_ENTRADA);
 
 describe('cada tono declara qué necesita su forma', () => {
   test('todas lo declaran, y una sola vez', () => {
-    const faltan = TONE_IDS.filter((id) => marcasEnSeccion(readSkill(`${id}-writing`), SECCION) !== 1);
+    const faltan = TONE_IDS.filter((id) => marcasEnSeccion(readSkillFiles(`${id}-writing`), SECCION) !== 1);
     assert.deepEqual(
       faltan,
       [],
@@ -73,7 +88,7 @@ describe('cada tono declara qué necesita su forma', () => {
 
   test('no la declaran dos veces ni la sueltan por otra sección', () => {
     for (const id of TONE_IDS) {
-      const texto = readSkill(`${id}-writing`);
+      const texto = readSkillDir(`${id}-writing`);
       assert.equal(texto.split(MARCA).length - 1, 1, `${id}: la marca aparece fuera de su sitio o repetida`);
     }
   });
@@ -104,7 +119,7 @@ describe('ninguna skill se presenta como el tono por defecto', () => {
   const POR_DEFECTO = /(?:tono|skill)\s+por\s+defecto/iu;
 
   test('ninguna lo dice', () => {
-    const conFrase = skillNames().filter((n) => POR_DEFECTO.test(readSkill(n)));
+    const conFrase = skillNames().filter((n) => POR_DEFECTO.test(readSkillDir(n)));
     assert.deepEqual(conFrase, [], 'estas skills hablan de un tono por defecto');
   });
 
@@ -143,5 +158,15 @@ describe('el gate falla cuando tiene que fallar', () => {
     const otra = TEXTO_ENTRADA.replace('al final de su sección 1', 'al final de su sección 7');
     assert.equal(seccionQueApuntaLaEntrada(otra), 7);
     assert.equal(marcasEnSeccion(conMarca, 7), -1);
+  });
+
+  test('encuentra la precondición en references/ aunque otro archivo ordene antes', () => {
+    const archivos: ArchivoDeSkill[] = [
+      { file: 'SKILL.md', content: '# Tono\n\n## Contrato de uso\n\nResumen.\n' },
+      { file: 'references/a-base.md', content: '## 2. Relación con la base\n\nHereda la base.\n' },
+      { file: 'references/z-rol.md', content: `## 1. Rol\n\n${MARCA} una figura.\n` },
+    ];
+    assert.equal(marcasEnSeccion(archivos, 1), 1);
+    assert.equal(marcasEnSeccion(archivos, 2), 0);
   });
 });

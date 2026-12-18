@@ -23,7 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CORPUS } from '../src/corpus.ts';
 import { redaccionDe } from '../src/mediciones-redaccion.ts';
-import { REPO_ROOT, readSkill, skillNames } from '../src/skills.ts';
+import { REPO_ROOT, readSkillDir, skillNames } from '../src/skills.ts';
 import { countWords } from '../src/text.ts';
 import { conservados, fusionarPorSkill } from './fusion.ts';
 
@@ -248,7 +248,7 @@ for (const corpus of CORPUS) {
 const vivas = new Set(skillNames());
 for (const [skill, cuerpo] of cuerpos) {
   if (!vivas.has(skill)) continue;
-  const citas = [...new Set([...readSkill(skill).matchAll(/«([^»\n]{1,60})»/gu)].map((m) => m[1] as string))];
+  const citas = [...new Set([...readSkillDir(skill).matchAll(/«([^»\n]{1,60})»/gu)].map((m) => m[1] as string))];
   for (const expresion of citas.sort()) {
     expresiones.push({ skill, expresion, veces: apariciones(cuerpo, expresion) });
   }

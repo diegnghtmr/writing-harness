@@ -79,11 +79,34 @@ describe('la tabla de impacto', () => {
     const tonos = variantes().filter((v) => v.clase === 'tono');
     assert.ok(tonos.length > 0);
     for (const v of tonos) {
-      for (const ruta of [`skills/${v.skill}/SKILL.md`, `skills/${v.skill}/references/x.md`]) {
+      for (const ruta of [
+        `skills/${v.skill}/SKILL.md`,
+        `skills/${v.skill}/references/x.md`,
+        `skills/${v.skill}/assets/ejemplo.md`,
+      ]) {
         const c = delArnes(ruta);
         assert.equal(c.efecto, 'una', ruta);
         assert.equal(c.variante, v.id, ruta);
       }
+    }
+  });
+
+  test('references/ y assets/ de base, entrada, anti-slop y humanizar tienen el mismo efecto que su SKILL.md', () => {
+    for (const skill of ['spanish-writing', 'redactar-espanol', 'anti-slop-espanol']) {
+      const base = delArnes(`skills/${skill}/SKILL.md`);
+      for (const sub of [`skills/${skill}/references/detalle.md`, `skills/${skill}/assets/plantilla.md`]) {
+        const c = delArnes(sub);
+        assert.equal(c.efecto, base.efecto, sub);
+        assert.equal(c.variante, base.variante, sub);
+        assert.equal(c.motivo, base.motivo, sub);
+      }
+    }
+    const hum = delArnes('skills/humanizar-espanol/SKILL.md');
+    for (const sub of ['skills/humanizar-espanol/references/detalle.md', 'skills/humanizar-espanol/assets/plantilla.md']) {
+      const c = delArnes(sub);
+      assert.equal(c.efecto, hum.efecto, sub);
+      assert.equal(c.variante, hum.variante, sub);
+      assert.equal(c.motivo, hum.motivo, sub);
     }
   });
 

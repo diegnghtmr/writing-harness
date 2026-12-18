@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { CORPUS } from '../src/corpus.ts';
 import { TONES } from '../src/rules.ts';
-import { readSkill } from '../src/skills.ts';
+import { readSkillDir } from '../src/skills.ts';
 import { ASUNTOS, PISO, SIN_DECLARAR, muestrasDe, tocanElAsunto } from './asuntos.ts';
 import { claveDeCorpus } from './historico.ts';
 
@@ -84,7 +84,7 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
 
   test('cada tono declarado llega al piso', () => {
     for (const a of ASUNTOS) {
-      const md = readSkill(a.skill);
+      const md = readSkillDir(a.skill, undefined, { incluirAssets: true });
       const { total, tocan } = tocanElAsunto(md, a.raices);
       const share = total ? tocan / total : 0;
       assert.ok(
@@ -100,7 +100,7 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
     // escribiendo raíces tan generales que casen con cualquier prosa, o tan
     // sueltas que no casen con nada y bajar el piso hasta que dé igual.
     for (const a of ASUNTOS) {
-      const md = readSkill(a.skill).toLowerCase();
+      const md = readSkillDir(a.skill, undefined, { incluirAssets: true }).toLowerCase();
       const muertas = a.raices.filter((r) => !md.includes(r.toLowerCase()));
       assert.deepEqual(
         muertas,

@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { TONE_IDS, TONES } from '../src/rules.ts';
-import { checklistItems, readSkill, skillNames } from '../src/skills.ts';
+import { checklistItems, readSkillDir, skillNames } from '../src/skills.ts';
 
 /** Cuántos fragmentos de muestra tiene que traer una skill de tono. */
 const PISO = 3;
@@ -63,10 +63,12 @@ export function muestrasDe(md: string): number {
 
 const DE_TONO = () => TONE_IDS.map((t) => TONES[t]?.skill as string);
 
+const leerMuestras = (s: string) => readSkillDir(s, undefined, { incluirAssets: true });
+
 describe('cada skill de tono muestra el registro que describe', () => {
   test('ninguna baja del piso, salvo las anotadas', () => {
     const flacas = DE_TONO()
-      .filter((s) => muestrasDe(readSkill(s)) < PISO)
+      .filter((s) => muestrasDe(leerMuestras(s)) < PISO)
       .filter((s) => !(s in SIN_MUESTRAS));
     assert.deepEqual(
       flacas,
@@ -80,7 +82,7 @@ describe('cada skill de tono muestra el registro que describe', () => {
     // anotada se arregla y nadie la saca, el registro pasa a describir un
     // problema que ya no existe y el próximo que lo lea no sabrá cuál creer.
     const mentirosas = Object.entries(SIN_MUESTRAS)
-      .map(([s, n]) => [s, n, muestrasDe(readSkill(s))] as const)
+      .map(([s, n]) => [s, n, muestrasDe(leerMuestras(s))] as const)
       .filter(([, anotado, real]) => anotado !== real)
       .map(([s, anotado, real]) => `${s}: anotada con ${anotado}, tiene ${real}`);
     assert.deepEqual(mentirosas, []);
@@ -88,7 +90,7 @@ describe('cada skill de tono muestra el registro que describe', () => {
 
   test('ninguna anotada llega ya al piso', () => {
     // Si una llega, se arregló y hay que sacarla de la lista.
-    const arregladas = Object.keys(SIN_MUESTRAS).filter((s) => muestrasDe(readSkill(s)) >= PISO);
+    const arregladas = Object.keys(SIN_MUESTRAS).filter((s) => muestrasDe(leerMuestras(s)) >= PISO);
     assert.deepEqual(arregladas, [], 'estas ya cumplen y sobran en la lista');
   });
 

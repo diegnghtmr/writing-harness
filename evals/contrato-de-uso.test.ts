@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { SKILLS_DIR, readSkill, skillNames } from '../src/skills.ts';
+import { SKILLS_DIR, readSkill, readSkillDir, skillNames } from '../src/skills.ts';
 
 const ENCABEZADO = '## Contrato de uso';
 const PARTES = ['Activación', 'Reglas duras', 'Decisiones', 'Pasos', 'Entrega'];
@@ -33,10 +33,11 @@ const AVISO = 'Este contrato resume las secciones numeradas: ellas mandan y se l
  * skill parecería no tener contrato por culpa de la plataforma.
  */
 const leer = (n: string) => readSkill(n).replace(/\r\n/gu, '\n');
+const leerTodo = (n: string) => readSkillDir(n).replace(/\r\n/gu, '\n');
 
-/** El bloque del contrato de uso, de su encabezado al siguiente `## `. */
+/** El bloque del contrato de uso, de su encabezado al siguiente `## ` o fin de archivo. */
 export function contratoDe(md: string): string | null {
-  const m = /^## Contrato de uso\n([\s\S]*?)(?=^## )/mu.exec(md);
+  const m = /^## Contrato de uso\n([\s\S]*?)(?=^## |$(?![\s\S]))/mu.exec(md);
   return m ? (m[1] as string) : null;
 }
 
@@ -73,19 +74,21 @@ const PUNTERO = /\(secci(?:ón|ones) ([^)]+)\)/gu;
  * cita, contando sus subsecciones. Las cifras escritas en letras no se
  * comprueban: «cinco» aparece en demasiados contextos para atarla.
  */
-export function cifrasSinRespaldo(md: string): string[] {
-  const contrato = contratoDe(md);
-  const inicio = md.search(/^## 1\./mu);
-  if (contrato === null || inicio === -1) return [];
-  const cuerpo = md.slice(inicio);
-  const encabezados = [...cuerpo.matchAll(/^#{2,4}\s+(\d+(?:\.\d+)*)\./gmu)].map((m) => ({
+export function cifrasSinRespaldo(skillMd: string, todoMd: string = skillMd): string[] {
+  const contrato = contratoDe(skillMd);
+  if (contrato === null) return [];
+  const sinContrato = todoMd.replace(/^## Contrato de uso\n[\s\S]*?(?=^## |$(?![\s\S]))/mu, '');
+  const encabezados = [...sinContrato.matchAll(/^#{2,4}\s+(\d+(?:\.\d+)*)\./gmu)].map((m) => ({
     pos: m.index as number,
     num: m[1] as string,
   }));
+  if (encabezados.length === 0) return [];
   const textoDe = (n: string) =>
     encabezados
       .map((h, i) =>
-        h.num === n || h.num.startsWith(`${n}.`) ? cuerpo.slice(h.pos, encabezados[i + 1]?.pos ?? cuerpo.length) : '',
+        h.num === n || h.num.startsWith(`${n}.`)
+          ? sinContrato.slice(h.pos, encabezados[i + 1]?.pos ?? sinContrato.length)
+          : '',
       )
       .join(' ')
       .replace(/\s+/gu, ' ');
@@ -123,8 +126,13 @@ describe('cada skill abre con su contrato de uso', () => {
       const veces = md.split('\n').filter((l) => l === ENCABEZADO).length;
       if (veces !== 1) return [`${n}: ${veces} contratos`];
       const contrato = md.search(/^## Contrato de uso$/mu);
-      const primera = md.search(/^## 1\./mu);
-      return primera !== -1 && contrato < primera ? [] : [`${n}: el contrato no va antes de la sección 1`];
+      const primeraEnSkill = md.search(/^## 1\./mu);
+      if (primeraEnSkill !== -1) {
+        return contrato < primeraEnSkill ? [] : [`${n}: el contrato no va antes de la sección 1`];
+      }
+      // Si las secciones numeradas se movieron a references/*.md, la sección 1
+      // debe existir en el directorio (después de SKILL.md en el orden fijo).
+      return /^## 1\./mu.test(leerTodo(n)) ? [] : [`${n}: falta la sección 1 en SKILL.md o references/`];
     });
     assert.deepEqual(mal, []);
   });
@@ -178,7 +186,7 @@ describe('cada skill abre con su contrato de uso', () => {
   });
 
   test('cada cifra del contrato está en la sección que cita', () => {
-    const faltan = skillNames().flatMap((n) => cifrasSinRespaldo(leer(n)).map((f) => `${n}: ${f}`));
+    const faltan = skillNames().flatMap((n) => cifrasSinRespaldo(leer(n), leerTodo(n)).map((f) => `${n}: ${f}`));
     assert.deepEqual(faltan, []);
   });
 
@@ -202,6 +210,26 @@ describe('cada skill abre con su contrato de uso', () => {
       ].join('\n');
     assert.deepEqual(cifrasSinRespaldo(md('30')), []);
     assert.equal(cifrasSinRespaldo(md('35')).length, 1);
+  });
+
+  test('el contrato acepta quedar al final de SKILL.md cuando las secciones se mueven a references/', () => {
+    const soloContrato = [
+      '# Demo',
+      '',
+      '## Contrato de uso',
+      '',
+      'Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.',
+      '',
+      '### Reglas duras',
+      '',
+      '- Ninguna oración pasa de 30 palabras (sección 5.2).',
+      '',
+    ].join('\n');
+    const enRef = '## 5. Estructura\n\n### 5.2. Oraciones\n\nDividir las oraciones que superen 30 palabras.\n';
+    const enRefMal = '## 5. Estructura\n\n### 5.2. Oraciones\n\nDividir las oraciones que superen 35 palabras.\n';
+    assert.ok(contratoDe(soloContrato) !== null, 'contratoDe debe leer el contrato aunque no haya ## 1. en SKILL.md');
+    assert.deepEqual(cifrasSinRespaldo(soloContrato, `${soloContrato}\n\n${enRef}`), []);
+    assert.equal(cifrasSinRespaldo(soloContrato, `${soloContrato}\n\n${enRefMal}`).length, 1);
   });
 
   test('las referencias nombran cada archivo que la skill trae', () => {

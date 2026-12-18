@@ -24,7 +24,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { TONE_IDS } from '../src/rules.ts';
-import { ENTRADA, readSkill, skillNames } from '../src/skills.ts';
+import { ENTRADA, readSkill, readSkillDir, skillNames } from '../src/skills.ts';
 
 const BASE = 'spanish-writing';
 
@@ -85,9 +85,9 @@ describe('toda skill entra por la base', () => {
 
   test('el bloque aparece una sola vez, y la base no lo lleva', () => {
     for (const n of skillNames().filter((s) => s !== BASE)) {
-      assert.equal(veces(readSkill(n), CARGA), 1, `${n}: el bloque está repetido o no está`);
+      assert.equal(veces(readSkillDir(n), CARGA), 1, `${n}: el bloque está repetido o no está`);
     }
-    assert.equal(veces(readSkill(BASE), CARGA), 0, 'la base no puede mandar a cargarse a sí misma');
+    assert.equal(veces(readSkillDir(BASE), CARGA), 0, 'la base no puede mandar a cargarse a sí misma');
   });
 });
 
@@ -101,14 +101,15 @@ describe('toda skill que no es la entrada manda además a cargarla', () => {
 
   test('nunca aparece dos veces, y la entrada no se manda a cargar a sí misma', () => {
     for (const n of skillNames().filter((s) => s !== ENTRADA)) {
-      assert.equal(veces(readSkill(n), A_LA_ENTRADA), 1, `${n}: A_LA_ENTRADA está repetida o no está`);
+      assert.equal(veces(readSkillDir(n), A_LA_ENTRADA), 1, `${n}: A_LA_ENTRADA está repetida o no está`);
     }
-    assert.equal(veces(readSkill(ENTRADA), A_LA_ENTRADA), 0, 'la entrada no puede mandar a cargarse a sí misma');
+    assert.equal(veces(readSkillDir(ENTRADA), A_LA_ENTRADA), 0, 'la entrada no puede mandar a cargarse a sí misma');
   });
 });
 
 describe('lo que el bloque cita sigue siendo cierto', () => {
   const base = readSkill(BASE);
+  const baseTodo = readSkillDir(BASE);
 
   test('la entrada que el bloque manda a cargar existe de verdad', () => {
     assert.ok(
@@ -120,9 +121,9 @@ describe('lo que el bloque cita sigue siendo cierto', () => {
 
   test('la entrada anuncia el tono con la frase que los tonos repiten, y la base ya no', () => {
     const frase = 'Elegido el tono, se dice cuál y por qué en una línea.';
-    const entrada = readSkill(ENTRADA);
+    const entrada = readSkillDir(ENTRADA);
     assert.ok(entrada.includes(frase), 'la entrada dejó de pedir que se anuncie el tono elegido');
-    assert.ok(!base.includes(frase), 'la base no anuncia el tono: eso lo dice la entrada');
+    assert.ok(!baseTodo.includes(frase), 'la base no anuncia el tono: eso lo dice la entrada');
     assert.ok(BLOQUE_DE_TONO.endsWith(frase));
   });
 

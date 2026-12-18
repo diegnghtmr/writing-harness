@@ -13,27 +13,41 @@
 // que quien la leía no sabía qué medía. Se define una vez.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { REPO_ROOT } from '../src/skills.ts';
+import { type ArchivoDeSkill, readSkill, readSkillDir, readSkillFiles } from '../src/skills.ts';
 
-const SKILL = readFileSync(join(REPO_ROOT, 'skills', 'humanizar-espanol', 'SKILL.md'), 'utf8');
+const SKILL_MD = readSkill('humanizar-espanol');
+const ARCHIVOS = readSkillFiles('humanizar-espanol');
+const SKILL_TODO = readSkillDir('humanizar-espanol');
 const llano = (t: string) => t.replace(/\s+/gu, ' ');
 
-/** El texto de una sección numerada (`## N. ...`) hasta la siguiente. */
-function seccion(n: number): string {
-  const m = new RegExp(`^## ${n}\\. [^\\n]*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'mu').exec(SKILL);
-  assert.ok(m, `no existe la sección ${n}`);
-  return llano(m[1] as string);
+/** El bloque `## Contrato de uso` de `SKILL.md` (hasta el siguiente `## ` o fin de archivo). */
+function extraerContrato(md: string): string {
+  return llano(/^## Contrato de uso\r?\n([\s\S]*?)(?=^## |$(?![\s\S]))/mu.exec(md)?.[1] ?? '');
 }
 
-const contrato = llano(/## Contrato de uso([\s\S]*?)\n## 1\./u.exec(SKILL)?.[1] ?? '');
+/** El texto de una sección numerada (`## N. ...`) buscada en cada archivo del directorio. */
+function seccionEn(archivos: readonly ArchivoDeSkill[], n: number): string | null {
+  const re = new RegExp(`^## ${n}\\. [^\\n]*\\r?\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'mu');
+  for (const a of archivos) {
+    const m = re.exec(a.content);
+    if (m) return llano(m[1] as string);
+  }
+  return null;
+}
+
+function seccion(n: number): string {
+  const s = seccionEn(ARCHIVOS, n);
+  assert.ok(s !== null, `no existe la sección ${n}`);
+  return s;
+}
+
+const contrato = extraerContrato(SKILL_MD);
 
 /** ¿El texto declara el tope de rondas en el contrato y en la sección 6? */
-const declaraElTope = (skill: string): boolean => {
-  const c = llano(/## Contrato de uso([\s\S]*?)\n## 1\./u.exec(skill)?.[1] ?? '');
-  const s6 = llano(/^## 6\. [^\n]*\n([\s\S]*?)(?=^## 7\.)/mu.exec(skill)?.[1] ?? '');
+const declaraElTope = (skillMd: string, archivos: readonly ArchivoDeSkill[] = [{ file: 'SKILL.md', content: skillMd }]): boolean => {
+  const c = extraerContrato(skillMd);
+  const s6 = seccionEn(archivos, 6) ?? '';
   return /como máximo dos rondas de diagnóstico/u.test(c) && /como máximo dos rondas/u.test(s6);
 };
 
@@ -55,12 +69,22 @@ describe('D11: el diagnóstico con detector tiene un tope de dos rondas', () => 
   });
 
   test('canario: una skill sin el tope, o con otro, no lo declara', () => {
-    assert.equal(declaraElTope(SKILL), true);
-    assert.equal(declaraElTope(SKILL.replace(/como máximo dos rondas/gu, 'las rondas que haga falta')), false);
+    assert.equal(declaraElTope(SKILL_MD, ARCHIVOS), true);
+    assert.equal(declaraElTope(SKILL_MD.replace(/como máximo dos rondas/gu, 'las rondas que haga falta')), false);
     // Solo en el contrato, o solo en la sección: tampoco basta.
     const dos = /como máximo dos rondas de diagnóstico y reescritura/u;
-    assert.equal(declaraElTope(SKILL.replace(dos, 'las rondas que haga falta')), false);
-    assert.equal(declaraElTope(SKILL.replace(/como máximo dos rondas de\s+diagnóstico,/u, 'las rondas que haga falta,')), false);
+    assert.equal(declaraElTope(SKILL_MD.replace(dos, 'las rondas que haga falta')), false);
+    assert.equal(declaraElTope(SKILL_MD.replace(/como máximo dos rondas de\s+diagnóstico,/u, 'las rondas que haga falta,')), false);
+    // También funciona cuando la sección 6 se mueve a `references/`.
+    const soloContrato = '## Contrato de uso\n\n- Se aplican como máximo dos rondas de diagnóstico (sección 6).\n';
+    const refS6 = '## 6. Diagnóstico\n\nSe permiten como máximo dos rondas.\n';
+    assert.equal(
+      declaraElTope(soloContrato, [
+        { file: 'SKILL.md', content: soloContrato },
+        { file: 'references/diagnostico.md', content: refS6 },
+      ]),
+      true,
+    );
   });
 });
 
@@ -84,7 +108,7 @@ describe('C32: una sola definición de la variabilidad de ráfaga', () => {
   const definiciones = (t: string) => [...llano(t).matchAll(/variabilidad de ráfaga[^.]{0,80}\bmide\b/giu)];
 
   test('se define una vez, en la sección 3', () => {
-    assert.equal(definiciones(SKILL).length, 1);
+    assert.equal(definiciones(SKILL_TODO).length, 1);
     assert.equal(definiciones(seccion(3)).length, 1);
     assert.equal(definiciones(seccion(4)).length, 0, 'la sección 4 la usa, no la vuelve a definir');
   });
