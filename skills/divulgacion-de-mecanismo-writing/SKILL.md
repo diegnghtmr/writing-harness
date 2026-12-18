@@ -45,7 +45,7 @@ Mecanismo técnico difícil para lector no especialista (sección 1).
 - Entusiasmo sobre el mecanismo; nunca prometer lo que algo hará (secciones 4.5 y 9).
 - Una comparación por concepto, con su límite (sección 7).
 - Marcadores orales: máximo uno cada 150 palabras, nunca dos iguales por párrafo (sección 5.2).
-- Sin deixis de pantalla, mayúsculas de énfasis ni interpelaciones (secciones 5.3 y 5.4).
+- Sin deixis de pantalla, mayúsculas de énfasis ni interpelaciones de plataforma (secciones 5.3 y 5.4).
 - Párrafos de 40 a 120 palabras; dos largas seguidas exigen corta (sección 6.4).
 
 ### Decisiones

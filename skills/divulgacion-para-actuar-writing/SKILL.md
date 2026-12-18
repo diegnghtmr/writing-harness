@@ -51,8 +51,8 @@ Explicar un asunto complejo a un público general para que cambie de opinión o 
 | --- | --- |
 | Género académico, técnico o institucional | Otro tono (sección 1) |
 | Sin cifra que sostenga | Caso con nombre propio, admitido como caso (sección 4.2) |
-| La cuenta no cabe en una oración | Proporción simple (sección 4.4) |
-| Dato no verificable, de estudio o propio | Suprimir o marcar su origen, sin disfrazarlo de estudio (secciones 7.5 y 8) |
+| Dato no verificable | Sustituirlo por observación propia o suprimirlo (sección 8) |
+| Dato de estudio o propio | Nombrar el estudio; marcar el propio, sin disfrazarlo (secciones 7.5 y 8) |
 | Guion hablado | «yo creo que» y «por ejemplo» con función real, uno por página (sección 5.4) |
 
 ### Pasos

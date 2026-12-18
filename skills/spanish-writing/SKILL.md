@@ -33,7 +33,7 @@ Rige todo texto en español (sección 1). Antes de escribir, lee enteras las ref
 - Al reescribir no se añade, inventa ni elimina información: solo cambia la forma (sección 2).
 - Ningún tono ni pasada levanta una prohibición de la base, salvo «apa-espanol» con APA (sección 3.1).
 - La raya y el guion largo están prohibidos, también espaciados o doble (sección 6.6).
-- Haber impersonal en singular y signos de apertura siempre; ni condicional en la prótasis, ni coma entre sujeto y verbo salvo inciso, ni dequeísmo ni queísmo; sin gerundio de posterioridad (sección 4).
+- Haber impersonal en singular y signos de apertura siempre; ni condicional en la prótasis, ni coma entre sujeto y verbo salvo inciso, ni dequeísmo ni queísmo; sin gerundio de posterioridad, salvo el de acción inmediata o consecuencia directa (sección 4).
 - Sin calcos del inglés (sección 5).
 - Español americano, sin «vosotros»; trato de usted o ustedes, sin tuteo ni voseo (secciones 9.1 y 9.2).
 - El punto y coma se usa en sus tres empleos y en no más de una de cada cinco oraciones (sección 6.7).
@@ -49,7 +49,6 @@ Rige todo texto en español (sección 1). Antes de escribir, lee enteras las ref
 | El tono pide lo que el original no trae | Se arma con su material y se declara; si no alcanza, se dice (sección 2) |
 | El tono pide quitar algo del original | Se conserva (sección 2) |
 | «humanizar-espanol» tras un tono | La pasada gobierna el ritmo de la oración; el tono conserva el techo del párrafo (sección 3.1) |
-| «humanizar-espanol» sin tono | Corren la base y la pasada (sección 3.1) |
 | Pidió archivo | Va ahí; una línea dice dónde (secciones 12.2 y 12.3) |
 | Citas sin sistema | Se pregunta (sección 13.4) |
 

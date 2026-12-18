@@ -72,5 +72,5 @@ Solo el texto (sección 9).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/filosofia-y-voz.md`, `references/ritmo-y-estructura.md`, `references/entrega-y-verificacion.md`: leer antes de entregar.
+- `references/alcance-y-medicion.md`, `references/filosofia-y-voz.md`, `references/ritmo-y-estructura.md`, `references/entrega-y-verificacion.md`: leer enteras antes de escribir.
 - `references/fuentes.md` (sección 12): solo para consultar el corpus y sus fuentes.

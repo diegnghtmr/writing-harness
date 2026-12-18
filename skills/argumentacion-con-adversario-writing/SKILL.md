@@ -71,6 +71,5 @@ Solo texto; al reescribir, respetar la tesis (sección 17).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/voz-y-movimientos.md` y `references/recursos-y-cierre.md`: leer enteras antes de redactar.
-- `references/ejemplos-y-verificacion.md`: antes de entregar.
+- `references/alcance-y-medicion.md`, `references/voz-y-movimientos.md`, `references/recursos-y-cierre.md` y `references/ejemplos-y-verificacion.md` (con las prohibiciones): leer enteras antes de redactar.
 - `references/fuentes.md` (sección 20): solo para consultar el corpus y sus fuentes.

@@ -74,5 +74,5 @@ Solo el texto (sección 17).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/ritmo-y-oposicion.md`, `references/tercero-y-lexico.md`, `references/estructura-y-trampas.md`, `references/entrega-y-verificacion.md`: leer.
+- `references/alcance-y-medicion.md`, `references/ritmo-y-oposicion.md`, `references/tercero-y-lexico.md`, `references/estructura-y-trampas.md`, `references/entrega-y-verificacion.md`: leer enteras antes de escribir.
 - `references/fuentes.md` (sección 20): solo para consultar el corpus y sus fuentes.

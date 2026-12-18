@@ -65,7 +65,7 @@ Rige todo texto en español que se escriba, reescriba o corrija, con tono o sin
 1. Leer enteros `references/patrones-de-ia.md` y `references/guia.md` antes de
    escribir o corregir (sección 1).
 2. Escribir o corregir sin las fórmulas del catálogo (sección 3).
-3. Releer buscando restos sin excepción y racimos (sección 2).
+3. Releer buscando restos, empezando por lo que no admite excepción, y racimos (sección 2).
 4. Entregar limpio y nombrar aparte cada advertencia con su motivo (sección 5).
 
 ### Entrega

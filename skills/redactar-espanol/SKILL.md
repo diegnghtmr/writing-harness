@@ -56,7 +56,7 @@ Todo pedido de escribir, corregir o traducir un texto en español (sección 1).
 1. Fijar el modo (sección 1).
 2. Al redactar, leer `references/enrutamiento.md` antes de elegir el tono, y elegir categoría y exactamente un tono (sección 2).
 3. Leer entera la skill del tono y escribir con los hechos dados (sección 3).
-4. Releer y quitar lo que el usuario no afirmó (sección 3).
+4. Releer y quitar lo que el usuario no afirmó ni su pedido implica (sección 3).
 5. Medir, corregir y volver a medir. Las instrucciones del proyecto, en el `AGENTS.md` de la carpeta de trabajo, dicen cómo medir (sección 3).
 6. Entregar con la línea del tono y las advertencias aparte. La línea del tono lleva el nombre exacto de la skill, la categoría y el porqué (sección 3).
 
@@ -66,5 +66,5 @@ Sin otro destino pedido, el texto medido va completo en la respuesta; guardarlo 
 
 ### Referencias
 
-- `references/modo-y-entrega.md`: léela entera antes de redactar (secciones 1 y 3).
+- `references/modo-y-entrega.md`: léela entera antes de redactar o corregir (secciones 1 y 3).
 - `references/enrutamiento.md`: léela entera antes de elegir el tono (sección 2).

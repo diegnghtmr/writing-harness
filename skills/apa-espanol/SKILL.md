@@ -64,8 +64,8 @@ actúa ninguna regla ni excepción (sección 1).
 
 ### Pasos
 
-1. Confirmar el pedido de APA y leer enteras las referencias antes de escribir
-   (secciones 1 y 2).
+1. Confirmar que el usuario pidió APA y la edición; leer enteras las
+   referencias antes de escribir (secciones 1 y 2).
 2. Fijar el perfil y lo provisional (sección 2).
 3. Escribir citas y lista de referencias a la vez (secciones 3 y 5).
 4. Revisar citas textuales, localizador y forma (sección 4).

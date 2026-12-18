@@ -7,6 +7,7 @@ después, dentro de ella, exactamente una skill de tono, que decide la forma y
 la manera de presentar la información. Una categoría existe solo si tiene
 corpus y tonos medidos.
 
+| Categoría | Propósito | Qué hace por el lector | Tonos |
 |---|---|---|---|
 | `divulgacion` | explicar, informar | Explica algo a alguien ajeno al oficio. | `divulgacion-de-fundamentos-writing`, `divulgacion-para-actuar-writing`, `divulgacion-de-mecanismo-writing`, `divulgacion-de-actualidad-writing`, `divulgacion-por-lo-concreto-writing` |
 | `argumentacion` | argumentar | Defiende una idea frente a otra. | `argumentacion-con-adversario-writing`, `argumentacion-contra-doctrina-writing` |
@@ -17,6 +18,7 @@ corpus y tonos medidos.
 
 ### 2.1. Los tonos, su uso y su voz
 
+| Skill de tono | Cuándo se usa | Voz |
 |---|---|---|
 | `divulgacion-por-lo-concreto-writing` | Texto que le explica algo a un lector que no es del oficio, entrando por algo concreto: guiones de video, ensayos didácticos, material de clase, blogs, pódcast. La filosofía y la cultura son de donde salió el corpus, y la misma forma sirve para cualquier asunto que se le pueda contar a alguien sentado enfrente. | Conversacional, interpelación de usted, entrada por algo concreto y glosa constante |
 | `argumentacion-contra-doctrina-writing` | Exposición que sostiene una tesis contra otra: lecciones magistrales, cursos, análisis sistemáticos de un autor o una doctrina, economía y filosofía política. | Analítica y adversarial, «nosotros» de autor, sin interpelación al lector |

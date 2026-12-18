@@ -71,10 +71,6 @@ Solo texto, sin preámbulo; nombrar evidencia faltante (sección 14).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`: antes de redactar.
-- `references/ritmo-y-periodo.md`: antes de redactar.
-- `references/encadenamiento.md`: antes de redactar.
-- `references/lexico-y-voz.md`: antes de redactar.
-- `references/estructura-y-ejemplos.md`: antes de redactar.
-- `references/limites-y-verificacion.md`: antes de entregar.
+- `references/alcance-y-medicion.md`, `references/ritmo-y-periodo.md`, `references/encadenamiento.md`, `references/lexico-y-voz.md`, `references/estructura-y-ejemplos.md`: léelas enteras antes de redactar.
+- `references/limites-y-verificacion.md`: léela entera antes de redactar (restricciones y errores).
 - `references/fuentes.md`: solo procedencia.

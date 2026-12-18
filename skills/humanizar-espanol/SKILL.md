@@ -47,7 +47,7 @@ Solo si el usuario lo pide de forma explícita (sección 1); es una pasada, no u
 
 | Situación | Acción |
 | --- | --- |
-| Texto de «comunicacion-formal-impersonal-writing» con cortas seguidas | Se funden (sección 5) |
+| Texto de «comunicacion-formal-impersonal-writing» con cortas seguidas | Pueden fundirse, porque se pidió humanizar (sección 5) |
 | Muestra propia | Se analiza y la voz se ajusta a ella (sección 6) |
 | Falta un dato | Se pide al autor, no se inventa (sección 4) |
 | Divulgación u opinión | Cabe más personalidad (sección 4) |
