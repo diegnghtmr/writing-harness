@@ -318,8 +318,8 @@ describe('la documentación enuncia la opción y la política', () => {
     });
   }
 
-  test('AGENTS.md documenta cada categoría y los códigos de salida', () => {
-    const t = leer('AGENTS.md');
+  test('docs/verificar.md, que AGENTS.md enlaza, documenta cada categoría y los códigos de salida', () => {
+    const t = leer('docs/verificar.md');
     for (const c of ['Cifras', 'Fechas', 'Unidades', 'Nombres propios', 'Citas']) assert.match(t, new RegExp(`\\| ${c} \\|`, 'u'));
     assert.match(t, /sale con 2 y no mide nada/u);
     assert.match(t, /parrafos-conservados/u);

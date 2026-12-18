@@ -727,7 +727,8 @@ quede después de esos cambios lo encuentra `rg -n redactar-espanol`.
 ## Tocar la documentación
 
 `README.md` es para una persona que llega y quiere entender qué es esto.
-`AGENTS.md` es para un agente que va a trabajar, y se divide en usar y mejorar.
+`AGENTS.md` es para un agente que va a trabajar: una guía corta con el flujo de
+usar y el de mejorar, que enlaza el detalle en `docs/`.
 `CLAUDE.md` es un puntero de una línea y tiene que seguir siéndolo: un gate
 comprueba que no crezca.
 
@@ -764,7 +765,7 @@ Y las tres preguntas que no las hace ningún gate:
 
 Cuando el cambio toca una skill, el enrutamiento o la entrega, falta una capa que
 la suite no cubre: la prueba final con agentes reales, descrita en
-[AGENTS.md](AGENTS.md#la-prueba-final-con-agentes-reales). Sus comprobaciones y
+[docs/prueba-final.md](docs/prueba-final.md#la-prueba-final-con-agentes-reales). Sus comprobaciones y
 sus umbrales viven en `scripts/prueba-final/comprobaciones.ts`, cada uno con su
 motivo al lado. Un umbral se cambia ahí, con el motivo nuevo escrito, y nunca
 para que pase una corrida concreta.

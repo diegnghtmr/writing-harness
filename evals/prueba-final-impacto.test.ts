@@ -40,6 +40,9 @@ describe('la tabla de impacto', () => {
       'src/docx.ts',
       'AGENTS.md',
       'CLAUDE.md',
+      'docs/usar.md',
+      'docs/verificar.md',
+      'docs/mantenimiento.md',
     ]) {
       const c = delArnes(ruta);
       assert.equal(c.efecto, 'todas', ruta);

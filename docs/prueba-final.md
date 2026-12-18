@@ -1,0 +1,109 @@
+# La prueba final con agentes reales
+
+[AGENTS.md](../AGENTS.md) es la guía de entrada y el flujo. Este archivo guarda el detalle que esa guía enlaza, movido sin reescribir.
+
+## La prueba final con agentes reales
+
+La suite valida las skills y el verificador por dentro, pero no lo que hace con
+ellas un agente real, y las pruebas a mano mostraron fallas que ningún gate
+encuentra: no medir, no entregar el texto, elegir mal el tono, inventar hechos.
+La prueba final es la última capa. Corre agentes reales en modo no interactivo
+sobre un mismo texto, una vez por cada variante de uso del arnés, y comprueba de
+forma automática el flujo de cada corrida.
+
+```bash
+node scripts/prueba-final.ts --dir <carpeta>                          # la serie entera
+node scripts/prueba-final.ts --dir <carpeta> --simular                # el plan, sin correr nada
+node scripts/prueba-final.ts --dir <carpeta> --agentes agy --agregar  # suma un agente a lo publicado
+node scripts/prueba-final.ts --dir <carpeta> --fallidas               # vuelve a correr lo que falló
+node scripts/prueba-final.ts --dir <carpeta> --afectadas              # corre lo que alcanza un cambio
+node scripts/prueba-final.ts --dir <carpeta> --reevaluar              # vuelve a juzgar lo publicado
+```
+
+La carpeta tiene que contener `base.docx`, que la prueba no modifica nunca y
+cuya huella comprueba antes de la serie y después de cada corrida. Del documento
+se toman el resumen y la introducción, elegidos por su título y no por su
+posición; con `--completo` va entero. Las variantes son corregir sin tono, cada
+tono del registro y cada pasada. Salen de `src/rules.ts`, así que un tono nuevo
+entra a la prueba el mismo día que entra al registro. La ayuda del comando lista
+las demás opciones.
+
+Valida el comportamiento de cada agente con estas skills y este texto. No valida
+la calidad de un modelo en general: un veredicto dice si el agente siguió el
+flujo que las skills piden, no si escribe bien. Las comprobaciones y sus umbrales
+viven en el código del ejecutor, cada una con su porqué.
+
+No forma parte de `npm test`, y no puede formar parte: llama a servicios
+externos, gasta la cuota de cada uno y una serie completa tarda horas. Cada
+corrida tiene un límite de tiempo, y al vencer se corta el árbol entero de
+procesos del agente. Necesita los CLI de los agentes instalados y con la sesión
+iniciada: Copilot, Grok, Antigravity, Codex y Claude Code. Copilot corre con
+`MODELO_DE_COPILOT` (`auto`, elegido porque el valor guardado por defecto dejó
+de existir y el veredicto anota el modelo elegido en cada corrida), Antigravity
+con `MODELO_DE_AGY`, Codex con `MODELO_DE_CODEX` y sin subagentes, para que todo
+lo corra ese modelo, y Claude Code con `MODELO_DE_CLAUDE`, todos en
+`scripts/prueba-final/agentes.ts`; solo Grok corre sin bandera de modelo. Si
+falta alguno de los elegidos, sale sin correr nada.
+
+Cada corrida trabaja en una carpeta propia del directorio temporal, y los
+resultados se publican en la carpeta de la prueba recién al terminar la serie,
+uno por agente y variante. El motivo es concreto: con una carpeta compartida, un
+agente leyó lo que habían dejado los otros y entregó una salida ajena byte a
+byte. Cada corrida recibe además su propio proyecto de Engram,
+`prueba-final-<serie>-<agente>-<variante>`, anotado en su veredicto. Los agentes
+cargan las instrucciones globales del usuario: sin proyecto propio guardaban
+memorias en su proyecto real, y con uno común a toda la prueba una corrida leyó
+lo que había guardado otra.
+
+Codex no carga esas instrucciones: corre con un `CODEX_HOME` propio por
+corrida, en `~/.cache/prueba-final/codex/`, que se borra al recogerla. Del
+`~/.codex` del usuario toma solo la sesión, enlazada y no copiada, y lo que la
+sandbox de Windows necesita para no pedir instalarse de nuevo; quedan fuera su
+AGENTS.md, su configuración, sus servidores MCP y sus hooks. En la serie del
+2026-10-14, con el `~/.codex` real, las respuestas cerraban con «Key Learnings» y
+el servidor de Engram guardaba memorias de la prueba en el Engram del usuario.
+El estado de la sandbox es de cada corrida: compartido, quince corridas en
+paralelo lo escribían a la vez, los comandos colgaban minutos y tres corridas no
+entregaron nada. El registro de la sandbox de cada corrida queda en su carpeta,
+como `codex-sandbox.log`.
+
+Claude Code tampoco carga la configuración global del usuario: corre con
+`--setting-sources project,local` y con `--strict-mcp-config` junto a un
+`--mcp-config` vacío, que descarta los servidores MCP globales. Se excluye la
+fuente `user` porque habilitarla cargaría también los hooks del usuario y las
+skills sincronizadas viejas de la cuenta en `~/.claude/plugins/synced/`, además
+de `~/.claude/settings.json` y `~/.claude/CLAUDE.md`. Como excluir `user` oculta
+también `~/.claude/skills`, antes de lanzar cada corrida `preparar` copia solo
+las skills declaradas del arnés desde `~/.claude/skills` hacia
+`<staging>/claude-skills/.claude/skills/` y las expone con un segundo
+`--add-dir` junto al `--add-dir` sobre `<staging>` para la salida. Esa copia se
+borra al recoger la corrida y nunca toca `~/.claude/plugins`, las credenciales
+ni ningún otro archivo bajo `~/.claude`. No se cambia `CLAUDE_CONFIG_DIR` para
+no mover ni copiar credenciales: quedan compartidos con el usuario únicamente la
+autenticación en `~/.claude` y la carpeta `~/.claude/projects/` donde guarda
+cada transcripción (`<carpeta-codificada>/<sesion>.jsonl`). Además, su
+herramienta `Bash` conserva el directorio de trabajo entre llamadas
+consecutivas, por lo que `claude` declara `cwdPersistente: true` y la
+comprobación de medición arrastra el último `cd` efectivo solo para ese agente
+(nunca se asume para Codex, Copilot, Grok ni Antigravity).
+
+El agente tampoco trabaja en mix. Trabaja en una copia que se arma dentro de la
+carpeta de su corrida, con las instrucciones de mix y lo que git rastrea del
+arnés, sin nada del código de esta prueba. El texto de entrada y la salida
+quedan fuera de esa copia. La razón también es concreta: trabajando en mix, un
+agente encontró el código que juzga las corridas, lo usó para revisar su propia
+salida antes de entregarla, y su veredicto dejó de medir las skills.
+
+Volver a correr no mezcla resultados. La carpeta guarda una sola serie: lo que
+había, de todos los agentes y con su resumen, se mueve a `historial/`, bajo la
+fecha de esa serie, y no se borra. Con `--agregar`, en cambio, la serie se suma a
+la que hay: quedan los agentes que no corren, se reemplazan solo los pares que
+corren y el resumen junta todo, con la fecha de la serie de cada agente. La
+matriz de agente por variante, con cada falla y su motivo, se escribe en la
+carpeta como `resumen.md`, para leerla, y como `resumen.json`, para procesarla.
+
+Con `--reevaluar` no corre ningún agente. Vuelve a juzgar las corridas
+publicadas en la carpeta con las comprobaciones de hoy, imprime cómo estaba y
+cómo queda cada una, y deja lo anterior en el historial. Lo que no se puede
+mirar después de una corrida se conserva como quedó.
+
