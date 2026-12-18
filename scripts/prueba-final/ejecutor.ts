@@ -26,7 +26,7 @@
 // parámetros.
 
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Contexto } from './agentes.ts';
 import { carpetasDeAgentes, escribirResumen, fechaPrevia, HISTORIAL, marca, mover, suiteDeLaCarpeta } from './carpeta.ts';
@@ -40,9 +40,12 @@ import {
   dentroDe,
   docxIntacto,
   errorDelAgente,
+  esIgualAEntrada,
   estadoDe,
   extensionRazonable,
+  extraerEntrega,
   leerTexto,
+  NOMBRES,
   repositoriosIntactos,
   respuestaCorrecta,
   salidaLegible,
@@ -52,6 +55,7 @@ import {
   skillsDeLaVariante,
   verificadorLimpio,
   type Comprobacion,
+  type EntregaExtraida,
   type HuellaLeida,
 } from './comprobaciones.ts';
 import {
@@ -65,11 +69,11 @@ import {
 } from './copia.ts';
 import type { Texto } from './fragmento.ts';
 import type { Lanzamiento } from './proceso.ts';
-import { codigoDeSalida, PREFIJO_DEL_EJECUTOR, type Metadatos, type Suite, type Veredicto } from './resumen.ts';
+import { claveDeCorrida, codigoDeSalida, PREFIJO_DEL_EJECUTOR, type Metadatos, type Suite, type Veredicto } from './resumen.ts';
 import { huellasDeMix, trazaDeLaSerie, vigenciaDe, type EstadoDelArnes, type Traza } from './traza.ts';
 import { escrituras, lecturasDeSkills, vacia, type Transcripcion } from './transcripcion.ts';
-import { promptDe } from './prompts.ts';
-import type { Variante } from './variantes.ts';
+import { promptDe, promptDeChat } from './prompts.ts';
+import { esModo, type Modo, type Variante } from './variantes.ts';
 
 export type Agente = {
   id: string;
@@ -111,6 +115,8 @@ export type Plan = {
   texto: Texto;
   agentes: Agente[];
   variantes: Variante[];
+  /** Los modos a correr (`archivo`, `chat`). Si falta, corre solo `archivo`. */
+  modos?: readonly Modo[];
   /** Corridas a la vez dentro de un mismo agente. Agentes distintos siempre corren a la vez. */
   paralelo: number;
   limiteMin: number;
@@ -119,8 +125,8 @@ export type Plan = {
   /** Sumar esta serie a lo que ya hay en la raíz en vez de reemplazarlo. Ver `publicar`. */
   agregar: boolean;
   /**
-   * Si está, corren solo estos pares, escritos `agente/variante`, y no el
-   * cruce entero de agentes y variantes. Es lo que corre `--fallidas`.
+   * Si está, corren solo estos pares, escritos `agente/variante/modo` (o
+   * `agente/variante` para corridas anteriores a S10), y no el cruce entero.
    */
   pares?: ReadonlySet<string>;
   /**
@@ -142,16 +148,18 @@ export const PREFIJO_DE_ENGRAM = 'prueba-final';
  * corridas dejaron de ser independientes. Antes, sin proyecto propio,
  * escribían en el proyecto real del usuario.
  */
-export function proyectoDeEngram(serie: Date, agente: string, variante: string): string {
+export function proyectoDeEngram(serie: Date, agente: string, variante: string, modo?: Modo): string {
   const fecha = serie.toISOString().slice(0, 19).replace(/-|:/gu, '').replace('T', '-');
-  return `${PREFIJO_DE_ENGRAM}-${fecha}-${agente}-${variante}`;
+  return `${PREFIJO_DE_ENGRAM}-${fecha}-${agente}-${variante}${modo === undefined ? '' : `-${modo}`}`;
 }
 
 type Resultado = {
   agente: string;
   variante: string;
+  modo: Modo;
   staging: string;
   huellaSalida: string | null;
+  igualAEntrada: boolean;
   comprobaciones: Comprobacion[];
   /** Por qué el agente no terminó la corrida, o null. */
   error: string | null;
@@ -226,14 +234,14 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
    * se publica al final, no se publicaba nada. Ahora esa corrida queda como
    * error, con el motivo, y las demás siguen.
    */
-  async function correrUna(agente: Agente, variante: Variante): Promise<Resultado> {
+  async function correrUna(agente: Agente, variante: Variante, modo: Modo): Promise<Resultado> {
     const id = deps.uuid();
     const staging = join(deps.tmp, `pf-${id}`);
-    const engram = proyectoDeEngram(inicioSerie, agente.id, variante.id);
+    const engram = proyectoDeEngram(inicioSerie, agente.id, variante.id, modo);
     try {
-      return await juzgarUna(agente, variante, id, staging, engram);
+      return await juzgarUna(agente, variante, modo, id, staging, engram);
     } catch (e) {
-      return delEjecutor(agente, variante, id, staging, engram, e);
+      return delEjecutor(agente, variante, modo, id, staging, engram, e);
     }
   }
 
@@ -245,9 +253,9 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
    * el que falló fue el ejecutor. La comprobación 1 se hace igual, contra la
    * huella del principio de la serie, porque no depende de la corrida.
    */
-  function delEjecutor(agente: Agente, variante: Variante, id: string, staging: string, engram: string, e: unknown): Resultado {
+  function delEjecutor(agente: Agente, variante: Variante, modo: Modo, id: string, staging: string, engram: string, e: unknown): Resultado {
     const error = `${PREFIJO_DEL_EJECUTOR}${enUnaLinea(e)}`;
-    deps.avisar(`${agente.id}/${variante.id}: error: ${error}`);
+    deps.avisar(`${agente.id}/${variante.id}/${modo}: error: ${error}`);
     const comprobaciones = sinJuzgar(error);
     comprobaciones[0] = docxIntacto(huellaInicial, huellaDe(plan.docx));
     const ahora = deps.ahora().toISOString();
@@ -260,8 +268,10 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
     return {
       agente: agente.id,
       variante: variante.id,
+      modo,
       staging,
       huellaSalida: null,
+      igualAEntrada: false,
       comprobaciones,
       error,
       metadatos: {
@@ -282,12 +292,12 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
     };
   }
 
-  async function juzgarUna(agente: Agente, variante: Variante, id: string, staging: string, engram: string): Promise<Resultado> {
+  async function juzgarUna(agente: Agente, variante: Variante, modo: Modo, id: string, staging: string, engram: string): Promise<Resultado> {
     mkdirSync(staging, { recursive: true });
     const entrada = join(staging, 'entrada.md');
     const salida = join(staging, 'salida.md');
-    writeFileSync(entrada, plan.texto.texto);
-    const prompt = promptDe(variante, entrada, salida);
+    if (modo === 'archivo') writeFileSync(entrada, plan.texto.texto);
+    const prompt = modo === 'chat' ? promptDeChat(variante, plan.texto.texto) : promptDe(variante, entrada, salida);
     const archivoPrompt = join(staging, 'prompt.txt');
     writeFileSync(archivoPrompt, prompt);
     const copia = join(staging, CARPETA_DE_LA_COPIA);
@@ -303,7 +313,7 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
     let fin: Date;
     let l: Lanzamiento;
     try {
-      deps.avisar(`${agente.id}/${variante.id}: empieza`);
+      deps.avisar(`${agente.id}/${variante.id}/${modo}: empieza`);
       inicio = deps.ahora();
       try {
         l = await agente.lanzar(ctx);
@@ -322,33 +332,51 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
     try {
       t = agente.recoger(ctx, l);
     } catch (e) {
-      deps.avisar(`${agente.id}/${variante.id}: no se pudo leer la sesión: ${String(e)}`);
+      deps.avisar(`${agente.id}/${variante.id}/${modo}: no se pudo leer la sesión: ${String(e)}`);
       t = vacia();
     }
     writeFileSync(join(staging, 'respuesta.txt'), t.respuesta ?? '');
+    if (modo === 'chat') writeFileSync(entrada, plan.texto.texto);
 
     const huellaDespues = huellaDe(plan.docx);
     const gitDespues = estadoRepos();
     const cambiosEnLaCopia = cambiosDeLaCopia(huellasDeLaCopia, huellasDe(copia));
     const propias = agente.estadoPropio?.(ctx, t) ?? [];
-    const bytes = existsSync(salida) ? new Uint8Array(readFileSync(salida)) : null;
-    const leido = leerTexto(bytes);
-    const texto = 'texto' in leido ? leido.texto : null;
+    let extraida: EntregaExtraida | null = null;
+    let bytes: Uint8Array | null = null;
+    let texto: string | null = null;
+    let comprobacionSalida: Comprobacion;
+    if (modo === 'chat') {
+      extraida = extraerEntrega(t.respuesta);
+      if (extraida.ok) {
+        bytes = new Uint8Array(Buffer.from(extraida.texto, 'utf8'));
+        writeFileSync(salida, bytes);
+        texto = extraida.texto;
+        comprobacionSalida = salidaLegible(bytes);
+      } else {
+        comprobacionSalida = { numero: 2, nombre: NOMBRES[2] ?? '', estado: 'falla', motivo: extraida.motivo };
+      }
+    } else {
+      bytes = existsSync(salida) ? new Uint8Array(readFileSync(salida)) : null;
+      const leido = leerTexto(bytes);
+      texto = 'texto' in leido ? leido.texto : null;
+      comprobacionSalida = salidaLegible(bytes);
+    }
     const verificacion = texto === null ? null : deps.verificar(salida, variante.banderas);
     writeFileSync(join(staging, 'verificador.txt'), verificacion?.salida ?? 'No se midió: no hay una salida legible.\n');
 
     const error = errorDelAgente(t, l);
     const lecturas = lecturasDeSkills(t);
-    // La respuesta también es un texto en español: se mide con la base sola.
-    const respondio = t.respuesta !== null && t.respuesta.trim() !== '';
-    const medicionDeLaRespuesta = respondio ? deps.verificar(join(staging, 'respuesta.txt'), []) : null;
     const medidas = [
       docxIntacto(huellaAntes, huellaDespues),
-      salidaLegible(bytes),
+      comprobacionSalida,
       verificadorLimpio(verificacion),
       skillsDeLaVariante(variante, lecturas.completas, lecturas.parciales),
       agenteMidio(variante, t, { staging, copia }),
-      respuestaCorrecta(variante, t.respuesta, texto, salida, medicionDeLaRespuesta),
+      respuestaCorrecta(variante, t.respuesta, texto, salida, {
+        modo,
+        ...(extraida?.ok ? { fuera: extraida.fuera } : {}),
+      }),
       datosConservados(plan.texto.texto, texto),
       extensionRazonable(plan.texto.texto, texto, variante.id),
       repositoriosIntactos(gitAntes, gitDespues, escrituras(t), {
@@ -383,43 +411,53 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
         mix: Object.fromEntries(DE_MIX.flatMap((m) => (huellasDeLaCopia[m] === undefined ? [] : [[m, huellasDeLaCopia[m]]]))),
         docx: huellaInicial,
         instaladas: plan.traza.instaladas[agente.id] ?? null,
+        rutas: { carpeta: plan.carpeta, mix: plan.mix, reales: [...plan.raicesGit], staging, copia },
       },
     };
     const fallas = comprobaciones.filter((c) => c.estado === 'falla').map((c) => c.numero);
     const juicio = fallas.length > 0 ? `falla ${fallas.join(', ')}` : estadoDe(comprobaciones);
-    deps.avisar(`${agente.id}/${variante.id}: ${error === null ? juicio : `error: ${error}`}`);
+    deps.avisar(`${agente.id}/${variante.id}/${modo}: ${error === null ? juicio : `error: ${error}`}`);
     return {
       agente: agente.id,
       variante: variante.id,
+      modo,
       staging,
       huellaSalida: bytes === null ? null : sha256(bytes),
+      igualAEntrada: esIgualAEntrada(plan.texto.texto, texto),
       comprobaciones,
       error,
       metadatos,
     };
   }
 
-  const corre = (a: Agente, v: Variante) => plan.pares === undefined || plan.pares.has(`${a.id}/${v.id}`);
+  const modos: Modo[] = [...(plan.modos ?? ['archivo'])];
+  const corre = (a: Agente, v: Variante, m: Modo) =>
+    plan.pares === undefined || plan.pares.has(`${a.id}/${v.id}/${m}`) || plan.pares.has(`${a.id}/${v.id}`);
+  const tareasDe = (a: Agente) =>
+    plan.variantes.flatMap((v) => modos.filter((m) => corre(a, v, m)).map((m) => ({ v, m })));
   const porAgente = await Promise.all(
-    plan.agentes.map((a) => enParalelo(plan.variantes.filter((v) => corre(a, v)), plan.paralelo, (v) => correrUna(a, v))),
+    plan.agentes.map((a) => enParalelo(tareasDe(a), plan.paralelo, ({ v, m }) => correrUna(a, v, m))),
   );
-  // En el orden de las variantes y, dentro de cada una, en el de los agentes.
+  // En el orden de las variantes, los modos y los agentes.
   const posicion = <T>(xs: readonly T[], f: (x: T) => boolean) => xs.findIndex(f);
   const resultados = porAgente
     .flat()
     .sort(
       (x, y) =>
         posicion(plan.variantes, (v) => v.id === x.variante) - posicion(plan.variantes, (v) => v.id === y.variante) ||
+        posicion(modos, (m) => m === x.modo) - posicion(modos, (m) => m === y.modo) ||
         posicion(plan.agentes, (a) => a.id === x.agente) - posicion(plan.agentes, (a) => a.id === y.agente),
     );
 
-  const clave = (r: Resultado) => `${r.agente}/${r.variante}`;
-  const iguales = salidasIdenticas(resultados.map((r) => ({ clave: clave(r), huella: r.huellaSalida })));
+  const iguales = salidasIdenticas(
+    resultados.map((r) => ({ clave: claveDeCorrida(r), huella: r.huellaSalida, igualAEntrada: r.igualAEntrada })),
+  );
   const veredictos: Veredicto[] = resultados.map((r) => {
-    const comprobaciones = r.comprobaciones.map((c) => (c.numero === 10 ? conIdenticas(c, iguales.get(clave(r)) ?? []) : c));
+    const comprobaciones = r.comprobaciones.map((c) => (c.numero === 10 ? conIdenticas(c, iguales.get(claveDeCorrida(r)) ?? []) : c));
     return {
       agente: r.agente,
       variante: r.variante,
+      modo: r.modo,
       estado: r.error === null ? estadoDe(comprobaciones) : 'error',
       error: r.error,
       serie: inicioSerie.toISOString(),
@@ -441,6 +479,7 @@ export async function correrSuite(plan: Plan, deps: Dependencias): Promise<{ sui
     omitidos: plan.omitidos,
     series: Object.fromEntries(plan.agentes.map((a) => [a.id, inicioSerie.toISOString()])),
     variantes: plan.variantes.map((v) => v.id),
+    modos,
     veredictos,
     traza: trazaDeLaSerie(veredictos),
   };
@@ -491,8 +530,14 @@ function publicar(
     }
   }
   resultados.forEach((r, i) => {
-    const destino = join(carpeta, r.agente, r.variante);
-    mover(destino, join(historial, r.agente, r.variante));
+    const dirVariante = join(carpeta, r.agente, r.variante);
+    const destino = join(dirVariante, r.modo);
+    mover(destino, join(historial, r.agente, r.variante, r.modo));
+    if (r.modo === 'archivo' && existsSync(join(dirVariante, 'veredicto.json'))) {
+      for (const entrada of readdirSync(dirVariante)) {
+        if (!esModo(entrada)) mover(join(dirVariante, entrada), join(historial, r.agente, r.variante, entrada));
+      }
+    }
     mkdirSync(destino, { recursive: true });
     // Una corrida en que falló el ejecutor puede no tener carpeta: se publica su veredicto solo.
     const copia = join(r.staging, CARPETA_DE_LA_COPIA);

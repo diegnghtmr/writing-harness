@@ -98,8 +98,8 @@ describe('volver a juzgar una serie publicada', () => {
 
   test('dice qué cambió en cada corrida: el estado y las comprobaciones que lo causan', () => {
     assert.deepEqual(r.cambios, [
-      { agente: 'falso', variante: 'base', antes: 'falla: 7', despues: 'pasa' },
-      { agente: 'falso', variante: 'comunicacion-formal-impersonal', antes: 'falla: 9', despues: 'falla: 9' },
+      { agente: 'falso', variante: 'base', modo: 'archivo', antes: 'falla: 7', despues: 'pasa' },
+      { agente: 'falso', variante: 'comunicacion-formal-impersonal', modo: 'archivo', antes: 'falla: 9', despues: 'falla: 9' },
     ]);
   });
 
@@ -120,13 +120,11 @@ describe('volver a juzgar una serie publicada', () => {
     assert.equal(v.comprobaciones.find((x: Comprobacion) => x.numero === 2).conservada, undefined);
   });
 
-  test('el verificador de hoy mide la salida publicada con las opciones de la variante, y la respuesta con la base', () => {
+  test('el verificador de hoy mide solo la salida publicada con las opciones de la variante', () => {
     const formal = variantes().find((x) => x.id === 'comunicacion-formal-impersonal');
     assert.deepEqual(medidos, [
       [join(p.carpeta, 'falso', 'base', 'salida.md'), []],
-      [join(p.carpeta, 'falso', 'base', 'respuesta.txt'), []],
       [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'salida.md'), formal?.banderas],
-      [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'respuesta.txt'), []],
     ]);
   });
 
@@ -272,7 +270,7 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.match(diez.motivo, /miró los repositorios reales fuera de su copia/u);
     assert.match(diez.motivo, /conservada de la corrida/u);
     assert.match(diez.motivo, /no registra las rutas/u);
-    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', antes: 'aviso: 10', despues: 'aviso: 10' }]);
+    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', modo: 'archivo', antes: 'aviso: 10', despues: 'aviso: 10' }]);
 
     // Reevaluar por segunda vez no duplica la nota de conservación.
     reevaluar(
@@ -306,7 +304,7 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.equal(diez.estado, 'aviso');
     assert.equal(diez.conservada, true);
     assert.match(diez.motivo, /no registra las rutas/u);
-    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', antes: 'aviso: 10', despues: 'aviso: 10' }]);
+    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', modo: 'archivo', antes: 'aviso: 10', despues: 'aviso: 10' }]);
   });
 
   test('si el veredicto registra sus rutas en la traza, reevalúa el aislamiento con ellas aunque cambie el sistema operativo o el checkout', () => {

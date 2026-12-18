@@ -737,22 +737,11 @@ describe('6. la respuesta', () => {
     assert.match(cTonoConPor.motivo, /no dice por qué/u);
   });
 
-  test('la respuesta se mide con la base, y sus errores avisan con el identificador de la regla', () => {
-    const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.';
-    const medicion = {
-      codigo: 1,
-      salida: 'respuesta.txt:9:52  error  markdown-en-entrega  [spanish-writing §12.1]\n    Markdown.\n\n1 error(es), 0 advertencia(s)',
-    };
-    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, medicion);
-    assert.equal(c.estado, 'aviso');
-    assert.match(c.motivo, /markdown-en-entrega/u);
-    assert.equal(
-      respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, {
-        codigo: 0,
-        salida: 'respuesta.txt: sin hallazgos',
-      }).estado,
-      'pasa',
-    );
+  test('la respuesta no se mide con la base: fuera del texto se admite estilo libre', () => {
+    const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque lo pediste. En salida.md.';
+    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA);
+    assert.equal(c.estado, 'pasa');
+    assert.doesNotMatch(c.motivo, /errores de la base/u);
   });
 
   test('sin decir dónde quedó, o sin respuesta, falla', () => {

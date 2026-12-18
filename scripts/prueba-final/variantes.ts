@@ -18,6 +18,29 @@ import { ErrorDeUso } from './errores.ts';
  */
 export const SKILL_BASE = 'spanish-writing';
 
+export type Modo = 'archivo' | 'chat';
+
+/** Los modos de entrega, en el orden en que se corren y se listan. */
+export const MODOS: readonly Modo[] = ['archivo', 'chat'];
+
+export const esModo = (x: string): x is Modo => x === 'archivo' || x === 'chat';
+
+/** Los modos pedidos con `--modos`, sin repetir y en orden canónico. */
+export function elegirModos(lista: string | undefined): Modo[] {
+  if (lista === undefined) return [...MODOS];
+  const pedidos = lista
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const desconocidos = pedidos.filter((p) => !esModo(p));
+  if (desconocidos.length > 0 || pedidos.length === 0) {
+    throw new ErrorDeUso(
+      `modo desconocido: ${desconocidos.join(', ') || '(ninguno)'}. Disponibles: ${MODOS.join(', ')}.`,
+    );
+  }
+  return MODOS.filter((m) => pedidos.includes(m));
+}
+
 export type Variante = {
   id: string;
   clase: 'base' | 'tono' | 'pasada';

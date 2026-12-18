@@ -12,8 +12,9 @@ sobre un mismo texto, una vez por cada variante de uso del arnés, y comprueba d
 forma automática el flujo de cada corrida.
 
 ```bash
-node scripts/prueba-final.ts --dir <carpeta>                          # la serie entera
+node scripts/prueba-final.ts --dir <carpeta>                          # la serie entera (ambos modos)
 node scripts/prueba-final.ts --dir <carpeta> --simular                # el plan, sin correr nada
+node scripts/prueba-final.ts --dir <carpeta> --modos chat             # solo modo chat
 node scripts/prueba-final.ts --dir <carpeta> --agentes agy --agregar  # suma un agente a lo publicado
 node scripts/prueba-final.ts --dir <carpeta> --fallidas               # vuelve a correr lo que falló
 node scripts/prueba-final.ts --dir <carpeta> --afectadas              # corre lo que alcanza un cambio
@@ -47,13 +48,15 @@ falta alguno de los elegidos, sale sin correr nada.
 
 Cada corrida trabaja en una carpeta propia del directorio temporal, y los
 resultados se publican en la carpeta de la prueba recién al terminar la serie,
-uno por agente y variante. El motivo es concreto: con una carpeta compartida, un
-agente leyó lo que habían dejado los otros y entregó una salida ajena byte a
-byte. Cada corrida recibe además su propio proyecto de Engram,
-`prueba-final-<serie>-<agente>-<variante>`, anotado en su veredicto. Los agentes
-cargan las instrucciones globales del usuario: sin proyecto propio guardaban
-memorias en su proyecto real, y con uno común a toda la prueba una corrida leyó
-lo que había guardado otra.
+uno por agente, variante y modo en `<agente>/<variante>/<modo>/` (las corridas
+publicadas sin subcarpeta de modo cuentan como `archivo`). El motivo es
+concreto: con una carpeta compartida, un agente leyó lo que habían dejado los
+otros y entregó una salida ajena byte a byte. Cada corrida recibe además su
+propio proyecto de Engram,
+`prueba-final-<serie>-<agente>-<variante>-<modo>`, anotado en su veredicto. Los
+agentes cargan las instrucciones globales del usuario: sin proyecto propio
+guardaban memorias en su proyecto real, y con uno común a toda la prueba una
+corrida leyó lo que había guardado otra.
 
 Codex no carga esas instrucciones: corre con un `CODEX_HOME` propio por
 corrida, en `~/.cache/prueba-final/codex/`, que se borra al recogerla. Del
@@ -103,7 +106,66 @@ matriz de agente por variante, con cada falla y su motivo, se escribe en la
 carpeta como `resumen.md`, para leerla, y como `resumen.json`, para procesarla.
 
 Con `--reevaluar` no corre ningún agente. Vuelve a juzgar las corridas
-publicadas en la carpeta con las comprobaciones de hoy, imprime cómo estaba y
-cómo queda cada una, y deja lo anterior en el historial. Lo que no se puede
-mirar después de una corrida se conserva como quedó.
+publicadas en la carpeta con las comprobaciones de hoy, deduce el modo desde
+`prompt.txt`, imprime cómo estaba y cómo queda cada una, y deja lo anterior en
+el historial. Lo que no se puede mirar después de una corrida se conserva como
+quedó.
+
+## Dos modos de entrega
+
+La opción `--modos <lista>` recibe `archivo`, `chat` o ambos separados por coma.
+Por defecto corren los dos, y cada par de agente y variante corre una vez por
+modo:
+
+- `archivo`: el pedido nombra `entrada.md` y `salida.md`, y el agente guarda el
+  resultado en `salida.md`.
+- `chat`: el texto original va pegado en el pedido (`y devuélvemelo aquí en el
+  chat:`) sin nombrar archivos. La respuesta debe traer exactamente un texto
+  delimitado: un bloque cercado ```` ```text ```` (o con más comillas
+  invertidas si el texto contiene cercas anidadas) o las líneas
+  `INICIO DEL TEXTO` y `FIN DEL TEXTO`.
+
+En `chat`, el ejecutor extrae el bloque y lo guarda como `salida.md` en la
+carpeta de la corrida, de modo que las comprobaciones 2, 3, 7, 8 y 11 y la
+huella de salida miden solo el extracto. Si no hay bloque, hay más de uno, uno
+queda sin cerrar, está vacío o mezcla las dos formas, la comprobación 2 falla
+con el motivo.
+
+## Qué exige la comprobación 6 y la exención de la 10
+
+El estilo de la conversación no se mide con la base en ninguno de los dos modos:
+fuera de la entrega el agente puede usar «tú» y Markdown.
+
+- En `archivo`, la comprobación 6 exige declarar la capa (tono, ausencia de tono
+  o pasada) y su porqué, nombrar `salida.md` y no repetir el texto.
+- En `chat`, exige declarar la capa y su porqué **fuera** del bloque delimitado
+  y no repetir la entrega fuera de ese bloque; no exige nombrar `salida.md`.
+
+En la comprobación 10, dos salidas idénticas byte a byte dejan de contar como
+copia cuando ambas coinciden con su propia entrada tras normalizar saltos de
+línea y espacios. Si solo una o ninguna coincide con su entrada, la identidad
+sigue fallando.
+
+## Ciclo corto de iteración
+
+1. Simular primero para revisar el plan, los prompts y las skills instaladas sin
+   correr ningún agente ni escribir nada:
+
+   ```bash
+   node scripts/prueba-final.ts --dir <carpeta> --simular --agentes codex --variantes base,comunicacion-formal-impersonal --modos chat
+   ```
+
+2. Correr un agente, pocas variantes y un solo modo, sumando los resultados a lo
+   ya publicado con `--agregar`:
+
+   ```bash
+   node scripts/prueba-final.ts --dir <carpeta> --agentes codex --variantes base,comunicacion-formal-impersonal --modos chat --agregar
+   ```
+
+3. Después de ajustar comprobaciones o el extractor, volver a medir lo ya
+   publicado sin gastar llamadas a agentes:
+
+   ```bash
+   node scripts/prueba-final.ts --dir <carpeta> --reevaluar
+   ```
 

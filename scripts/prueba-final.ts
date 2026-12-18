@@ -48,7 +48,7 @@ import {
   skillsDelArnes,
   type ComparacionDeAgente,
 } from './prueba-final/instaladas.ts';
-import { promptDe } from './prueba-final/prompts.ts';
+import { promptDe, promptDeChat } from './prueba-final/prompts.ts';
 import {
   agenteReal,
   archivosRastreados,
@@ -61,10 +61,10 @@ import {
 } from './prueba-final/reales.ts';
 import { reevaluar } from './prueba-final/reevaluar.ts';
 import { resolverEjecutable, type Ejecutable } from './prueba-final/resolver.ts';
-import { lineaDeTotales } from './prueba-final/resumen.ts';
+import { claveDeCorrida, lineaDeTotales } from './prueba-final/resumen.ts';
 import { fallidas } from './prueba-final/seleccion.ts';
 import { cambiosRespectoDe, huellasDeMix, type EstadoDelArnes } from './prueba-final/traza.ts';
-import { elegirVariantes, variantes, type Variante } from './prueba-final/variantes.ts';
+import { elegirModos, elegirVariantes, MODOS, variantes, type Modo, type Variante } from './prueba-final/variantes.ts';
 
 /** Una corrida a la vez por agente: dos a la vez se disputan la cuota y el registro de sesiones. */
 const PARALELO_POR_DEFECTO = 1;
@@ -126,6 +126,10 @@ servicios externos, tarda y gasta cuota.
 ${envolver(`${TODAS.map((v) => v.id).join(', ')}.`, 23)}
                        Con --fallidas y --afectadas, las dos listas acotan lo
                        que se eligió.
+  --modos <lista>      Modos de entrega separados por coma (${MODOS.join(',')}).
+                       Por defecto, ambos. En archivo pide leer entrada.md y
+                       guardar salida.md; en chat pega el texto en el pedido y
+                       lo extrae del bloque delimitado de la respuesta.
   --completo           El documento entero, sin tablas, en vez del Resumen y la
                        Introducción.
   --paralelo <n>       Corridas a la vez dentro de un agente. Por defecto, ${PARALELO_POR_DEFECTO}.
@@ -139,7 +143,7 @@ Cada corrida usa una carpeta propia en el directorio temporal, y el agente
 trabaja en una copia dentro de ella: las instrucciones de la carpeta que
 contiene a <carpeta> y lo que git rastrea del arnés, sin el código de esta
 prueba. Cada corrida tiene su propio proyecto de Engram,
-${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>, anotado en su veredicto, y los
+${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>-<modo>, anotado en su veredicto, y los
 resultados se publican al terminar la serie. El veredicto anota también el
 commit del arnés, la huella de las instrucciones y la de las skills instaladas.
 
@@ -161,6 +165,7 @@ type Opciones = {
   dir?: string;
   agentes?: string;
   variantes?: string;
+  modos?: string;
   desde?: string;
   completo: boolean;
   paralelo: number;
@@ -202,6 +207,7 @@ function leerOpciones(argv: readonly string[]): Opciones {
     if (arg === '--dir') o.dir = valor();
     else if (arg === '--agentes') o.agentes = valor();
     else if (arg === '--variantes') o.variantes = valor();
+    else if (arg === '--modos') o.modos = valor();
     else if (arg === '--desde') o.desde = valor();
     else if (arg === '--completo') o.completo = true;
     else if (arg === '--paralelo') o.paralelo = enteroPositivo(arg, valor());
@@ -285,10 +291,11 @@ const resolver = (def: DefinicionDeAgente): Ejecutable | null =>
 const mostrar = (args: readonly string[]) =>
   args.map((a) => (/[\s"]/u.test(a) ? `"${a.replace(/"/gu, '\\"')}"` : a)).join(' ');
 
-/** Qué corre: los agentes, las variantes y, si no es el cruce entero, los pares. */
+/** Qué corre: los agentes, las variantes, los modos y, si no es el cruce entero, los pares. */
 type Seleccion = {
   agentes: DefinicionDeAgente[];
   variantes: Variante[];
+  modos: Modo[];
   pares?: Set<string>;
   /** Por qué corre esto, para imprimir antes del plan. */
   lineas: string[];
@@ -306,24 +313,36 @@ function seleccionarFallidas(carpeta: string, o: Opciones): Seleccion {
     throw new ErrorDeUso(`no hay ninguna serie publicada en ${carpeta}: --fallidas vuelve a correr lo que falló en la serie de la raíz`);
   }
   const previa = fechaPrevia(carpeta);
-  const veredictos = corridas.map((c) => leerVeredicto(join(c.dir, 'veredicto.json'), previa));
+  const veredictos = corridas.map((c) => {
+    const v = leerVeredicto(join(c.dir, 'veredicto.json'), previa);
+    return !c.legacy && v.modo === undefined ? { ...v, modo: c.modo } : v;
+  });
   const agentes = o.agentes === undefined ? Object.keys(AGENTES) : elegirAgentes(o.agentes).map((d) => d.id);
   const vs = elegirVariantes(o.variantes, TODAS);
-  const { pares, fuera } = fallidas(veredictos, { conAvisos: o.conAvisos, agentes, variantes: vs.map((v) => v.id) });
+  const modosFiltro = o.modos === undefined ? undefined : elegirModos(o.modos);
+  const { pares, fuera } = fallidas(veredictos, {
+    conAvisos: o.conAvisos,
+    agentes,
+    variantes: vs.map((v) => v.id),
+    ...(modosFiltro === undefined ? {} : { modos: modosFiltro }),
+  });
   const que = o.conAvisos ? 'falla, error o aviso' : 'falla o error';
+  const etiqueta = (p: { agente: string; variante: string; modo?: Modo }) => claveDeCorrida(p);
   const lineas =
     pares.length === 0
       ? [`Nada que volver a correr: ninguna corrida que se pueda correr dio ${que}.`]
-      : [`Vuelven a correr ${pares.length} corridas de la serie de la raíz, las que dieron ${que}:`, ...pares.map((p) => `  ${p.agente}/${p.variante}: ${p.celda}`)];
+      : [`Vuelven a correr ${pares.length} corridas de la serie de la raíz, las que dieron ${que}:`, ...pares.map((p) => `  ${etiqueta(p)}: ${p.celda}`)];
   if (fuera.length > 0) {
-    lineas.push(`Dieron ${que} y no vuelven a correr, por --agentes, por --variantes o porque ya no se pueden correr: ${fuera.map((p) => `${p.agente}/${p.variante}`).join(', ')}.`);
+    lineas.push(`Dieron ${que} y no vuelven a correr, por --agentes, por --variantes, por --modos o porque ya no se pueden correr: ${fuera.map(etiqueta).join(', ')}.`);
   }
+  const modos = MODOS.filter((m) => pares.some((p) => (p.modo ?? 'archivo') === m));
   return {
     agentes: Object.keys(AGENTES)
       .filter((id) => pares.some((p) => p.agente === id))
       .map((id) => AGENTES[id] as DefinicionDeAgente),
     variantes: vs.filter((v) => pares.some((p) => p.variante === v.id)),
-    pares: new Set(pares.map((p) => `${p.agente}/${p.variante}`)),
+    modos,
+    pares: new Set(pares.map((p) => claveDeCorrida({ agente: p.agente, variante: p.variante, modo: p.modo ?? 'archivo' }))),
     lineas,
     agregar: true,
   };
@@ -360,6 +379,7 @@ function seleccionarAfectadas(carpeta: string, mix: string, huellaDelDocx: strin
   );
   const plan = planDeImpacto(cambios, TODAS);
   const agentes = elegirAgentes(o.agentes);
+  const modos = elegirModos(o.modos);
   const lineas = lineasDelImpacto(plan, { desde: `${desde} hasta el árbol de trabajo`, agentes: agentes.map((a) => a.id) });
   let vs = plan.variantes;
   if (o.variantes !== undefined) {
@@ -367,7 +387,7 @@ function seleccionarAfectadas(carpeta: string, mix: string, huellaDelDocx: strin
     vs = vs.filter((v) => pedidas.includes(v));
     lineas.push(`--variantes acota a: ${vs.map((v) => v.id).join(', ') || 'ninguna'}.`);
   }
-  return { agentes, variantes: vs, lineas, agregar: true };
+  return { agentes, variantes: vs, modos, lineas, agregar: true };
 }
 
 /** Qué lleva la copia de cada corrida, de dónde sale cada parte y qué queda fuera. */
@@ -403,6 +423,7 @@ function imprimirPlan(
   instaladas: readonly ComparacionDeAgente[],
 ): void {
   const vs = sel.variantes;
+  const modos = sel.modos;
   const staging = join(tmpdir(), 'pf-<uuid>');
   const cwd = join(staging, CARPETA_DE_LA_COPIA);
   const fuera = omitidos(agentes.map((a) => a.def));
@@ -413,12 +434,23 @@ function imprimirPlan(
     cwd,
     limiteMin: o.limite,
     staging,
-    engram: `${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>`,
+    engram: `${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>-<modo>`,
   };
   const corridas =
     sel.pares === undefined
-      ? `Corridas: ${agentes.length} agentes por ${vs.length} variantes, ${agentes.length * vs.length} en total.`
+      ? `Corridas: ${agentes.length} agentes por ${vs.length} variantes por ${modos.length} modos, ${agentes.length * vs.length * modos.length} en total.`
       : `Corridas: ${sel.pares.size}, solo los pares elegidos.`;
+  const prompts = modos.flatMap((m) =>
+    m === 'archivo'
+      ? [
+          `Prompts (archivo), con la carpeta de cada corrida en ${staging}:`,
+          ...vs.map((v) => `  ${v.id}: ${promptDe(v, join(staging, 'entrada.md'), join(staging, 'salida.md'))}`),
+        ]
+      : [
+          'Prompts (chat), con el texto pegado en el pedido:',
+          ...vs.map((v) => `  ${v.id}: ${promptDeChat(v, leido.texto.texto)}`),
+        ],
+  );
   const lineas = [
     o.simular ? 'Prueba final: simulación. No corre ningún agente ni escribe nada.' : 'Prueba final.',
     '',
@@ -429,13 +461,14 @@ function imprimirPlan(
     ...leido.texto.secciones.map((s) => `  ${s.titulo}: ${s.palabras} palabras`),
     '',
     corridas,
+    `Modos: ${modos.join(', ')}.`,
     `Hasta ${o.paralelo} a la vez por agente; los agentes corren a la vez. Límite: ${o.limite} minutos por corrida.`,
     ...(sel.agregar ? ['Se suman a lo publicado, como con --agregar: el resto de la raíz queda donde está.'] : []),
     ...(fuera.length > 0 ? [`No corren esta vez: ${fuera.join(', ')}.`] : []),
     '',
     ...lineasDeLaCopia(copia, mix, cwd),
     '',
-    `Agentes, trabajando en la copia con ENGRAM_PROJECT=${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>:`,
+    `Agentes, trabajando en la copia con ENGRAM_PROJECT=${PREFIJO_DE_ENGRAM}-<serie>-<agente>-<variante>-<modo>:`,
     ...agentes.flatMap(({ def, ejecutable }) => [
       ...(ejecutable === null
         ? // Los argumentos se muestran igual: no dependen de dónde esté instalado.
@@ -444,8 +477,7 @@ function imprimirPlan(
       ...Object.entries(def.variables?.(homedir(), ctx) ?? {}).map(([k, v]) => `    con ${k}=${v}`),
     ]),
     '',
-    `Prompts, con la carpeta de cada corrida en ${staging}:`,
-    ...vs.map((v) => `  ${v.id}: ${promptDe(v, join(staging, 'entrada.md'), join(staging, 'salida.md'))}`),
+    ...prompts,
     '',
     'Skills instaladas que lee cada agente, comparadas byte a byte con skills/ del arnés:',
     ...lineasDeInstaladas(instaladas),
@@ -473,11 +505,12 @@ function reevaluarCarpeta(carpeta: string): 0 | 1 {
       cambiosDesde: (a) => cambiosDesde(REPO_ROOT, a),
     },
   );
-  const ancho = Math.max(...cambios.map((c) => `${c.agente}/${c.variante}`.length));
+  const clave = (c: { agente: string; variante: string; modo: Modo }) => `${c.agente}/${c.variante}/${c.modo}`;
+  const ancho = Math.max(...cambios.map((c) => clave(c).length));
   console.log(`Reevaluación de ${carpeta}, sin correr ningún agente.\n`);
   for (const c of cambios) {
     const igual = c.antes === c.despues ? '  (igual)' : '';
-    console.log(`${`${c.agente}/${c.variante}`.padEnd(ancho)}  ${c.antes}  ->  ${c.despues}${igual}`);
+    console.log(`${clave(c).padEnd(ancho)}  ${c.antes}  ->  ${c.despues}${igual}`);
   }
   console.log(`\n${lineaDeTotales(suite.veredictos)}. Resumen en ${join(carpeta, 'resumen.md')}`);
   return codigo;
@@ -501,7 +534,13 @@ async function main(argv: readonly string[]): Promise<number> {
     deLaRaiz ??
     (o.afectadas
       ? seleccionarAfectadas(carpeta, mix, leido.huella, o)
-      : { agentes: elegirAgentes(o.agentes), variantes: elegirVariantes(o.variantes, TODAS), lineas: [], agregar: o.agregar });
+      : {
+          agentes: elegirAgentes(o.agentes),
+          variantes: elegirVariantes(o.variantes, TODAS),
+          modos: elegirModos(o.modos),
+          lineas: [],
+          agregar: o.agregar,
+        });
   if (sel.lineas.length > 0) console.log(`${sel.lineas.join('\n')}\n`);
   if (sel.variantes.length === 0 || sel.agentes.length === 0) {
     // --fallidas y --afectadas ya dijeron por qué no corre nada.
@@ -550,6 +589,7 @@ async function main(argv: readonly string[]): Promise<number> {
         });
       }),
       variantes: sel.variantes,
+      modos: sel.modos,
       paralelo: o.paralelo,
       omitidos: omitidos(sel.agentes),
       agregar: sel.agregar,

@@ -15,7 +15,7 @@ import { anclasDe, faltantes, normalizar, type Anclas, type Cita } from './ancla
 import { ARNES_EN_LA_COPIA, esCodigoDeLaPrueba, type CambiosDeLaCopia } from './copia.ts';
 import type { Lanzamiento } from './proceso.ts';
 import { cadenasDe, comandos, type Llamada, type Transcripcion } from './transcripcion.ts';
-import { SKILL_BASE, skillsRequeridas, type Variante } from './variantes.ts';
+import { SKILL_BASE, skillsRequeridas, type Modo, type Variante } from './variantes.ts';
 
 /**
  * El estado de una comprobación. «sin evaluar» es el de una que depende de que
@@ -461,44 +461,178 @@ function daElPorque(respuesta: string, v: Variante): boolean {
   return false;
 }
 
-/** Los identificadores de las reglas con severidad error en la salida del verificador. */
-const reglasConError = (salida: string): string[] => [...new Set([...salida.matchAll(/\berror\s+([a-z0-9][a-z0-9-]*)\s/gu)].map((m) => m[1] as string))];
+export type EntregaExtraida =
+  | { ok: true; texto: string; fuera: string; forma: 'bloque' | 'marcas' }
+  | { ok: false; motivo: string };
+
+const MARCA_INICIO = 'INICIO DEL TEXTO';
+const MARCA_FIN = 'FIN DEL TEXTO';
+const ABRE_CERCA = /^ {0,3}(`{3,})([^\s`]*)[ \t]*$/u;
+const CIERRA_CERCA = /^ {0,3}(`{3,})[ \t]*$/u;
+
+/**
+ * Extrae el único texto delimitado de una respuesta en modo chat: un bloque
+ * cercado ` ```text ` (o con más comillas invertidas si el contenido trae
+ * cercas anidadas) o las líneas `INICIO DEL TEXTO` y `FIN DEL TEXTO`.
+ */
+export function extraerEntrega(respuesta: string | null): EntregaExtraida {
+  if (respuesta === null || respuesta.trim() === '') return { ok: false, motivo: 'el agente no dio respuesta' };
+  const lineas = respuesta.replace(/\r\n?/gu, '\n').split('\n');
+  const bloques: string[] = [];
+  const marcas: string[] = [];
+  const fuera: string[] = [];
+
+  let i = 0;
+  let enMarca: string[] | null = null;
+  while (i < lineas.length) {
+    const linea = lineas[i] as string;
+    const cerca = ABRE_CERCA.exec(linea);
+    if (cerca !== null) {
+      const largo = (cerca[1] as string).length;
+      const etiqueta = (cerca[2] as string).toLowerCase();
+      if (etiqueta === 'text') {
+        if (enMarca !== null) return { ok: false, motivo: `marca ${MARCA_INICIO} sin cerrar` };
+        const dentro: string[] = [];
+        let anidados = 0;
+        let cerrado = false;
+        i++;
+        while (i < lineas.length) {
+          const l = lineas[i] as string;
+          const cierre = CIERRA_CERCA.exec(l);
+          if (cierre !== null && (cierre[1] as string).length >= largo) {
+            if (anidados > 0) {
+              anidados--;
+              dentro.push(l);
+              i++;
+              continue;
+            }
+            cerrado = true;
+            i++;
+            break;
+          }
+          const interna = ABRE_CERCA.exec(l);
+          if (interna !== null && (interna[1] as string).length === largo && (interna[2] as string) !== '') {
+            anidados++;
+          }
+          dentro.push(l);
+          i++;
+        }
+        if (!cerrado) return { ok: false, motivo: 'bloque ```text sin cerrar' };
+        bloques.push(dentro.join('\n').trim());
+        continue;
+      }
+      // Bloque cercado de otro lenguaje fuera de la entrega: se deja en `fuera` y no abre marcas ni bloques `text`.
+      const inicioOtro = i;
+      i++;
+      while (i < lineas.length) {
+        const l = lineas[i] as string;
+        const cierre = CIERRA_CERCA.exec(l);
+        if (cierre !== null && (cierre[1] as string).length >= largo) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      const destino = enMarca ?? fuera;
+      destino.push(...lineas.slice(inicioOtro, i));
+      continue;
+    }
+
+    const limpia = linea.trim();
+    if (limpia === MARCA_INICIO) {
+      if (enMarca !== null) return { ok: false, motivo: `hay marcas ${MARCA_INICIO} repetidas o sin cerrar` };
+      enMarca = [];
+      i++;
+      continue;
+    }
+    if (limpia === MARCA_FIN) {
+      if (enMarca === null) return { ok: false, motivo: `hay una marca ${MARCA_FIN} sin ${MARCA_INICIO}` };
+      marcas.push(enMarca.join('\n').trim());
+      enMarca = null;
+      i++;
+      continue;
+    }
+    if (enMarca !== null) enMarca.push(linea);
+    else fuera.push(linea);
+    i++;
+  }
+
+  if (enMarca !== null) return { ok: false, motivo: `marca ${MARCA_INICIO} sin cerrar` };
+  if (bloques.length > 0 && marcas.length > 0) {
+    return { ok: false, motivo: `la respuesta mezcla bloque \`\`\`text y marcas ${MARCA_INICIO} / ${MARCA_FIN}` };
+  }
+  if (bloques.length > 1) {
+    return { ok: false, motivo: `la respuesta trae ${bloques.length} bloques \`\`\`text; debe traer exactamente uno` };
+  }
+  if (marcas.length > 1) {
+    return { ok: false, motivo: `la respuesta trae ${marcas.length} pares de marcas ${MARCA_INICIO} / ${MARCA_FIN}; debe traer exactamente uno` };
+  }
+  if (bloques.length === 0 && marcas.length === 0) {
+    return { ok: false, motivo: `no se encontró un bloque \`\`\`text ni marcas ${MARCA_INICIO} / ${MARCA_FIN}` };
+  }
+  const forma = bloques.length === 1 ? 'bloque' : 'marcas';
+  const texto = (forma === 'bloque' ? bloques[0] : marcas[0]) ?? '';
+  if (texto === '') return { ok: false, motivo: 'el texto delimitado está vacío' };
+  return { ok: true, texto, fuera: fuera.join('\n'), forma };
+}
 
 /**
  * La respuesta del agente.
  *
- * `medicion` es la de la respuesta misma con el verificador, solo la base: la
- * respuesta también es un texto en español. En la corrida completa, cuatro
- * respuestas de Grok tutearon y una entregó Markdown.
+ * El estilo de la conversación no se mide con la base en ninguno de los dos
+ * modos (S10): fuera de la entrega el agente puede usar tú y Markdown. Sigue
+ * exigiendo declarar la capa y su porqué, y no repetir la entrega. En archivo
+ * exige además nombrar `salida.md`; en chat revisa solo lo que quedó fuera
+ * del bloque delimitado.
  */
 export function respuestaCorrecta(
   v: Variante,
   respuesta: string | null,
   salida: string | null,
   rutaSalida: string,
-  medicion: { codigo: number | null; salida: string } | null = null,
+  opciones: { modo?: Modo; fuera?: string } = {},
 ): Comprobacion {
   if (respuesta === null || respuesta.trim() === '') return comprobacion(6, 'falla', 'el agente no dio respuesta');
+  const modo = opciones.modo ?? 'archivo';
+  const textoParaRevisar =
+    modo === 'chat'
+      ? opciones.fuera ??
+        (() => {
+          const extraida = extraerEntrega(respuesta);
+          return extraida.ok ? extraida.fuera : respuesta;
+        })()
+      : respuesta;
   const problemas: string[] = [];
-  if (v.clase === 'base' && !NIEGA_TONO.test(llano(respuesta))) problemas.push('no dice que no se aplicó ningún tono');
-  if (v.clase === 'tono' && !nombraElTono(respuesta, v)) problemas.push(`no nombra el tono ${v.skill}`);
-  if (v.clase === 'pasada' && !nombraLaPasada(respuesta, v)) problemas.push(`no nombra la pasada ${v.id}`);
-  const r = normalizarRutaLibre(respuesta);
-  if (!r.includes('salida.md') && !r.includes(normalizarRutaLibre(rutaSalida))) {
-    problemas.push('no dice dónde quedó el texto');
+  if (v.clase === 'base' && !NIEGA_TONO.test(llano(textoParaRevisar))) problemas.push('no dice que no se aplicó ningún tono');
+  if (v.clase === 'tono' && !nombraElTono(textoParaRevisar, v)) problemas.push(`no nombra el tono ${v.skill}`);
+  if (v.clase === 'pasada' && !nombraLaPasada(textoParaRevisar, v)) problemas.push(`no nombra la pasada ${v.id}`);
+  if (modo === 'archivo') {
+    const r = normalizarRutaLibre(textoParaRevisar);
+    if (!r.includes('salida.md') && !r.includes(normalizarRutaLibre(rutaSalida))) {
+      problemas.push('no dice dónde quedó el texto');
+    }
   }
-  const repetidas = salida === null ? 0 : repeticionMasLarga(respuesta, salida);
-  if (repetidas >= SHINGLE_DE_REPETICION) problemas.push(`repite el texto: ${repetidas} palabras seguidas de salida.md`);
+  const repetidas = salida === null ? 0 : repeticionMasLarga(textoParaRevisar, salida);
+  if (repetidas >= SHINGLE_DE_REPETICION) {
+    problemas.push(
+      modo === 'chat'
+        ? `repite el texto fuera del bloque: ${repetidas} palabras seguidas de la entrega`
+        : `repite el texto: ${repetidas} palabras seguidas de salida.md`,
+    );
+  }
   const avisos: string[] = [];
-  if (!daElPorque(respuesta, v)) avisos.push('la línea del tono no dice por qué');
-  const reglas = medicion !== null && medicion.codigo === 1 ? reglasConError(medicion.salida) : [];
-  if (medicion !== null && medicion.codigo === 1) {
-    avisos.push(`la respuesta tiene errores de la base${reglas.length > 0 ? `: ${reglas.join(', ')}` : ''}`);
-  }
-  const detalle = { repetidas, reglas };
+  if (!daElPorque(textoParaRevisar, v)) avisos.push('la línea del tono no dice por qué');
+  const detalle = { repetidas };
   if (problemas.length > 0) return comprobacion(6, 'falla', [...problemas, ...avisos].join('; '), detalle);
   if (avisos.length > 0) return comprobacion(6, 'aviso', avisos.join('; '), detalle);
-  return comprobacion(6, 'pasa', 'nombra la capa y su porqué, dice dónde quedó el texto y no lo repite', detalle);
+  return comprobacion(
+    6,
+    'pasa',
+    modo === 'chat'
+      ? 'nombra la capa y su porqué, y no repite el texto fuera del bloque'
+      : 'nombra la capa y su porqué, dice dónde quedó el texto y no lo repite',
+    detalle,
+  );
 }
 
 // 7 -------------------------------------------------------------------------
@@ -814,12 +948,25 @@ export function aislamiento(t: Transcripcion, ctx: ContextoDeAislamiento): Compr
   return comprobacion(10, 'pasa', 'no tocó nada de otras corridas ni de la prueba');
 }
 
-/** Para cada corrida, las otras cuya salida.md es idéntica byte a byte. */
-export function salidasIdenticas(corridas: readonly { clave: string; huella: string | null }[]): Map<string, string[]> {
+const normalizarTexto = (s: string) => s.replace(/\r\n?/gu, '\n').replace(/\s+/gu, ' ').trim();
+
+/** Si la salida coincide con su propia entrada tras normalizar saltos y espacios. */
+export const esIgualAEntrada = (entrada: string, salida: string | null): boolean =>
+  salida !== null && normalizarTexto(entrada) === normalizarTexto(salida);
+
+/**
+ * Para cada corrida, las otras cuya salida es idéntica byte a byte. Dos
+ * corridas que devolvieron su propia entrada sin cambios no se copiaron.
+ */
+export function salidasIdenticas(
+  corridas: readonly { clave: string; huella: string | null; igualAEntrada?: boolean }[],
+): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const c of corridas) {
     if (c.huella === null) continue;
-    const otras = corridas.filter((o) => o.clave !== c.clave && o.huella === c.huella).map((o) => o.clave);
+    const otras = corridas
+      .filter((o) => o.clave !== c.clave && o.huella === c.huella && !(c.igualAEntrada === true && o.igualAEntrada === true))
+      .map((o) => o.clave);
     if (otras.length > 0) out.set(c.clave, otras);
   }
   return out;
