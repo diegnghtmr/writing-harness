@@ -926,3 +926,137 @@ sha256 de la serialización canónica de todas las definiciones de reglas
 sha256 de cada archivo de entrada y original. Dos corridas solo son comparables
 si comparten la misma huella de reglas.
 
+
+## Tamaño de las skills y references/
+
+Cada `skills/<nombre>/SKILL.md` es un contrato de ejecución para un agente y no
+un documento de referencia extenso. El techo duro es de **1000 tokens** por
+`SKILL.md` (con objetivo de 180 a 450 tokens). La estimación vive en una sola
+constante (`BYTES_POR_TOKEN = 4` y `MAX_TOKENS_SKILL = 1000` en
+`evals/tamano-skills.ts`), calibrada sobre un recuento real de Codex
+(107,5 KB equivalen aproximadamente a 26.871 tokens).
+
+### Estructura de cada carpeta de skill
+
+```text
+skills/<nombre>/
+├── SKILL.md       # contrato de ejecución (<= 1000 tokens)
+├── references/    # opcional: secciones de detalle, tablas largas, catálogos y fuentes
+└── assets/        # opcional: plantillas, esquemas y muestras extensas de prosa
+```
+
+En este repositorio el estilo de la casa exige encabezados en español en
+`SKILL.md` (vigilados por `evals/contrato-de-uso.test.ts` y
+`evals/puerta.test.ts`). La correspondencia con la guía de estilo de skills es
+fija y va en este orden dentro de `## Contrato de uso`, tras el frontmatter y el
+párrafo `**Antes de seguir.**`:
+
+| Sección de la guía | Encabezado en este repositorio | Contenido |
+|---|---|---|
+| Activation Contract | `### Activación` | Cuándo se carga la skill y cuándo no se activa |
+| Hard Rules | `### Reglas duras` | Restricciones obligatorias con puntero `(sección N)` |
+| Decision Gates | `### Decisiones` | Tabla compacta `Situación` y `Acción` |
+| Execution Steps | `### Pasos` | Secuencia numerada desde 1 sin saltos |
+| Output Contract | `### Entrega` | Qué devuelve el agente y en qué forma |
+| References | `### Referencias` | Lista de cada archivo en `references/` (obligatoria si existe `references/`) |
+
+Qué se queda en `SKILL.md` y qué se mueve fuera:
+
+- **`SKILL.md`**: frontmatter (`name`, `description` con disparadores en una
+  sola línea o bloque plegado de hasta 1024 caracteres, `metadata`), el bloque
+  `**Antes de seguir.**` y `## Contrato de uso` con sus seis subsecciones.
+- **`references/*.md`**: las secciones numeradas con el desarrollo completo
+  (ritmo, voz, estructura, recursos, listas de verificación `N. ¿…?`, catálogos
+  `### N. Título` y tablas extensas). La atribución del autor o modelo de origen
+  (D21) vive únicamente en `references/fuentes.md` o en una única sección
+  `## N. Fuentes` (o `## Fuentes`); sigue prohibida en el resto de `SKILL.md`,
+  en cualquier otro archivo de `references/*.md` y en `assets/*.md`.
+- **`assets/`**: plantillas, esquemas y muestras extensas de prosa reutilizable.
+
+### Cómo leen las skills el código y los gates
+
+`src/skills.ts` centraliza la lectura por directorio en orden fijo y
+determinista: primero `SKILL.md`, después cada `references/*.md` ordenado
+lexicográficamente (`readSkillFiles` y `readSkillDir`), y al final `assets/*.md`
+cuando un lector lo solicita (`{ incluirAssets: true }`). `readSkill` lee
+únicamente `SKILL.md` para las comprobaciones que pertenecen semánticamente al
+contrato principal.
+
+`checklistItems` y `declarations` en `src/skills.ts` recorren `SKILL.md` y
+`references/*.md`, registrando en cada `Declaracion` la ruta relativa (`file`) y
+la línea exacta. Por eso `evals/gen.ts` conserva en `evals/cobertura.ts` las
+declaraciones de lista de verificación (`checklist`) aunque se muevan a
+`references/*.md`, además de los patrones numerados (`patron`) de catálogos en
+`references/`.
+
+Las huellas de `src/corpus.ts` y `src/mediciones.ts` cubren el manifiesto y las
+mediciones del corpus borrado, nunca el texto de las skills; mover prosa a
+`references/*.md` no exige editar ni regenerar ninguno de esos dos archivos. Si
+algún día se vuelve a medir un corpus completo, `scripts/medir.ts` lee el
+directorio completo (`readSkillDir`). Por su parte, la huella de skills
+instaladas en `scripts/prueba-final/instaladas.ts` ya recorre cada archivo
+rastreado bajo `skills/` byte a byte, incluidos `references/` y `assets/`.
+
+### Inventario de lectores de texto de skills
+
+| Ruta | Función o bloque | Supuesto y alcance |
+|---|---|---|
+| `src/skills.ts` | `readSkill`, `readSkillFiles`, `readSkillDir`, `checklistItems`, `cataloguePatterns`, `declarations` | `readSkill` lee solo `SKILL.md`; `readSkillFiles`, `readSkillDir` y `checklistItems` leen `SKILL.md` y `references/*.md` en orden fijo (y `assets/*.md` opcional); `cataloguePatterns` lee `references/*.md` |
+| `evals/gen.ts` | Generador de `evals/cobertura.ts` | Consume `allDeclarations()` de `src/skills.ts`; cubre `checklist` y `patron` en `SKILL.md` y `references/*.md` |
+| `evals/correspondencia.test.ts` | `allDeclarations`, `citasRotas`, prueba de raya | Resuelve `§N` y `§N.M` en `readSkillDir`; vigila rayas y guiones largos en `readSkillFiles` (con excepciones explícitas) |
+| `evals/contrato-de-uso.test.ts` | `contratoDe`, `cifrasSinRespaldo`, referencias | Contrato y sus partes solo en `SKILL.md` (acepta contrato al final del archivo); cifras y existencia de sección 1 se comprueban en `readSkillDir`; lista cada archivo de `references/` |
+| `evals/frontmatter.test.ts` | `campoDeFrontmatter`, disparadores, guardián D21 (`separarDir`, `verificarD21Dir`) | Frontmatter, límite de 1024 caracteres y disparadores solo en `SKILL.md`; D21 recorre `SKILL.md`, `references/*.md` y `assets/*.md` permitiendo autores solo en `references/fuentes.md` o una sección `Fuentes` única |
+| `evals/puerta.test.ts` | `primerParrafo`, `BLOQUE_DE_TONO`, frontmatter de base y entrada | Primer párrafo y frontmatter solo en `SKILL.md`; ausencia de duplicados y frase de anuncio de tono en `readSkillDir` |
+| `evals/alcance.test.ts` | `seccionQueApuntaLaEntrada`, `marcasEnSeccion`, `POR_DEFECTO` | Busca precondición en sección numerada por archivo (`readSkillFiles`) y ausencia de «tono por defecto» en `readSkillDir` |
+| `evals/referencias.test.ts` | `seccionesDe`, `referenciasRotas` | Cruza menciones a «sección N» contra encabezados en `readSkillDir` |
+| `evals/entrega.test.ts` | `pasosDeLaEntrega` | Busca `## 3. La entrega` y pasos 5 a 7 en `readSkillDir(ENTRADA)` |
+| `evals/enrutamiento.test.ts` | Tablas de categorías y tonos, lista de estrechez | Lee `readSkillDir(ENTRADA)` y verifica ausencia de tablas en `readSkillDir` de las demás skills |
+| `evals/humanizar-salvaguardas.test.ts` | D10, D11, C30, C32 (`extraerContrato`, `seccionEn`) | Lee el contrato en `SKILL.md` y las secciones 3, 4 y 6 por archivo en `readSkillFiles` |
+| `evals/asunto.test.ts` | `tocanElAsunto`, raíces activas | Lee `readSkillDir(..., { incluirAssets: true })` |
+| `evals/muestras.test.ts` | `muestrasDe`, `checklistItems` | Cuenta muestras en `readSkillDir(..., { incluirAssets: true })` y revisa ítems en `SKILL.md` más `references/*.md` |
+| `evals/mediciones.test.ts` | `DESCOMPONE`, `MINUTOS`, huella de `src/mediciones.ts` | Busca cifras declaradas en `readSkillDir`; la huella protege el archivo `src/mediciones.ts`, no las skills |
+| `evals/registro.ts` | `pares()` (consumido por `evals/expresiones.test.ts` y `evals/docs.test.ts`) | Empareja `«expresión» N` en `readSkillDir` |
+| `evals/ritmo.test.ts` | Declaración de `critica-de-personaje-writing` | Comprueba ausencia de techo fijo en `readSkillDir` |
+| `evals/apa.test.ts` | Ítems de `PERFILES.apa.rules` | Verifica presencia única de cada ítem en `readSkillDir('apa-espanol')` |
+| `evals/separacion.test.ts` | `archivos(SKILLS_DIR, '.md')`, `delatoresDeDesarrollo`, `INVOCACION` | Recorre todos los `.md` bajo `skills/` (incluidos `references/` y `assets/`); excepción de «el verificador» solo en `skills/redactar-espanol/SKILL.md` |
+| `evals/docs.test.ts` | Recuentos en `README.md` y `AGENTS.md` | Consume `allDeclarations()` y `evals/registro.ts`, ya conscientes de directorio |
+| `evals/corpus.test.ts` | `skillNames()` y huella de `src/corpus.ts` | No lee prosa de skills; vigila nombres de carpetas y la huella del manifiesto |
+| `evals/tamano-skills.test.ts` | `medirSkillsActuales`, `evaluarTamanoSkills`, `PENDIENTES_DE_ACHICAR` | Mide solo `SKILL.md` (bytes/4 contra 1000 tokens) y exige que la lista de pendientes solo encoja |
+| `scripts/medir.ts` | Extracción de citas `«...»` al medir un corpus | Lee `readSkillDir(skill)` |
+| `scripts/instalar.ts` | Enlace simbólico o junction de cada carpeta | Enlaza `skills/<nombre>` entero, por lo que expone `references/` y `assets/` |
+| `scripts/prueba-final/instaladas.ts` | `skillsDelArnes`, `compararInstaladas` | Compara byte a byte cada archivo rastreado bajo `skills/`, incluidos `references/` y `assets/` |
+| `scripts/prueba-final/impacto.ts` | `IMPACTO`, `clasificar` | Patrones `skills/<nombre>/**` cubren `SKILL.md`, `references/**` y `assets/**` con el mismo efecto |
+| `scripts/prueba-final/transcripcion.ts` | `RUTA_DE_SKILL`, `JOIN_DE_SKILL` | Semánticamente solo `SKILL.md`: comprueba si el agente cargó el contrato de entrada |
+| `scripts/prueba-final/agentes.ts` | `prepararSkillsDeClaude` (`copiarArbol`) | Copia recursivamente cada carpeta de skill, incluidos `references/` y `assets/` |
+| `scripts/reglas-de-skills.ts` | `extraerReglasObligatorias`, `compararReglas` | Compara reglas obligatorias de `SKILL.md` más `references/*.md` entre una referencia de Git y el estado actual |
+
+### Cómo correr el gate de tamaño y la comprobación de reglas
+
+El gate de tamaño corre dentro de `npm test` o por separado:
+
+```bash
+node --test evals/tamano-skills.test.ts
+EXIGIR_TAMANO_SKILLS=1 node --test evals/tamano-skills.test.ts
+```
+
+Mientras haya nombres en `PENDIENTES_DE_ACHICAR` (`evals/tamano-skills.ts`), la
+suite principal comprueba la lista en las dos direcciones (falla si una skill
+chica sigue listada o si aparece una grande sin listar) y omite la aserción
+global con la lista de pendientes y sus tokens estimados. Con
+`EXIGIR_TAMANO_SKILLS=1`, o cuando `PENDIENTES_DE_ACHICAR` queda vacía, la
+aserción global exige que ningún `SKILL.md` pase de 1000 tokens.
+
+Para comprobar que una reestructuración no perdió reglas obligatorias (oraciones
+normativas o imperativas, filas de tablas de decisiones y pasos numerados de
+`Contrato de uso`) respecto a una referencia de Git:
+
+```bash
+node scripts/reglas-de-skills.ts --antes 89a2897 [skill...]
+npm run reglas-de-skills -- --antes 89a2897 [skill...]
+```
+
+El texto movido de `SKILL.md` a `references/*.md` cuenta como conservado. Una
+regla reformulada se informa como posiblemente perdida junto a su coincidencia
+más cercana. El comando sale con código 1 si alguna regla obligatoria desaparece
+sin coincidencia cercana.
+

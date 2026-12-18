@@ -1,0 +1,277 @@
+// Comprobación de supervivencia de reglas obligatorias (`scripts/reglas-de-skills.ts`).
+//
+// Garantiza que al recortar o dividir una skill entre `SKILL.md` y
+// `references/*.md` no desaparezca ninguna regla normativa, fila de tabla de
+// decisiones ni paso numerado del contrato de uso.
+
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { describe, test } from 'node:test';
+import { REPO_ROOT } from '../src/skills.ts';
+import {
+  compararReglas,
+  extraerReglasObligatorias,
+} from '../scripts/reglas-de-skills.ts';
+
+const SCRIPT = join(REPO_ROOT, 'scripts', 'reglas-de-skills.ts');
+
+const SKILL_ANTES = [
+  '---',
+  'name: demo-writing',
+  'description: Skill de prueba para verificar supervivencia de reglas.',
+  '---',
+  '',
+  '# Demo',
+  '',
+  '## Contrato de uso',
+  '',
+  '### Reglas duras',
+  '',
+  '- Nunca se entregan textos con rayas tipográficas en el cuerpo (sección 2).',
+  '- El informe debe conservar todas las cifras originales sin excepción (sección 2).',
+  '',
+  '### Decisiones',
+  '',
+  '| Situación | Acción |',
+  '| --- | --- |',
+  '| El usuario nombra un tono | Se aplica ese tono sin recorrer la lista |',
+  '| Falta contexto obligatorio | Se pregunta antes de redactar |',
+  '',
+  '### Pasos',
+  '',
+  '1. Confirmar el propósito del pedido antes de redactar.',
+  '2. Verificar la salida completa antes de entregarla.',
+  '',
+  '## 2. Normas',
+  '',
+  'Se prohíbe inventar fechas o nombres propios en cualquier entrega.',
+  'Todo hallazgo de error bloquea la salida final.',
+  '',
+].join('\n');
+
+describe('extracción de reglas obligatorias', () => {
+  test('extrae oraciones normativas, filas de tablas de decisión y pasos de Contrato de uso', () => {
+    const reglas = extraerReglasObligatorias([{ file: 'SKILL.md', content: SKILL_ANTES }]);
+    const tipos = new Set(reglas.map((r) => r.tipo));
+    assert.ok(tipos.has('oracion-normativa'), 'debe extraer oraciones normativas');
+    assert.ok(tipos.has('fila-decision'), 'debe extraer filas de decisión');
+    assert.ok(tipos.has('paso-contrato'), 'debe extraer pasos del contrato');
+
+    assert.ok(reglas.some((r) => r.tipo === 'oracion-normativa' && /rayas tipográficas/u.test(r.texto)));
+    assert.ok(reglas.some((r) => r.tipo === 'oracion-normativa' && /cifras originales/u.test(r.texto)));
+    assert.ok(reglas.some((r) => r.tipo === 'oracion-normativa' && /inventar fechas/u.test(r.texto)));
+    assert.ok(reglas.some((r) => r.tipo === 'oracion-normativa' && /bloquea la salida/u.test(r.texto)));
+    assert.ok(reglas.some((r) => r.tipo === 'fila-decision' && /El usuario nombra un tono/u.test(r.texto)));
+    assert.ok(reglas.some((r) => r.tipo === 'paso-contrato' && /Confirmar el propósito/u.test(r.texto)));
+  });
+
+  test('reconoce todas las marcas obligatorias declaradas', () => {
+    const md = [
+      'Nunca se omite el cierre.',
+      'Siempre se revisa la fuente.',
+      'No se permiten encabezados decorativos.',
+      'Se prohíbe usar comillas rectas.',
+      'El redactor debe mantener el registro.',
+      'El texto tiene que declarar el tono.',
+      'Es obligatorio conservar cada fecha.',
+      'Queda prohibido inventar citas.',
+      'Se mide el archivo sin excepción.',
+      'Una falta objetiva bloquea la entrega.',
+    ].join(' ');
+    const reglas = extraerReglasObligatorias([{ file: 'SKILL.md', content: md }]);
+    assert.equal(reglas.length, 10);
+  });
+});
+
+describe('comparación entre instantáneas', () => {
+  test('texto movido a references/ cuenta como conservado', () => {
+    const despues = [
+      {
+        file: 'SKILL.md',
+        content: [
+          '---',
+          'name: demo-writing',
+          'description: Skill de prueba.',
+          '---',
+          '',
+          '# Demo',
+          '',
+          '## Contrato de uso',
+          '',
+          '### Reglas duras',
+          '',
+          '- Nunca se entregan textos con rayas tipográficas en el cuerpo.',
+          '',
+          '### Decisiones',
+          '',
+          '| Situación | Acción |',
+          '| --- | --- |',
+          '| El usuario nombra un tono | Se aplica ese tono sin recorrer la lista |',
+          '| Falta contexto obligatorio | Se pregunta antes de redactar |',
+          '',
+          '### Pasos',
+          '',
+          '1. Confirmar el propósito del pedido antes de redactar.',
+          '2. Verificar la salida completa antes de entregarla.',
+          '',
+        ].join('\n'),
+      },
+      {
+        file: 'references/normas.md',
+        content: [
+          '## 2. Normas',
+          '',
+          'El informe debe conservar todas las cifras originales sin excepción.',
+          'Se prohíbe inventar fechas o nombres propios en cualquier entrega.',
+          'Todo hallazgo de error bloquea la salida final.',
+          '',
+        ].join('\n'),
+      },
+    ];
+    const r = compararReglas([{ file: 'SKILL.md', content: SKILL_ANTES }], despues);
+    assert.deepEqual(r.perdidas, []);
+    assert.deepEqual(r.posiblementePerdidas, []);
+    assert.ok(r.conservadas.length >= 8);
+  });
+
+  test('regla borrada se reporta como perdida', () => {
+    const sinUna = SKILL_ANTES.replace('Se prohíbe inventar fechas o nombres propios en cualquier entrega.\n', '');
+    const r = compararReglas(
+      [{ file: 'SKILL.md', content: SKILL_ANTES }],
+      [{ file: 'SKILL.md', content: sinUna }],
+    );
+    assert.equal(r.perdidas.length, 1);
+    assert.match(r.perdidas[0]!.regla.texto, /inventar fechas/u);
+  });
+
+  test('regla reformulada se reporta como posiblemente perdida con su coincidencia más cercana', () => {
+    const reformulada = SKILL_ANTES.replace(
+      'Se prohíbe inventar fechas o nombres propios en cualquier entrega.',
+      'Queda prohibido inventar fechas o nombres propios al entregar el documento.',
+    );
+    const r = compararReglas(
+      [{ file: 'SKILL.md', content: SKILL_ANTES }],
+      [{ file: 'SKILL.md', content: reformulada }],
+    );
+    assert.deepEqual(r.perdidas, []);
+    assert.equal(r.posiblementePerdidas.length, 1);
+    assert.match(r.posiblementePerdidas[0]!.regla.texto, /inventar fechas/u);
+    assert.ok(r.posiblementePerdidas[0]!.cercana !== null);
+    assert.match(r.posiblementePerdidas[0]!.cercana!.texto, /entregar el documento/u);
+  });
+});
+
+describe('CLI de scripts/reglas-de-skills.ts con fixture de Git', () => {
+  function conRepoGit(
+    antes: Record<string, string>,
+    despues: Record<string, string>,
+    fn: (dir: string, shaAntes: string) => void,
+  ): void {
+    const dir = mkdtempSync(join(tmpdir(), 'reglas-git-'));
+    const escribir = (mapa: Record<string, string>) => {
+      for (const [rel, contenido] of Object.entries(mapa)) {
+        const ruta = join(dir, ...rel.split('/'));
+        mkdirSync(dirname(ruta), { recursive: true });
+        writeFileSync(ruta, contenido, 'utf8');
+      }
+    };
+    try {
+      execFileSync('git', ['init', '-q'], { cwd: dir });
+      execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir });
+      execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+      escribir(antes);
+      execFileSync('git', ['add', '.'], { cwd: dir });
+      execFileSync('git', ['commit', '-q', '-m', 'antes'], { cwd: dir });
+      const shaAntes = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+      escribir(despues);
+      fn(dir, shaAntes);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  test('sale con 0 cuando una regla se mueve a references/, con 0 cuando se reformula y con 1 cuando se borra', () => {
+    const base = { 'skills/demo-writing/SKILL.md': SKILL_ANTES };
+
+    // Movida a references/ -> exit 0
+    conRepoGit(
+      base,
+      {
+        'skills/demo-writing/SKILL.md': SKILL_ANTES.replace(
+          'Todo hallazgo de error bloquea la salida final.\n',
+          '',
+        ),
+        'skills/demo-writing/references/extra.md': 'Todo hallazgo de error bloquea la salida final.\n',
+      },
+      (dir, sha) => {
+        const r = spawnSync('node', [SCRIPT, '--antes', sha, 'demo-writing'], {
+          cwd: dir,
+          encoding: 'utf8',
+        });
+        assert.equal(r.status, 0, r.stdout + r.stderr);
+        assert.match(r.stdout, /perdidas: 0/u);
+      },
+    );
+
+    // Reformulada -> exit 0, reporta posiblemente perdida con coincidencia cercana
+    conRepoGit(
+      base,
+      {
+        'skills/demo-writing/SKILL.md': SKILL_ANTES.replace(
+          'Se prohíbe inventar fechas o nombres propios en cualquier entrega.',
+          'Queda prohibido inventar fechas o nombres propios al entregar el documento.',
+        ),
+      },
+      (dir, sha) => {
+        const r = spawnSync('node', [SCRIPT, '--antes', sha, 'demo-writing'], {
+          cwd: dir,
+          encoding: 'utf8',
+        });
+        assert.equal(r.status, 0, r.stdout + r.stderr);
+        assert.match(r.stdout, /posiblemente perdidas: 1/u);
+        assert.match(r.stdout, /cercana/u);
+      },
+    );
+
+    // Borrada -> exit 1
+    conRepoGit(
+      base,
+      {
+        'skills/demo-writing/SKILL.md': SKILL_ANTES.replace(
+          'Todo hallazgo de error bloquea la salida final.\n',
+          '',
+        ),
+      },
+      (dir, sha) => {
+        const r = spawnSync('node', [SCRIPT, '--antes', sha, 'demo-writing'], {
+          cwd: dir,
+          encoding: 'utf8',
+        });
+        assert.equal(r.status, 1, r.stdout + r.stderr);
+        assert.match(r.stdout, /perdidas: 1/u);
+        assert.match(r.stdout, /bloquea la salida final/u);
+      },
+    );
+  });
+
+  test('la ayuda está en español neutro sin rayas y los errores de uso salen con 2', () => {
+    const ayuda = spawnSync('node', [SCRIPT, '--ayuda'], { encoding: 'utf8' });
+    assert.equal(ayuda.status, 0);
+    assert.match(ayuda.stdout, /--antes/u);
+    assert.doesNotMatch(ayuda.stdout, /[—–]/u, 'la ayuda no debe usar rayas ni guiones largos');
+
+    const sinAntes = spawnSync('node', [SCRIPT], { encoding: 'utf8' });
+    assert.equal(sinAntes.status, 2);
+    assert.match(sinAntes.stderr, /--antes/u);
+  });
+
+  test('package.json declara el script npm run reglas-de-skills', () => {
+    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    assert.equal(pkg.scripts['reglas-de-skills'], 'node scripts/reglas-de-skills.ts');
+  });
+});
