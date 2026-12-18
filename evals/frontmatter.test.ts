@@ -631,3 +631,27 @@ describe('la cuenta es la del valor plegado', () => {
     assert.equal(Buffer.byteLength('ñ«»á', 'utf8'), 8);
   });
 });
+
+describe('las descripciones no contradicen ni recortan sus referencias', () => {
+  test('divulgacion-de-mecanismo nombra las cuatro aperturas medidas en §6.1', () => {
+    const d = (campoDeFrontmatter(readSkill('divulgacion-de-mecanismo-writing'), 'description') ?? '').toLowerCase();
+    assert.doesNotMatch(d, /se abre mostrando el resultado o anclando en un hecho reciente/u);
+    for (const apertura of ['hecho reciente', 'demostración', 'escena', 'acertijo']) {
+      assert.ok(d.includes(apertura), `falta la apertura «${apertura}» en la descripción`);
+    }
+  });
+
+  test('critica-de-epoca no contradice el techo medido, la conservación de citas ni la anulación por nombre', () => {
+    const d = (campoDeFrontmatter(readSkill('critica-de-epoca-writing'), 'description') ?? '').toLowerCase();
+    assert.doesNotMatch(d, /que nunca pasa de 40/u);
+    assert.doesNotMatch(d, /sin aparato/u);
+    assert.doesNotMatch(d, /ninguna cifra usada como prueba/u);
+    assert.doesNotMatch(d, /no se usa en textos que deban probar algo con datos/u);
+  });
+
+  test('divulgacion-de-actualidad no recorta el trato «usted» ante un lector solo', () => {
+    const d = (campoDeFrontmatter(readSkill('divulgacion-de-actualidad-writing'), 'description') ?? '').toLowerCase();
+    assert.match(d, /ustedes/u);
+    assert.match(d, /usted/u);
+  });
+});

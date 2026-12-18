@@ -60,11 +60,18 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Fijar el contenido del original (sección 2).
-2. Aplicar gramática, anglicismos y puntuación (secciones 4, 5 y 6).
-3. Ajustar mayúsculas, números, variedad, conectores, vocabulario y citas (secciones 7, 8, 9, 10, 11 y 13).
-4. Pasar la lista de verificación normativa (sección 14).
-5. Entregar en el formato fijado (sección 12).
+1. Principio fundamental (sección 2).
+2. Reglas gramaticales obligatorias (sección 4).
+3. Reglas para evitar anglicismos (sección 5).
+4. Reglas de puntuación (sección 6).
+5. Mayúsculas y minúsculas (sección 7).
+6. Números en el texto (sección 8).
+7. Variedad, tratamiento y construcciones impersonales (sección 9).
+8. Conectores discursivos (sección 10).
+9. Vocabulario: lo que se prohíbe y lo que se conserva (sección 11).
+10. Formato de entrega (sección 12).
+11. Citas y referencias en textos académicos (sección 13).
+12. Lista de verificación normativa (sección 14).
 
 ### Entrega
 

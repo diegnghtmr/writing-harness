@@ -69,12 +69,14 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la precondición (sección 1).
-2. Abrir y tender la bisagra hacia el autor (secciones 5.1 y 5.2).
-3. Desarrollar el tema (sección 5.3).
-4. Marcar las digresiones y cerrar (secciones 5.4 y 5.5).
-5. Pasar la lista (sección 15).
-6. Entregar en el formato fijado (sección 13).
+1. Rol y alcance (sección 1).
+2. Apertura: una entrada concreta, con o sin incidente (sección 5.1).
+3. La bisagra: del incidente al autor (sección 5.2).
+4. Desarrollo: pregunta, respuesta, ejemplo (sección 5.3).
+5. Digresión marcada (sección 5.4).
+6. Cierre: se anuncia lo que viene o se remata corto (sección 5.5).
+7. Formato de entrega (sección 13).
+8. Lista de verificación de tono (sección 15).
 
 ### Entrega
 

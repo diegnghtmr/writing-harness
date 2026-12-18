@@ -54,11 +54,11 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la voz que admite el texto (sección 1).
-2. Fijar persona y registro (sección 4).
-3. Redactar el texto (sección 5).
-4. Pasar las listas (sección 6).
-5. Entregar en el formato fijado (sección 7).
+1. Rol y alcance (sección 1).
+2. Voz y registro (sección 4).
+3. Estructura del texto (sección 5).
+4. Lista de verificación de tono (sección 6).
+5. Formato de entrega (sección 7).
 
 ### Entrega
 

@@ -60,12 +60,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Abrir el texto (sección 6.1).
-2. Ordenar los pasos (secciones 6.2 y 7.4).
-3. Mostrar el procedimiento (sección 7.1).
-4. Cerrar el texto (sección 6.3).
-5. Pasar las listas (sección 11).
-6. Entregar en el formato fijado (sección 10).
+1. Apertura: una persona antes que el asunto (sección 6.1).
+2. Desarrollo: el método ordenado (sección 6.2).
+3. Cierre: la consecuencia, no la promesa (sección 6.3).
+4. El par mal dicho y bien dicho (sección 7.1).
+5. El ejercicio con instrucciones (sección 7.4).
+6. Formato de entrega (sección 10).
+7. Lista de verificación de tono (sección 11).
 
 ### Entrega
 

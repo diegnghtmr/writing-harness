@@ -49,11 +49,15 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Confirmar la solicitud y la edición (sección 1).
-2. Fijar el perfil y el alcance (secciones 2, 7 y 8).
-3. Redactar citas en el texto y citas textuales (secciones 3 y 4).
-4. Armar la lista de referencias (secciones 5 y 6).
-5. Pasar la lista de verificación (sección 9).
+1. Cuándo se carga (sección 1).
+2. El perfil: la edición oficial en español (sección 2).
+3. Citas en el texto (sección 3).
+4. Citas textuales (sección 4).
+5. La lista de referencias (sección 5).
+6. IA generativa (sección 6).
+7. Lenguaje sin sesgos (sección 7).
+8. Lo que este perfil levanta de la base (sección 8).
+9. Lista de verificación (sección 9).
 
 ### Entrega
 

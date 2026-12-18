@@ -3880,7 +3880,7 @@ const ITEM_APA = {
   conector: '¿Los autores se unen con «y», y nunca con «&», en las citas y en la lista?',
   sinFecha: '¿Toda obra sin fecha lleva «s. f.», y nunca «n.d.», «s/f» ni «s.f.»?',
   coma: '¿Autor y año van separados por coma en toda cita entre paréntesis?',
-  correspondencia: '¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto?',
+  correspondencia: '¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto, salvo las comunicaciones personales?',
   desambiguacion: '¿Dos obras que se abreviarían igual con «et al.» se distinguen añadiendo apellidos?',
   sigla: '¿El autor corporativo define su sigla en la primera cita, y la lista lleva su nombre completo?',
   localizador: '¿Toda cita textual lleva su localizador: «p.», «pp.», «párr.», sección o marca de tiempo?',

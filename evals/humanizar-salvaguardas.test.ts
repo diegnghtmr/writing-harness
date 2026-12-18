@@ -114,7 +114,7 @@ describe('D10: se mantiene el enfoque de perplejidad', () => {
 
 describe('C30: el contenido se conserva y esos datos van idénticos', () => {
   test('el contrato apunta a la sección 6 y no repite la regla', () => {
-    assert.match(contrato, /Cotejar datos contra el original \(sección 6\)/u);
+    assert.match(contrato, /Flujo de trabajo \(sección 6\)/u);
     assert.doesNotMatch(contrato, /cifras, fechas, unidades, nombres propios y citas/u);
   });
 

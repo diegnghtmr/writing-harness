@@ -39,13 +39,13 @@ function mapa(id: string): string {
 }
 
 test('S7: confirmar también la edición', () => {
-  assert.match(pasos('apa-espanol'), /Confirmar la solicitud y la edición \(sección 1\)/u);
+  assert.match(pasos('apa-espanol'), /Cuándo se carga \(sección 1\)/u);
   assert.match(soloRefs('apa-espanol'), /El perfil es la séptima edición, que es la vigente\. Si el usuario no dice la edición, se aplica esa\./u);
   assert.match(soloRefs('apa-espanol'), /quien tenga su edición o la guía de su institución lo confirma o lo cambia/u);
 });
 
 test('S7: revisar primero lo que no admite excepción', () => {
-  assert.match(pasos('anti-slop-espanol'), /Releer[^\n]*\(sección 2\)/u);
+  assert.match(pasos('anti-slop-espanol'), /Qué se vigila y con qué severidad \(sección 2\)/u);
   assert.doesNotMatch(contrato('anti-slop-espanol'), /no admite excepción/iu);
   const refs = soloRefs('anti-slop-espanol');
   assert.match(refs, /\*\*No admiten excepción\.\*\*[^]*Se borran siempre\./u);
@@ -61,7 +61,9 @@ for (const title of ['Categoría', 'Skill de tono']) {
 }
 
 test('S7: gerundio de posterioridad conserva su excepción', () => {
-  assert.match(pasos('spanish-writing'), /\(secciones 4, 5 y 6\)/u);
+  assert.match(pasos('spanish-writing'), /Reglas gramaticales obligatorias \(sección 4\)/u);
+  assert.match(pasos('spanish-writing'), /Reglas para evitar anglicismos \(sección 5\)/u);
+  assert.match(pasos('spanish-writing'), /Reglas de puntuación \(sección 6\)/u);
   assert.doesNotMatch(contrato('spanish-writing'), /gerundio de posterioridad/iu);
   const refs = soloRefs('spanish-writing');
   assert.match(refs, /Evitar el gerundio de posterioridad\./u);
@@ -69,7 +71,7 @@ test('S7: gerundio de posterioridad conserva su excepción', () => {
 });
 
 test('S7: fundir cortas es permitido, no obligatorio', () => {
-  assert.match(pasos('humanizar-espanol'), /secciones 1, 2, 3 y 5/u);
+  assert.match(pasos('humanizar-espanol'), /Leer `references\/principios\.md` entera antes de escribir\./u);
   assert.doesNotMatch(contrato('humanizar-espanol'), /cortas seguidas|puede fundirlas/iu);
   const refs = soloRefs('humanizar-espanol');
   assert.match(refs, /si el texto viene de «comunicacion-formal-impersonal-writing» y trae cadenas de oraciones cortas, esta pasada puede fundirlas/iu);
@@ -117,7 +119,7 @@ test('S7: para-actuar distingue dato no verificable de estudio y propio', () => 
 });
 
 test('S7: redactar quita lo que el pedido tampoco implica', () => {
-  assert.match(pasos('redactar-espanol'), /Releer contra el pedido \(sección 3\)/u);
+  assert.match(pasos('redactar-espanol'), /La entrega \(sección 3\)/u);
   assert.doesNotMatch(contrato('redactar-espanol'), /no implica/iu);
   assert.match(plano('redactar-espanol'), /Se quita toda afirmación que el usuario no hizo y que su pedido no implica/u);
 });
@@ -170,7 +172,7 @@ test('S7: fundamento no toma analogías de otra técnica', () => {
 });
 
 test('S7: método conserva límites y plazos', () => {
-  assert.match(pasos('instruccion-de-metodo-writing'), /Mostrar el procedimiento \(sección 7\.1\)/u);
+  assert.match(pasos('instruccion-de-metodo-writing'), /El par mal dicho y bien dicho \(sección 7\.1\)/u);
   assert.doesNotMatch(contrato('instruccion-de-metodo-writing'), /sin intensificadores|al menos una vez/iu);
   const r = soloRefs('instruccion-de-metodo-writing');
   assert.match(r, /pregunta dirigida al lector queda respondida en lo que sigue inmediatamente/iu);
@@ -180,10 +182,12 @@ test('S7: método conserva límites y plazos', () => {
 // Sondas S7 de L139 adaptadas a S9 (regla completa en references/, puntero sin texto normativo en SKILL.md).
 
 test('S9/L139: APA conserva la excepción de comunicación personal', () => {
-  assert.match(pasos('apa-espanol'), /\(secciones 3 y 4\)/u);
+  assert.match(pasos('apa-espanol'), /Citas en el texto \(sección 3\)/u);
+  assert.match(pasos('apa-espanol'), /Citas textuales \(sección 4\)/u);
   assert.doesNotMatch(contrato('apa-espanol'), /comunicación personal|salvo las comunicaciones/iu);
   const r = soloRefs('apa-espanol');
   assert.match(r, /Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto\. La correspondencia es uno a uno, salvo las comunicaciones personales\./u);
+  assert.match(r, /¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto, salvo las comunicaciones personales\?/u);
 });
 
 test('S9/L139: instruccion-de-metodo conserva la anulación cuando el usuario nombra el tono', () => {
@@ -194,14 +198,14 @@ test('S9/L139: instruccion-de-metodo conserva la anulación cuando el usuario no
 });
 
 test('S9/L139: anti-slop conserva el orden de relectura (primero lo que no admite excepción)', () => {
-  assert.match(pasos('anti-slop-espanol'), /Releer buscando patrones pendientes \(sección 2\)/u);
+  assert.match(pasos('anti-slop-espanol'), /Qué se vigila y con qué severidad \(sección 2\)/u);
   assert.doesNotMatch(contrato('anti-slop-espanol'), /empezando por lo que no admite excepción/iu);
   const r = soloRefs('anti-slop-espanol');
   assert.match(r, /Releer buscando lo que quedó, empezando por lo que no admite excepción\./u);
 });
 
 test('S9/L139: mecanismo conserva las cuatro aperturas (la demostración es solo una)', () => {
-  assert.match(pasos('divulgacion-de-mecanismo-writing'), /Abrir el texto \(sección 6\.1\)/u);
+  assert.match(pasos('divulgacion-de-mecanismo-writing'), /Estructura del texto \(sección 6\)|Apertura \(sección 6\.1\)/u);
   assert.doesNotMatch(contrato('divulgacion-de-mecanismo-writing'), /demostración|acertijo|hecho reciente/iu);
   const r = soloRefs('divulgacion-de-mecanismo-writing');
   assert.match(r, /Cuatro aperturas medidas sobre los 20 archivos, de la más frecuente a la menos frecuente\./u);
@@ -209,13 +213,29 @@ test('S9/L139: mecanismo conserva las cuatro aperturas (la demostración es solo
   assert.match(r, /La demostración, 5 casos\./u);
   assert.match(r, /La escena con el lector dentro, 3 casos\./u);
   assert.match(r, /El acertijo, 1 caso\./u);
+  assert.match(r, /¿La apertura arranca con un hecho reciente situado en el tiempo, una demostración, una escena con el lector dentro o un acertijo, antes de definir nada\?/u);
 });
 
 test('S9/L139: concreto conserva «casi nunca» en la renuncia declarada al cierre', () => {
-  assert.match(pasos('divulgacion-por-lo-concreto-writing'), /cerrar \(secciones 5\.4 y 5\.5\)/u);
+  assert.match(pasos('divulgacion-por-lo-concreto-writing'), /Digresión marcada \(sección 5\.4\)/u);
+  assert.match(pasos('divulgacion-por-lo-concreto-writing'), /Cierre: se anuncia lo que viene o se remata corto \(sección 5\.5\)/u);
   assert.doesNotMatch(contrato('divulgacion-por-lo-concreto-writing'), /casi nunca|renuncia declarada/iu);
   const r = soloRefs('divulgacion-por-lo-concreto-writing');
   assert.match(r, /renuncia declarada al cierre[^]*casi nunca\./u);
+});
+
+test('T22/L144: las seis abreviaturas conflictivas movidas desde contratos viejos ya no contradicen su referencia', () => {
+  assert.doesNotMatch(soloRefs('anti-slop-espanol'), /El texto trae una fórmula del catálogo una sola vez: se avisa y se decide por el contexto: a veces es la palabra exacta\./u);
+  assert.doesNotMatch(soloRefs('comunicacion-formal-civica-writing'), /Título: casi siempre pregunta directa que nombra la cifra o el responsable; una sola palabra en mayúsculas/u);
+  assert.doesNotMatch(soloRefs('divulgacion-de-mecanismo-writing'), /Desarrollar en el orden por defecto: resultado, pregunta, caso mínimo, mecanismo real y consecuencia\./u);
+  assert.doesNotMatch(soloRefs('humanizar-espanol'), /Esta skill sin ellos es un resumen/u);
+  assert.match(soloRefs('humanizar-espanol'), /Esta skill sin el catálogo de «anti-slop-espanol» \(`references\/patrones-de-ia\.md`\) ni `references\/que-preservar\.md` es un resumen/u);
+  const flujoHum = readFileSync('skills/humanizar-espanol/references/flujo-y-verificacion.md', 'utf8');
+  assert.ok(
+    flujoHum.indexOf('Tercero, audítalo') < flujoHum.indexOf('Auditar el borrador con cinco comprobaciones'),
+    'las cinco comprobaciones deben ir en el paso de auditoría, no antes del borrador',
+  );
+  assert.doesNotMatch(soloRefs('redactar-espanol'), /Leer entera la skill del tono y escribir con los hechos dados\./u);
 });
 
 test('S9: ningún SKILL.md contiene «Reglas duras» ni «Decisiones»', () => {

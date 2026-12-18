@@ -5,7 +5,8 @@ description: >
   fecha de caducidad en política internacional, geopolítica, conflictos o
   economía. Aplica el registro de análisis de coyuntura medido sobre veinte
   transcripciones: oración corta con alternancia brusca, interpelación
-  sostenida al público en «ustedes», marcadores de recapitulación y de escala,
+  sostenida al público en «ustedes» (o «usted» ante un lector solo), marcadores
+  de recapitulación y de escala,
   pregunta anticipada al público, y cifra abundante con atribución escasa.
   Úsese cuando el usuario pida redactar, reescribir o revisar guiones de vídeo
   de actualidad, explicadores de noticias, análisis de coyuntura, boletines,
@@ -62,12 +63,12 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar el acontecimiento (sección 1).
-2. Abrir la pieza (sección 7.1).
-3. Desarrollar la pieza (sección 7.2).
-4. Cerrar la pieza (secciones 6.1 y 7.3).
-5. Pasar las listas de base y tono (sección 12).
-6. Entregar en el formato fijado (sección 11).
+1. Rol y alcance (sección 1).
+2. Apertura (sección 7.1).
+3. Desarrollo (sección 7.2).
+4. Cierre (sección 7.3).
+5. Formato de entrega (sección 11).
+6. Lista de verificación de tono (sección 12).
 
 ### Entrega
 

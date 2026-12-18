@@ -64,11 +64,11 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Abrir la explicación (sección 5.1).
-2. Desarrollar el fundamento (sección 5.2).
-3. Cerrar el texto (sección 5.3).
-4. Pasar las listas (sección 12).
-5. Entregar en el formato fijado (sección 13).
+1. Apertura (sección 5.1).
+2. Desarrollo (sección 5.2).
+3. Cierre (sección 5.3).
+4. Lista de verificación de tono (sección 12).
+5. Formato de entrega (sección 13).
 
 ### Entrega
 

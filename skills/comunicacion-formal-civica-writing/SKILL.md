@@ -63,11 +63,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la precondición (sección 1).
-2. Abrir el texto (sección 6.3).
-3. Desarrollar con la prueba a la vista (secciones 4 y 6.4).
-4. Pasar la lista (sección 11).
-5. Entregar en el formato fijado (sección 9).
+1. Rol y alcance (sección 1).
+2. Filosofía estilística (sección 4).
+3. Apertura (sección 6.3).
+4. Desarrollo por segmentos (sección 6.4).
+5. Cierre (sección 6.5).
+6. Formato de entrega (sección 9).
+7. Lista de verificación de tono (sección 11).
 
 ### Entrega
 

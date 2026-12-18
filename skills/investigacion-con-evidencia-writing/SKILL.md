@@ -71,13 +71,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la precondición (sección 1).
-2. Identificar el apartado (sección 9).
-3. Armar el periodo (sección 5).
-4. Encadenar las posiciones (sección 6).
-5. Ajustar léxico y voz (secciones 7 y 8).
-6. Pasar la lista (sección 16).
-7. Entregar en el formato fijado (sección 14).
+1. Rol y alcance (sección 1).
+2. El periodo por dentro: con qué se arma la oración larga (sección 5).
+3. Léxico: el registro es alto, y es deliberado (sección 7).
+4. Voz y persona (sección 8).
+5. Los movimientos de la exposición (sección 9).
+6. Formato de entrega (sección 14).
+7. Lista de verificación de tono (sección 16).
 
 ### Entrega
 

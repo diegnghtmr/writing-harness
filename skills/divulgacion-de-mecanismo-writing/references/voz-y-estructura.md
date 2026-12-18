@@ -145,8 +145,6 @@ y es puro rasgo de canal.
 
 ### 6.2. Desarrollo
 
-Desarrollar en el orden por defecto: resultado, pregunta, caso mínimo, mecanismo real y consecuencia.
-
 El orden por defecto tiene cinco movimientos:
 
 El resultado o el hecho, descrito sin explicar todavía.

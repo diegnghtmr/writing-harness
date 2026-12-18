@@ -52,11 +52,12 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Leer `references/patrones-de-ia.md` entera antes de escribir (sección 1).
-2. Leer `references/guia.md` entera antes de escribir (sección 1).
-3. Escribir o corregir (sección 3).
-4. Releer buscando patrones pendientes (sección 2).
-5. Entregar en el formato fijado (sección 5).
+1. Leer `references/guia.md` entera antes de escribir.
+2. Leer `references/patrones-de-ia.md` entera antes de escribir.
+3. Cuándo corre (sección 1).
+4. Qué se vigila y con qué severidad (sección 2).
+5. Cómo se aplica (sección 3).
+6. Formato de entrega (sección 5).
 
 ### Entrega
 

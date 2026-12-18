@@ -36,8 +36,10 @@ repositorio salieron así.
 Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de salida.
 
 1. **Carga la skill de entrada.** Lee entera
-   [`skills/redactar-espanol/SKILL.md`](skills/redactar-espanol/SKILL.md): decide
-   si redactas o corriges, si va un tono y cómo se entrega. Salida: sabes el modo.
+   [`skills/redactar-espanol/SKILL.md`](skills/redactar-espanol/SKILL.md) y su
+   referencia
+   [`skills/redactar-espanol/references/modo-y-entrega.md`](skills/redactar-espanol/references/modo-y-entrega.md):
+   decide si redactas o corriges, si va un tono y cómo se entrega. Salida: sabes el modo.
 2. **Elige el tono, solo si redactas y no pidieron uno.** Si pidieron un tono por
    su nombre, úsalo. Si corriges, no enrutes: se mide sin `--tono`.
    ```bash

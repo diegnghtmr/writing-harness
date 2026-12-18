@@ -2,8 +2,9 @@
 
 Se ejecuta después de la lista normativa de la base.
 
- 1. ¿La apertura muestra un resultado o sitúa un hecho reciente en el tiempo,
-    antes de definir nada?
+ 1. ¿La apertura arranca con un hecho reciente situado en el tiempo, una
+    demostración, una escena con el lector dentro o un acertijo, antes de
+    definir nada?
  2. ¿El concepto difícil se resuelve primero en una versión mínima del problema
     y solo después a tamaño real?
  3. ¿Cada concepto difícil llega con una comparación y solo una, y el texto

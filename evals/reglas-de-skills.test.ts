@@ -299,10 +299,55 @@ describe('CLI de scripts/reglas-de-skills.ts con fixture de Git', () => {
     assert.match(sinAntes.stderr, /--antes/u);
   });
 
-  test('package.json declara el script npm run reglas-de-skills', () => {
+test('package.json declara el script npm run reglas-de-skills', () => {
     const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
     };
     assert.equal(pkg.scripts['reglas-de-skills'], 'node scripts/reglas-de-skills.ts');
+  });
+
+  test('lista de sustituciones: clasifica como sustituidas y falla si falta el texto rector', async () => {
+    const mod = await import('../scripts/reglas-de-skills.ts') as {
+      compararReglas: typeof compararReglas;
+      validarSustituciones?: (
+        reglas: readonly { skill: string; vieja: string; archivo: string; textoRector: string; porque: string }[],
+        cargar: (skill: string) => { file: string; content: string }[],
+      ) => string[];
+      SUSTITUCIONES?: readonly { skill: string; vieja: string; archivo: string; textoRector: string; porque: string }[];
+    };
+    assert.equal(typeof mod.validarSustituciones, 'function', 'debe exportar validarSustituciones');
+    assert.ok(Array.isArray(mod.SUSTITUCIONES), 'debe exportar SUSTITUCIONES');
+    const faltas = mod.validarSustituciones!(
+      [
+        {
+          skill: 'demo-writing',
+          vieja: 'Regla abreviada vieja.',
+          archivo: 'references/normas.md',
+          textoRector: 'Texto rector que NO existe.',
+          porque: 'La regla completa ya vive en references/normas.md.',
+        },
+      ],
+      () => [{ file: 'references/normas.md', content: 'Otro contenido.' }],
+    );
+    assert.ok(faltas.length > 0, 'una sustitución cuyo texto rector falta debe fallar');
+
+    const comp = mod.compararReglas(
+      [{ file: 'SKILL.md', content: 'Se prohíbe usar regla abreviada vieja.' }],
+      [{ file: 'references/normas.md', content: 'Texto rector completo con todas sus condiciones.' }],
+      {
+        sustituciones: [
+          {
+            skill: 'demo-writing',
+            vieja: 'Se prohíbe usar regla abreviada vieja.',
+            archivo: 'references/normas.md',
+            textoRector: 'Texto rector completo con todas sus condiciones.',
+            porque: 'La abreviatura quedó cubierta por el texto rector.',
+          },
+        ],
+      } as never,
+    ) as unknown as { sustituidas?: unknown[]; perdidas: unknown[]; conservadas: unknown[] };
+    assert.equal(comp.sustituidas?.length, 1, 'debe contarse como sustituida');
+    assert.equal(comp.perdidas.length, 0, 'no debe contarse como perdida');
+    assert.equal(comp.conservadas.length, 0, 'no debe contarse como conservada');
   });
 });

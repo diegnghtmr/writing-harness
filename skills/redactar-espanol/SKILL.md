@@ -43,13 +43,11 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Fijar el modo (sección 1).
-2. Leer `references/enrutamiento.md` entera antes de elegir el tono (sección 2).
-3. Elegir el tono (secciones 2.1, 2.2 y 2.3).
-4. Cargar la skill del tono elegido (sección 3).
-5. Releer contra el pedido (sección 3).
-6. Medir y corregir (sección 3).
-7. Entregar con la línea del tono (sección 3).
+1. Leer `references/modo-y-entrega.md` entera antes de escribir.
+2. Leer `references/enrutamiento.md` entera antes de escribir.
+3. El modo (sección 1).
+4. El tono, al redactar (sección 2).
+5. La entrega (sección 3).
 
 ### Entrega
 

@@ -72,12 +72,12 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar el adversario (sección 1).
-2. Abrir el texto (sección 8).
-3. Ordenar los movimientos (sección 9).
-4. Ajustar voz, léxico, ritmo y conectores (sección 7).
-5. Pasar las listas (sección 19).
-6. Entregar en el formato fijado (sección 17).
+1. Rol y alcance (sección 1).
+2. Voz y registro (sección 7).
+3. La apertura (sección 8).
+4. Los movimientos del texto (sección 9).
+5. Formato de entrega (sección 17).
+6. Lista de verificación de tono (sección 19).
 
 ### Entrega
 

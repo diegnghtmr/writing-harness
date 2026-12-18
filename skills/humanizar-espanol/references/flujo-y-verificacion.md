@@ -12,9 +12,7 @@ identifica en él cada patrón del catálogo. Si el usuario aporta una muestra d
 su propia escritura, analízala antes de reescribir y ajusta la voz a la suya, no
 a una voz genérica.
 
-Esta skill sin ellos es un resumen, y con un resumen no se identifica cada patrón.
-
-Auditar el borrador con cinco comprobaciones, en este orden: arranques de párrafo, puntos por línea, raya, pares simétricos y colocaciones previsibles.
+Esta skill sin el catálogo de «anti-slop-espanol» (`references/patrones-de-ia.md`) ni `references/que-preservar.md` es un resumen, y con un resumen no se identifica cada patrón.
 
 Segundo, escribe un borrador. Comprueba que se lea con naturalidad en voz alta,
 que la longitud de las oraciones varíe de verdad, que prefiera lo concreto a lo
@@ -23,6 +21,8 @@ vago y que conserve el registro adecuado.
 Tercero, audítalo, y hazlo de forma mecánica, no impresionista. Los tells se
 cuelan justo cuando uno se fía del «suena bien», así que no basta con releer:
 hay que ejecutar comprobaciones concretas sobre el propio texto, en este orden.
+
+Auditar el borrador con cinco comprobaciones, en este orden: arranques de párrafo, puntos por línea, raya, pares simétricos y colocaciones previsibles.
 
 1. Arranques de párrafo. Lee en fila, una tras otra, solo la primera oración de
 cada párrafo. Si esa lista suena a índice de etiquetas cortas, y sobre todo si

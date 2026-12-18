@@ -3,15 +3,15 @@ name: critica-de-epoca-writing
 description: >
   Skill de tono para el ensayo breve de diagnóstico cultural en español, medido
   sobre 1.654 palabras de prosa ensayística traducida: oración mediana de 16
-  palabras que nunca pasa de 40, oposición o desplazamiento conceptual en dos
+  palabras con techo medido de 40, oposición o desplazamiento conceptual en dos
   de cada cinco oraciones, negación densa, cópula escasa, tecnicismo filosófico
-  conservado entero, tercero que entra nombrado y sin aparato, y ninguna cifra
-  usada como prueba. Registro impersonal, afirmativo y sin atenuación. Hereda
+  conservado entero, tercero nombrado, y ausencia de cifras como prueba en el
+  modelo medido. Registro impersonal, afirmativo y sin atenuación. Hereda
   toda la normativa de «spanish-writing». Úsese cuando el usuario pida un
   ensayo breve de crítica cultural, una columna de opinión conceptual, un
   prólogo, un texto de catálogo, una entrada de bitácora filosófica o la
   apertura de una charla, o cuando pida «crítica de época», «crítica de la
-  época» o «ensayo de diagnóstico». No se usa en textos que deban probar algo con datos.
+  época» o «ensayo de diagnóstico».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -71,10 +71,10 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Fijar la oposición matriz (sección 5).
-2. Estructurar el ensayo (sección 13).
-3. Pasar la lista (sección 19).
-4. Entregar en el formato fijado (sección 17).
+1. La oposición, medida (sección 5).
+2. Lo que la medición no alcanza (sección 13).
+3. Formato de entrega (sección 17).
+4. Lista de verificación de tono (sección 19).
 
 ### Entrega
 

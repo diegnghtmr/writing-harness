@@ -39,8 +39,6 @@ sabe, el halago servil al pedido y los caracteres invisibles. Se borran siempre.
 
 Releer buscando lo que quedó, empezando por lo que no admite excepción.
 
-El texto trae una fórmula del catálogo una sola vez: se avisa y se decide por el contexto: a veces es la palabra exacta.
-
 **Se señalan como advertencia.** Todo lo demás del catálogo: la inflación de
 significancia, el lenguaje promocional, las atribuciones vagas, las secciones de
 molde, el vocabulario que la IA repite, la evitación de la cópula, los

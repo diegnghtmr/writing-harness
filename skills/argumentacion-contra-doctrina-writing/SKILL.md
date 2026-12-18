@@ -67,11 +67,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar el rival (sección 1).
-2. Abrir el texto (sección 4.1).
-3. Refutar por proposiciones (secciones 4.4, 8 y 9.1).
-4. Pasar la lista (sección 14).
-5. Entregar en el formato fijado (sección 12).
+1. Rol y alcance (sección 1).
+2. Apertura: la tesis, el adversario y el propósito (sección 4.1).
+3. La refutación, proposición por proposición (sección 4.4).
+4. La objeción anticipada (sección 8).
+5. Densidad y forma de la cita (sección 9.1).
+6. Formato de entrega (sección 12).
+7. Lista de verificación de tono (sección 14).
 
 ### Entrega
 

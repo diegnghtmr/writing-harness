@@ -61,13 +61,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la precondición (sección 1).
-2. Formular el concepto (sección 4.3).
-3. Abrir el análisis (sección 6.1).
-4. Desarrollar el análisis (sección 6.2).
-5. Cerrar el análisis (sección 6.4).
-6. Revisar base y tono (sección 11).
-7. Entregar en el formato fijado (sección 9).
+1. Rol y alcance (sección 1).
+2. El concepto abstracto que da nombre al análisis (sección 4.3).
+3. Apertura (sección 6.1).
+4. Desarrollo (sección 6.2).
+5. Cierre (sección 6.4).
+6. Formato de entrega (sección 9).
+7. Lista de verificación de tono (sección 11).
 
 ### Entrega
 

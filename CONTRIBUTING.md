@@ -84,15 +84,14 @@ acentos ni dígitos: varios gates lo buscan con `[a-z-]+`, que no acepta el «7�
 Lleva, en este orden: frontmatter con `name` y `description`; **el bloque
 «Antes de seguir»** entre el título y la sección 1, tal cual está en
 `evals/puerta.test.ts`; **el contrato de uso** (`## Contrato de uso`, con
-Activación, Reglas duras, Decisiones, Pasos y Entrega, más Referencias si la
-skill trae `references/`), que resume el cuerpo sin agregarle nada y apunta a
-cada sección con «(sección N)», con la forma que fija
-`evals/contrato-de-uso.test.ts`; la sección 1 con qué decide ese tono y **la
-precondición de forma al final**; la relación con la base; qué se midió y qué no
-vale de esa medición; el ritmo en cifras; la voz; la estructura; los recursos;
-el formato de entrega; **la lista de verificación numerada** con ítems
-`N. ¿…?`; y las fuentes, con el corpus, las mediciones y lo que quedó sin
-verificar.
+Activación, Referencias, Mapa, Pasos y Entrega), que no enuncia reglas propias:
+solo apunta a las secciones de `references/` con la forma que fija
+`evals/contrato-de-uso.test.ts` y `evals/contrato-textual.test.ts`; la sección
+1 con qué decide ese tono y **la precondición de forma al final**; la relación
+con la base; qué se midió y qué no vale de esa medición; el ritmo en cifras; la
+voz; la estructura; los recursos; el formato de entrega; **la lista de
+verificación numerada** con ítems `N. ¿…?`; y las fuentes, con el corpus, las
+mediciones y lo que quedó sin verificar.
 
 Siete cosas que un gate va a rechazar: la raya o el guion largo en cualquier
 parte, nombrar al verificador o a Node, nombrar un modelo o un fabricante,
@@ -334,9 +333,10 @@ pedido dice y nunca con los que arreglan la cifra.
 
 ### 5. La tabla de la entrada
 
-`skills/redactar-espanol/SKILL.md`: la fila de la tabla y el paso de la lista
-numerada. El campo `cuando` de la ruta cita literalmente un fragmento de la celda
-«Cuándo se usa», y el gate lo comprueba en las dos direcciones.
+`skills/redactar-espanol/references/enrutamiento.md`: la fila de la tabla y el
+paso de la lista numerada. El campo `cuando` de la ruta cita literalmente un
+fragmento de la celda «Cuándo se usa», y el gate lo comprueba en las dos
+direcciones.
 
 Renumerar la lista es correcto. Renumerar archivos que ya existen no lo es: un
 número que se corre arrastra al nombre a mentir.
@@ -947,25 +947,25 @@ skills/<nombre>/
 ```
 
 En este repositorio el estilo de la casa exige encabezados en español en
-`SKILL.md` (vigilados por `evals/contrato-de-uso.test.ts` y
-`evals/puerta.test.ts`). La correspondencia con la guía de estilo de skills es
-fija y va en este orden dentro de `## Contrato de uso`, tras el frontmatter y el
-párrafo `**Antes de seguir.**`:
+`SKILL.md` (vigilados por `evals/contrato-de-uso.test.ts`,
+`evals/contrato-textual.test.ts` y `evals/puerta.test.ts`). La correspondencia
+con la guía de estilo de skills es fija y va en este orden dentro de
+`## Contrato de uso`, tras el frontmatter y el párrafo `**Antes de seguir.**`:
 
 | Sección de la guía | Encabezado en este repositorio | Contenido |
 |---|---|---|
-| Activation Contract | `### Activación` | Cuándo se carga la skill y cuándo no se activa |
-| Hard Rules | `### Reglas duras` | Restricciones obligatorias con puntero `(sección N)` |
-| Decision Gates | `### Decisiones` | Tabla compacta `Situación` y `Acción` |
-| Execution Steps | `### Pasos` | Secuencia numerada desde 1 sin saltos |
-| Output Contract | `### Entrega` | Qué devuelve el agente y en qué forma |
-| References | `### Referencias` | Lista de cada archivo en `references/` (obligatoria si existe `references/`) |
+| Activation Contract | `### Activación` | Puntero puro `Ver (sección …).` hacia `references/` |
+| References | `### Referencias` | Aviso S9 y lista de cada archivo en `references/` (sin duplicados) |
+| Section Map | `### Mapa` | Tabla `Archivo`, `Sección`, `Título` con encabezados literales de `references/` |
+| Execution Steps | `### Pasos` | Secuencia numerada desde 1 con títulos literales `(sección M).` en orden o `Leer \`references/<archivo>.md\` entera antes de escribir.` |
+| Output Contract | `### Entrega` | Puntero puro `Ver (sección …).` hacia `references/` |
 
 Qué se queda en `SKILL.md` y qué se mueve fuera:
 
 - **`SKILL.md`**: frontmatter (`name`, `description` con disparadores en una
   sola línea o bloque plegado de hasta 1024 caracteres, `metadata`), el bloque
-  `**Antes de seguir.**` y `## Contrato de uso` con sus seis subsecciones.
+  `**Antes de seguir.**` y `## Contrato de uso` con sus cinco subsecciones solo
+  con punteros. No enuncia reglas propias.
 - **`references/*.md`**: las secciones numeradas con el desarrollo completo
   (ritmo, voz, estructura, recursos, listas de verificación `N. ¿…?`, catálogos
   `### N. Título` y tablas extensas). La atribución del autor o modelo de origen

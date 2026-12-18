@@ -8,7 +8,7 @@
 4. ¿Los autores se unen con «y», y nunca con «&», en las citas y en la lista?
 5. ¿Toda obra sin fecha lleva «s. f.», y nunca «n.d.», «s/f» ni «s.f.»?
 6. ¿Autor y año van separados por coma en toda cita entre paréntesis?
-7. ¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto?
+7. ¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto, salvo las comunicaciones personales?
 8. ¿Dos obras que se abreviarían igual con «et al.» se distinguen añadiendo apellidos?
 9. ¿El autor corporativo define su sigla en la primera cita, y la lista lleva su nombre completo?
 10. ¿Toda cita textual lleva su localizador: «p.», «pp.», «párr.», sección o marca de tiempo?

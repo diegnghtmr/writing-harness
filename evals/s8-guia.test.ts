@@ -77,3 +77,20 @@ test('S8: ningún documento ubica las listas de verificación en el SKILL.md', (
     assert.doesNotMatch(t, /listas del SKILL\.md|lista de verificación del final de cada\s+skill/u, p);
   }
 });
+
+test('S9/T22: CONTRIBUTING.md describe el contrato S9 y la tabla de entrada en references/', () => {
+  const contrib = lee('CONTRIBUTING.md');
+  assert.doesNotMatch(contrib, /### Reglas duras|### Decisiones|Activación, Reglas duras, Decisiones/u);
+  assert.match(contrib, /### Activación[^]*### Referencias[^]*### Mapa[^]*### Pasos[^]*### Entrega/u);
+  assert.doesNotMatch(contrib, /`skills\/redactar-espanol\/SKILL\.md`: la fila de la tabla/u);
+  assert.match(contrib, /`skills\/redactar-espanol\/references\/enrutamiento\.md`/u);
+});
+
+test('S9/T22: AGENTS.md paso 1 carga modo-y-entrega.md antes de decidir el modo', () => {
+  assert.match(plano, /1\. \*\*Carga la skill de entrada\.\*\*[^]*redactar-espanol\/references\/modo-y-entrega\.md[^]*Salida: sabes el modo/u);
+});
+
+test('S9/T22: docs/usar.md indica leer entera cada referencia que lista cada capa', () => {
+  const usar = lee('docs/usar.md');
+  assert.match(usar, /Se leen además siempre, enteras y antes de escribir, cada capa y todas las referencias que lista/u);
+});

@@ -3,10 +3,11 @@ name: divulgacion-de-mecanismo-writing
 description: >
   Skill de tono para divulgación técnica y científica dirigida a público
   general, en especial de tecnología e inteligencia artificial. Reduce un
-  mecanismo difícil a su versión mínima antes de explicarlo: se abre mostrando
-  el resultado o anclando en un hecho reciente, se nombran los sistemas y las
-  cifras en lugar de calificarlos, y el entusiasmo recae sobre el mecanismo
-  mientras la reserva recae sobre lo que todavía no se ha probado. Hereda toda
+  mecanismo difícil a su versión mínima antes de explicarlo: se abre con un
+  hecho reciente, una demostración, una escena con el lector o un acertijo, se
+  nombran los sistemas y las cifras en lugar de calificarlos, y el entusiasmo
+  recae sobre el mecanismo mientras la reserva recae sobre lo que todavía no se
+  ha probado. Hereda toda
   la normativa de «spanish-writing». Úsese cuando el usuario pida redactar,
   reescribir o revisar guiones de video de divulgación técnica, hilos,
   boletines, artículos sobre tecnología, o explicaciones de un modelo, de una
@@ -65,12 +66,12 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Abrir el texto (sección 6.1).
-2. Desarrollar el mecanismo (sección 6.2).
-3. Traducir cada término técnico (sección 5.5).
-4. Cerrar el texto (sección 6.3).
-5. Pasar la lista (sección 10).
-6. Entregar en el formato fijado (sección 11).
+1. Registro (sección 5.5).
+2. Apertura (sección 6.1).
+3. Desarrollo (sección 6.2).
+4. Cierre (sección 6.3).
+5. Lista de verificación de tono (sección 10).
+6. Formato de entrega (sección 11).
 
 ### Entrega
 

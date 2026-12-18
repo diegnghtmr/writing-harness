@@ -43,11 +43,152 @@ export type HallazgoSupervivencia = {
   cercana: CoincidenciaCercana | null;
 };
 
+export type Sustitucion = {
+  skill: string;
+  vieja: string;
+  archivo: string;
+  textoRector: string;
+  porque: string;
+};
+
+export type HallazgoSustitucion = {
+  regla: ReglaObligatoria;
+  sustitucion: Sustitucion;
+};
+
 export type ResultadoComparacion = {
   conservadas: ReglaObligatoria[];
+  sustituidas: HallazgoSustitucion[];
   posiblementePerdidas: HallazgoSupervivencia[];
   perdidas: HallazgoSupervivencia[];
 };
+
+/**
+ * Lista explícita y revisada de abreviaturas del contrato de `1666bcc` que
+ * quedaron sustituidas por su regla completa en `references/` (S9/T22).
+ * Ninguna pérdida real entra aquí: cada entrada debe citar el texto rector
+ * literal presente en el archivo de referencia y explicar POR QUÉ.
+ */
+export const SUSTITUCIONES: readonly Sustitucion[] = [
+  {
+    skill: 'anti-slop-espanol',
+    vieja: 'El texto trae una fórmula del catálogo una sola vez | Se avisa y se decide por el contexto: a veces es la palabra exacta (sección 2)',
+    archivo: 'references/guia.md',
+    textoRector: 'Una sola aparición no prueba nada: «fascinante» puede ser la palabra exacta, y «cabe destacar que» puede estar en una cita. Por eso se avisa y se decide por el contexto.',
+    porque: 'PORQUE la abreviatura de contrato omitía que aplica solo a «Todo lo demás del catálogo» y, pegada tras «No admiten excepción», contradecía el borrado obligatorio de restos de chatbot.',
+  },
+  {
+    skill: 'apa-espanol',
+    vieja: 'Fijar el perfil y lo que queda provisional (sección 2).',
+    archivo: 'references/perfil.md',
+    textoRector: 'todo lo que depende de él va marcado como provisional: se aplica, se avisa, y quien tenga su edición o la guía de su institución lo confirma o lo cambia.',
+    porque: 'PORQUE bajo S9 el paso del contrato cita literalmente el encabezado de §2 («El perfil: la edición oficial en español») y la regla completa de provisionalidad vive en perfil.md §2.',
+  },
+  {
+    skill: 'apa-espanol',
+    vieja: 'Pasar la lista de verificación (sección 9) y entregar con lo provisional dicho aparte (sección 2).',
+    archivo: 'references/perfil.md',
+    textoRector: 'todo lo que depende de él va marcado como provisional: se aplica, se avisa, y quien tenga su edición o la guía de su institución lo confirma o lo cambia.',
+    porque: 'PORQUE bajo S9 el paso del contrato no lleva texto libre ni mezcla dos secciones; §2 y §9 siguen ambos listados en orden en Pasos y la regla vive íntegra en perfil.md y verificacion.md.',
+  },
+  {
+    skill: 'argumentacion-con-adversario-writing',
+    vieja: 'Ajustar voz, léxico, ritmo y conectores (sección 7).',
+    archivo: 'references/voz-y-movimientos.md',
+    textoRector: '## 7. Voz y registro',
+    porque: 'PORQUE bajo S9 el paso cita literalmente el encabezado de §7 («Voz y registro») en lugar del resumen imperativo viejo.',
+  },
+  {
+    skill: 'comunicacion-formal-civica-writing',
+    vieja: 'Título | Casi siempre pregunta directa que nombra la cifra o el responsable; una sola palabra en mayúsculas, ninguna si el destino no las admite (sección 7)',
+    archivo: 'references/ritmo-y-estructura.md',
+    textoRector: 'Se admite destacar una sola palabra del título en mayúsculas sostenidas, una por título, y nunca en el cuerpo. Si el destino del texto no admite mayúsculas enfáticas, se prescinde de ellas sin sustituto.',
+    porque: 'PORQUE la abreviatura de contrato volvía obligatoria «una sola palabra en mayúsculas», contradiciendo el «Se admite» de ritmo-y-estructura.md §7.',
+  },
+  {
+    skill: 'comunicacion-formal-civica-writing',
+    vieja: 'Desarrollar por segmentos de un asunto, con la prueba a la vista y la reformulación inmediata (secciones 4 y 6.4).',
+    archivo: 'references/ritmo-y-estructura.md',
+    textoRector: 'Un segmento trata un asunto y se cierra antes de pasar al siguiente.',
+    porque: 'PORQUE bajo S9 el paso cita los encabezados literales de §4 («Filosofía estilística») y §6.4 («Desarrollo por segmentos») por separado y en orden.',
+  },
+  {
+    skill: 'comunicacion-formal-impersonal-writing',
+    vieja: 'Fijar la persona gramatical, el registro y los conectores (sección 4).',
+    archivo: 'references/rasgos.md',
+    textoRector: '## 4. Voz y registro',
+    porque: 'PORQUE bajo S9 el paso cita literalmente el encabezado de §4 («Voz y registro») en lugar del resumen imperativo viejo.',
+  },
+  {
+    skill: 'divulgacion-de-mecanismo-writing',
+    vieja: 'Desarrollar en el orden por defecto: resultado, pregunta, caso mínimo, mecanismo real y consecuencia (sección 6.2).',
+    archivo: 'references/voz-y-estructura.md',
+    textoRector: 'La consecuencia práctica y lo que todavía no se sabe.',
+    porque: 'PORQUE la abreviatura de contrato recortaba el quinto movimiento («y lo que todavía no se sabe») ya desarrollado completo en voz-y-estructura.md §6.2.',
+  },
+  {
+    skill: 'divulgacion-por-lo-concreto-writing',
+    vieja: 'Abrir por algo concreto y tender la bisagra hacia el autor (secciones 5.1 y 5.2).',
+    archivo: 'references/movimientos.md',
+    textoRector: '### 5.2. La bisagra: del incidente al autor',
+    porque: 'PORQUE bajo S9 los pasos citan por separado los encabezados literales de §5.1 y §5.2 en el orden de movimientos.md.',
+  },
+  {
+    skill: 'investigacion-con-evidencia-writing',
+    vieja: 'Identificar el apartado y tomar su maquinaria (sección 9).',
+    archivo: 'references/estructura-y-ejemplos.md',
+    textoRector: '## 9. Los movimientos de la exposición',
+    porque: 'PORQUE bajo S9 el paso cita literalmente el encabezado de §9 en lugar del resumen imperativo viejo.',
+  },
+  {
+    skill: 'investigacion-con-evidencia-writing',
+    vieja: 'Armar el periodo con subordinación, «cuyo», «ello» y punto y coma (sección 5).',
+    archivo: 'references/ritmo-y-periodo.md',
+    textoRector: '### 5.3. «Cuyo» es la pieza que sostiene el periodo',
+    porque: 'PORQUE bajo S9 el paso cita literalmente el encabezado de §5 («El periodo por dentro: con qué se arma la oración larga») en lugar del resumen imperativo viejo.',
+  },
+  {
+    skill: 'spanish-writing',
+    vieja: 'Fijar el contenido del original, que no cambia al reescribir (sección 2).',
+    archivo: 'references/alcance-y-precedencia.md',
+    textoRector: 'El contenido original se preserva intacto. Solo se modifica la forma, nunca el fondo.',
+    porque: 'PORQUE bajo S9 el paso cita literalmente el encabezado de §2 («Principio fundamental») y la regla íntegra vive en alcance-y-precedencia.md §2.',
+  },
+];
+
+/** Verifica que cada sustitución apunte a un archivo existente con su texto rector literal y su motivo. */
+export function validarSustituciones(
+  sustituciones: readonly Sustitucion[],
+  cargar: (skill: string) => readonly ArchivoDeSkill[],
+): string[] {
+  const errores: string[] = [];
+  const cache = new Map<string, readonly ArchivoDeSkill[]>();
+  const leer = (skill: string) => {
+    let docs = cache.get(skill);
+    if (!docs) {
+      docs = cargar(skill);
+      cache.set(skill, docs);
+    }
+    return docs;
+  };
+  for (const s of sustituciones) {
+    if (!s.porque.trim()) {
+      errores.push(`${s.skill}: sustitución sin motivo («${s.vieja}»)`);
+    }
+    const docs = leer(s.skill);
+    const target = docs.find((a) => a.file === s.archivo);
+    if (!target) {
+      errores.push(`${s.skill}: falta el archivo rector «${s.archivo}» para «${s.vieja}»`);
+      continue;
+    }
+    const plano = target.content.replace(/\s+/gu, ' ');
+    const rector = s.textoRector.replace(/\s+/gu, ' ');
+    if (!plano.includes(rector)) {
+      errores.push(`${s.skill}: falta el texto rector en «${s.archivo}»: «${s.textoRector}»`);
+    }
+  }
+  return errores;
+}
 
 /** Umbral mínimo de similitud léxica para considerar una regla reformulada en lugar de perdida. */
 export const UMBRAL_SIMILITUD = 0.45;
@@ -356,8 +497,15 @@ export function extraerReglasObligatorias(archivos: readonly ArchivoDeSkill[]): 
 export function compararReglas(
   antes: readonly ArchivoDeSkill[],
   despues: readonly ArchivoDeSkill[],
-  umbral: number = UMBRAL_SIMILITUD,
+  umbralOrOpts: number | { umbral?: number; sustituciones?: readonly Sustitucion[] } = UMBRAL_SIMILITUD,
 ): ResultadoComparacion {
+  const umbral = typeof umbralOrOpts === 'number' ? umbralOrOpts : (umbralOrOpts.umbral ?? UMBRAL_SIMILITUD);
+  const sustituciones = typeof umbralOrOpts === 'number' ? [] : (umbralOrOpts.sustituciones ?? []);
+  const sustitucionesPorNorm = new Map<string, Sustitucion>();
+  for (const s of sustituciones) {
+    sustitucionesPorNorm.set(normalizarRegla(s.vieja), s);
+  }
+
   const reglasAntes = extraerReglasObligatorias(antes);
   const candidatosDespues: Candidato[] = [];
   const normExactosDespues = new Set<string>();
@@ -373,6 +521,7 @@ export function compararReglas(
   const textoPlanoDespues = despues.map((a) => normalizarRegla(a.content)).join(' ');
 
   const conservadas: ReglaObligatoria[] = [];
+  const sustituidas: HallazgoSustitucion[] = [];
   const posiblementePerdidas: HallazgoSupervivencia[] = [];
   const perdidas: HallazgoSupervivencia[] = [];
 
@@ -380,6 +529,17 @@ export function compararReglas(
     if (normExactosDespues.has(regla.normalizado) || textoPlanoDespues.includes(regla.normalizado)) {
       conservadas.push(regla);
       continue;
+    }
+
+    const sust = sustitucionesPorNorm.get(regla.normalizado);
+    if (sust) {
+      const target = despues.find((a) => a.file === sust.archivo);
+      const planoTarget = target ? target.content.replace(/\s+/gu, ' ') : '';
+      const rector = sust.textoRector.replace(/\s+/gu, ' ');
+      if (target && planoTarget.includes(rector)) {
+        sustituidas.push({ regla, sustitucion: sust });
+        continue;
+      }
     }
 
     let mejor: CoincidenciaCercana | null = null;
@@ -402,7 +562,7 @@ export function compararReglas(
     }
   }
 
-  return { conservadas, posiblementePerdidas, perdidas };
+  return { conservadas, sustituidas, posiblementePerdidas, perdidas };
 }
 
 /** Lista los nombres de skills presentes en un árbol de Git. */
@@ -561,8 +721,20 @@ function main(): void {
     process.exit(2);
   }
 
+  const sustitucionesAplicables = SUSTITUCIONES.filter((s) => objetivo.includes(s.skill));
+  if (sustitucionesAplicables.length > 0) {
+    const erroresSust = validarSustituciones(sustitucionesAplicables, (skill) =>
+      args.despues ? cargarDesdeGit(args.despues, skill, cwd) : cargarDesdeDisco(skill, cwd),
+    );
+    if (erroresSust.length > 0) {
+      for (const e of erroresSust) console.error(`error: ${e}`);
+      process.exit(1);
+    }
+  }
+
   let totalPerdidas = 0;
   let totalPosibles = 0;
+  let totalSustituidas = 0;
   let totalConservadas = 0;
   const reporteJson: Record<string, ResultadoComparacion> = {};
 
@@ -571,16 +743,25 @@ function main(): void {
     const archivosDespues = args.despues
       ? cargarDesdeGit(args.despues, skill, cwd)
       : cargarDesdeDisco(skill, cwd);
-    const r = compararReglas(archivosAntes, archivosDespues);
+    const r = compararReglas(archivosAntes, archivosDespues, {
+      sustituciones: SUSTITUCIONES.filter((s) => s.skill === skill),
+    });
     reporteJson[skill] = r;
     totalConservadas += r.conservadas.length;
+    totalSustituidas += r.sustituidas.length;
     totalPosibles += r.posiblementePerdidas.length;
     totalPerdidas += r.perdidas.length;
 
     if (!args.json) {
+      const tramoSust = r.sustituidas.length > 0 ? `, sustituidas: ${r.sustituidas.length}` : '';
       console.log(
-        `${skill}: conservadas: ${r.conservadas.length}, posiblemente perdidas: ${r.posiblementePerdidas.length}, perdidas: ${r.perdidas.length}`,
+        `${skill}: conservadas: ${r.conservadas.length}${tramoSust}, posiblemente perdidas: ${r.posiblementePerdidas.length}, perdidas: ${r.perdidas.length}`,
       );
+      for (const s of r.sustituidas) {
+        console.log(`  [sustituida] (${s.regla.tipo}) ${s.regla.archivo}:${s.regla.linea}: ${s.regla.texto}`);
+        console.log(`    rectora en ${s.sustitucion.archivo}: ${s.sustitucion.textoRector}`);
+        console.log(`    ${s.sustitucion.porque}`);
+      }
       for (const h of r.posiblementePerdidas) {
         console.log(`  [posiblemente perdida] (${h.regla.tipo}) ${h.regla.archivo}:${h.regla.linea}: ${h.regla.texto}`);
         if (h.cercana) {
@@ -608,6 +789,7 @@ function main(): void {
           despues: args.despues ?? 'working-tree',
           resumen: {
             conservadas: totalConservadas,
+            sustituidas: totalSustituidas,
             posiblementePerdidas: totalPosibles,
             perdidas: totalPerdidas,
           },
@@ -618,8 +800,9 @@ function main(): void {
       ),
     );
   } else if (objetivo.length > 1) {
+    const tramoSust = totalSustituidas > 0 ? `, sustituidas: ${totalSustituidas}` : '';
     console.log(
-      `Total (${objetivo.length} skills): conservadas: ${totalConservadas}, posiblemente perdidas: ${totalPosibles}, perdidas: ${totalPerdidas}`,
+      `Total (${objetivo.length} skills): conservadas: ${totalConservadas}${tramoSust}, posiblemente perdidas: ${totalPosibles}, perdidas: ${totalPerdidas}`,
     );
   }
 

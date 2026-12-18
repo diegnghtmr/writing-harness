@@ -58,14 +58,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Leer `references/principios.md` entera antes de escribir (secciones 1, 2, 3 y 5).
-2. Leer `references/estrategias.md` entera antes de escribir (sección 4).
-3. Leer `references/flujo-y-verificacion.md` entera antes de escribir (sección 6).
-4. Leer `references/que-preservar.md` entera antes de escribir (sección 6).
-5. Escribir un borrador y auditarlo (sección 6).
-6. Cotejar datos contra el original (sección 6).
-7. Reescribir la versión final (sección 6).
-8. Pasar la lista de verificación (sección 8).
+1. Leer `references/principios.md` entera antes de escribir.
+2. Leer `references/estrategias.md` entera antes de escribir.
+3. Leer `references/flujo-y-verificacion.md` entera antes de escribir.
+4. Leer `references/que-preservar.md` entera antes de escribir.
+5. Flujo de trabajo (sección 6).
+6. Lista de verificación antes de entregar (sección 8).
+7. Formato de entrega (sección 9).
 
 ### Entrega
 

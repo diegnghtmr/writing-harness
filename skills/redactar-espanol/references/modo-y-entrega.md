@@ -44,7 +44,7 @@ excepciones actúa.
 
 1. Se lee entera la skill del tono elegido, no su resumen; al corregir rigen
    solo la base y el anti-slop. Se escribe solo con los hechos que el usuario dio o que su
-   pedido implica, sin inventar ninguno y sin atenuar los que dio. Leer entera la skill del tono y escribir con los hechos dados.
+   pedido implica, sin inventar ninguno y sin atenuar los que dio.
 2. Se relee el texto oración por oración contra el pedido. Se quita toda
    afirmación que el usuario no hizo y que su pedido no implica: el adjetivo
    que califica lo que el usuario no calificó, la consecuencia que no contó, el

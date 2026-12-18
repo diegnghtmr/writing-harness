@@ -61,12 +61,13 @@ Las reglas, con sus condiciones y excepciones, viven en estos archivos; este con
 
 ### Pasos
 
-1. Comprobar la precondición (sección 1).
-2. Abrir el texto (sección 6.1).
-3. Desarrollar el mecanismo (secciones 4.3 y 6.2).
-4. Cerrar el texto (sección 6.3).
-5. Pasar las listas (sección 11).
-6. Entregar en el formato fijado (sección 9).
+1. Rol y alcance (sección 1).
+2. La creencia corregida (sección 4.3).
+3. Apertura (sección 6.1).
+4. Desarrollo (sección 6.2).
+5. Cierre (sección 6.3).
+6. Formato de entrega (sección 9).
+7. Lista de verificación de tono (sección 11).
 
 ### Entrega
 
