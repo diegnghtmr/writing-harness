@@ -412,8 +412,11 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
       ['argumentacion-con-adversario', 'Escriba en estilo solitario.'],
       ['divulgacion-de-actualidad', 'como en visualeconomik y only fons'],
     ] as const) {
-      const md = readSkill(`${id}-writing`).replace(/^## /mu, `${frase}\n\n## `);
-      assert.throws(() => verificarD21(md, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
+      // La frase se inyecta en SKILL.md; las fuentes viven en el resto del directorio.
+      const archivos = archivosD21(id).map((a) =>
+        a.file === 'SKILL.md' ? { ...a, content: a.content.replace(/^## /mu, `${frase}\n\n## `) } : a,
+      );
+      assert.throws(() => verificarD21Dir(archivos, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
     }
     for (const [id, frase] of [
       ['critica-de-epoca', 'Según han dicho, han medido de más.'],
