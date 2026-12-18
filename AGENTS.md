@@ -43,16 +43,23 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
    ```bash
    node src/cli.ts --enrutar proposito=<valor>[,rasgo=si|no]
    ```
-   Salida: el comando responde un tono. Si dice «fuera de catálogo» o «tono por
-   decidir», pregunta al usuario; nunca elijas uno por defecto.
+   Salida: sabes el tono: el que respondió el comando, el que pidieron por su
+   nombre, o ninguno si corriges. Si el comando dice «fuera de catálogo» o «tono
+   por decidir», pregunta al usuario; nunca elijas uno por defecto.
 3. **Escribe con la skill delante.** Lee entero el `SKILL.md` del tono
    (`skills/<id>-writing/SKILL.md`), no su resumen. Lee también
    `skills/spanish-writing/SKILL.md`, `skills/anti-slop-espanol/SKILL.md` y su
    catálogo `references/patrones-de-ia.md`. Suma `skills/humanizar-espanol/SKILL.md`
    solo si pidieron humanizar con esas palabras, y `skills/apa-espanol/SKILL.md`
-   solo si pidieron APA. Salida: el texto está en un archivo guardado en UTF-8.
-4. **Mide.** Nunca por `>` ni por tubería de Windows PowerShell: cambia la
-   codificación y el verificador no lo detecta.
+   solo si pidieron APA, con esa palabra o con el nombre de sus normas. Lee las
+   referencias obligatorias de cada skill, las de su sección «Referencias»,
+   enteras y antes de escribir. Al corregir no hay tono: rigen solo la base y el
+   anti-slop. Salida: el texto está en un archivo guardado en UTF-8.
+4. **Mide.** El texto le llega al verificador como archivo guardado en UTF-8, y
+   no a través de Windows PowerShell, la versión que trae el sistema. Su `>`
+   escribe UTF-16, que se rechaza. Esa entrada sale con 2. Su tubería es peor: cambia cada acento por `?`
+   antes de que el verificador reciba el texto, y un `?` es UTF-8 válido, así que
+   ese daño no se detecta.
    ```bash
    node src/cli.ts <archivo> [--tono <id>] [--categoria <id>] [--pasada humanizar|apa] [--contra <original>] [--permitir <regla,...>]
    ```
@@ -72,9 +79,14 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
    Salida: una pasada hecha y vuelto a medir con el paso 4. Sin el detector,
    este paso no corre y el resto no cambia.
 7. **Revisa lo que el verificador no ve y entrega.** Recorre la lista de
-   verificación numerada del final del `SKILL.md` del tono: la mayoría de las
-   declaraciones de las skills exigen juicio y ningún programa las cubre. Entrega
-   solo con el paso 5 cumplido, y declara cualquier regla omitida con `--permitir`.
+   verificación de la base y la del tono, que están en las `references/` de cada
+   skill (`skills/spanish-writing/references/verificacion-y-fuentes.md` y la
+   referencia de verificación de `skills/<id>-writing/references/`): la mayoría
+   de las declaraciones de las skills exigen juicio y ningún programa las cubre.
+   Al corregir no hay tono y se recorre solo la de la base. Entrega solo con el
+   paso 5 cumplido; para `--permitir` rige la última prohibición de abajo.
+   Salida: el texto entregado, sin errores bloqueantes, con las listas
+   recorridas y cualquier regla omitida declarada en la entrega.
 
 ### Lo que no se hace al usar
 
@@ -82,10 +94,15 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
   trabajo de **mejorar**, con su motivo escrito.
 - No entregues con errores: el código de salida es la decisión.
 - No saltes la medición porque el texto vaya a vivir fuera de este repositorio.
-- No uses `--pasada humanizar` ni `--pasada apa` por rutina: solo si el usuario
-  los pidió con esas palabras.
-- No uses `--permitir` como atajo: solo con permiso explícito del usuario y
-  declarándolo en la entrega. Las faltas objetivas no se omiten nunca.
+- No uses `--pasada humanizar` por rutina: solo si el usuario pidió humanizar
+  con esas palabras.
+- No uses `--pasada apa` porque el texto sea académico: solo cuando el usuario
+  pidió APA, con esa palabra o con el nombre de sus normas.
+- No uses `--permitir` como atajo. El bloqueo es el valor por defecto: primero
+  se corrige el texto, y solo se usa como último recurso si es realmente
+  necesario y el usuario permitió de forma explícita omitir esa prohibición de
+  casa, declarando siempre en la entrega qué regla se omitió y por qué. Las
+  faltas objetivas no se omiten nunca.
 - No copies el `SKILL.md` al texto.
 - Ninguna skill nombra al verificador, a Node ni a este repositorio, salvo
   `redactar-espanol`; no se lo agregues.

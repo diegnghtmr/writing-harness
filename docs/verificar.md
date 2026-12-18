@@ -188,7 +188,7 @@ El número lo empujan los once tonos que reconstruyen a un autor: describir cóm
 argumenta una persona no lo mide ninguna clase de regla que exista hoy.
 
 Las skills declaran de dos maneras y las dos cuentan: ítems numerados `N. ¿…?`
-en las listas del `SKILL.md`, y patrones `### N. Título` en los catálogos de
+en las listas de verificación de las `references/`, y patrones `### N. Título` en los catálogos de
 `references/`. `anti-slop-espanol` declara solo de la segunda manera, con sus
 39 patrones. `humanizar-espanol` ya no declara ninguno: su catálogo se movió y
 la pasada lleva a fondo lo que ese catálogo enuncia.

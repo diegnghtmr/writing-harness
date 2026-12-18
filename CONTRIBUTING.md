@@ -380,7 +380,7 @@ no algo que el generador haga solo.
 ### 8. Las cifras
 
 Los recuentos grabados de `correspondencia`, `alcance`, `ritmo`, `mediciones` y
-`corpus`, y las cifras del README y de AGENTS.md.
+`corpus`, y las cifras del README, de AGENTS.md y de `docs/`.
 
 **Y la regla que hace que esto no se repita: una cifra que aparece en la
 documentación se lee del sitio donde se mide, no se copia.** Si no hay gate para
@@ -462,8 +462,8 @@ El camino de agregar una regla, al revés. Se borra de `src/rules.ts`, y de
 enunciaba para que diga lo que se decidió, y no se deja un ítem que prometa lo
 que ya nadie mide. Se regenera `evals/cobertura.ts`: sus ítems entran a
 `criterio`, y esa es la señal de que la prosa sigue declarando algo que ninguna
-regla cubre. Se actualizan los recuentos de `correspondencia`, del README y de
-`AGENTS.md`. Y se agrega una prueba de que ya no marca, con el texto que antes
+regla cubre. Se actualizan los recuentos de `correspondencia`, del README, de
+`AGENTS.md` y de `docs/`. Y se agrega una prueba de que ya no marca, con el texto que antes
 marcaba.
 
 ### El perfil de APA y las excepciones a la base
@@ -536,7 +536,7 @@ se ven en el código:
 - **Se extrae por patrones, no por semántica.** Sin embeddings ni GPU, porque lo
   que se exige es identidad y no parecido. Cada categoría (cifras, fechas,
   unidades, nombres propios, citas) está definida en el comentario del patrón y
-  en `AGENTS.md`, con lo que no ve.
+  en `docs/verificar.md`, con lo que no ve.
 - **Una categoría nueva entra como una entrada de `Extraccion`, con su patrón, su
   clave de comparación y su etiqueta.** Y con un caso en `CASOS` de
   `evals/fidelidad.test.ts`: el canario relaja cada categoría y exige que ese
@@ -1020,7 +1020,7 @@ rastreado bajo `skills/` byte a byte, incluidos `references/` y `assets/`.
 | `evals/ritmo.test.ts` | Declaración de `critica-de-personaje-writing` | Comprueba ausencia de techo fijo en `readSkillDir` |
 | `evals/apa.test.ts` | Ítems de `PERFILES.apa.rules` | Verifica presencia única de cada ítem en `readSkillDir('apa-espanol')` |
 | `evals/separacion.test.ts` | `archivos(SKILLS_DIR, '.md')`, `delatoresDeDesarrollo`, `INVOCACION` | Recorre todos los `.md` bajo `skills/` (incluidos `references/` y `assets/`); excepción de «el verificador» solo en `skills/redactar-espanol/SKILL.md` |
-| `evals/docs.test.ts` | Recuentos en `README.md` y `AGENTS.md` | Consume `allDeclarations()` y `evals/registro.ts`, ya conscientes de directorio |
+| `evals/docs.test.ts` | Recuentos en `README.md`, `AGENTS.md` y `docs/*.md` | Consume `allDeclarations()` y `evals/registro.ts`, ya conscientes de directorio |
 | `evals/corpus.test.ts` | `skillNames()` y huella de `src/corpus.ts` | No lee prosa de skills; vigila nombres de carpetas y la huella del manifiesto |
 | `evals/tamano-skills.test.ts` | `medirSkillsActuales`, `evaluarTamanoSkills`, `PENDIENTES_DE_ACHICAR` | Mide solo `SKILL.md` (bytes/4 contra 1000 tokens) y exige que la lista de pendientes solo encoja |
 | `scripts/medir.ts` | Extracción de citas `«...»` al medir un corpus | Lee `readSkillDir(skill)` |
