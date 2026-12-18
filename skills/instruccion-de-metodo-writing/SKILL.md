@@ -4,7 +4,7 @@ description: >
   Skill de tono para el texto que le entrega al lector un método que puede
   ejecutar sobre sí mismo. Aplica el registro medido sobre veinte
   transcripciones de monólogo instructivo: oración corta con la mitad del texto
-  por debajo de catorce palabras, interpelación constante en imperativo, el
+  de catorce palabras o menos, interpelación constante en imperativo, el
   autor entrando con lo que hizo y con lo que le salió mal, y el cuerpo
   ordenado en pasos numerados que terminan en una instrucción ejecutable.
   Úsese cuando el usuario pida redactar, reescribir o revisar guías, manuales

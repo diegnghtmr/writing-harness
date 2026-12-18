@@ -2,18 +2,18 @@
 name: divulgacion-de-actualidad-writing
 description: >
   Skill de tono para divulgación de actualidad: parte de un hecho reciente con
-  fecha de caducidad en política internacional, geopolítica, conflictos o
-  economía. Aplica el registro de análisis de coyuntura medido sobre veinte
-  transcripciones: oración corta con alternancia brusca, interpelación
-  sostenida al público en «ustedes» (o «usted» ante un lector solo), marcadores
-  de recapitulación y de escala,
-  pregunta anticipada al público, y cifra abundante con atribución escasa.
-  Úsese cuando el usuario pida redactar, reescribir o revisar guiones de vídeo
-  de actualidad, explicadores de noticias, análisis de coyuntura, boletines,
-  hilos informativos o piezas de divulgación geopolítica y económica. También
-  aplica cuando pida «divulgación de actualidad», «tono de análisis
-  geopolítico», «explicador de noticias» o «como un vídeo de actualidad».
-  Hereda toda la normativa de «spanish-writing».
+  fecha de caducidad, sin limitarse a un tema (medido en política
+  internacional, geopolítica, conflictos y economía). Aplica el registro de
+  análisis de coyuntura medido sobre veinte transcripciones: oración corta con
+  alternancia brusca, interpelación sostenida al público en «ustedes» (o
+  «usted» ante un lector solo), marcadores de recapitulación y de escala,
+  pregunta anticipada al público, y cifra abundante con fuente explícita (sin
+  añadirla al reescribir). Úsese cuando el usuario pida redactar, reescribir o
+  revisar guiones de vídeo de actualidad, explicadores de noticias, análisis de
+  coyuntura, boletines, hilos informativos o piezas de divulgación geopolítica
+  y económica. También aplica cuando pida «divulgación de actualidad», «tono de
+  análisis geopolítico», «explicador de noticias» o «como un vídeo de
+  actualidad». Hereda toda la normativa de «spanish-writing».
 metadata:
   author: diegnghtmr
   version: "1.0"

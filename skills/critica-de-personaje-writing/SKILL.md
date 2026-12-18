@@ -6,7 +6,7 @@ description: >
   veinte transcripciones medidas: cada pieza corrige una lectura corriente del
   personaje, la reorganiza alrededor de ese concepto y la prueba con hechos de
   la obra. Se dirige al público en «ustedes», con léxico político y moral, y
-  cierra en una generalización sobre lo humano. Hereda toda la normativa de
+  cierra en una generalización sobre lo humano, lo político o la vida. Hereda toda la normativa de
   «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o
   revisar análisis de personajes, reseñas de manga o anime, crítica de cine o
   de series, guiones de video ensayo sobre ficción, o comentarios de capítulo.

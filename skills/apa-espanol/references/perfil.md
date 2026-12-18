@@ -48,6 +48,13 @@ Cuando la guía de la institución de destino contradice uno de los puntos
 provisionales, manda la guía y se aplica igual en todo el texto. Lo que la
 guía no toca sigue el perfil.
 
+**Entrega.** El texto con sus citas y su lista de referencias, en el formato que
+APA exige (sección 8). Aparte, cada detalle provisional que se aplicó y cada
+aviso que quedó con su motivo.
+
+Pasar la lista de verificación (sección 9) y entregar con lo provisional dicho
+aparte.
+
 La coma decimal es la de la base. Si el texto lleva decimales con punto, es un
 descuido de coherencia y no una convención: el perfil usa una sola.
 

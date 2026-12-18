@@ -10,10 +10,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
-import { REPO_ROOT } from '../src/skills.ts';
+import { REPO_ROOT, readSkillFiles } from '../src/skills.ts';
 import {
+  SUSTITUCIONES,
   compararReglas,
   extraerReglasObligatorias,
+  validarSustituciones,
 } from '../scripts/reglas-de-skills.ts';
 
 const SCRIPT = join(REPO_ROOT, 'scripts', 'reglas-de-skills.ts');
@@ -349,5 +351,10 @@ test('package.json declara el script npm run reglas-de-skills', () => {
     assert.equal(comp.sustituidas?.length, 1, 'debe contarse como sustituida');
     assert.equal(comp.perdidas.length, 0, 'no debe contarse como perdida');
     assert.equal(comp.conservadas.length, 0, 'no debe contarse como conservada');
+  });
+
+  test('SUSTITUCIONES reales: cada entrada apunta a su texto rector en las skills reales', () => {
+    const errores = validarSustituciones(SUSTITUCIONES, (skill) => readSkillFiles(skill));
+    assert.deepEqual(errores, []);
   });
 });

@@ -4,8 +4,8 @@ description: >
   Skill de tono para divulgación tecnológica y de asuntos públicos en español
   latinoamericano, escrito para ser dicho. Explica un mecanismo y mueve al
   público a hacer algo: el mecanismo explicado antes del juicio, una cifra en
-  casi la mitad de las oraciones, la corrección de una creencia que el público
-  da por evidente, la alternancia de «usted», «ustedes» y el «uno» impersonal,
+  casi la mitad de las oraciones (o un caso con nombre propio cuando no hay
+  cifra), la corrección de una creencia que el público da por evidente, la alternancia de «usted», «ustedes» y el «uno» impersonal,
   y la oración corta con picos largos. Se usa en guiones de video explicativo,
   charlas y keynotes, clases grabadas, boletines y columnas sobre tecnología,
   economía, educación y política. Hereda toda la normativa de

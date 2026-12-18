@@ -81,17 +81,18 @@ antes de correr los generadores.
 acentos ni dígitos: varios gates lo buscan con `[a-z-]+`, que no acepta el «7» de
 `apa7-espanol`. Por eso el perfil de APA se llama `apa-espanol`.
 
-Lleva, en este orden: frontmatter con `name` y `description`; **el bloque
-«Antes de seguir»** entre el título y la sección 1, tal cual está en
-`evals/puerta.test.ts`; **el contrato de uso** (`## Contrato de uso`, con
-Activación, Referencias, Mapa, Pasos y Entrega), que no enuncia reglas propias:
-solo apunta a las secciones de `references/` con la forma que fija
-`evals/contrato-de-uso.test.ts` y `evals/contrato-textual.test.ts`; la sección
-1 con qué decide ese tono y **la precondición de forma al final**; la relación
-con la base; qué se midió y qué no vale de esa medición; el ritmo en cifras; la
-voz; la estructura; los recursos; el formato de entrega; **la lista de
-verificación numerada** con ítems `N. ¿…?`; y las fuentes, con el corpus, las
-mediciones y lo que quedó sin verificar.
+Lleva, en este orden: frontmatter con `name`, `description` y `metadata` (con
+`author` y `version`); **el bloque «Antes de seguir»** justo tras el título,
+tal cual está en `evals/puerta.test.ts`; y **el contrato de uso** (`## Contrato
+de uso`, con Activación, Referencias, Mapa, Pasos y Entrega), que no enuncia
+reglas propias: solo apunta a las secciones de `references/` con la forma que
+fijan `evals/contrato-de-uso.test.ts` y `evals/contrato-textual.test.ts`. En
+`references/*.md` viven las secciones numeradas: la sección 1 con qué decide
+ese tono y **la precondición de forma al final**; la relación con la base; qué
+se midió y qué no vale de esa medición; el ritmo en cifras; la voz; la
+estructura; los recursos; el formato de entrega; **la lista de verificación
+numerada** con ítems `N. ¿…?`; y las fuentes, con el corpus, las mediciones y
+lo que quedó sin verificar.
 
 Siete cosas que un gate va a rechazar: la raya o el guion largo en cualquier
 parte, nombrar al verificador o a Node, nombrar un modelo o un fabricante,
@@ -942,7 +943,7 @@ constante (`BYTES_POR_TOKEN = 4` y `MAX_TOKENS_SKILL = 1000` en
 ```text
 skills/<nombre>/
 ├── SKILL.md       # contrato de ejecución (<= 1000 tokens)
-├── references/    # opcional: secciones de detalle, tablas largas, catálogos y fuentes
+├── references/    # obligatorio: secciones de detalle, tablas largas, catálogos, listas y fuentes
 └── assets/        # opcional: plantillas, esquemas y muestras extensas de prosa
 ```
 

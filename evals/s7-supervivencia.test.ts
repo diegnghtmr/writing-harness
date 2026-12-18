@@ -243,3 +243,10 @@ test('S9: ningún SKILL.md contiene «Reglas duras» ni «Decisiones»', () => {
   const conViejo = skills.filter(id => /Reglas duras|Decisiones/u.test(contrato(id)));
   assert.deepEqual(conViejo, []);
 });
+
+test('S7: APA declara aparte cada detalle provisional aplicado', () => {
+  assert.match(
+    soloRefs('apa-espanol'),
+    /aparte,\s*cada detalle provisional que se aplicó y cada aviso que quedó con su motivo\./iu,
+  );
+});

@@ -5,10 +5,10 @@ description: >
   dicen lo mismo. Aplica el registro medido sobre un informe de investigación de
   12.239 palabras: periodo largo sostenido por subordinación, con «cuyo» y
   «ello» como junturas; conector de rango alto al frente de una de cada tres
-  oraciones; reformulación que vuelve a decir en llano lo que se acaba de decir;
-  léxico culto deliberado; corrección por «no X, sino Y»; enumeración dentro de
-  la prosa y no en viñetas; voz impersonal; y el cierre que estipula con qué
-  alcance se usará un término. Úsese cuando el usuario pida redactar, reescribir
+  oraciones; reformulación en llano de lo ya dicho; léxico culto deliberado;
+  corrección por «no X, sino Y»; enumeración dentro de la prosa y no en
+  viñetas; voz impersonal; estipulación del término antes de usarlo; y cierre
+  que declara qué quedó respondido. Úsese cuando el usuario pida redactar, reescribir
   o revisar informes de investigación, marcos teóricos, apartados de
   metodología, análisis de resultados, monografías, tesis, trabajos de grado y
   estados del arte. También aplica cuando pida «investigación con evidencia»,

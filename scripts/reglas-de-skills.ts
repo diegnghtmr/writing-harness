@@ -85,13 +85,6 @@ export const SUSTITUCIONES: readonly Sustitucion[] = [
     porque: 'PORQUE bajo S9 el paso del contrato cita literalmente el encabezado de §2 («El perfil: la edición oficial en español») y la regla completa de provisionalidad vive en perfil.md §2.',
   },
   {
-    skill: 'apa-espanol',
-    vieja: 'Pasar la lista de verificación (sección 9) y entregar con lo provisional dicho aparte (sección 2).',
-    archivo: 'references/perfil.md',
-    textoRector: 'todo lo que depende de él va marcado como provisional: se aplica, se avisa, y quien tenga su edición o la guía de su institución lo confirma o lo cambia.',
-    porque: 'PORQUE bajo S9 el paso del contrato no lleva texto libre ni mezcla dos secciones; §2 y §9 siguen ambos listados en orden en Pasos y la regla vive íntegra en perfil.md y verificacion.md.',
-  },
-  {
     skill: 'argumentacion-con-adversario-writing',
     vieja: 'Ajustar voz, léxico, ritmo y conectores (sección 7).',
     archivo: 'references/voz-y-movimientos.md',

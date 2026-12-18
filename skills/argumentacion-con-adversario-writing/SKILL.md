@@ -3,11 +3,10 @@ name: argumentacion-con-adversario-writing
 description: >
   Skill de tono para la polémica razonada en español latinoamericano. Sostiene
   una tesis contra alguien con nombre y le da turno de palabra, medida sobre
-  treinta piezas: tesis en las primeras palabras, posición contraria dicha por
-  quien la defiende antes de refutarla, objeción anticipada con su nombre,
-  concesión que acota la crítica antes de sostenerla, definición del término
-  antes de discutirlo, y cierre que remata en la consecuencia sin recapitular.
-  Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
+  treinta piezas: tesis al inicio (tras recapitulación inicial, si la hay),
+  posición contraria en su voz antes de refutarla, objeción anticipada (por
+  nombre o tipo), concesión previa que acota la crítica, definición previa del
+  término, y cierre en la consecuencia sin recapitular. Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
   usuario pida redactar, reescribir o revisar un texto que sostenga una tesis
   discutible contra quien la niega: ensayo polémico, columna de opinión,
   alegato, réplica, crítica de una disciplina o práctica, o manifiesto

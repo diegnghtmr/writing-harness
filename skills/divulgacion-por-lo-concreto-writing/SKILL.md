@@ -2,14 +2,13 @@
 name: divulgacion-por-lo-concreto-writing
 description: >
   Skill de tono para divulgación filosófica, humanística y cultural en español
-  latinoamericano. Explica a un lector que no es del oficio entrando por una
-  pregunta o un objeto concreto que ya está sobre la mesa, sobre treinta
-  guiones medidos: bisagra explícita hacia el autor que se va a leer, glosa
-  constante de los términos, cita corta con comentario pegado, ejemplo material
-  sostenido hasta agotarlo y digresión marcada. Interpelación al lector de
-  usted, con paso a «ustedes» al dirigirse al público. Alternancia de oraciones
-  medianas y mínimas, no periodo largo. Hereda toda la normativa de
-  «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o revisar
+  latinoamericano. Explica a un lector que no es del oficio entrando por algo
+  concreto y verificable, con o sin incidente propio, sobre treinta guiones
+  medidos: bisagra explícita hacia el autor que se va a leer, glosa constante
+  de los términos, cita corta con comentario pegado, ejemplo material sostenido
+  hasta agotarlo y digresión marcada. Interpelación de usted o «ustedes»
+  (opcional en exposición cerrada). Alternancia de medianas y mínimas (admite
+  alguna de más de 40 palabras). Hereda toda la normativa de «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o revisar
   guiones de video, ensayos de divulgación, material de clase, textos de blog o
   de pódcast, o exposiciones filosóficas y humanísticas para lector no
   especialista. También con «divulgación por lo concreto», «tono de

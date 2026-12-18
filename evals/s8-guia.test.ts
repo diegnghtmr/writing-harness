@@ -94,3 +94,20 @@ test('S9/T22: docs/usar.md indica leer entera cada referencia que lista cada cap
   const usar = lee('docs/usar.md');
   assert.match(usar, /Se leen además siempre, enteras y antes de escribir, cada capa y todas las referencias que lista/u);
 });
+
+test('S9/T23: CONTRIBUTING.md separa SKILL.md de references/ y marca references/ como obligatorio', () => {
+  const contribRaw = readFileSync('CONTRIBUTING.md', 'utf8');
+  const contrib = lee('CONTRIBUTING.md');
+  const seccion1 = /### 1\. La skill([\s\S]*?)Siete cosas que un gate/u.exec(contrib)?.[1] ?? '';
+  assert.ok(seccion1.length > 0, 'no se encontró la sección 1 de CONTRIBUTING.md');
+  assert.doesNotMatch(
+    seccion1,
+    /`evals\/contrato-textual\.test\.ts`; la sección 1 con qué decide ese tono/u,
+  );
+  assert.match(
+    seccion1,
+    /En `references\/\*\.md` viven las secciones numeradas/u,
+  );
+  assert.doesNotMatch(contribRaw, /references\/\s+#\s+opcional:/u);
+  assert.match(contribRaw, /references\/\s+#\s+obligatorio:/u);
+});
