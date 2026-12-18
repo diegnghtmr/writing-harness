@@ -37,6 +37,10 @@ tienes», «espero que esto te ayude», «avísame si quieres que amplíe»), lo
 avisos de corte de conocimiento y el relleno especulativo sobre lo que no se
 sabe, el halago servil al pedido y los caracteres invisibles. Se borran siempre.
 
+Releer buscando lo que quedó, empezando por lo que no admite excepción.
+
+El texto trae una fórmula del catálogo una sola vez: se avisa y se decide por el contexto: a veces es la palabra exacta.
+
 **Se señalan como advertencia.** Todo lo demás del catálogo: la inflación de
 significancia, el lenguaje promocional, las atribuciones vagas, las secciones de
 molde, el vocabulario que la IA repite, la evitación de la cópula, los
@@ -84,6 +88,8 @@ Esta capa hereda la base y no la contradice. Si un tono pide algo que el
 catálogo marca, por ejemplo una apertura enfática, gana la base y la fórmula
 queda como advertencia: el tono es una forma, no un permiso para el relleno. Lo
 que un tono declara como su registro, con su cifra medida, no se discute aquí.
+
+El usuario pide humanizar: esta capa sigue corriendo y se suma la pasada de «humanizar-espanol».
 
 El ritmo es de otra skill. Las cadenas de oraciones breves, la apertura corta de
 etiqueta y las aperturas retóricas conversacionales figuran en el catálogo porque

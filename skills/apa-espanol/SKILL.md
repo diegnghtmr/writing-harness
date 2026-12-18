@@ -17,58 +17,44 @@ metadata:
 
 # Perfil APA en español
 
-**Antes de seguir.** Si «spanish-writing» no está cargada, se carga ahora:
-este perfil corre sobre sus reglas y solo levanta las pocas que declara en la
-sección 8.
-Si «redactar-espanol» no está cargada, se carga también: ella decide si hay
-tono y cómo se entrega el texto.
-Esta skill se suma a la base, al anti-slop y al tono si lo hay, y no sustituye
-ninguno.
+**Antes de seguir.** Si «spanish-writing» no está cargada, se carga ahora. Si «redactar-espanol» no está cargada, se carga también.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Solo cuando el usuario pide APA de forma explícita: con la palabra, con el nombre de sus normas o con la edición (sección 1).
-
-### Reglas duras
-
-- Las excepciones son estas y ninguna más. Valen mientras el usuario pida APA, y solo para lo que APA exige (sección 8).
-- Con tres o más autores, la cita usa «et al.» desde la primera vez, y no solo desde la segunda. Con uno o dos autores se nombran todos en cada cita (sección 3).
-- Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto (sección 3).
-- Las de cuarenta palabras o más van en un bloque aparte, sin comillas, con sangría (sección 4).
-- La lista nunca usa «et al.»: esa abreviatura es de las citas del texto (sección 5).
-- El DOI se escribe como enlace, https://doi.org/10.xxxx/yyyy, sin el prefijo «doi:» delante y sin punto final (sección 5).
-- La empresa que desarrolla la herramienta es la autora de la referencia, nunca el modelo ni quien lo usó (sección 6).
-- Nunca se levanta una norma de la RAE y la ASALE, ni las comillas, ni los signos de apertura, ni el trato de usted, ni el español americano (sección 8).
-- Perfil y localizador: ver (secciones 2 y 4)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Sin edición | Si el usuario no dice la edición, se aplica esa (sección 1) |
-| Otro sistema | No sirve para Vancouver, Chicago, IEEE ni otro sistema: cada uno tendría su propio perfil, y este no los imita (sección 1) |
-| Guía institucional | Cuando la guía de la institución de destino contradice uno de los puntos provisionales, manda la guía y se aplica igual en todo el texto (sección 2) |
-| Paráfrasis | Una paráfrasis no lleva comillas, y la fuente se cita igual (sección 4) |
-
-### Pasos
-
-1. Confirmar que el usuario pidió APA y la edición; leer enteras las referencias antes de escribir (secciones 1 y 2).
-2. Fijar el perfil y lo que queda provisional (sección 2); escribir citas y lista (secciones 3 y 5).
-3. Revisar citas textuales (sección 4); pasar la lista (sección 9); entregar (sección 2).
-
-### Entrega
-
-Su texto no se pudo leer, y por eso todo lo que depende de él va marcado como provisional: se aplica, se avisa, y quien tenga su edición o la guía de su institución lo confirma o lo cambia (sección 2).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/perfil.md`: activación, perfil, maquetación, sesgos y
-  excepciones; léela entera antes de escribir (secciones 1, 2, 7 y 8).
-- `references/citas-y-referencias.md`: citas, bloques, lista de referencias e
-  IA generativa; léela entera antes de citar (secciones 3 a 6).
-- `references/verificacion.md`: lista de verificación completa; léela entera
-  antes de entregar (sección 9).
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- `references/citas-y-referencias.md`: léela entera antes de escribir.
+- `references/perfil.md`: léela entera antes de escribir.
+- `references/verificacion.md`: léela entera antes de entregar.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| perfil.md | 1 | Cuándo se carga |
+| perfil.md | 2 | El perfil: la edición oficial en español |
+| citas-y-referencias.md | 3 | Citas en el texto |
+| citas-y-referencias.md | 4 | Citas textuales |
+| citas-y-referencias.md | 5 | La lista de referencias |
+| citas-y-referencias.md | 6 | IA generativa |
+| perfil.md | 7 | Lenguaje sin sesgos |
+| perfil.md | 8 | Lo que este perfil levanta de la base |
+| verificacion.md | 9 | Lista de verificación |
+
+### Pasos
+
+1. Confirmar la solicitud y la edición (sección 1).
+2. Fijar el perfil y el alcance (secciones 2, 7 y 8).
+3. Redactar citas en el texto y citas textuales (secciones 3 y 4).
+4. Armar la lista de referencias (secciones 5 y 6).
+5. Pasar la lista de verificación (sección 9).
+
+### Entrega
+
+Ver (sección 2).

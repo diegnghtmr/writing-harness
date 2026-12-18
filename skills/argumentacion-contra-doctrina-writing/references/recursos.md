@@ -98,6 +98,8 @@ Lo mismo vale para el dato numérico y para la atribución de una posición a un
 autor. Atribuir a alguien una tesis que no sostiene destruye el único activo
 de este estilo, que es haber expuesto al rival correctamente.
 
+Ninguna cita, dato ni atribución se inventa: se cita solo lo leído y localizable, la paráfrasis se declara y ante la duda no se cita.
+
 ### 9.3. Datos y cifras
 
 Aquí los dos registros se separan de verdad y la versión anterior de este

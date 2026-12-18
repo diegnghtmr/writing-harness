@@ -145,6 +145,8 @@ y es puro rasgo de canal.
 
 ### 6.2. Desarrollo
 
+Desarrollar en el orden por defecto: resultado, pregunta, caso mínimo, mecanismo real y consecuencia.
+
 El orden por defecto tiene cinco movimientos:
 
 El resultado o el hecho, descrito sin explicar todavía.
@@ -158,6 +160,8 @@ Las digresiones se admiten si aportan un dato verificable, y se cierran en el
 mismo párrafo en que se abren.
 
 ### 6.3. Cierre
+
+Cerrar hacia adelante, sin recapitular.
 
 El cierre apunta hacia adelante y no resume. La medición lo confirma por dos
 vías. En 64.830 palabras no hay una sola aparición de «en resumen», «en

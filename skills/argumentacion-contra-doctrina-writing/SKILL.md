@@ -29,39 +29,50 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Hay otra posición sostenida por gente seria, y el texto puede exponerla mejor de lo que ella se expone antes de refutarla (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base. En particular, la raya y el guion largo siguen prohibidos, el punto y coma se usa según el §6.7 de la base, y sigue vigente el inventario de léxico vedado (sección 2).
-- Ninguna cita se inventa. Ante la duda entre una cita verosímil y ninguna cita, no se cita (sección 9.2).
-- Prohibido en consecuencia: la ironía a costa del adversario, la atribución de mala fe, el diagnóstico psicológico del rival y el resumen deformado de su posición (sección 5.2).
-- No se usa «tú» ni «usted» ni para interpelar ni para generalizar (sección 5.1).
-- Lo que no se hace: abrir con una generalidad de calendario, con una pregunta retórica desnuda, con un resumen de conclusiones o con una descalificación del adversario (sección 4.1).
-- Toda pregunta se responde en el texto inmediatamente posterior (sección 10).
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Objeción lateral | En textos sin aparato de notas, la objeción lateral se integra en el cuerpo o se deja fuera (sección 8) |
-| Voz alta | Si el texto se destina a ser leído en voz alta, el techo baja a cuarenta palabras y la proporción de oraciones breves sube, que es lo que él mismo hace (sección 6) |
-
-### Pasos
-
-1. Comprobar el rival (sección 1); abrir con el peso de la posición rival, la tesis, el propósito y la cuenta de las partes (sección 4.1).
-2. Refutar por proposiciones, con la objeción anticipada y un comentario tras cada cita (secciones 4.4, 8 y 9.1).
-3. Pasar la lista (sección 14); entregar en el formato fijado (sección 12).
-
-### Entrega
-
-Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 12).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/movimientos.md`, `references/voz-y-ritmo.md`, `references/recursos.md`, `references/limites-y-ejemplos.md`: leer enteras antes de redactar.
-- `references/fuentes.md` (sección 15): solo para consultar el corpus y sus fuentes.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 15).
+- `references/limites-y-ejemplos.md`: léela entera antes de escribir.
+- `references/movimientos.md`: léela entera antes de escribir.
+- `references/recursos.md`: léela entera antes de escribir.
+- `references/voz-y-ritmo.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | De dónde sale este tono |
+| movimientos.md | 4 | Los movimientos del texto |
+| voz-y-ritmo.md | 5 | Voz y registro |
+| voz-y-ritmo.md | 6 | Oraciones y párrafos |
+| recursos.md | 7 | El contraste de posiciones como esqueleto |
+| recursos.md | 8 | La objeción anticipada |
+| recursos.md | 9 | Citas, datos y ejemplos |
+| recursos.md | 10 | Preguntas |
+| limites-y-ejemplos.md | 11 | Lo que el original hace y aquí no se copia |
+| limites-y-ejemplos.md | 12 | Formato de entrega |
+| limites-y-ejemplos.md | 13 | Ejemplo de aplicación |
+| limites-y-ejemplos.md | 14 | Lista de verificación de tono |
+| fuentes.md | 15 | Fuentes |
+
+### Pasos
+
+1. Comprobar el rival (sección 1).
+2. Abrir el texto (sección 4.1).
+3. Refutar por proposiciones (secciones 4.4, 8 y 9.1).
+4. Pasar la lista (sección 14).
+5. Entregar en el formato fijado (sección 12).
+
+### Entrega
+
+Ver (sección 12).

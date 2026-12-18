@@ -152,6 +152,8 @@ millones de pesos de los bogotanos?».
 La pregunta nombra la cifra o el responsable concreto. No pregunta en abstracto.
 La segunda forma es la disyuntiva breve.
 
+Título: casi siempre pregunta directa que nombra la cifra o el responsable; una sola palabra en mayúsculas, ninguna si el destino no las admite.
+
 Se admite destacar una sola palabra del título en mayúsculas sostenidas, una por
 título, y nunca en el cuerpo. Si el destino del texto no admite mayúsculas
 enfáticas, se prescinde de ellas sin sustituto.

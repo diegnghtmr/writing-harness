@@ -30,41 +30,46 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-La forma no depende de que el mecanismo sea de cómputo, sino de que haya un mecanismo y un lector que lo usa a ciegas (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
-- El texto se escribe en el español americano que fija la base, sin «vosotros», sin sus formas verbales y sin léxico coloquial peninsular (sección 4).
-- La interpelación al lector es sostenida y no admite alternancia (sección 8).
-- Primero el fenómeno descrito en español corriente, después la etiqueta (sección 6).
-- La apertura no abre anunciando. El cierre no resume (secciones 5.1 y 5.3).
-- La analogía que se usa se sostiene. Cuando se usa, se toma de la casa, de la cocina, del transporte o de la organización del trabajo, y nunca de otro concepto técnico (sección 7).
-- Se traduce siempre que exista término español asentado, y se conserva el inglés cuando nombra una práctica o una capa que en español no tiene nombre propio (sección 9).
-- Unidades, ritmo y conectores: ver (secciones 5.2, 10 y 11)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Inglés sin equivalente asentado | El término conservado se acompaña de una paráfrasis breve la primera vez (sección 9) |
-| La reescritura exige añadir fundamento | Si la reescritura obliga a añadir el fundamento que el original no tenía, eso ya no es reescritura: se le dice al usuario y se le pregunta antes de agregar contenido nuevo (sección 13) |
-
-### Pasos
-
-1. Abrir (sección 5.1).
-2. Desarrollar (sección 5.2); cerrar (sección 5.3).
-3. Pasar las listas (sección 12) y entregar en el formato fijado (sección 13).
-
-### Entrega
-
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos. Un fragmento de código no sustituye la explicación del mecanismo. Si el género no admite código, el algoritmo se describe en prosa paso a paso (sección 13).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
-- `references/fuentes.md`: solo procedencia.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/estructura.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 14).
+- `references/rasgos.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| rasgos.md | 1 | Rol y alcance |
+| rasgos.md | 2 | Relación con la base normativa |
+| rasgos.md | 3 | El corpus y qué significan sus cifras |
+| rasgos.md | 4 | La variedad dialectal, resuelta con datos |
+| rasgos.md | 5 | La arquitectura del texto |
+| rasgos.md | 6 | El nombre después del fenómeno |
+| rasgos.md | 7 | Ejemplo y analogía: la proporción medida |
+| estructura.md | 8 | Voz |
+| estructura.md | 9 | El término en inglés |
+| estructura.md | 10 | Longitud de oración |
+| estructura.md | 11 | Conectores y muletillas del corpus |
+| estructura.md | 12 | Lista de verificación de tono |
+| estructura.md | 13 | Formato de entrega |
+| fuentes.md | 14 | Fuentes |
+
+### Pasos
+
+1. Abrir la explicación (sección 5.1).
+2. Desarrollar el fundamento (sección 5.2).
+3. Cerrar el texto (sección 5.3).
+4. Pasar las listas (sección 12).
+5. Entregar en el formato fijado (sección 13).
+
+### Entrega
+
+Ver (sección 13).

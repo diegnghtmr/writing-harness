@@ -18,6 +18,8 @@ El perfil es la séptima edición, que es la vigente. Si el usuario no dice la
 edición, se aplica esa. No sirve para Vancouver, Chicago, IEEE ni otro
 sistema: cada uno tendría su propio perfil, y este no los imita.
 
+Pidió APA sin decir la edición: se aplica la séptima.
+
 Es un perfil sobre el texto y no un tono. Se suma a la base y al anti-slop, y a
 un tono si lo hay: el tono decide cómo suena, y este perfil, cómo se cita.
 Pedir APA no cambia el ritmo ni releva ninguna regla de longitud.

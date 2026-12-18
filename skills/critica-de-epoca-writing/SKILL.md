@@ -28,42 +28,54 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-La afirmación central se sostiene sin dato empírico y el texto es corto. No se usa en informes, documentación, manuales, comunicaciones institucionales, textos legales ni trabajos empíricos (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base. La raya y el guion largo siguen prohibidos, incluso dentro de una cita (sección 2).
-- Queda prohibida la cuantificación sin cuantificar (sección 9).
-- Se escribe alrededor de 16 palabras por oración, con la mitad central del texto entre 11 y 22 (sección 4).
-- Prohibición del staccato. Nunca hay tres seguidas (sección 15).
-- Regla de medida: alrededor de una de cada tres oraciones lleva negación, y ninguna la lleva tres veces (sección 6).
-- Todo tecnicismo se conserva y se glosa en su primera aparición (sección 2).
-- Si no se puede señalar dónde dijo eso el autor, no se lo cita (sección 8).
-- Prohibido anunciar el tema, encuadrar la época o preguntar para arrancar (sección 13).
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Afirmación que necesita dato | Y si la afirmación central necesita un dato, el texto pone el dato y cambia de tono (sección 9) |
-| Tono pedido por su nombre | Si el usuario pidió este tono por su nombre, esta forma se aplica igual, el dato se queda y la línea que anuncia el tono dice que la precondición no se cumple (sección 1) |
-| Sección de tránsito | No hay sección de transición: si una sección existe solo para llevar de la anterior a la siguiente, se borra (sección 13) |
-| Reescritura con citas | Al reescribir un texto ajeno, cada cita suya conserva su autor y su año donde la puso el original (sección 8) |
-
-### Pasos
-
-1. Fijar la oposición matriz (sección 5); estructurar (sección 13).
-2. Pasar la lista (sección 19) y entregar en el formato fijado (sección 17).
-
-### Entrega
-
-Al redactar texto nuevo, se entrega el texto solicitado. Al reescribir, se entrega el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las pida (sección 17).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/ritmo-y-oposicion.md`, `references/tercero-y-lexico.md`, `references/estructura-y-trampas.md`, `references/entrega-y-verificacion.md`: leer enteras antes de escribir.
-- `references/fuentes.md` (sección 20): solo para consultar el corpus y sus fuentes.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/entrega-y-verificacion.md`: léela entera antes de escribir.
+- `references/estructura-y-trampas.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 20).
+- `references/ritmo-y-oposicion.md`: léela entera antes de escribir.
+- `references/tercero-y-lexico.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | La medición y lo que desmintió |
+| ritmo-y-oposicion.md | 4 | La frase, medida |
+| ritmo-y-oposicion.md | 5 | La oposición, medida |
+| ritmo-y-oposicion.md | 6 | La negación, medida |
+| ritmo-y-oposicion.md | 7 | La cópula y el arranque de oración |
+| tercero-y-lexico.md | 8 | El tercero y su cita |
+| tercero-y-lexico.md | 9 | La ausencia de dato, medida |
+| tercero-y-lexico.md | 10 | El tecnicismo, medido |
+| tercero-y-lexico.md | 11 | La puntuación, medida |
+| tercero-y-lexico.md | 12 | La etimología, medida |
+| estructura-y-trampas.md | 13 | Lo que la medición no alcanza |
+| estructura-y-trampas.md | 14 | La trampa del traductor |
+| estructura-y-trampas.md | 15 | La trampa del aforismo |
+| estructura-y-trampas.md | 16 | Lo que no se importa del modelo |
+| entrega-y-verificacion.md | 17 | Formato de entrega |
+| entrega-y-verificacion.md | 18 | Ejemplo de aplicación |
+| entrega-y-verificacion.md | 19 | Lista de verificación de tono |
+| fuentes.md | 20 | Fuentes |
+
+### Pasos
+
+1. Fijar la oposición matriz (sección 5).
+2. Estructurar el ensayo (sección 13).
+3. Pasar la lista (sección 19).
+4. Entregar en el formato fijado (sección 17).
+
+### Entrega
+
+Ver (sección 17).

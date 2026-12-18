@@ -5,6 +5,8 @@ el orden.
 
 ### 4.1. Apertura: la tesis, el adversario y el propósito
 
+Abrir con el peso de la posición rival, la tesis, el propósito y la cuenta de las partes.
+
 No se abre por una definición ni por un gancho. En la prosa publicada se abre
 reconociendo el peso de la posición que se va a discutir, y se la reconoce sin
 regatear. Su crítica a Marx empieza declarándolo «Acaso el más influyente de
@@ -94,6 +96,8 @@ dicen que». Solo cuando la posición rival está montada con sus propios
 materiales empieza la crítica.
 
 ### 4.4. La refutación, proposición por proposición
+
+Refutar por proposiciones, con la objeción anticipada y un comentario tras cada cita.
 
 La tesis rival se descompone en una lista cerrada de proposiciones, y cada
 proposición recibe su propia sección. En el artículo sobre la teoría

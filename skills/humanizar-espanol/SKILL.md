@@ -19,49 +19,54 @@ metadata:
 
 # Humanizar textos en español neutro académico
 
-**Antes de seguir.** Si «spanish-writing» no está cargada, se carga ahora:
-esta pasada corre sobre sus reglas y nunca las sustituye.
-Si «redactar-espanol» no está cargada, se carga también: decide el tono y la entrega.
-Si «anti-slop-espanol» no está cargada, se carga también: su catálogo es el que
-esta pasada lleva a fondo.
-Después se leen enteros, antes de tocar el texto, `references/patrones-de-ia.md` de esa skill y `references/que-preservar.md` de esta. Esta skill sin ellos es un resumen, y con un resumen no se identifica cada patrón.
+**Antes de seguir.** Si «spanish-writing» no está cargada, se carga ahora. Si «redactar-espanol» no está cargada, se carga también.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Es una pasada que se ejecuta sobre un texto ya redactado, y solo cuando el usuario la pide de forma explícita (sección 5).
-
-### Reglas duras
-
-- Esta skill hereda íntegras las reglas de «spanish-writing» y no las repite. Son obligatorias y nunca se sacrifican en nombre de la «naturalidad» (sección 5).
-- Aquí hay un choque con la regla de no añadir información, y se resuelve así: el humanizador no inventa datos ni citas, porque una cita falsa es a la vez un tell (ver el patrón de relleno especulativo) y una falta académica (sección 4).
-- El ciclo admite como máximo dos rondas de diagnóstico y reescritura (sección 6).
-- Dicho de otro modo, tras la segunda se entrega el texto aunque el puntaje no haya bajado, y nunca se sigue hasta que el número baje: perseguir la métrica produce el parafraseo uniforme que los propios detectores marcan (sección 6).
-- Cotejar cifras, fechas, unidades, nombres propios y citas: ver (sección 6).
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Cortas seguidas de «comunicacion-formal-impersonal-writing» | Lo único que le está permitido sobrescribir es el ritmo: si el texto viene de «comunicacion-formal-impersonal-writing» y trae cadenas de oraciones cortas, esta pasada puede fundirlas, porque la petición explícita de humanizar es lo que autoriza ese cambio de criterio (sección 5) |
-
-### Pasos
-
-1. Leer enteras las referencias y el catálogo de «anti-slop-espanol»; escribir un borrador (sección 6).
-2. Auditar el borrador con cinco comprobaciones, en este orden: arranques de párrafo, puntos por línea, raya, pares simétricos y colocaciones previsibles (sección 6).
-3. Reescribir la versión final (sección 6); pasar la lista de verificación (sección 8); entregar (sección 9).
-
-### Entrega
-
-Al humanizar, entrega únicamente la versión final humanizada, sin preámbulos ni explicaciones, salvo que el usuario pida el detalle de los cambios (sección 9).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/principios.md`: léela entera antes de reescribir (secciones 1, 2, 3 y 5).
-- `references/estrategias.md`: léela entera antes de reescribir (sección 4).
-- `references/flujo-y-verificacion.md`: léela entera antes de auditar (secciones 6 a 9).
-- `references/que-preservar.md`: léela entera antes de auditar.
-- `references/fuentes.md`: solo si se pregunta por las fuentes.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- `references/estrategias.md`: léela entera antes de escribir.
+- `references/flujo-y-verificacion.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes.
+- `references/principios.md`: léela entera antes de escribir.
+- `references/que-preservar.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| principios.md | 1 | Cuándo se activa esta skill |
+| principios.md | 2 | Integridad y expectativas realistas |
+| principios.md | 3 | Por qué la IA «suena» a IA |
+| estrategias.md | 4 | Las estrategias centrales |
+| principios.md | 5 | Relación con la base normativa |
+| flujo-y-verificacion.md | 6 | Flujo de trabajo |
+| flujo-y-verificacion.md | 7 | Ejemplo de aplicación |
+| flujo-y-verificacion.md | 8 | Lista de verificación antes de entregar |
+| flujo-y-verificacion.md | 9 | Formato de entrega |
+| flujo-y-verificacion.md | - | Archivos de referencia |
+| fuentes.md | - | Fuentes |
+| que-preservar.md | - | Qué NO marcar como IA (falsos positivos) |
+| que-preservar.md | - | Señales de escritura humana (consérvalas) |
+| que-preservar.md | - | Equilibrio para el texto académico |
+
+### Pasos
+
+1. Leer `references/principios.md` entera antes de escribir (secciones 1, 2, 3 y 5).
+2. Leer `references/estrategias.md` entera antes de escribir (sección 4).
+3. Leer `references/flujo-y-verificacion.md` entera antes de escribir (sección 6).
+4. Leer `references/que-preservar.md` entera antes de escribir (sección 6).
+5. Escribir un borrador y auditarlo (sección 6).
+6. Cotejar datos contra el original (sección 6).
+7. Reescribir la versión final (sección 6).
+8. Pasar la lista de verificación (sección 8).
+
+### Entrega
+
+Ver (sección 9).

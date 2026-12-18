@@ -19,6 +19,8 @@ hábitos que son de ese documento y no de la forma. Conviene separarlos con
 todas las letras, porque quien imite lo medido sin este apartado imitará también
 lo que no debía.
 
+Del corpus no se copian la raya, las comillas rectas, el porcentaje pegado al signo, el adjetivo vacío ni el gerundio sin verbo principal.
+
 ### 13.1. Las comillas rectas
 
 El corpus abre 43 citas con «“» y ninguna con ««». Es una costumbre de teclado,

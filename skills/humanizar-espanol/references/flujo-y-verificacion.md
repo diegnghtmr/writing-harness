@@ -12,6 +12,10 @@ identifica en él cada patrón del catálogo. Si el usuario aporta una muestra d
 su propia escritura, analízala antes de reescribir y ajusta la voz a la suya, no
 a una voz genérica.
 
+Esta skill sin ellos es un resumen, y con un resumen no se identifica cada patrón.
+
+Auditar el borrador con cinco comprobaciones, en este orden: arranques de párrafo, puntos por línea, raya, pares simétricos y colocaciones previsibles.
+
 Segundo, escribe un borrador. Comprueba que se lea con naturalidad en voz alta,
 que la longitud de las oraciones varíe de verdad, que prefiera lo concreto a lo
 vago y que conserve el registro adecuado.

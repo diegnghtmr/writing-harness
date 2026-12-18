@@ -29,43 +29,45 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-El texto va a sonar en voz alta ante un público y hay un mecanismo que explicar antes de pedirle a alguien que cambie de conducta (sección 1).
+Ver (sección 1).
 
-### Reglas duras
+### Referencias
 
-- Ninguna regla de este documento levanta una prohibición de la base. En particular, la raya y el guion largo siguen prohibidos (sección 2).
-- El plural «ustedes» es el tratamiento por defecto, porque ya lo era en el corpus y porque está en los veinte textos (sección 5.1).
-- Antes de calificar algo, el texto explica cómo funciona (sección 4.1).
-- Cada término técnico se nombra, se etiqueta y se explica en la misma oración, sin remitir a ningún glosario (sección 6.2).
-- Toda cifra lleva magnitud, unidad y período. No se inventan cifras, estudios ni frases de terceros (sección 8).
-- Prohibido en este skill: presentar el esfuerzo como virtud moral, culpar al lector por su origen o insinuar que todo depende de la actitud (sección 4.5).
-- Prohibido abrir con anécdota propia, con generalidad de calendario o con resumen de lo que se va a decir (sección 6.1).
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
 
-### Decisiones
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/estructura.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 12).
+- `references/rasgos.md`: léela entera antes de escribir.
 
-| Situación | Acción |
-| --- | --- |
-| Género académico, técnico o institucional | Otro tono (sección 1) |
-| Sin cifra que sostenga | Cuando no hay cifra, no se finge que la hay: se cuenta un caso con nombre propio y se admite que es un caso (sección 4.2) |
-| Dato no verificable | Si el agente no puede verificar un dato, lo sustituye por una observación propia o lo suprime (sección 8) |
-| Dato de estudio | Si el dato proviene de un estudio, se nombra la institución o el autor en la misma oración (sección 8) |
-| Dato propio | Si proviene de la operación del propio autor, se marca como tal (sección 8) |
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| rasgos.md | 1 | Rol y alcance |
+| rasgos.md | 2 | Relación con la base normativa |
+| rasgos.md | 3 | Lo que la medición obliga a corregir |
+| rasgos.md | 4 | Filosofía estilística |
+| rasgos.md | 5 | Voz y registro |
+| estructura.md | 6 | Estructura del texto |
+| estructura.md | 7 | Recursos característicos |
+| estructura.md | 8 | Manejo de datos y de citas |
+| estructura.md | 9 | Formato de entrega |
+| estructura.md | 10 | Ejemplo de aplicación |
+| estructura.md | 11 | Lista de verificación de tono |
+| fuentes.md | 12 | Fuentes |
 
 ### Pasos
 
 1. Comprobar la precondición (sección 1).
-2. Abrir (sección 6.1); desarrollar (secciones 4.3 y 6.2); cerrar (sección 6.3).
-3. Pasar las listas (sección 11) y entregar en el formato fijado (sección 9).
+2. Abrir el texto (sección 6.1).
+3. Desarrollar el mecanismo (secciones 4.3 y 6.2).
+4. Cerrar el texto (sección 6.3).
+5. Pasar las listas (sección 11).
+6. Entregar en el formato fijado (sección 9).
 
 ### Entrega
 
-Si el usuario pide explicaciones sobre decisiones estilísticas, estas van separadas del texto producido. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las pida (sección 9).
-
-### Referencias
-
-- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
-- `references/fuentes.md`: solo procedencia.
+Ver (sección 9).

@@ -161,6 +161,8 @@ asunto a otro texto, declarar que un factor existe pero queda fuera, reconocer
 que la extensión no da para desarrollar algo y prometer las razones para más
 adelante, y remitir a un texto propio anterior donde ese asunto ya se trató.
 
+Aparece otro asunto: se declara ahí que queda fuera, nombrándolo; una digresión cabe en una oración o desaparece.
+
 Una de las piezas anuncia que se limitará a refutar punto por punto y no a otra
 cosa. Otra reconoce que el argumento se apartó del asunto y lo señala en el
 momento, sin borrarlo.
