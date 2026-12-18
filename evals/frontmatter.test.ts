@@ -313,8 +313,8 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
    *      o de un archivo en `references/*.md` (solo ese bloque, hasta el
    *      siguiente `## `, cuenta como `dentro`).
    *
-   * Todo el resto del directorio —el resto de `SKILL.md`, cualquier otro
-   * archivo en `references/*.md` y cualquier archivo en `assets/*.md`— cuenta
+   * Todo el resto del directorio (el resto de `SKILL.md`, cualquier otro
+   * archivo en `references/*.md` y cualquier archivo en `assets/*.md`) cuenta
    * como `fuera`, donde el autor sigue terminantemente prohibido.
    */
   const separarDir = (archivos: readonly ArchivoDeSkill[], id: string): { dentro: string; fuera: string } => {
