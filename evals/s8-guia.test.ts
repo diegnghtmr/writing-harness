@@ -64,3 +64,16 @@ test('S8: no quedan referencias obsoletas en los documentos', () => {
   assert.doesNotMatch(readFileSync('evals/codificacion.test.ts', 'utf8'), /AGENTS\.md, en «4\. Verificar»/u);
   assert.doesNotMatch(readFileSync('evals/documentacion.test.ts', 'utf8'), /parte I/iu);
 });
+
+test('S8: el permiso no remite a una prohibición ajena', () => {
+  const guia = readFileSync('AGENTS.md', 'utf8');
+  assert.doesNotMatch(guia, /`--permitir` rige la última prohibición/u);
+  assert.match(guia, /`--permitir` rige la viñeta sobre `--permitir`/u);
+});
+
+test('S8: ningún documento ubica las listas de verificación en el SKILL.md', () => {
+  for (const p of ['docs/usar.md', 'docs/verificar.md', 'README.md']) {
+    const t = readFileSync(p, 'utf8');
+    assert.doesNotMatch(t, /listas del SKILL\.md|lista de verificación del final de cada\s+skill/u, p);
+  }
+});

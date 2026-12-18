@@ -84,7 +84,8 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
    referencia de verificación de `skills/<id>-writing/references/`): la mayoría
    de las declaraciones de las skills exigen juicio y ningún programa las cubre.
    Al corregir no hay tono y se recorre solo la de la base. Entrega solo con el
-   paso 5 cumplido; para `--permitir` rige la última prohibición de abajo.
+   paso 5 cumplido; para `--permitir` rige la viñeta sobre `--permitir` de
+   «Lo que no se hace al usar».
    Salida: el texto entregado, sin errores bloqueantes, con las listas
    recorridas y cualquier regla omitida declarada en la entrega.
 

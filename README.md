@@ -338,7 +338,7 @@ compara las dos representaciones y **falla en las dos direcciones**.
 flowchart LR
     subgraph P["Prosa"]
         direction TB
-        C1["N. ¿…?<br/>listas del SKILL.md"]
+        C1["N. ¿…?<br/>listas de references/"]
         C2["### N. Título<br/>catálogos de references/"]
     end
 

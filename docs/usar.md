@@ -71,11 +71,14 @@ aplica directamente y el enrutamiento no se recorre.
 
 ## 3. Escribir con la skill delante
 
-Se lee el `SKILL.md` completo del tono elegido, no su resumen. Están en
-`skills/<id>-writing/SKILL.md` y traen, en este orden: un contrato de uso que
-resume las reglas duras y los pasos y no reemplaza al resto, qué decide ese tono, qué
-se midió y qué no vale de esa medición, el ritmo en cifras, la voz, la
-estructura, los recursos, y una lista de verificación numerada, que está en sus `references/`.
+Se lee el `SKILL.md` del tono elegido y, enteras, las referencias que manda
+leer. El `SKILL.md` está en `skills/<id>-writing/SKILL.md` y es un contrato de
+uso que no enuncia reglas: lista las referencias, da el mapa de sus secciones
+y los pasos con su sección. Las reglas, con sus condiciones y excepciones,
+están en `skills/<id>-writing/references/`: qué decide ese tono, qué se midió
+y qué no vale de esa medición, el ritmo en cifras, la voz, la estructura, los
+recursos y una lista de verificación numerada, que está en sus
+`references/`.
 
 Se leen además siempre, en este orden:
 
