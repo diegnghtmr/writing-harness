@@ -282,11 +282,12 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
   test('admite rasgos de tres valores: si, no y desconocido', () => {
     assert.deepEqual(VALORES_RASGO, ['si', 'no', 'desconocido']);
     // Ausencia y desconocido se comportan igual; «no» descarta una exigencia.
+    // T40 (a): por-lo-concreto exige divulgacion=si; el propósito solo ya no la reclama.
     const ausente = sugerirTono({ proposito: 'explicar', mecanismo: 'si' });
     const desconocido = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'desconocido' });
     assert.deepEqual(ausente, desconocido);
-    assert.equal(ausente.destino, 'enrutado');
-    assert.equal(ausente.tono, 'divulgacion-por-lo-concreto');
+    assert.equal(ausente.destino, 'tono-por-decidir');
+    assert.equal(ausente.categoria, 'divulgacion');
 
     const negado = sugerirTono({ proposito: 'explicar', divulgacion: 'no' });
     assert.equal(negado.destino, 'tono-por-decidir');
@@ -364,12 +365,12 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
   });
 
   test('relato propio puntúa por sí solo en comunicacion-formal únicamente en registro formal; con proposito=comunicar-formal manda el propósito', () => {
+    // T40 (b): el relato propio reclama la categoría, pero no elige el tono impersonal por sí solo.
     const formal = sugerirTono({ proposito: 'otro', registro: 'formal', relatoPropio: 'si' });
-    assert.equal(formal.destino, 'enrutado');
+    assert.equal(formal.destino, 'tono-por-decidir');
     assert.equal(formal.categoria, 'comunicacion-formal');
-    assert.equal(formal.tono, 'comunicacion-formal-impersonal');
+    assert.equal(formal.tono, null);
     assert.ok(formal.paso1.reclamadoPor.includes('relatoPropio'));
-    assert.ok(formal.paso2.reclamadoPor.includes('relatoPropio'));
 
     const informal = sugerirTono({ proposito: 'otro', registro: 'divulgacion', relatoPropio: 'si' });
     assert.equal(informal.destino, 'fuera-de-catalogo');
@@ -413,7 +414,8 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r2.paso2.segundo?.id, 'divulgacion-por-lo-concreto');
     assert.equal(r2.paso2.margen, 0);
 
-    // Empate en puntuación y exigencias entre comunicacion-formal-civica (ancho 11) y comunicacion-formal-impersonal (ancho 13): gana comunicacion-formal-civica.
+    // T40 (b): civica e impersonal ya no empatan (impersonal exige el propósito y el relato solo suma 1);
+    // con un rasgo que reclama la civica, esta gana por puntuación y el empate por ancho lo cubre r2.
     const r3 = sugerirTono({
       proposito: 'comunicar-formal',
       comunidadAfectada: 'si',
@@ -423,7 +425,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(r3.categoria, 'comunicacion-formal');
     assert.equal(r3.tono, 'comunicacion-formal-civica');
     assert.equal(r3.paso2.segundo?.id, 'comunicacion-formal-impersonal');
-    assert.equal(r3.paso2.margen, 0);
+    assert.ok(r3.paso2.margen > 0);
 
     // Más exigencias gana a menos exigencias (argumentacion-con-adversario 2 vs argumentacion-contra-doctrina 1).
     const r4 = sugerirTono({
@@ -586,7 +588,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       assert.equal(negado.tono, null);
     }
 
-    // Excepción noDescartaConNo: relatoPropio=no con proposito=comunicar-formal sigue enrutando a comunicacion-formal-impersonal.
+    // relatoPropio=no con proposito=comunicar-formal sigue enrutando a comunicacion-formal-impersonal: el propósito la reclama y el relato solo suma.
     const formalSinRelato = sugerirTono({ proposito: 'comunicar-formal', relatoPropio: 'no' });
     assert.equal(formalSinRelato.destino, 'enrutado');
     assert.equal(formalSinRelato.categoria, 'comunicacion-formal');
@@ -914,7 +916,8 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
     assert.deepEqual(informe.soloPorDefecto, [], 'ganadores sin ningún rasgo explícito en reclamadoPor');
     assert.deepEqual(informe.categoriasInalcanzables, [], 'categorías sin ningún pedido alcanzable');
     assert.deepEqual(informe.tonosInalcanzables, [], 'tonos sin ningún pedido alcanzable');
-    assert.equal(informe.tonoPorDecidir.length, 2, 'los dos pedidos de critica-y-ensayo sin tono deben contarse en tonoPorDecidir');
+    // T40 (a): a los dos de critica-y-ensayo se suman los dos de divulgacion sin divulgacion=si.
+    assert.equal(informe.tonoPorDecidir.length, 4, 'los dos pedidos de critica-y-ensayo y los dos de divulgacion sin tono deben contarse en tonoPorDecidir');
     assert.equal(informe.fueraDeCatalogo.length, 2, 'los dos pedidos sin categoría deben contarse en fueraDeCatalogo');
   });
 

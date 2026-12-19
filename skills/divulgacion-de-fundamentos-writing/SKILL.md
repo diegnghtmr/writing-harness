@@ -1,10 +1,10 @@
 ---
 name: divulgacion-de-fundamentos-writing
 description: >
-  Skill de tono para divulgación técnica de fundamentos. Explica fundamentos
-  antes que la receta práctica, con una arquitectura medida que va del
+  Skill de tono para divulgación de fundamentos de cualquier campo. Explica
+  fundamentos antes que la receta práctica, con una arquitectura medida que va del
   fenómeno al nombre y de la herramienta a lo que hay debajo: apertura que
-  corrige una creencia extendida, caso hipotético del propio dominio técnico
+  corrige una creencia extendida, caso hipotético del propio dominio
   como recurso principal, nombre del concepto entregado después de describirlo,
   y cierre que remite al paso siguiente. Interpelación de usted sostenida,
   ejemplo abundante y analogía escasa. Hereda toda la normativa de
@@ -12,8 +12,8 @@ description: >
   revisar guiones de vídeo técnico, artículos sobre programación, material de
   curso de fundamentos, o explicaciones de algoritmos, redes y arquitectura de
   software para quien ya programa pero no domina la teoría. También con
-  «divulgación de fundamentos» o «explica los fundamentos, no la receta». La
-  computación es su dominio medido, no su límite.
+  «divulgación de fundamentos» o «explica los fundamentos, no la receta».
+  La computación es su dominio medido, no su límite.
 metadata:
   author: diegnghtmr
   version: "1.0"

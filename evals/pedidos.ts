@@ -110,7 +110,8 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'explicar',
     rasgos: {},
     categoria: 'divulgacion',
-    tono: 'divulgacion-por-lo-concreto',
+    // PORQUE (T40 a): por-lo-concreto exige divulgacion=si; sin ese rasgo la categoría queda en tono por decidir.
+    tono: null,
   },
   {
     pedido: 'Instrucciones para instalar Python',
@@ -148,7 +149,8 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mueveAActuar: 'si' },
     categoria: 'divulgacion',
-    tono: 'divulgacion-por-lo-concreto',
+    // PORQUE (T40 a): por-lo-concreto exige divulgacion=si; sin ese rasgo la categoría queda en tono por decidir.
+    tono: null,
   },
   {
     pedido: 'Entrada de blog sobre hábitos de estudio',

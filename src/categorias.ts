@@ -89,7 +89,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
   'critica-y-ensayo': {
     id: 'critica-y-ensayo',
     nombre: 'Crítica y ensayo',
-    descripcion: 'Interpreta una obra o una época.',
+    descripcion: 'Interpreta una obra, una época o un asunto: el ensayo sobre un tema.',
     propositos: ['interpretar'],
     rasgos: ['obraDeFiccion', 'personaje', 'epocal'],
     registro: 'formal',

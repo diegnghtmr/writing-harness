@@ -82,7 +82,7 @@ export type Rasgos = {
   adversarioConNombre?: ValorRasgo;
   /** Diagnóstico de la época por oposición de conceptos. */
   epocal?: ValorRasgo;
-  /** Fundamentos de computación antes que la receta. */
+  /** Los fundamentos de cualquier campo (la computación es donde se midió el tono) antes que la receta. */
   fundamentos?: ValorRasgo;
   /** El lector recibe un procedimiento para ejecutarlo sobre sí mismo. */
   metodoPersonal?: ValorRasgo;
@@ -106,9 +106,7 @@ export type Rasgos = {
  * Una cláusula declarativa de exigencia o suma.
  *
  * - `{ rasgo }`: exige `rasgo === 'si'`. Con `oPropositos`, también la cumple el
- *   propósito indicado siempre que `rasgo !== 'no'` (o siempre si `noDescartaConNo`
- *   está activo, como en `comunicacion-formal-impersonal`, que cubre tanto comunicación formal impersonal
- *   sin relato propio como relato propio formal).
+ *   propósito indicado siempre que `rasgo !== 'no'`.
  * - `{ alguno }`: exige que al menos un rasgo de la lista sea `'si'`; con
  *   `oPropositos`, también la cumple el propósito indicado salvo si todos los
  *   rasgos de la lista valen `'no'`.
@@ -119,7 +117,6 @@ export type Clausula =
   | {
       rasgo: RasgoId;
       oPropositos?: readonly Exclude<Proposito, 'otro'>[];
-      noDescartaConNo?: boolean;
     }
   | {
       alguno: readonly RasgoId[];
@@ -205,7 +202,7 @@ export const RUTAS: readonly Ruta[] = [
     tono: 'divulgacion-de-fundamentos',
     skill: 'divulgacion-de-fundamentos-writing',
     categoria: 'divulgacion',
-    cuando: 'Fundamentos de informática y computación antes que la receta',
+    cuando: 'Fundamentos de cualquier campo antes que la receta práctica',
     ancho: 5,
     exige: [{ rasgo: 'fundamentos' }],
     suma: [{ rasgo: 'mecanismo' }, { propositos: ['explicar'] }],
@@ -270,7 +267,7 @@ export const RUTAS: readonly Ruta[] = [
     categoria: 'divulgacion',
     cuando: 'Texto que le explica algo a un lector que no es del oficio, entrando por algo concreto',
     ancho: 12,
-    exige: [{ rasgo: 'divulgacion', oPropositos: ['explicar', 'informar'] }],
+    exige: [{ rasgo: 'divulgacion' }],
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
@@ -279,8 +276,8 @@ export const RUTAS: readonly Ruta[] = [
     categoria: 'comunicacion-formal',
     cuando: 'Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad',
     ancho: 13,
-    exige: [{ rasgo: 'relatoPropio', oPropositos: ['comunicar-formal'], noDescartaConNo: true }],
-    suma: [{ propositos: ['comunicar-formal'] }, { registro: 'formal' }],
+    exige: [{ propositos: ['comunicar-formal'] }],
+    suma: [{ rasgo: 'relatoPropio' }, { registro: 'formal' }],
     motivos: [
       {
         rasgo: 'relatoPropio',
@@ -486,7 +483,7 @@ function puntuarRuta(ruta: Ruta, rasgos: Rasgos, proposito: Proposito): Candidat
         puntuacion += 3;
         exigenciasCumplidas += 1;
         agrega(c.rasgo);
-      } else if (v === 'no' && !c.noDescartaConNo) {
+      } else if (v === 'no') {
         return { id: ruta.tono, puntuacion: 0, exigenciasCumplidas: 0, ancho: ruta.ancho, reclamadoPor: [] };
       } else if (c.oPropositos !== undefined && proposito !== 'otro' && c.oPropositos.includes(proposito)) {
         puntuacion += 2;

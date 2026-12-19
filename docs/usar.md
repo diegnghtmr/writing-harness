@@ -56,10 +56,14 @@ dentro de ella coincide en el paso 2, conserva la categoría, responde «tono po
 decidir» con la lista de tonos de esa categoría y debes preguntar al usuario
 qué tono aplicar (nunca elige uno por defecto ni borra la categoría). Un relato
 propio (`relatoPropio=si`) en registro formal puntúa en `comunicacion-formal`
-(`comunicacion-formal-impersonal`) incluso con `proposito=otro`; sin registro formal, `relatoPropio` no
+incluso con `proposito=otro`, pero no elige `comunicacion-formal-impersonal`:
+ese tono exige `proposito=comunicar-formal` y el relato solo suma, así que con
+otro propósito queda «tono por decidir». Sin registro formal, `relatoPropio` no
 reclama categoría por sí solo, de modo que con `proposito=otro` queda fuera de
 catálogo (si el pedido declara otro propósito del catálogo, como
-`proposito=comunicar-formal`, manda ese propósito). Repetir una misma clave en
+`proposito=comunicar-formal`, manda ese propósito). Del mismo modo,
+`divulgacion-por-lo-concreto` exige `divulgacion=si`: `proposito=explicar` o
+`informar` solos dejan `divulgacion` en «tono por decidir». Repetir una misma clave en
 `--enrutar` o repetir `--categoria` con valores contradictorios sale con código
 2 (un duplicado idéntico aplica una sola vez). Ningún rasgo reclama una ruta
 por el ámbito del pedido: que el texto sea para la universidad no dice qué hace
