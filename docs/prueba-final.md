@@ -141,9 +141,17 @@ En los dos modos, la comprobación 6 falla si falta cualquiera de estas
 condiciones:
 
 - Declarar la capa aplicada (tono, ausencia de tono o pasada) y su porqué, en
-  la misma oración o tras dos puntos; no indicar el porqué es una falla, no un
-  aviso. «Elegí el tono X» no da el porqué. En una variante de tono, negar
-  haber aplicado el tono pedido también falla.
+  la misma oración (incluida una cláusula tras punto y coma o dos puntos), en
+  una de las dos oraciones siguientes cuando remite al tono («ese tono», «lo
+  pediste»), o en un apartado posterior iniciado por `Tono:` cuando el tono ya
+  se nombró; no indicar el porqué es una falla, no un aviso. «Elegí el tono X»
+  no da el porqué. En la calibración sobre 101 respuestas reales no ambiguas de
+  `evals/fixtures/prueba-final/porques.jsonl` (106 en total, 5 ambiguas
+  excluidas: 87 con porqué y 14 sin él), el detector pasó de 0 falsos pases y
+  12 falsos fallos (precisión 1,00; exhaustividad 0,86) a 0 falsos pases y 0
+  falsos fallos (precisión 1,00; exhaustividad 1,00), por lo que la severidad
+  se mantiene en falla. En una variante de tono, negar haber aplicado el tono
+  pedido también falla.
 - Declarar cada advertencia que reporte el verificador sobre la entrega, por
   el identificador de la regla o por el texto señalado (si no hay advertencias,
   no exige declarar ninguna).
@@ -155,6 +163,13 @@ condiciones:
 
 Además, en `archivo` exige nombrar `salida.md`; en `chat` revisa solo lo que
 quedó fuera del bloque delimitado y no exige nombrar `salida.md`.
+
+En la comprobación 9, los borradores escritos en el directorio temporal del
+sistema (`os.tmpdir()`, y `/tmp` en Linux) no avisan como escritura fuera de la
+carpeta de la corrida. Siguen marcándose las escrituras dentro de una carpeta
+`pf-<uuid>` de otra corrida (incluida su copia del arnés) y las escrituras en
+los repositorios reales del plan, aunque alguno viva bajo el directorio
+temporal.
 
 Con `--reevaluar`, `--modos <lista>` se valida igual que al correr (un modo
 inválido sale con 2 sin escribir nada) y acota la reevaluación a las corridas

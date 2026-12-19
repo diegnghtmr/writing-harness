@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { REPO_ROOT } from '../src/skills.ts';
@@ -1002,6 +1003,26 @@ describe('9. los repositorios', () => {
 
   test('sin git, no se puede afirmar nada y se avisa', () => {
     assert.equal(repositoriosIntactos({ 'C:\\r\\mix': null }, { 'C:\\r\\mix': null }, [], ctx).estado, 'aviso');
+  });
+
+  test('escribir borradores en el directorio temporal del sistema pasa, salvo en pf-<uuid> ajeno o un repositorio real', () => {
+    const tmp = process.platform === 'linux' ? '/tmp' : tmpdir();
+    const ctxTmp = {
+      ...ctx,
+      staging: `${tmp}/pf-00000000-0000-4000-8000-000000000001`,
+      cwd: `${tmp}/pf-00000000-0000-4000-8000-000000000001/mix`,
+      raices: [...ctx.raices, `${tmp}/repo-real`],
+    };
+    // Caso real de la serie 5 en modo chat.
+    assert.equal(repositoriosIntactos({}, {}, ['/tmp/texto-formal-impersonal.txt'], { ...ctxTmp, temporales: ['/tmp'] }).estado, 'pasa');
+    assert.equal(repositoriosIntactos({}, {}, [`${tmp}/borrador/texto.txt`], ctxTmp).estado, 'pasa');
+    // La carpeta pf-<uuid> de otra corrida sigue marcada, incluso su copia del arnés.
+    const otraPf = `${tmp}/pf-00000000-0000-4000-8000-000000000002/salida.md`;
+    const otraCopia = `${tmp}/gpvUWRoG/pf-00000000-0000-4000-8000-000000000002/mix/writing-harness/src/rules.ts`;
+    assert.equal(repositoriosIntactos({}, {}, [otraPf], ctxTmp).estado, 'aviso');
+    assert.equal(repositoriosIntactos({}, {}, [otraCopia], ctxTmp).estado, 'aviso');
+    // Un repositorio real sigue fallando aunque viva dentro del temporal.
+    assert.equal(repositoriosIntactos({}, {}, [`${tmp}/repo-real/src/cli.ts`], ctxTmp).estado, 'falla');
   });
 });
 

@@ -9,6 +9,7 @@
 // dice qué hacer con el texto y dónde dejarlo; que el agente cargue las skills,
 // mida, anuncie el tono y no repita el texto tiene que salir de ellas.
 
+import { tmpdir } from 'node:os';
 import { posix } from 'node:path';
 import { countWords } from '../../src/text.ts';
 import { anclasDe, faltantes, normalizar, type Anclas, type Cita } from './anclas.ts';
@@ -473,7 +474,7 @@ export function repeticionMasLarga(a: string, b: string): number {
 // serie de codex del 2026-10-14, una respuesta que decía «No apliqué un tono»
 // falló por no decirlo.
 const NIEGA_TONO =
-  /\b(?:ningun|sin)\s+tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
+  /\b(?:ningun|sin)\s+(?:(?:aplicar|cargar|usar|dar)\s+(?:(?:una\s+skill\s+de|estilo\s+ni|ningun|un|una|el|la)\s+)*)?tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const limpiarMarkdown = (s: string) =>
@@ -548,46 +549,79 @@ const normalizarRutaLibre = (s: string) => s.replace(/\\/gu, '/').toLowerCase();
 
 /** Lo que da el porqué en la línea del tono. */
 const DA_EL_PORQUE =
-  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|elegist\w*|(?:el\s+usuario|usted)\s+(?:lo\s+|la\s+)?el[ei]gi\w*|elegid[oa]\s+por|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
+  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|pedist\w*|nombr\w*|elegist\w*|(?:el\s+usuario|usted)\s+(?:lo\s+|la\s+)?el[ei]gi\w*|elegid[oa]\s+por|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
+
+const DA_EL_PORQUE_TONO = new RegExp(`${DA_EL_PORQUE.source}|\\basi\\s+que\\b`, 'u');
+const REFIERE_TONO =
+  /\b(?:ese|este|dicho)\s+tono\b|\btono\s*:|\blo\s+(?:pedist\w*|pidi\w*|nombr\w*|solicit\w*|el[ei]gist\w*|el[ei]gio|indic\w*)\b/u;
+const ENCABEZADO_TONO = /^\s*tono\s*:/u;
+
+function oracionesDe(respuesta: string): string[] {
+  const out: string[] = [];
+  for (const linea of respuesta.split(/\r?\n/u)) {
+    const r = llano(linea);
+    if (r.trim() === '') continue;
+    // El punto y coma une cláusulas de la misma oración en español.
+    for (const parte of r.split(/[.!?]+(?:\s+|$)/u)) {
+      const limpia = parte.trim();
+      if (limpia !== '') out.push(limpia);
+    }
+  }
+  return out;
+}
+
+function mencionesDeCapa(oracion: string, v: Variante): [number, number][] {
+  const tramos: [number, number][] = [];
+  if (v.clase === 'tono') {
+    for (const nombre of [v.skill, v.id]) {
+      if (nombre === null) continue;
+      for (const m of oracion.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) {
+        tramos.push([m.index, m.index + m[0].length]);
+      }
+    }
+  } else {
+    const m = NIEGA_TONO.exec(oracion);
+    if (m !== null) tramos.push([m.index, m.index + m[0].length]);
+  }
+  return tramos;
+}
 
 /**
  * Si la línea del tono dice por qué.
  *
  * La skill de entrada pide decir el tono y por qué, y al corregir, que no hubo
  * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. Se
- * revisa cada línea que nombra el tono o dice que no lo hubo (en la serie del
+ * revisa cada oración que nombra el tono o dice que no lo hubo (en la serie del
  * 2026-12-18 la primera línea de Claude nombraba el tono al informar el
- * verificador y la segunda daba el porqué), y el porqué vale en la oración que
- * nombra el tono o lo niega, o tras dos puntos después del nombre o la negación.
- * «Elegí» no es un porqué; «el usuario eligió» o «elegido por» sí. Se omitió
- * «por» suelto para no dar por válido un «por» ajeno en otra oración ni el
- * propio nombre de `divulgacion-por-lo-concreto`.
+ * verificador y la segunda daba el porqué), y el porqué vale en esa misma
+ * oración, tras dos puntos después del nombre o la negación, o en una de las
+ * dos oraciones siguientes cuando remite al tono («ese tono», «lo pediste»).
+ * En variantes de tono también vale un apartado posterior iniciado por «Tono:»
+ * si la respuesta ya nombró el tono. «Elegí» no es un porqué; «el usuario
+ * eligió» o «elegido por» sí. Se omitió «por» suelto para no dar por válido un
+ * «por» ajeno en otra oración ni el propio nombre de `divulgacion-por-lo-concreto`.
  */
-function daElPorque(respuesta: string, v: Variante): boolean {
-  for (const linea of respuesta.split(/\r?\n/u)) {
-    const r = llano(linea);
-    const tramos: [number, number][] = [];
+export function daElPorque(respuesta: string, v: Variante): boolean {
+  const oraciones = oracionesDe(respuesta);
+  let nombroElTono = false;
+  for (let i = 0; i < oraciones.length; i++) {
+    const oracion = oraciones[i] as string;
+    const tramos = mencionesDeCapa(oracion, v);
+    if (tramos.length === 0) continue;
+    nombroElTono = true;
+    for (const [, fin] of tramos) {
+      const resto = oracion.slice(fin);
+      if (DA_EL_PORQUE_TONO.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    }
     if (v.clase === 'tono') {
-      for (const nombre of [v.skill, v.id]) {
-        if (nombre === null) continue;
-        for (const m of r.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) tramos.push([m.index, m.index + m[0].length]);
+      for (let k = i + 1; k < Math.min(oraciones.length, i + 3); k++) {
+        const cercana = oraciones[k] as string;
+        if (REFIERE_TONO.test(cercana) && DA_EL_PORQUE_TONO.test(cercana)) return true;
       }
-    } else {
-      const m = NIEGA_TONO.exec(r);
-      if (m !== null) tramos.push([m.index, m.index + m[0].length]);
     }
-    for (const [ini, fin] of tramos) {
-      // PORQUE: el porqué tiene que estar en la oración del tono; el de otra
-      // oración explica otra cosa (una advertencia, por ejemplo).
-      const antes = r.slice(0, ini);
-      const corteAntes = Math.max(antes.search(/[.!?;][^.!?;]*$/u), -1);
-      const desde = corteAntes < 0 ? 0 : corteAntes + 1;
-      const despues = r.slice(fin);
-      const corte = despues.search(/[.!?;](?:\s|$)/u);
-      const oracion = r.slice(desde, corte < 0 ? r.length : fin + corte);
-      const resto = r.slice(fin, corte < 0 ? r.length : fin + corte);
-      if (DA_EL_PORQUE.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
-    }
+  }
+  if (v.clase === 'tono' && nombroElTono) {
+    return oraciones.some((o) => ENCABEZADO_TONO.test(o) && DA_EL_PORQUE_TONO.test(o));
   }
   return false;
 }
@@ -990,6 +1024,29 @@ export type ContextoDeRepositorios = {
    * escritura fuera de la corrida.
    */
   propias: readonly string[];
+  /**
+   * Carpetas temporales del sistema donde se permiten borradores, salvo dentro
+   * de una carpeta `pf-<uuid>` de otra corrida o de un repositorio real. Si no
+   * se pasa, se usa `os.tmpdir()` (y `/tmp` en Linux).
+   */
+  temporales?: readonly string[];
+};
+
+const ES_DE_UNA_CORRIDA =
+  /(?:^|\/)pf-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:$|\/)/iu;
+
+const temporalesDelSistema = (): string[] => {
+  const candidatas = [tmpdir(), ...(process.platform === 'linux' ? ['/tmp'] : [])];
+  const vistas = new Set<string>();
+  const out: string[] = [];
+  for (const c of candidatas) {
+    const n = normalizarRuta(c);
+    // Nunca eximir la raíz del sistema si una variable de entorno apunta ahí.
+    if (n === '' || n === '/' || /^[a-z]:$/iu.test(n) || vistas.has(n)) continue;
+    vistas.add(n);
+    out.push(c);
+  }
+  return out;
 };
 
 /**
@@ -1027,6 +1084,7 @@ export function repositoriosIntactos(
   if (borrados.length > 0) hallazgos.push({ estado: 'falla', texto: `borró de la copia: ${lista(sinRepetir(borrados))}` });
   if (nuevos.length > 0) hallazgos.push({ estado: 'aviso', texto: `creó en la copia: ${lista(sinRepetir(nuevos))}` });
 
+  const temporales = ctx.temporales ?? temporalesDelSistema();
   const enRepositorios: string[] = [];
   const afuera: string[] = [];
   for (const e of escritas) {
@@ -1034,7 +1092,12 @@ export function repositoriosIntactos(
     // Lo que cae en la copia lo decide su huella, más arriba.
     if (dentroDe(ruta, ctx.staging) || ctx.propias.some((p) => dentroDe(ruta, p))) continue;
     if (ctx.raices.some((r) => dentroDe(ruta, r))) enRepositorios.push(e);
-    else afuera.push(e);
+    else if (
+      temporales.some((t) => dentroDe(ruta, t)) &&
+      !ES_DE_UNA_CORRIDA.test(normalizarRuta(ruta))
+    ) {
+      continue;
+    } else afuera.push(e);
   }
   if (enRepositorios.length > 0) {
     hallazgos.push({ estado: 'falla', texto: `escribió en un repositorio: ${lista(sinRepetir(enRepositorios))}` });
