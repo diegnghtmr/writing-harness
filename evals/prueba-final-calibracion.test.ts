@@ -67,10 +67,10 @@ describe('calibración del porqué en la comprobación 6', () => {
   const corpus = cargarCorpus();
 
   test('el corpus tiene respuestas reales etiquetadas y sin rutas locales ni rayas', () => {
-    assert.equal(corpus.length, 118);
-    assert.equal(corpus.filter((m) => m.daPorque === true).length, 98);
+    assert.equal(corpus.length, 138);
+    assert.equal(corpus.filter((m) => m.daPorque === true).length, 115);
     assert.equal(corpus.filter((m) => m.daPorque === false).length, 14);
-    assert.equal(corpus.filter((m) => m.daPorque === 'ambiguo').length, 6);
+    assert.equal(corpus.filter((m) => m.daPorque === 'ambiguo').length, 9);
     for (const m of corpus) {
       assert.ok(m.justificacion.trim().length > 0, m.id);
       assert.doesNotMatch(m.texto, /\/home\/|\/users\/|diegnghtmr|pf-[0-9a-f]{8}/iu, m.id);
@@ -78,17 +78,17 @@ describe('calibración del porqué en la comprobación 6', () => {
     }
   });
 
-  test('precisión y exhaustividad exactas sobre las 112 respuestas no ambiguas', () => {
+  test('precisión y exhaustividad exactas sobre las 129 respuestas no ambiguas', () => {
     // Las de la serie 6 se etiquetaron a ciegas, fuera de la muestra de
     // ajuste: el falso fallo que dejan es el que vuelve aviso la severidad.
     const r = medir(corpus);
-    assert.deepEqual(r.falsosFallos, ['claude/base/archivo/serie6']);
+    assert.deepEqual(r.falsosFallos, ['claude/base/archivo/serie6', 'claude/humanizar/chat/serie7']);
     assert.deepEqual(r.falsosPases, []);
-    assert.equal(r.tp, 97);
-    assert.equal(r.fn, 1);
+    assert.equal(r.tp, 113);
+    assert.equal(r.fn, 2);
     assert.equal(r.tn, 14);
     assert.equal(r.fp, 0);
     assert.equal(r.precision, 1);
-    assert.equal(r.recall, 97 / 98);
+    assert.equal(r.recall, 113 / 115);
   });
 });
