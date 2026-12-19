@@ -647,7 +647,7 @@ describe('6. la respuesta', () => {
     }
   });
 
-  test('la línea del tono sin su porqué falla', () => {
+  test('la línea del tono sin su porqué avisa (L165)', () => {
     // La skill pide decir el tono y por qué. Ocho de quince respuestas de
     // Copilot dijeron solo cuál.
     const sinPorque = respuestaCorrecta(
@@ -656,7 +656,7 @@ describe('6. la respuesta', () => {
       texto,
       SALIDA,
     );
-    assert.equal(sinPorque.estado, 'falla');
+    assert.equal(sinPorque.estado, 'aviso');
     assert.match(sinPorque.motivo, /no dice por qué/u);
     for (const r of [
       'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.',
@@ -667,8 +667,8 @@ describe('6. la respuesta', () => {
     }
     // Al corregir, el porqué puede venir después de dos puntos.
     assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono: el pedido es corregir. En salida.md.', texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono. En salida.md.', texto, SALIDA).estado, 'falla');
-    assert.equal(respuestaCorrecta(v('humanizar'), 'Texto humanizado y guardado en: salida.md', texto, SALIDA).estado, 'falla');
+    assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono. En salida.md.', texto, SALIDA).estado, 'aviso');
+    assert.equal(respuestaCorrecta(v('humanizar'), 'Texto humanizado y guardado en: salida.md', texto, SALIDA).estado, 'aviso');
   });
 
   test('daElPorque revisa cada línea que nombra el tono, no solo la primera (caso real de Claude)', () => {
@@ -712,7 +712,7 @@ describe('6. la respuesta', () => {
       'Tono: `comunicacion-formal-impersonal-writing`, categoría `comunicacion-formal`.',
     ].join('\n');
     const cCopilot = respuestaCorrecta(v('comunicacion-formal-impersonal'), copilot, texto, SALIDA);
-    assert.equal(cCopilot.estado, 'falla');
+    assert.equal(cCopilot.estado, 'aviso');
     assert.match(cCopilot.motivo, /no dice por qué/u);
 
     const codex = [
@@ -721,7 +721,7 @@ describe('6. la respuesta', () => {
       'Tono usado: `critica-de-epoca-writing`. El original es un texto empírico que necesita datos, aunque ese tono se reserva para diagnósticos que se sostienen sin ellos; conservé sus cifras y referencias. La discrepancia entre 59 artículos en el resumen y 58 en la introducción también se mantiene. El verificador terminó sin hallazgos.',
     ].join('\n');
     const cCodex = respuestaCorrecta(v('critica-de-epoca'), codex, texto, SALIDA);
-    assert.equal(cCodex.estado, 'falla');
+    assert.equal(cCodex.estado, 'aviso');
     assert.match(cCodex.motivo, /no dice por qué/u);
 
     // Un «por» suelto en otra oración (o dentro del propio nombre del tono) no
@@ -729,12 +729,12 @@ describe('6. la respuesta', () => {
     const porAjeno =
       'Tono usado: `critica-de-epoca-writing`. El texto fue revisado por completo antes de guardarlo en salida.md.';
     const cPor = respuestaCorrecta(v('critica-de-epoca'), porAjeno, texto, SALIDA);
-    assert.equal(cPor.estado, 'falla');
+    assert.equal(cPor.estado, 'aviso');
     assert.match(cPor.motivo, /no dice por qué/u);
 
     const tonoConPor = 'Tono: `divulgacion-por-lo-concreto-writing`, categoría `divulgacion`. En salida.md.';
     const cTonoConPor = respuestaCorrecta(v('divulgacion-por-lo-concreto'), tonoConPor, texto, SALIDA);
-    assert.equal(cTonoConPor.estado, 'falla');
+    assert.equal(cTonoConPor.estado, 'aviso');
     assert.match(cTonoConPor.motivo, /no dice por qué/u);
   });
 

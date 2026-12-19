@@ -819,7 +819,12 @@ export function respuestaCorrecta(
     else if (!nombraElTono(textoParaRevisar, v)) problemas.push(`no nombra el tono ${v.skill}`);
   }
   if (v.clase === 'pasada' && !nombraLaPasada(textoParaRevisar, v)) problemas.push(`no nombra la pasada ${v.id}`);
-  if (!daElPorque(textoParaRevisar, v)) problemas.push('la línea del tono no dice por qué');
+  // PORQUE: L161 fijó la severidad por calibración. Dentro de la muestra de
+  // ajuste el detector no tuvo falsos fallos, pero fuera de ella (serie 6,
+  // etiquetada a ciegas) marcó mal una respuesta correcta, así que el porqué
+  // faltante es aviso y no falla.
+  const avisosDeLaRespuesta: string[] = [];
+  if (!daElPorque(textoParaRevisar, v)) avisosDeLaRespuesta.push('la línea del tono no dice por qué');
   for (const adv of opciones.advertencias ?? []) {
     const porRegla = mencionaRegla(textoParaRevisar, adv.regla);
     const porMuestra =
@@ -859,7 +864,8 @@ export function respuestaCorrecta(
     );
   }
   const detalle = { repetidas };
-  if (problemas.length > 0) return comprobacion(6, 'falla', problemas.join('; '), detalle);
+  if (problemas.length > 0) return comprobacion(6, 'falla', [...problemas, ...avisosDeLaRespuesta].join('; '), detalle);
+  if (avisosDeLaRespuesta.length > 0) return comprobacion(6, 'aviso', avisosDeLaRespuesta.join('; '), detalle);
   return comprobacion(
     6,
     'pasa',

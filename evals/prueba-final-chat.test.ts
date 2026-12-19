@@ -178,7 +178,7 @@ describe('6. respuestaCorrecta en modo chat', () => {
     assert.match(c.motivo, /no nombra el tono/u);
   });
 
-  test('pasa con tono o pasada nombrados y falla si falta el porqué', () => {
+  test('pasa con tono o pasada nombrados y avisa si falta el porqué (L165)', () => {
     const ok = 'Tono `comunicacion-formal-impersonal-writing`, porque lo pediste.\n```text\nTexto.\n```';
     assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), ok, 'Texto.', 'x', { modo: 'chat' }).estado, 'pasa');
 
@@ -187,7 +187,7 @@ describe('6. respuestaCorrecta en modo chat', () => {
 
     const sinPorque = 'Tono `comunicacion-formal-impersonal-writing`.\n```text\nTexto.\n```';
     const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorque, 'Texto.', 'x', { modo: 'chat' });
-    assert.equal(c.estado, 'falla');
+    assert.equal(c.estado, 'aviso');
     assert.match(c.motivo, /no dice por qué/u);
   });
 
@@ -215,15 +215,15 @@ describe('6. respuestaCorrecta en modo chat', () => {
     assert.equal(respuestaCorrecta(v('base'), respuesta, 'Texto.', 'salida.md', { modo: 'chat' }).estado, 'pasa');
   });
 
-  test('S10.1: Markdown en negación y tono, falta de porqué como falla y negación del tono pedido', () => {
+  test('S10.1: Markdown en negación y tono, falta de porqué como aviso y negación del tono pedido', () => {
     const sinMarkdown = '**Sin** tono, porque pediste corregir.\n```text\nTexto.\n```';
     assert.equal(respuestaCorrecta(v('base'), sinMarkdown, 'Texto.', 'salida.md', { modo: 'chat' }).estado, 'pasa');
 
     const sinPorqueChat = 'Tono `comunicacion-formal-impersonal-writing`.\n```text\nTexto.\n```';
-    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueChat, 'Texto.', 'x', { modo: 'chat' }).estado, 'falla');
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueChat, 'Texto.', 'x', { modo: 'chat' }).estado, 'aviso');
 
     const sinPorqueArchivo = 'Tono `comunicacion-formal-impersonal-writing`. Guardado en salida.md.';
-    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueArchivo, 'Texto.', 'salida.md', { modo: 'archivo' }).estado, 'falla');
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), sinPorqueArchivo, 'Texto.', 'salida.md', { modo: 'archivo' }).estado, 'aviso');
 
     const niega1 = 'No apliqué el tono comunicacion-formal-impersonal-writing, porque el texto tiene datos.\n```text\nTexto.\n```';
     assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), niega1, 'Texto.', 'x', { modo: 'chat' }).estado, 'falla');
@@ -760,14 +760,14 @@ test('S10.1: elegir un tono no explica por qué se eligió', () => {
   const tono = 'comunicacion-formal-impersonal';
   const r = `Elegí el tono ${tono}.\n\`\`\`text\nVolvió a casa.\n\`\`\``;
   const c = respuestaCorrecta(v(tono), r, 'Volvió a casa.', 'salida.md', { modo: 'chat' });
-  assert.equal(c.estado, 'falla');
+  assert.equal(c.estado, 'aviso');
   assert.match(c.motivo, /por qué/u);
 });
 
 test('S10.1: el porqué de otra oración no explica la ausencia de tono', () => {
   const r = 'Sin tono. Dejé "fascinante" porque reproduce la opinión de la autora.\n```text\nVolvió a casa.\n```';
   const c = respuestaCorrecta(v('base'), r, 'Volvió a casa.', 'salida.md', { modo: 'chat' });
-  assert.equal(c.estado, 'falla');
+  assert.equal(c.estado, 'aviso');
   assert.match(c.motivo, /por qué/u);
 });
 

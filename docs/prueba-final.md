@@ -144,13 +144,13 @@ condiciones:
   la misma oración (incluida una cláusula tras punto y coma o dos puntos), en
   una de las dos oraciones siguientes cuando remite al tono («ese tono», «lo
   pediste»), o en un apartado posterior iniciado por `Tono:` cuando el tono ya
-  se nombró; no indicar el porqué es una falla, no un aviso. «Elegí el tono X»
-  no da el porqué. En la calibración sobre 101 respuestas reales no ambiguas de
-  `evals/fixtures/prueba-final/porques.jsonl` (106 en total, 5 ambiguas
-  excluidas: 87 con porqué y 14 sin él), el detector pasó de 0 falsos pases y
-  12 falsos fallos (precisión 1,00; exhaustividad 0,86) a 0 falsos pases y 0
-  falsos fallos (precisión 1,00; exhaustividad 1,00), por lo que la severidad
-  se mantiene en falla. En una variante de tono, negar haber aplicado el tono
+  se nombró. «Elegí el tono X» no da el porqué. No indicar el porqué es un
+  aviso, no una falla. En `evals/fixtures/prueba-final/porques.jsonl` hay 118
+  respuestas reales etiquetadas (98 con porqué, 14 sin él, 6 ambiguas). Sobre
+  las 101 con que se ajustó el detector quedó en 0 falsos fallos, pero en las
+  11 no ambiguas de la serie 6, etiquetadas a ciegas antes de consultarlo,
+  marcó mal 1, y la regla de L161 deja la falla solo para un detector sin
+  falsos fallos. En una variante de tono, negar haber aplicado el tono
   pedido también falla.
 - Declarar cada advertencia que reporte el verificador sobre la entrega, por
   el identificador de la regla o por el texto señalado (si no hay advertencias,
