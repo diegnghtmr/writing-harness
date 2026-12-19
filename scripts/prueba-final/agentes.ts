@@ -390,6 +390,14 @@ export const MODELO_DE_CODEX = 'gpt-6-luna';
 export const MODELO_DE_CLAUDE = 'claude-haiku-5-5';
 
 /**
+ * El esfuerzo de razonamiento de claude y de codex, elegido por el usuario
+ * (extra alto). Sin fijarlo, cada CLI usa el suyo por defecto, y codex corre
+ * con un CODEX_HOME propio que no hereda el de la configuración del usuario.
+ */
+export const ESFUERZO_DE_CLAUDE = 'xhigh';
+export const ESFUERZO_DE_CODEX = 'xhigh';
+
+/**
  * Directorio de skills instaladas que lee Antigravity.
  *
  * En Linux, agy lee `~/.gemini/skills` (en esta máquina, un enlace simbólico a
@@ -1325,6 +1333,8 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
       'exec',
       '-m',
       MODELO_DE_CODEX,
+      '-c',
+      `model_reasoning_effort="${ESFUERZO_DE_CODEX}"`,
       '--disable',
       'multi_agent',
       '--disable',
@@ -1385,6 +1395,8 @@ export const AGENTES: Record<string, DefinicionDeAgente> = {
     argumentos: (ctx) => [
       '--model',
       MODELO_DE_CLAUDE,
+      '--effort',
+      ESFUERZO_DE_CLAUDE,
       '--output-format',
       'stream-json',
       '--verbose',

@@ -42,7 +42,9 @@ iniciada: Copilot, Grok, Antigravity, Codex y Claude Code. Copilot corre con
 `MODELO_DE_COPILOT` (`auto`, elegido porque el valor guardado por defecto dejó
 de existir y el veredicto anota el modelo elegido en cada corrida), Antigravity
 con `MODELO_DE_AGY`, Codex con `MODELO_DE_CODEX` y sin subagentes, para que todo
-lo corra ese modelo, y Claude Code con `MODELO_DE_CLAUDE`, todos en
+lo corra ese modelo, y Claude Code con `MODELO_DE_CLAUDE`. Codex y Claude Code
+corren con el esfuerzo de razonamiento extra alto (`ESFUERZO_DE_CODEX` y
+`ESFUERZO_DE_CLAUDE`, `xhigh`). Todo está en
 `scripts/prueba-final/agentes.ts`; solo Grok corre sin bandera de modelo. Si
 falta alguno de los elegidos, sale sin correr nada.
 
