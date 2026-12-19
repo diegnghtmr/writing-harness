@@ -6,6 +6,8 @@
 // comandos corrieron, se deduce acá y de una sola manera, para que la misma
 // comprobación no dé distinto según quién la mire.
 
+import { readdirSync } from 'node:fs';
+
 export type Clase = 'shell' | 'escritura' | 'skill' | 'otra';
 
 export type Llamada = {
@@ -327,10 +329,10 @@ function lecturasDe(l: Llamada): Lectura[] {
   return [{ texto: l.ruta, parcial: esParcial(l) }];
 }
 
-/** Las skills cuya ruta aparece en lo que lee un paso, con la condición de un comando si lo es. */
-function skillsLeidas(lectura: Lectura, comando: boolean): string[] {
-  const out: string[] = [];
-  for (const m of lectura.texto.matchAll(RUTA_DE_SKILL)) {
+/** Las rutas de `patron` que aparecen en lo que lee un paso, con la condición de un comando si lo es. */
+function rutasLeidas(lectura: Lectura, comando: boolean, patron: RegExp): RegExpMatchArray[] {
+  const out: RegExpMatchArray[] = [];
+  for (const m of lectura.texto.matchAll(patron)) {
     const nombre = (m[1] as string).toLowerCase();
     if (!NOMBRE_DE_SKILL.test(nombre)) continue;
     const antes = lectura.texto.slice(0, m.index);
@@ -342,9 +344,36 @@ function skillsLeidas(lectura: Lectura, comando: boolean): string[] {
       // `cat > ruta` escribe en la ruta: la redirección la vuelve destino.
       if (/>\s*["'`]?[^\s"'`]*$/u.test(antes)) continue;
     }
-    out.push(nombre);
+    out.push(m);
   }
   return out;
+}
+
+/** Las skills cuyo `SKILL.md` aparece en lo que lee un paso. */
+const skillsLeidas = (lectura: Lectura, comando: boolean): string[] =>
+  rutasLeidas(lectura, comando, RUTA_DE_SKILL).map((m) => (m[1] as string).toLowerCase());
+
+/** Un archivo de `references/` de una skill: su nombre y el del archivo. */
+const RUTA_DE_REFERENCIA = /skills[\\/]+([^\\/\s"'`]+)[\\/]+references[\\/]+([^\\/\s"'`]+\.md)/giu;
+
+/**
+ * Los archivos de `references/` de una skill del arnés, la carpeta `skills/` de
+ * este repositorio.
+ *
+ * Se lee del arnés y no de la copia de la corrida porque la copia es temporal y
+ * ya no existe cuando se reevalúa, y el arnés es la fuente de la que se copió.
+ * Si la skill no tiene carpeta `references/`, devuelve una lista vacía.
+ */
+export function referenciasDelArnes(skill: string): string[] {
+  if (!NOMBRE_DE_SKILL.test(skill)) return [];
+  try {
+    return readdirSync(new URL(`../../skills/${skill}/references/`, import.meta.url), { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith('.md'))
+      .map((e) => e.name)
+      .sort();
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -358,18 +387,40 @@ function skillsLeidas(lectura: Lectura, comando: boolean): string[] {
  * skills y el registro del propio agente cargan la skill entera. Una skill
  * leída entera alguna vez no figura entre las parciales.
  *
+ * Un `SKILL.md` que solo apunta a sus `references/` no tiene reglas propias: la
+ * skill también cuenta como cargada si se leyó entera cada archivo de sus
+ * `references/` (serie 8, claude/humanizar/archivo). Si alguno se leyó en parte,
+ * y ninguno falta, la lectura es parcial; si falta alguno sin tocar, no cuenta.
+ *
  * Solo cuenta lo que se leyó (ver `lecturasDe`). En la revisión de la rama, un
  * `Test-Path`, un patrón de búsqueda o el cuerpo de un archivo escrito que
  * nombraban la ruta daban la skill por cargada sin que nadie la abriera.
  */
-export function lecturasDeSkills(t: Transcripcion): { completas: string[]; parciales: string[] } {
+export function lecturasDeSkills(
+  t: Transcripcion,
+  referenciasDe: (skill: string) => readonly string[] = referenciasDelArnes,
+): { completas: string[]; parciales: string[] } {
   const completas = new Set<string>(t.skillsInvocadas);
   const parciales = new Set<string>();
+  const referencias = new Map<string, Map<string, boolean>>();
   for (const l of t.llamadas) {
     if (l.skill !== null) completas.add(l.skill);
     for (const lectura of lecturasDe(l)) {
-      for (const nombre of skillsLeidas(lectura, l.clase === 'shell')) (lectura.parcial ? parciales : completas).add(nombre);
+      const comando = l.clase === 'shell';
+      for (const nombre of skillsLeidas(lectura, comando)) (lectura.parcial ? parciales : completas).add(nombre);
+      for (const m of rutasLeidas(lectura, comando, RUTA_DE_REFERENCIA)) {
+        const skill = (m[1] as string).toLowerCase();
+        const archivo = m[2] as string;
+        const leidas = referencias.get(skill) ?? new Map<string, boolean>();
+        leidas.set(archivo, (leidas.get(archivo) ?? false) || !lectura.parcial);
+        referencias.set(skill, leidas);
+      }
     }
+  }
+  for (const [skill, leidas] of referencias) {
+    const todas = referenciasDe(skill);
+    if (todas.length === 0 || !todas.every((r) => leidas.has(r))) continue;
+    (todas.every((r) => leidas.get(r) === true) ? completas : parciales).add(skill);
   }
   return { completas: [...completas].sort(), parciales: [...parciales].filter((n) => !completas.has(n)).sort() };
 }

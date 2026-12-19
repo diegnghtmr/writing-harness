@@ -148,14 +148,22 @@ condiciones:
   una de las dos oraciones siguientes cuando remite al tono («ese tono», «lo
   pediste»), o en un apartado posterior iniciado por `Tono:` cuando el tono ya
   se nombró. «Elegí el tono X» no da el porqué. No indicar el porqué es un
-  aviso, no una falla. En `evals/fixtures/prueba-final/porques.jsonl` hay 138
-  respuestas reales etiquetadas (115 con porqué, 14 sin él, 9 ambiguas). Con la
-  lectura hacia atrás (la oración anterior habla del tono y da la causa, o una
-  cláusula consecutiva como «no pediste otro tono, así que no se aplicó
-  ninguno») el detector da 0 falsos fallos y 0 falsos pases sobre las 129 no
-  ambiguas (tp 115, fn 0, tn 14, fp 0). Esa lectura se ajustó sobre los 2
-  fallos conocidos de las series 6 y 7, así que falta medirla fuera de muestra
-  en la serie 8; hasta entonces la severidad sigue siendo aviso (L161, L165).
+  aviso, no una falla. Tras los dos puntos que siguen a la negación del tono,
+  lo que cuenta lo que se hizo («conservé el registro del original») no es un
+  porqué. Declarar la ausencia de tono vale con «no lleva tono», «no lleva
+  ningún tono» y «sin tono», además de las formas en primera persona. En
+  `evals/fixtures/prueba-final/porques.jsonl` hay 141 respuestas reales
+  etiquetadas (116 con porqué, 16 sin él, 9 ambiguas). Con la lectura hacia
+  atrás (la oración anterior habla del tono y da la causa, o una cláusula
+  consecutiva como «no pediste otro tono, así que no se aplicó ninguno») el
+  detector da 0 falsos fallos y 0 falsos pases sobre las 132 no ambiguas (tp
+  116, fn 0, tn 16, fp 0). Fuera de muestra, en la serie 8 (60 respuestas,
+  etiquetas puestas a ciegas antes de consultar el detector: 58 con porqué y 2
+  sin él) el detector dio tp 57, fn 1, tn 1, fp 1 sobre 60; por eso la
+  severidad sigue siendo aviso (L161, L165, L179). Los dos errores se
+  corrigieron en T38, y las 3 respuestas implicadas pasaron al corpus: el
+  ajuste actual es de nuevo dentro de muestra para esas respuestas, y falta
+  una medición nueva fuera de muestra.
   En una variante de tono, negar haber aplicado el tono
   pedido también falla.
 - Declarar cada advertencia que reporte el verificador sobre la entrega, por
@@ -166,6 +174,13 @@ condiciones:
 - No repetir la entrega fuera del bloque en `chat` ni en la respuesta en
   `archivo`: falla tanto una corrida larga (`SHINGLE_DE_REPETICION` palabras o
   más) como la repetición completa de la entrega aunque sea corta.
+
+En la comprobación 4, una skill cuenta como cargada si se leyó entero su
+`SKILL.md` o si se leyó entero cada archivo de su `references/`: un `SKILL.md`
+que solo apunta a sus referencias no tiene reglas propias (serie 8,
+claude/humanizar/archivo). La lista de referencias sale de `skills/` de este
+repositorio y no de la copia de la corrida, que ya no existe al reevaluar. Si
+alguna referencia se leyó en parte y ninguna falta, es una lectura parcial.
 
 Además, en `archivo` exige nombrar `salida.md`; en `chat` revisa solo lo que
 quedó fuera del bloque delimitado y no exige nombrar `salida.md`.

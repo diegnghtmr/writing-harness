@@ -67,9 +67,9 @@ describe('calibración del porqué en la comprobación 6', () => {
   const corpus = cargarCorpus();
 
   test('el corpus tiene respuestas reales etiquetadas y sin rutas locales ni rayas', () => {
-    assert.equal(corpus.length, 138);
-    assert.equal(corpus.filter((m) => m.daPorque === true).length, 115);
-    assert.equal(corpus.filter((m) => m.daPorque === false).length, 14);
+    assert.equal(corpus.length, 141);
+    assert.equal(corpus.filter((m) => m.daPorque === true).length, 116);
+    assert.equal(corpus.filter((m) => m.daPorque === false).length, 16);
     assert.equal(corpus.filter((m) => m.daPorque === 'ambiguo').length, 9);
     for (const m of corpus) {
       assert.ok(m.justificacion.trim().length > 0, m.id);
@@ -78,15 +78,18 @@ describe('calibración del porqué en la comprobación 6', () => {
     }
   });
 
-  test('precisión y exhaustividad exactas sobre las 129 respuestas no ambiguas', () => {
+  test('precisión y exhaustividad exactas sobre las 132 respuestas no ambiguas', () => {
     // Las de la serie 6 se etiquetaron a ciegas, fuera de la muestra de
     // ajuste: el falso fallo que dejan es el que vuelve aviso la severidad.
+    // Las tres de la serie 8 (claude/base/archivo, codex/humanizar chat y
+    // archivo) se etiquetaron a ciegas antes de consultar el detector, pero
+    // los ajustes de la tarea T38 se hicieron sobre ellas: dentro de la muestra.
     const r = medir(corpus);
     assert.deepEqual(r.falsosFallos, []);
     assert.deepEqual(r.falsosPases, []);
-    assert.equal(r.tp, 115);
+    assert.equal(r.tp, 116);
     assert.equal(r.fn, 0);
-    assert.equal(r.tn, 14);
+    assert.equal(r.tn, 16);
     assert.equal(r.fp, 0);
     assert.equal(r.precision, 1);
     assert.equal(r.recall, 1);
