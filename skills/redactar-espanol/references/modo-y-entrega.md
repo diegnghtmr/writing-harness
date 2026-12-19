@@ -93,8 +93,7 @@ excepciones actúa.
    cuando el usuario nombró el tono, porque entonces el enrutamiento no se
    recorrió. La línea nunca describe el texto como algo que no es. Una decisión
    que no se puede rebatir no es una decisión. Esa línea va fuera del texto
-   delimitado, en la conversación libre. Al corregir o al solo humanizar, dice que no se aplicó
-   ningún tono y por qué: la forma es de su autor.
+   delimitado, en la conversación libre. Al corregir, dice que no se aplicó ningún tono y por qué: la forma es de su autor. Al solo humanizar, además nombra la pasada de humanizar, dice que no se aplicó ningún tono y da el motivo: el usuario pidió solo humanizar y la forma es de su autor.
 7. Cada advertencia que quede se nombra aparte, fuera del texto delimitado y en
    la conversación libre, con el motivo por el que el contexto la justifica.
    También va en una línea aparte, fuera del texto delimitado, cada

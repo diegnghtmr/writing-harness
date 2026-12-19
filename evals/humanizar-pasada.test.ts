@@ -31,6 +31,9 @@ describe('humanizar sin pedir tono', () => {
   });
 
   test('la línea de entrega dice que no se aplicó ningún tono', () => {
-    assert.match(MODO, /Al corregir o al solo humanizar, dice que no se aplicó ningún tono y por qué: la forma es de su autor/u);
+    assert.match(
+      MODO,
+      /Al corregir, dice que no se aplicó ningún tono y por qué: la forma es de su autor\. Al solo humanizar, además nombra la pasada de humanizar, dice que no se aplicó ningún tono y da el motivo: el usuario pidió solo humanizar y la forma es de su autor/u,
+    );
   });
 });
