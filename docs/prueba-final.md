@@ -149,12 +149,14 @@ condiciones:
   pediste»), o en un apartado posterior iniciado por `Tono:` cuando el tono ya
   se nombró. «Elegí el tono X» no da el porqué. No indicar el porqué es un
   aviso, no una falla. En `evals/fixtures/prueba-final/porques.jsonl` hay 138
-  respuestas reales etiquetadas (115 con porqué, 14 sin él, 9 ambiguas). Sobre
-  las 101 con que se ajustó el detector quedó en 0 falsos fallos, pero en las
-  28 no ambiguas de las series 6 y 7, etiquetadas fuera de la muestra de
-  ajuste, marcó mal 2, las dos con el porqué en la oración anterior a la del
-  tono, y la regla de L161 deja la falla solo para un detector sin
-  falsos fallos. En una variante de tono, negar haber aplicado el tono
+  respuestas reales etiquetadas (115 con porqué, 14 sin él, 9 ambiguas). Con la
+  lectura hacia atrás (la oración anterior habla del tono y da la causa, o una
+  cláusula consecutiva como «no pediste otro tono, así que no se aplicó
+  ninguno») el detector da 0 falsos fallos y 0 falsos pases sobre las 129 no
+  ambiguas (tp 115, fn 0, tn 14, fp 0). Esa lectura se ajustó sobre los 2
+  fallos conocidos de las series 6 y 7, así que falta medirla fuera de muestra
+  en la serie 8; hasta entonces la severidad sigue siendo aviso (L161, L165).
+  En una variante de tono, negar haber aplicado el tono
   pedido también falla.
 - Declarar cada advertencia que reporte el verificador sobre la entrega, por
   el identificador de la regla o por el texto señalado (si no hay advertencias,

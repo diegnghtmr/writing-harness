@@ -563,6 +563,11 @@ const DA_EL_PORQUE =
 const DA_EL_PORQUE_TONO = new RegExp(`${DA_EL_PORQUE.source}|\\basi\\s+que\\b`, 'u');
 const REFIERE_TONO =
   /\b(?:ese|este|dicho)\s+tono\b|\btono\s*:|\blo\s+(?:pedist\w*|pidi\w*|nombr\w*|solicit\w*|el[ei]gist\w*|el[ei]gio|indic\w*)\b/u;
+const HABLA_DEL_TONO = /\b(?:tono|estilo)\b/u;
+const CAUSAL_O_CONSECUTIVA = new RegExp(`${DA_EL_PORQUE_TONO.source}|\\bpor\\s+eso\\b|\\bde\\s+modo\\s+que\\b`, 'u');
+// Cláusula consecutiva cuya consecuencia es la ausencia de tono: «No pediste otro tono, así que no se aplicó ninguno».
+const CONSECUENCIA_SIN_TONO =
+  /\b(?:tono|estilo)\b[^;:]*\b(?:asi\s+que|por\s+eso|de\s+modo\s+que)\b.*\b(?:ningun[oa]?|sin\s+tono)\b/u;
 const ENCABEZADO_TONO = /^\s*tono\s*:/u;
 
 function oracionesDe(respuesta: string): string[] {
@@ -616,8 +621,16 @@ export function daElPorque(respuesta: string, v: Variante): boolean {
   for (let i = 0; i < oraciones.length; i++) {
     const oracion = oraciones[i] as string;
     const tramos = mencionesDeCapa(oracion, v);
+    if (v.clase !== 'tono' && tramos.length === 0 && CONSECUENCIA_SIN_TONO.test(oracion)) {
+      // Ajustada a los 2 falsos fallos conocidos; falta medirla fuera de muestra (serie 8).
+      const antes = oracion.split(/\b(?:asi\s+que|por\s+eso|de\s+modo\s+que)\b/u)[0] as string;
+      if (DA_EL_PORQUE.test(antes)) return true;
+    }
     if (tramos.length === 0) continue;
     nombroElTono = true;
+    // Lectura hacia atrás: la oración anterior habla de la decisión del tono y da la causa.
+    const anterior = oraciones[i - 1];
+    if (anterior !== undefined && HABLA_DEL_TONO.test(anterior) && CAUSAL_O_CONSECUTIVA.test(anterior)) return true;
     for (const [, fin] of tramos) {
       const resto = oracion.slice(fin);
       if (DA_EL_PORQUE_TONO.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;

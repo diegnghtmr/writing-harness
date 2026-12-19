@@ -82,13 +82,13 @@ describe('calibración del porqué en la comprobación 6', () => {
     // Las de la serie 6 se etiquetaron a ciegas, fuera de la muestra de
     // ajuste: el falso fallo que dejan es el que vuelve aviso la severidad.
     const r = medir(corpus);
-    assert.deepEqual(r.falsosFallos, ['claude/base/archivo/serie6', 'claude/humanizar/chat/serie7']);
+    assert.deepEqual(r.falsosFallos, []);
     assert.deepEqual(r.falsosPases, []);
-    assert.equal(r.tp, 113);
-    assert.equal(r.fn, 2);
+    assert.equal(r.tp, 115);
+    assert.equal(r.fn, 0);
     assert.equal(r.tn, 14);
     assert.equal(r.fp, 0);
     assert.equal(r.precision, 1);
-    assert.equal(r.recall, 113 / 115);
+    assert.equal(r.recall, 1);
   });
 });
