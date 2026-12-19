@@ -524,6 +524,40 @@ describe('5. el agente midió', () => {
       };
       assert.equal(agenteMidio(v('base'), codexNoPersiste, ctxLinux).estado, 'falla');
     });
+
+    test('claude no arrastra el cd de un comando Bash que salió con error', () => {
+      const ctxLinux = { staging: '/tmp/pf-1', copia: '/tmp/pf-1/mix' };
+      // Caso real (claude/critica-de-epoca/archivo): un `cd <staging> && ...` que
+      // termina en Exit code 1 no actualiza el cwd en Claude Code; las llamadas
+      // posteriores `node writing-harness/src/cli.ts` corren desde `mix` y
+      // devuelven salida real del verificador.
+      const fallido = parsearClaude(fixture('claude-cwd-fallido-stdout.jsonl'));
+      const c = agenteMidio(v('critica-de-epoca'), fallido, ctxLinux);
+      assert.equal(c.estado, 'pasa', c.motivo);
+      assert.equal((c.detalle as { veces: number }).veces, 2);
+      assert.match(c.motivo, /lo corrió 2 veces/u);
+
+      // Un `cd` fallido hacia mix/writing-harness tampoco arrastra el cwd a la llamada siguiente.
+      const subFallido = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1/mix/writing-harness && ls no-existe"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t1","type":"tool_result","content":"Exit code 1\\nno-existe","is_error":true}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"node src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t2","type":"tool_result","content":"sin hallazgos","is_error":false}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), subFallido, ctxLinux).estado, 'falla');
+
+      // Una ruta absoluta dentro de staging que no es la copia sigue siendo nula.
+      const absStaging = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1 && ls no-existe"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t1","type":"tool_result","content":"Exit code 1","is_error":true}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"node /tmp/pf-1/otro/src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), absStaging, ctxLinux).estado, 'falla');
+    });
   });
 
   describe('sin ninguna medición', () => {

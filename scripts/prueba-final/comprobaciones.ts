@@ -382,7 +382,16 @@ function invocacionesDelVerificador(
       invocaciones.push(l);
       donde.push(ctx === undefined ? 'copia' : dondeMidio(l, ctx, base));
     }
-    if (persisteCwd && cwdActual !== undefined) {
+    // PORQUE: en Claude Code un comando Bash que termina con error (código !== 0)
+    // no persiste su cambio de directorio (verificado en claude/critica-de-epoca/archivo:
+    // `cd <staging> && ... && wc` devolvió Exit code 1 y las llamadas siguientes
+    // corrieron desde `mix` con salida real del verificador). Se descartó (c) quitar
+    // `cwdPersistente` porque rompe los dos patrones reales que protege 4229b7f
+    // (`cd mix/writing-harness` y `cd staging` con Exit code 0), y se descartó (a)
+    // ignorar el cwd arrastrado cuando la ruta relativa no resuelve porque contaría
+    // como válida una invocación rota que devolvió MODULE_NOT_FOUND. Con `codigo === null`
+    // se conserva el arrastre cuando no hay `tool_result` registrado.
+    if (persisteCwd && cwdActual !== undefined && (l.codigo === null || l.codigo === 0)) {
       const e = l.entrada !== null && typeof l.entrada === 'object' ? (l.entrada as Record<string, unknown>) : {};
       const campoCwd = ['Cwd', 'cwd', 'working_directory', 'workdir'].map((c) => e[c]).find((x) => typeof x === 'string');
       const desde = typeof campoCwd === 'string' ? resolver(cwdActual, campoCwd) : cwdActual;

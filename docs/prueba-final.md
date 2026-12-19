@@ -89,7 +89,8 @@ autenticación en `~/.claude` y la carpeta `~/.claude/projects/` donde guarda
 cada transcripción (`<carpeta-codificada>/<sesion>.jsonl`). Además, su
 herramienta `Bash` conserva el directorio de trabajo entre llamadas
 consecutivas, por lo que `claude` declara `cwdPersistente: true` y la
-comprobación de medición arrastra el último `cd` efectivo solo para ese agente
+comprobación de medición arrastra el último `cd` efectivo de un comando que no
+terminó con error solo para ese agente
 (nunca se asume para Codex, Copilot, Grok ni Antigravity).
 
 El agente tampoco trabaja en mix. Trabaja en una copia que se arma dentro de la
