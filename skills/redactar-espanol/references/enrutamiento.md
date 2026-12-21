@@ -68,6 +68,12 @@ Resumir un texto expositivo cuenta como propósito «explicar». Acortar o retoc
 un texto propio del usuario, o un texto que no está a la vista, sigue siendo
 «otro».
 
+Queda fuera de catálogo, con propósito «otro» y sin rasgos de forma, el pedido
+que solo corrige, traduce o retoca un texto sin pedir otro tono; el que no pide
+un texto para que alguien lo lea, como código, archivos, diapositivas o
+configuración; y el que pide un género que no está en la lista, como poesía o
+cuento. Una presentación que explica un tema sí entra, con propósito «explicar».
+
 Paso 1, categoría: se puntúan las seis categorías de la tabla anterior. Un
 propósito coincidente (distinto de «otro») suma 4 puntos y 1 exigencia
 cumplida. Cada rasgo de forma en «si» asociado a la categoría suma 2 puntos y
