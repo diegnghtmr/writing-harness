@@ -82,7 +82,7 @@ export type Rasgos = {
   adversarioConNombre?: ValorRasgo;
   /** Diagnóstico de la época por oposición de conceptos. */
   epocal?: ValorRasgo;
-  /** Los fundamentos de cualquier campo (la computación es donde se midió el tono) antes que la receta. */
+  /** El pedido trata de fundamentos; cuándo vale `si` se define en la sección 2.2 de la referencia de enrutamiento. */
   fundamentos?: ValorRasgo;
   /** El lector recibe un procedimiento para ejecutarlo sobre sí mismo. */
   metodoPersonal?: ValorRasgo;
@@ -202,7 +202,7 @@ export const RUTAS: readonly Ruta[] = [
     tono: 'divulgacion-de-fundamentos',
     skill: 'divulgacion-de-fundamentos-writing',
     categoria: 'divulgacion',
-    cuando: 'Fundamentos de cualquier campo antes que la receta práctica',
+    cuando: 'Fundamentos de cualquier campo antes que la receta práctica, o explicación de un concepto, una teoría, un proceso o una materia de estudio',
     ancho: 5,
     exige: [{ rasgo: 'fundamentos' }],
     suma: [{ rasgo: 'mecanismo' }, { propositos: ['explicar'] }],

@@ -26,7 +26,7 @@ corpus y tonos medidos.
 | `instruccion-de-metodo-writing` | Texto que le entrega al lector un método para que lo ejecute: guías, manuales de procedimiento, protocolos de estudio y de trabajo, rutinas, cursos. | Oración corta, imperativo sostenido, pasos numerados que terminan en una instrucción |
 | `divulgacion-para-actuar-writing` | Divulgación tecnológica y educativa que busca mover a alguien a actuar. | El mecanismo antes del juicio, cifra repartida, imperativo frecuente |
 | `divulgacion-de-mecanismo-writing` | Divulgación técnica de un mecanismo difícil para público general. | Reducción del problema a su versión mínima, entusiasmo repartido |
-| `divulgacion-de-fundamentos-writing` | Fundamentos de cualquier campo antes que la receta práctica. La computación es donde se midió el tono, y la forma sirve para el campo que sea. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
+| `divulgacion-de-fundamentos-writing` | Fundamentos de cualquier campo antes que la receta práctica, o explicación de un concepto, una teoría, un proceso o una materia de estudio. La computación es donde se midió el tono, y la forma sirve para el campo que sea. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
 | `divulgacion-de-actualidad-writing` | Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad: explicadores de noticias, análisis de coyuntura, boletines, hilos informativos. Que el hecho sea internacional o económico es de donde se midió, no lo que la forma exige. Si el asunto es atemporal, conceptual o académico, corresponde otro tono. | Entrada por el hecho, alternancia brusca de longitud, como mucho un apodo burlón por pieza |
 | `comunicacion-formal-civica-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
 | `critica-de-personaje-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
@@ -57,6 +57,16 @@ queda como «tono por decidir» en `critica-y-ensayo`. El propósito «otro» de
 los propósitos de la tabla: nunca suma puntos ni satisface una cláusula de
 propósito, así que con «otro» solo se reclama una categoría si hay rasgos de
 forma explícitos en «si» (o un relato propio en registro formal).
+
+El rasgo `fundamentos` vale «si» cuando el pedido pide explicar, resumir o
+presentar un concepto, una teoría, un proceso o una materia de estudio, de
+cualquier campo. No se marca en noticias, biografías, descripciones de lugares o
+costumbres, guías de compra ni en textos con bibliografía o con datos propios
+del autor.
+
+Resumir un texto expositivo cuenta como propósito «explicar». Acortar o retocar
+un texto propio del usuario, o un texto que no está a la vista, sigue siendo
+«otro».
 
 Paso 1, categoría: se puntúan las seis categorías de la tabla anterior. Un
 propósito coincidente (distinto de «otro») suma 4 puntos y 1 exigencia
@@ -108,7 +118,9 @@ numerada siguiente:
 3. Si la tesis se sostiene contra otra doctrina, `argumentacion-contra-doctrina-writing`.
 4. Si es un diagnóstico de la época por oposición de conceptos,
    `critica-de-epoca-writing`.
-5. Si son los fundamentos de cualquier campo antes que la receta, `divulgacion-de-fundamentos-writing`.
+5. Si son los fundamentos de cualquier campo antes que la receta, o la
+   explicación de un concepto, una teoría, un proceso o una materia de estudio,
+   `divulgacion-de-fundamentos-writing`.
 6. Si el lector recibe un método para ejecutarlo sobre sí mismo,
    `instruccion-de-metodo-writing`.
 7. Si explica un mecanismo para mover a alguien a actuar, `divulgacion-para-actuar-writing`.

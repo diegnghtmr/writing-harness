@@ -19,12 +19,12 @@ resultado sin conocer lo que hay debajo.
 No se usa para documentación de referencia, manuales de operación ni informes
 técnicos formales, que son del tono académico.
 
-**Precondición de forma:** el objeto es un mecanismo que el lector ya usa sin
-conocerlo por dentro, y el texto tiene que dejarle un modelo de ese mecanismo.
-La computación es el dominio que midió el corpus y de donde salen los casos de
-ingeniería de la sección 7; la forma no depende de que el campo sea de
-cómputo, sino de que haya fundamentos y un lector que usa lo que hay encima a
-ciegas.
+**Precondición de forma:** el texto explica desde sus fundamentos un concepto,
+una teoría, un proceso o una materia de estudio, y tiene que dejarle al lector
+un modelo de eso. El caso que midió el corpus es el de un mecanismo que el
+lector ya usa sin conocerlo por dentro. El corpus midió solo computación, de
+donde salen los casos de ingeniería de la sección 7: el uso en otros campos y en
+materias de estudio no está medido.
 
 ## 2. Relación con la base normativa
 
