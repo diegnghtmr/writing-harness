@@ -2,7 +2,7 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Dieciocho skills en cuatro capas y un perfil opcional, y 126 reglas mecanizadas, con un
+Dieciocho skills en cuatro capas y un perfil opcional, y 127 reglas mecanizadas, con un
 gate que ata cada regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
@@ -272,7 +272,7 @@ abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
 contra un original con contenido también sale con 1. La extracción es por
 patrones en CPU, sin modelo, y cada categoría está definida en
 [docs/verificar.md](docs/verificar.md). Un original que falta o no es UTF-8 sale con 2. Esta
-regla compara dos textos, así que no está entre las 126 de `src/rules.ts`; vive
+regla compara dos textos, así que no está entre las 127 de `src/rules.ts`; vive
 en `src/fidelidad.ts`.
 
 ```bash
@@ -285,7 +285,7 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 126 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 127 reglas como objetos planos y tipados, sin comportamiento |
 | `src/categorias.ts` | Las seis categorías funcionales y la asignación de los trece tonos vigentes |
 | `src/enrutamiento.ts` | El enrutador de dos pasos (categoría y tono), rasgos de tres valores, puntuación, desempate y margen |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan el cuerpo con la lista de referencias o cuentan palabras de una cita. Solo corren con `--pasada apa` |
@@ -300,7 +300,7 @@ producto. En las skills no.
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
 | `evals/cobertura.ts` | El registro de qué declara la prosa y todavía no tiene regla |
 
-Las reglas se reparten en veintiún tipos. `forbidden-pattern` cubre 53; los otros
+Las reglas se reparten en veintiún tipos. `forbidden-pattern` cubre 54; los otros
 veinte existen porque hay cosas que una expresión regular no ve: contar palabras
 por párrafo, detectar rachas de oraciones breves o largas, comparar aperturas
 consecutivas, medir qué proporción del texto cae en una banda de longitud,

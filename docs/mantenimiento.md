@@ -123,7 +123,7 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
 | `skills/apa-espanol/` | El perfil de APA en español. Solo si el usuario pide APA |
-| `src/rules.ts` | Las 126 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 127 reglas como datos, sin comportamiento y sin build |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan citas y referencias. Solo corren con `--pasada apa` |
 | `src/docx.ts` | Lector sin dependencias de `.docx` (zip y XML de cuerpo y estilos), compartido con la prueba final |
 | `src/tex.ts` | Lector sin dependencias de `.tex` (preámbulo, estructura y extracción de prosa con líneas exactas) |

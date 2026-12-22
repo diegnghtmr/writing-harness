@@ -511,14 +511,40 @@ aviso `apa-cursiva-en-prosa` por la cursiva. Si el anidamiento cruza líneas pue
 escaparse o repetirse. Tampoco se corrige: arreglarlo exige leer Markdown con
 estado, y un patrón por línea no lo hace sin falsos positivos.
 
-**Un apellido que es mes, día o estación.** `mayusculas-de-calendario` no marca
-«Abril» cuando hay evidencia de cita (un año o «s. f.» que cierra el paréntesis de
-autor y año, «Según Abril (2020)» o una entrada «Abril, B.» dentro de
-«Referencias»), y sí lo marca tras una preposición o artículo de fecha («el 15 de
-Abril (2020)»). Es un cambio del patrón de la base y no una exención del perfil:
-una exención es solo para prohibiciones de casa y esta es una norma, además de que
-`levanta` se documenta y se cuenta en el README. Por eso vale igual sin
-`--pasada apa`.
+**Un apellido que es mes, día o estación.** Son dos reglas de la base, armadas
+con las mismas formas en `src/rules.ts`, y nunca marcan la misma palabra. Las dos
+valen con y sin `--pasada apa`: es una norma y no una exención del perfil.
+
+Los patrones no enumeran formas de citar: cada vez que se intentó, faltaba alguna.
+Miran si detrás de la palabra hay un año.
+
+1. **Apellido seguro: no se marca.** La palabra pegada a «et al.» («El estudio de
+   Abril et al. (2021)») y la entrada de «Referencias» («Abril, B. (2020).»).
+2. **Fecha segura: `mayusculas-de-calendario` (error).** Pegado delante va un
+   artículo o «en», «de», «durante», «desde», «hasta», «entre», «para», «hacia» o
+   «tras», y detrás no sigue otro nombre, solo o unido con «y» («el 15 de Abril
+   (2020)»). O hay dos palabras de calendario en una lista («Marzo y Abril (2020)»,
+   y también «marzo y Abril»),
+   o un nombre con coma antes y un año después («(Bogotá, Abril, 2020)»). También
+   cuando no sigue un año («Llueve cada Abril»).
+3. **Duda: `calendario-dudoso` (warning).** Sigue un año, tras una coma o al abrir un
+   paréntesis: «Según Abril (2020)», «(Pérez y Abril, 2019)», «(Carnaval y Agosto,
+   2024)», «propuesto por Abril (2020)», «El pasado Lunes García et al. (2020)»,
+   «(como se citó en Abril, 2022)» o «(Abril, 2020)».
+
+El error mira la palabra que sigue a una minúscula o a una coma; el aviso, además, la
+que va pegada a «(» o «;». Ninguna mira la que sigue a un punto, porque puede abrir
+oración: tampoco en «(cf. Abril, 2020)». Y «(Abril de 2020)» pasa, porque el aviso
+exige la coma. Un número de cuatro cifras seguido de una palabra («2020 personas») o de
+decimales («1250,50 euros») no es un año. Son límites conocidos, y hay tres más, que
+cambian el error por aviso o al revés, pero nunca callan: un número al final de una
+línea cuenta como año aunque la frase siga en la siguiente; «1300,1234» sin unidad
+detrás se confunde con dos años pegados; y «(2020:45)», sin espacio, no se lee como
+año, para no confundirlo con una hora.
+
+El error tiene dos costos conocidos: marca aunque sea correcta la cita de dos autores
+que se apelliden ambos como un mes, un día o una estación, y la de «El dato de Abril
+(2020)», que se puede escribir «Según Abril (2020)».
 
 ### Las reglas que comparan dos textos
 
