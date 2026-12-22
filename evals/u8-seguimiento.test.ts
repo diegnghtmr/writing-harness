@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { check } from '../src/check.ts';
 
 const medir = (s: string) => check(s, { pasadas: ['apa'] });
@@ -39,15 +44,8 @@ test('T45 U8.4: una lista de meses o días es una fecha, no una lista de autores
   }
 });
 
-test('T45 U8.4: dentro del paréntesis, un lugar o una fiesta y un mes no son dos autores', () => {
-  for (const s of [
-    'El encuentro (Bogotá, Abril, 2020) fue breve.',
-    'El hotel abrió en dos períodos (Semana Santa y Agosto, 2024).',
-    'Las tarifas subieron (Navidad y Enero, 2023).',
-    'Hubo dos cierres (Año Nuevo y Abril, 2023).',
-  ]) {
-    assert.deepEqual(deCalendario(s), [1, 1], s);
-  }
+test('T45 U8.4: dentro del paréntesis, un lugar y un mes no son dos autores', () => {
+  assert.deepEqual(deCalendario('El encuentro (Bogotá, Abril, 2020) fue breve.'), [1, 1]);
 });
 
 test('T45 U8.4: la cita con un apellido de calendario sigue sin marcarse', () => {
@@ -83,5 +81,102 @@ test('T45 U8.3: el apellido con partícula coincide con su propia referencia', (
       const s = [cita, 'Referencias', `${nombre}, A. (2020). *Estudio*. Editorial.`].join('\n\n');
       assert.deepEqual(medir(s).filter((f) => f.rule === 'apa-correspondencia'), [], cita);
     }
+  }
+});
+
+const calendario = (s: string) =>
+  [check(s), medir(s)].map((r) => ['mayusculas-de-calendario', 'calendario-dudoso'].map((id) => r.filter((f) => f.rule === id).length));
+
+const esperado = (casos: string[], errores: number, avisos: number) => {
+  for (const s of casos) assert.deepEqual(calendario(s), [[errores, avisos], [errores, avisos]], s);
+};
+
+test('T46: lo que puede ser apellido o fecha avisa y no bloquea', () => {
+  esperado([
+    '(Carnaval y Agosto, 2024)',
+    'El hotel abrió en dos períodos (Semana Santa y Agosto, 2024).',
+    'Las tarifas subieron (Navidad y Enero, 2023).',
+    'Hubo dos cierres (Año Nuevo y Abril, 2023).',
+    'La tarifa subió en Fiestas Patrias y Agosto (2024).',
+    'Se anotan el mes y el año (por ejemplo, Abril, 2020).',
+    'Bogotá, Abril (2020) fue lluvioso.',
+    'En su estudio sobre Colombia, Abril (2020) midió la pobreza.',
+    '(Pérez y Abril, 2019)',
+    'Según Abril (2020), el dato es claro.',
+    '(Abril, 2020)',
+    'El dato ( Abril, 2020) cambió.',
+    '(marzo, 2019; Abril, 2020)',
+    'Pérez y Abril (2020) lo midieron.',
+  ], 0, 1);
+});
+
+test('T46: un apellido seguro no recibe ni error ni aviso', () => {
+  esperado([
+    'Abril et al. (2021) proponen un cambio.',
+    'En este punto, Abril et al. (2021) proponen un cambio.',
+    'El dato (Abril et al., 2021) cambió.',
+    '(Pérez, 2019; Abril et al., 2021)',
+    'Según Abril *et al.* (2021), el dato es claro.',
+    'Referencias\n\nAbril, B. (2020). *Título*. Editorial.',
+    'Referencias\n\nPérez, A., y Abril, B. (2020). *Título*. Editorial.',
+    'Abril (2020) fue lluvioso.',
+  ], 0, 0);
+});
+
+test('T46: la fecha segura sigue siendo error y no avisa', () => {
+  esperado([
+    '(en Abril, 2020)',
+    'Lo publicaron el 15 de Abril (2020).',
+    'Marzo y Abril (2020) fueron los meses más lluviosos.',
+    'El encuentro (Bogotá, Abril, 2020) fue breve.',
+    'El horario semanal (Lunes y Martes, 2024) cambió.',
+  ], 1, 0);
+});
+
+test('T46: toda palabra que el error salta es apellido seguro o recibe el aviso', () => {
+  const palabras = ['Enero', 'Abril', 'Setiembre', 'Lunes', 'Miércoles', 'Domingo', 'Invierno'];
+  const dudosas = [
+    'Según @ (2020), sube.',
+    'Como señalan @ (s. f.), sube.',
+    'Pérez y @ (2019) lo midieron.',
+    'Bogotá, @ (2020) fue lluvioso.',
+    'El dato (@, 2020) cambió.',
+    'El dato (véase @, 2020) cambió.',
+    'El dato (Pérez y @, 2019, p. 4) cambió.',
+    'El dato (Pérez, @ y López, 2019) cambió.',
+    'El dato (Carnaval y @, 2024) cambió.',
+    'El dato (López, 2018; @, 2020) cambió.',
+  ];
+  const seguras = [
+    'Según @ et al. (2021), sube.',
+    'Lo midieron @ et al. (2021).',
+    'El dato (@ et al., 2021) cambió.',
+    'Referencias\n\n@, B. (2020). Título. Editorial.',
+    'Referencias\n\nPérez, A., y @, B. (2020). Título. Editorial.',
+  ];
+  const fechas = [
+    'Se publicó en @ (2020).',
+    'El dato (en @, 2020) cambió.',
+    'Nevó el 15 de @ (2020).',
+    'El dato (Bogotá, @, 2020) cambió.',
+  ];
+  for (const palabra of palabras) {
+    for (const [formas, errores, avisos] of [[dudosas, 0, 1], [seguras, 0, 0], [fechas, 1, 0]] as const) {
+      esperado(formas.map((f) => f.replace('@', palabra)), errores, avisos);
+    }
+  }
+});
+
+test('T46: el aviso no cambia el código de salida de la CLI', () => {
+  const dir = mkdtempSync(join(tmpdir(), 't46-'));
+  try {
+    const archivo = join(dir, 'texto.md');
+    writeFileSync(archivo, 'El dato es claro (Pérez y Abril, 2019).\n');
+    const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+    const r = spawnSync(process.execPath, [cli, archivo], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /calendario-dudoso/u);
+  } finally {
+    rmSync(dir, { recursive: true });
   }
 });

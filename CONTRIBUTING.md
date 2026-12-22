@@ -511,20 +511,29 @@ aviso `apa-cursiva-en-prosa` por la cursiva. Si el anidamiento cruza líneas pue
 escaparse o repetirse. Tampoco se corrige: arreglarlo exige leer Markdown con
 estado, y un patrón por línea no lo hace sin falsos positivos.
 
-**Un apellido que es mes, día o estación.** `mayusculas-de-calendario` no marca
-«Abril» cuando hay evidencia de cita (un año o «s. f.» que cierra el paréntesis de
-autor y año, «Según Abril (2020)» o una entrada «Abril, B.» dentro de
-«Referencias»), y sí lo marca tras una preposición o artículo de fecha («el 15 de
-Abril (2020)»). Es un cambio del patrón de la base y no una exención del perfil:
-una exención es solo para prohibiciones de casa y esta es una norma, además de que
-`levanta` se documenta y se cuenta en el README. Por eso vale igual sin
-`--pasada apa`.
-Dos palabras de calendario seguidas («Marzo y Abril (2020)») se leen siempre como
-fechas, igual que una fiesta y un mes («Semana Santa y Agosto») y, dentro del
-paréntesis, un nombre con coma antes del mes («(Bogotá, Abril, 2020)»). El costo
-conocido es una cita de dos autores que se apelliden ambos como un mes, un día o
-una estación: se marca aunque sea correcta. Al revés, tras una coma de la prosa no
-se sabe si es autor o mes («Bogotá, Abril (2020)»), y ahí no se marca.
+**Un apellido que es mes, día o estación.** Son dos reglas de la base, armadas
+con las mismas formas en `src/rules.ts`, y nunca marcan la misma palabra. Las dos
+valen con y sin `--pasada apa`: es una norma y no una exención del perfil.
+
+`mayusculas-de-calendario` (error) marca la palabra en mayúscula que sigue a una
+minúscula o a una coma. No la marca si tiene forma de cita: un año o «s. f.» que
+cierra un paréntesis de autor y año; «Según Abril (2020)» o una lista de autores
+antes del año; «et al.»; o una entrada «Abril, B.» dentro de «Referencias». Sí la
+marca, aunque tenga esa forma, cuando es una fecha segura: tras una preposición o
+un artículo de fecha («el 15 de Abril (2020)»), en dos palabras de calendario
+seguidas («Marzo y Abril (2020)») y, dentro del paréntesis, tras un nombre con
+coma y antes del año («(Bogotá, Abril, 2020)»).
+
+`calendario-dudoso` (warning) recoge las citas que el error deja pasar, porque
+pueden ser un apellido o una fecha: «(Pérez y Abril, 2019)», «(Carnaval y Agosto,
+2024)», «Semana Santa y Agosto (2024)», «Según Abril (2020)» o «Bogotá, Abril
+(2020)». También marca la palabra pegada a «(» o «;» en una cita entre
+paréntesis, como «(Abril, 2020)». No avisa cuando solo puede ser un apellido:
+antes de «et al.» y en una entrada de «Referencias». La mayúscula que abre
+oración no recibe aviso.
+
+El costo conocido del error es una cita de dos autores que se apelliden ambos
+como un mes, un día o una estación: se marca aunque sea correcta.
 
 ### Las reglas que comparan dos textos
 

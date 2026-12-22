@@ -938,7 +938,7 @@ export const SENALES_DEL_RACIMO = [
 ] as const;
 
 // Evidencia de cita que exime a un apellido homónimo de un mes, día o estación
-// (regla `mayusculas-de-calendario`). Ver el comentario de la regla.
+// (reglas `mayusculas-de-calendario` y `calendario-dudoso`). Ver sus comentarios.
 const CAL = String.raw`(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})`;
 const CAL_PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le)`;
 const CAL_APELLIDO = String.raw`(?:${CAL_PARTICULA}\s+)*\p{Lu}[\p{L}'’-]*`;
@@ -956,21 +956,36 @@ const CAL_PREFIJO_REF = String.raw`${CAL_EN_REFERENCIAS}[ \t]*(?:(?:[-*+][ \t]+|
 const CAL_ADELANTE_REF = String.raw`${CAL}(?:\s+(?:(?:${CAL_PARTICULA}|y|e)\s+)*\p{Lu}[\p{L}'’-]*)*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*[^\n()]*\(\s*${CAL_ANIO}(?:,[^)\n]*)?\)\.`;
 
 // Lo que parece una lista de autores y es una fecha: dos palabras de calendario
-// seguidas («Marzo y Abril»), una fiesta y un mes («Semana Santa y Agosto») o,
-// dentro del paréntesis, un nombre con coma antes del mes y el año («Bogotá,
-// Abril, 2020»), que APA no admite como lista porque le falta la «y». Fuera del
-// paréntesis esa coma puede ser de la prosa («Sobre Colombia, Abril (2020) midió»).
-const CAL_FIESTA = String.raw`(?:Semana\s+Santa|Navidad|Año\s+Nuevo)`;
+// seguidas («Marzo y Abril») o, dentro del paréntesis, un nombre con coma antes
+// del mes y el año («Bogotá, Abril, 2020»), que APA no admite como lista porque
+// le falta la «y». Fuera del paréntesis esa coma puede ser de la prosa.
 const CAL_SEP = String.raw`(?:\s*,\s*(?:(?:y|e|&)\s+)?|\s+(?:y|e|&)\s+)`;
-const CAL_ES_FECHA = String.raw`(?<=(?<!\p{L})(?:${CAL}|${CAL_FIESTA})${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
+const CAL_ES_FECHA = String.raw`(?<=(?<!\p{L})${CAL}${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
+
+// Formas de cita que dejan la duda entre apellido y fecha.
+const CAL_EN_PARENTESIS = String.raw`(?=${CAL}${CAL_MAS_AUTORES},\s*${CAL_COLA_ANIO}\s*[;)])`;
+const CAL_CITA_DUDOSA =
+  String.raw`${CAL_EN_PARENTESIS}(?<=(?:\(|;\s*)(?:${CAL_PREFIJO_PAR})?(?:${CAL_APELLIDO}(?:\s+${CAL_APELLIDO}){0,2}(?:,\s*|\s+(?:y|e|&)\s+)){0,5})|` +
+  String.raw`(?=${CAL}${CAL_MAS_AUTORES}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<=${CAL_INTRO_NARRATIVA}|${CAL_AUTOR_PREVIO})`;
+
+// Formas en las que solo puede ser un apellido: antes de «et al.» y en una referencia.
+const CAL_ANTE_ET_AL = String.raw`${CAL}(?:\s+${CAL_APELLIDO}){0,3}${CAL_ET_AL}`;
+const CAL_APELLIDO_SEGURO =
+  String.raw`(?=${CAL_ANTE_ET_AL}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<!${CAL_PREPOSICION_FECHA})|` +
+  String.raw`(?=${CAL_ADELANTE_REF})(?<=${CAL_PREFIJO_REF})`;
+
+// Los dos patrones parten de las mismas formas: el error salta las citas y el
+// aviso las recoge, salvo el apellido seguro. El aviso mira además la palabra
+// pegada a «(» o «;», donde el error no llega.
+const CAL_TRAS_PALABRA = String.raw`[\p{Ll},]\s+(?=${CAL})`;
 
 const PATRON_CALENDARIO = new RegExp(
-  String.raw`[\p{Ll},]\s+(?=${CAL})(?!(?!${CAL_ES_FECHA})(?:` +
-    String.raw`(?=${CAL}${CAL_MAS_AUTORES},\s*${CAL_COLA_ANIO}\s*[;)])(?<=(?:\(|;\s*)(?:${CAL_PREFIJO_PAR})?(?:${CAL_APELLIDO}(?:\s+${CAL_APELLIDO}){0,2}(?:,\s*|\s+(?:y|e|&)\s+)){0,5})|` +
-    String.raw`(?=${CAL}${CAL_MAS_AUTORES}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<=${CAL_INTRO_NARRATIVA}|${CAL_AUTOR_PREVIO})|` +
-    String.raw`(?=${CAL}(?:\s+${CAL_APELLIDO}){0,3}${CAL_ET_AL}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<!${CAL_PREPOSICION_FECHA})|` +
-    String.raw`(?=${CAL_ADELANTE_REF})(?<=${CAL_PREFIJO_REF})` +
-    String.raw`))${CAL}`,
+  String.raw`${CAL_TRAS_PALABRA}(?!(?!${CAL_ES_FECHA})(?:${CAL_CITA_DUDOSA}|${CAL_APELLIDO_SEGURO}))${CAL}`,
+  'gu',
+);
+
+const PATRON_CALENDARIO_DUDOSO = new RegExp(
+  String.raw`(?:${CAL_TRAS_PALABRA}(?:${CAL_CITA_DUDOSA})|[(;]\s*${CAL_EN_PARENTESIS})(?!${CAL_ES_FECHA})(?!${CAL_ANTE_ET_AL})${CAL}`,
   'gu',
 );
 
@@ -1448,13 +1463,31 @@ export const BASE_RULES: Rule[] = [
     // homónimo («Abril», «Mayo», «Domingo») cuando hay evidencia de cita: un año
     // o «s. f.» que cierra un paréntesis de autor y año, que empieza en el apellido
     // o en una lista previa de autores; «Según/de acuerdo con/como señala» más el
-    // nombre y «(2020)»; o una entrada «Apellido, I.» dentro de «Referencias». Un
+    // nombre y «(2020)»; «et al.»; o una entrada «Apellido, I.» dentro de «Referencias». Un
     // paréntesis con año sin más no basta, y la preposición o el artículo de fecha
     // («en», «de», «el», «durante»...) delante lo anulan: «el 15 de Abril (2020)».
     // También lo anula una lista de fechas (`CAL_ES_FECHA`): «Marzo y Abril (2020)».
     pattern: PATRON_CALENDARIO,
     message: 'Meses, días y estaciones van en minúscula en español.',
     fix: '«15 de enero de 2024», «el lunes pasado», «en invierno».',
+    source: 'spanish-writing §7',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Las mayúsculas son correctas (meses, días, gentilicios en minúscula)?',
+      },
+    ],
+  },
+  {
+    id: 'calendario-dudoso',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    // Las citas que `mayusculas-de-calendario` no bloquea: «(Carnaval y Agosto,
+    // 2024)» tiene la forma de «(Pérez y Agosto, 2024)» y ningún patrón las separa.
+    pattern: PATRON_CALENDARIO_DUDOSO,
+    message:
+      'Puede ser un apellido o una fecha. Si es una fecha, va en minúscula; si es un apellido, se deja como está.',
+    fix: '«(Carnaval y agosto, 2024)» si es una fecha; «(Pérez y Abril, 2019)» queda igual si es un apellido.',
     source: 'spanish-writing §7',
     checklist: [
       {
