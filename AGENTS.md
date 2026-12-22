@@ -46,7 +46,7 @@ node src/cli.ts <archivo> [--tono <id>]          # medir; sin --tono al corregir
 ```
 
 El paso que más se salta es leer entera la skill del tono elegido, y es el
-que hace la diferencia: el verificador cubre 125 de las 325 declaraciones que
+que hace la diferencia: el verificador cubre 129 de las 329 declaraciones que
 hacen las skills. Las otras 200 solo las pone quien leyó la skill.
 
 ## 2. Elegir el tono, si corresponde
@@ -284,7 +284,7 @@ cambia. Lo que se pierde es la medición, no la entrega.
 
 ## 6. Lo que el verificador no ve
 
-De las 325 declaraciones que hacen las skills, **200 exigen juicio sobre el
+De las 329 declaraciones que hacen las skills, **200 exigen juicio sobre el
 contenido** y ninguna regla las va a cubrir. Cosas como si se conservó toda la
 información del original, si una analogía está desarrollada o solo mencionada,
 o si una expresión es la colocación más previsible del tema.
@@ -402,11 +402,17 @@ Tres decisiones que no se ven en el código:
   autores, el punto tras la cita de un bloque, y el número de autores de una cita
   contra el de su entrada en la lista.
 
-La limitación está dicha en la skill y vale repetirla: las comprobaciones leen
-texto plano y Markdown. Una cita secundaria, una comunicación personal o un
-apellido compuesto raro pueden dar un aviso que una persona descarta. Los
-márgenes, la sangría y los niveles de encabezado de un `.docx` o un `.tex` no se
-miden todavía.
+La limitación está dicha en la skill y vale repetirla: las comprobaciones de
+texto leen texto plano y Markdown, donde una cita secundaria, una comunicación
+personal o un apellido compuesto raro pueden dar un aviso que una persona
+descarta. Solo con `--pasada apa`, el verificador lee además archivos `.docx` y
+`.tex`: extrae su prosa para correr las reglas de texto (con posiciones por
+número de párrafo base 1 en `.docx` y por línea exacta del archivo fuente en
+`.tex`) y suma cuatro avisos provisionales de documento (`apa-maquetacion`,
+`apa-encabezados`, `apa-referencias-estructura` y `apa-tablas-y-figuras`). Sin
+`--pasada apa`, un `.docx` sale con código 2 sin medirse y un `.tex` se lee
+como texto plano UTF-8. Siguen fuera los archivos `.bib` externos, la portada,
+el encabezado de página, el diseño interno de bordes y las notas al pie.
 
 El formato de los números y la mayúscula de título ya no los mide la base.
 `numeros-en-espanol` y `mayusculas-de-titulo` se retiraron por decisión del
@@ -773,8 +779,11 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
 | `skills/apa-espanol/` | El perfil de APA en español. Solo si el usuario pide APA |
-| `src/rules.ts` | Las 122 reglas como datos, sin comportamiento y sin build |
+| `src/rules.ts` | Las 126 reglas como datos, sin comportamiento y sin build |
 | `src/apa.ts` | Las comprobaciones de APA que cruzan citas y referencias. Solo corren con `--pasada apa` |
+| `src/docx.ts` | Lector sin dependencias de `.docx` (zip y XML de cuerpo y estilos), compartido con la prueba final |
+| `src/tex.ts` | Lector sin dependencias de `.tex` (preámbulo, estructura y extracción de prosa con líneas exactas) |
+| `src/documento.ts` | Comprobaciones APA de nivel de documento para `.docx` y `.tex`. Solo corren con `--pasada apa` |
 | `src/check.ts` | Compone las capas y mide |
 | `src/fidelidad.ts` | Compara una reescritura con su original (`--contra`): cifras, fechas, unidades, nombres propios y citas. No es una regla de `src/rules.ts` |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |

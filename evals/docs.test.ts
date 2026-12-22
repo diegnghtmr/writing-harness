@@ -141,6 +141,7 @@ describe('el README dice lo que el código mide', () => {
       18: 'dieciocho',
       19: 'diecinueve',
       20: 'veinte',
+      21: 'veintiún',
     };
     const tipos = new Set(reglas.map((r) => r.kind)).size;
     const conProsa = Object.values(DECLARADO).filter((d) => d.prosa !== null);
@@ -167,8 +168,16 @@ describe('el README dice lo que el código mide', () => {
       // El perfil de APA: cuántas reglas bloquean y cuántas avisan, y cuántas
       // prohibiciones de casa levanta. Se escribieron a mano en el README y no las
       // leía ningún gate.
-      [PERFILES.apa!.rules.filter((r) => r.severity === 'error').length, /son (\p{L}+) errores y/u, 'errores de APA'],
-      [PERFILES.apa!.rules.filter((r) => r.severity === 'warning').length, /errores y (\p{L}+) avisos/u, 'avisos de APA'],
+      [
+        [...PERFILES.apa!.rules, ...(PERFILES.apa!.documento ?? [])].filter((r) => r.severity === 'error').length,
+        /son (\p{L}+) errores y/u,
+        'errores de APA',
+      ],
+      [
+        [...PERFILES.apa!.rules, ...(PERFILES.apa!.documento ?? [])].filter((r) => r.severity === 'warning').length,
+        /errores y (\p{L}+) avisos/u,
+        'avisos de APA',
+      ],
       [PERFILES.apa!.levanta.length, /levanta algo de la base\. Lo hace en (\p{L}+) prohibiciones/u, 'prohibiciones que levanta APA'],
     ];
     for (const [n, patron, que] of pares) {

@@ -37,6 +37,7 @@ describe('la tabla de impacto', () => {
       'skills/redactar-espanol/SKILL.md',
       'src/check.ts',
       'src/rules.ts',
+      'src/docx.ts',
       'AGENTS.md',
       'CLAUDE.md',
     ]) {
@@ -66,7 +67,7 @@ describe('la tabla de impacto', () => {
   });
 
   test('lo del ejecutor que da forma a la corrida alcanza a todas', () => {
-    for (const nombre of ['prompts', 'copia', 'agentes', 'reales', 'proceso', 'resolver', 'ejecutor', 'variantes', 'docx', 'fragmento']) {
+    for (const nombre of ['prompts', 'copia', 'agentes', 'reales', 'proceso', 'resolver', 'ejecutor', 'variantes', 'fragmento']) {
       const c = delArnes(`scripts/prueba-final/${nombre}.ts`);
       assert.equal(c.efecto, 'todas', nombre);
       assert.ok(deUnaFila(c.motivo), nombre);

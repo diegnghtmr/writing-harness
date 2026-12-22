@@ -36,7 +36,7 @@ import {
   planDeLaCopia,
   type PlanDeLaCopia,
 } from './prueba-final/copia.ts';
-import { parrafosDelDocx } from './prueba-final/docx.ts';
+import { parrafosDelDocx } from '../src/docx.ts';
 import { correrSuite, PREFIJO_DE_ENGRAM } from './prueba-final/ejecutor.ts';
 import { ErrorDeUso } from './prueba-final/errores.ts';
 import { completo, fragmento, type Texto } from './prueba-final/fragmento.ts';

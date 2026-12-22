@@ -58,7 +58,6 @@ export const IMPACTO: readonly Fila[] = [
   { origen: 'arnes', patron: 'scripts/prueba-final/resolver.ts', efecto: 'todas', motivo: 'decide qué ejecutable se lanza por cada agente' },
   { origen: 'arnes', patron: 'scripts/prueba-final/ejecutor.ts', efecto: 'todas', motivo: 'arma la carpeta de cada corrida, su prompt y su proyecto de Engram' },
   { origen: 'arnes', patron: 'scripts/prueba-final/variantes.ts', efecto: 'todas', motivo: 'decide qué variantes hay y con qué opciones se mide cada una' },
-  { origen: 'arnes', patron: 'scripts/prueba-final/docx.ts', efecto: 'todas', motivo: 'extrae de base.docx el texto que recibe el agente' },
   { origen: 'arnes', patron: 'scripts/prueba-final/fragmento.ts', efecto: 'todas', motivo: 'elige qué parte del documento recibe el agente' },
   // Una variante: la skill que solo carga esa variante.
   { origen: 'arnes', patron: 'skills/humanizar-espanol/**', efecto: 'una', motivo: 'la pasada solo la carga la variante humanizar' },

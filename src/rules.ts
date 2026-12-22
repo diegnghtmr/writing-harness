@@ -593,6 +593,30 @@ export type ApaRule = Common & {
   comprobacion: ComprobacionApa;
 };
 
+/**
+ * Las comprobaciones de APA que miran la estructura y maquetación de un
+ * documento `.docx` o `.tex` (márgenes, interlineado, sangría, encabezados,
+ * lista de referencias, tablas y figuras). Solo corren con `--pasada apa`
+ * sobre archivos `.docx` o `.tex`.
+ */
+export type ComprobacionApaDocumento =
+  | 'maquetacion'
+  | 'encabezados'
+  | 'referencias-estructura'
+  | 'tablas-y-figuras';
+
+export const COMPROBACIONES_APA_DOCUMENTO: readonly ComprobacionApaDocumento[] = [
+  'maquetacion',
+  'encabezados',
+  'referencias-estructura',
+  'tablas-y-figuras',
+];
+
+export type ApaDocumentoRule = Common & {
+  kind: 'apa-documento';
+  comprobacion: ComprobacionApaDocumento;
+};
+
 export type Rule =
   | PatternRule
   | SentenceLengthRule
@@ -613,7 +637,8 @@ export type Rule =
   | LengthSpreadRule
   | SignalClusterRule
   | DocumentFrequencyRule
-  | ApaRule;
+  | ApaRule
+  | ApaDocumentoRule;
 
 /** Un tono es un conjunto de reglas propias más un nombre. Nada más. */
 export type Tone = {
@@ -3790,6 +3815,8 @@ export type Perfil = {
   id: string;
   skill: string;
   rules: Rule[];
+  /** Reglas que solo corren sobre documentos con estructura (`.docx` y `.tex`). */
+  documento?: ApaDocumentoRule[];
   levanta: readonly Exencion[];
 };
 
@@ -3810,6 +3837,10 @@ const ITEM_APA = {
   doi: '¿El DOI es un enlace https://doi.org/..., sin «doi:» delante ni punto final?',
   decimal: '¿El separador decimal es la coma en todo el documento?',
   cursivaProsa: '¿La cursiva se reserva para títulos, «et al.» y referencias, sin énfasis decorativo en prosa ni negrita fuera de encabezados?',
+  maquetacion: '¿La maquetación del documento usa márgenes de 2,54 cm, interlineado doble, sangría de primera línea de 1,27 cm, alineación a la izquierda y una fuente aceptada por APA?',
+  encabezados: '¿Los encabezados tienen hasta cinco niveles, no saltan niveles y van sin numerar?',
+  referenciasEstructura: '¿La lista de referencias abre con el título «Referencias», ordena sus entradas alfabéticamente por el primer autor y usa sangría francesa de 1,27 cm?',
+  tablasYFiguras: '¿Cada tabla y cada figura lleva su número secuencial y su título?',
 } as const;
 
 const apa = (item: string) => [{ skill: 'apa-espanol', item }];
@@ -4005,6 +4036,53 @@ const REGLAS_APA: Rule[] = [
   },
 ];
 
+const REGLAS_APA_DOCUMENTO: ApaDocumentoRule[] = [
+  {
+    id: 'apa-maquetacion',
+    kind: 'apa-documento',
+    comprobacion: 'maquetacion',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Desviación en la maquetación APA del documento (provisional).',
+    fix: 'Ajustar márgenes a 2,54 cm (1 in), interlineado doble, sangría de primera línea de 1,27 cm en el cuerpo, alineación a la izquierda y una fuente aceptada por APA.',
+    source: 'apa-espanol §2',
+    checklist: apa(ITEM_APA.maquetacion),
+  },
+  {
+    id: 'apa-encabezados',
+    kind: 'apa-documento',
+    comprobacion: 'encabezados',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Problema en la jerarquía o numeración de encabezados APA (provisional).',
+    fix: 'Usar hasta cinco niveles de encabezado, sin saltar niveles y sin numeración.',
+    source: 'apa-espanol §2',
+    checklist: apa(ITEM_APA.encabezados),
+  },
+  {
+    id: 'apa-referencias-estructura',
+    kind: 'apa-documento',
+    comprobacion: 'referencias-estructura',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Problema en la estructura de la lista de referencias APA (provisional).',
+    fix: 'Titular la sección «Referencias», ordenar las entradas alfabéticamente por el primer autor y aplicar sangría francesa de 1,27 cm.',
+    source: 'apa-espanol §5',
+    checklist: apa(ITEM_APA.referenciasEstructura),
+  },
+  {
+    id: 'apa-tablas-y-figuras',
+    kind: 'apa-documento',
+    comprobacion: 'tablas-y-figuras',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Tabla o figura sin número secuencial o sin título en formato APA (provisional).',
+    fix: 'Numerar cada tabla («Tabla 1») y cada figura («Figura 1») de forma secuencial y ponerle su título descriptivo (en LaTeX, con \\caption{...}).',
+    source: 'apa-espanol §2',
+    checklist: apa(ITEM_APA.tablasYFiguras),
+  },
+];
+
 const SIN_NEGRITA = String.raw`(?:[^*\n]|\*(?!\*))*`;
 
 export const PERFILES: Record<string, Perfil> = {
@@ -4012,6 +4090,7 @@ export const PERFILES: Record<string, Perfil> = {
     id: 'apa',
     skill: 'apa-espanol',
     rules: REGLAS_APA,
+    documento: REGLAS_APA_DOCUMENTO,
     levanta: [
       {
         // Un rango numérico sin espacios escrito con semirraya (páginas o años).
@@ -4049,7 +4128,7 @@ export function allRules(): Rule[] {
     ...ANTI_SLOP.rules,
     ...Object.values(TONES).flatMap((t) => t.rules),
     ...Object.values(PASADAS).flatMap((p2) => p2.rules),
-    ...Object.values(PERFILES).flatMap((p3) => p3.rules),
+    ...Object.values(PERFILES).flatMap((p3) => [...p3.rules, ...(p3.documento ?? [])]),
   ];
 }
 
@@ -4162,6 +4241,9 @@ export function assertRules(rules: Rule[] = allRules()): void {
     }
     if (r.kind === 'apa-check' && !COMPROBACIONES_APA.includes(r.comprobacion)) {
       throw new Error(`la regla ${r.id} declara una comprobación de APA que no existe: ${String(r.comprobacion)}`);
+    }
+    if (r.kind === 'apa-documento' && !COMPROBACIONES_APA_DOCUMENTO.includes(r.comprobacion)) {
+      throw new Error(`la regla ${r.id} declara una comprobación de documento APA que no existe: ${String(r.comprobacion)}`);
     }
     if (r.kind === 'signal-cluster') assertRacimo(r);
     if (r.kind === 'document-frequency') assertFrecuencia(r);
