@@ -31,11 +31,13 @@ No se pide ni se desactiva: acompaña a la base.
 La severidad no es igual para todo, y confundirla produce las dos fallas
 contrarias: bloquear prosa legítima o dejar pasar basura evidente.
 
-**No admiten excepción.** Lo que no es una elección de estilo sino un resto
-ajeno al texto: las frases con que un asistente conversa con quien lo usa («aquí
-tienes», «espero que esto te ayude», «avísame si quieres que amplíe»), los
-avisos de corte de conocimiento y el relleno especulativo sobre lo que no se
-sabe, el halago servil al pedido y los caracteres invisibles. Se borran siempre.
+**No admiten excepción.** Dentro del texto delimitado (ver la sección 12 de la
+base), lo que no es una elección de estilo sino un resto ajeno al texto: las
+frases con que un asistente conversa con quien lo usa («aquí tienes», «espero
+que esto te ayude», «avísame si quieres que amplíe»), los avisos de corte de
+conocimiento y el relleno especulativo sobre lo que no se sabe, el halago servil
+al pedido y los caracteres invisibles. Se borran siempre. La conversación que
+queda fuera del texto delimitado es libre y estas restricciones no la rigen.
 
 Releer buscando lo que quedó, empezando por lo que no admite excepción.
 
@@ -101,19 +103,21 @@ mínimo que un texto en español cumple siempre.
 
 ## 5. Formato de entrega
 
-El texto va limpio, sin notas sobre el catálogo dentro de él. Cada advertencia que
-se decidió dejar se nombra aparte, en una línea, con el motivo por el que el
-contexto la justifica: «fascinante» es el adjetivo exacto de una reseña, «en
-conclusión» abre el último párrafo de un texto formal y la cita lo exige. Una
-advertencia sin motivo es una advertencia que no se revisó.
+El texto delimitado va limpio, sin notas sobre el catálogo dentro de él, y sigue
+la entrega de la sección 12 de la base. Cada advertencia que se decidió dejar se
+nombra fuera del texto delimitado, en una línea aparte de la conversación libre,
+con el motivo por el que el contexto la justifica: «fascinante» es el adjetivo
+exacto de una reseña, «en conclusión» abre el último párrafo de un texto formal
+y la cita lo exige. Una advertencia sin motivo es una advertencia que no se
+revisó.
 
 Lo que no admite excepción no se entrega y no se nombra: se borró.
 
-Antes de entregar se comprueba, de corrido, que no queden restos de conversación
-con un asistente, que ninguna oración glose lo que el material ya mostraba, que
-no haya palabras que suenen importantes y no digan nada, que las atribuciones
-nombren a quien afirma, que la apertura no valga para cualquier texto y que el
-cierre no repita lo dicho.
+Antes de entregar se comprueba, de corrido y sobre el texto delimitado, que no
+queden restos de conversación con un asistente, que ninguna oración glose lo que
+el material ya mostraba, que no haya palabras que suenen importantes y no digan
+nada, que las atribuciones nombren a quien afirma, que la apertura no valga para
+cualquier texto y que el cierre no repita lo dicho.
 
 ## Archivos de referencia
 

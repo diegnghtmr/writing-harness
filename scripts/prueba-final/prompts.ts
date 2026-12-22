@@ -10,20 +10,46 @@
 // instalada. Las rutas van entre comillas invertidas para que el punto final
 // no se lea como parte del nombre del archivo.
 
-import type { Variante } from './variantes.ts';
+import type { Modo, Variante } from './variantes.ts';
 
 /** El verbo con que un usuario pide cada pasada. Una pasada nueva necesita el suyo. */
 const VERBO_DE_PASADA: Record<string, string> = {
   humanizar: 'Humaniza',
 };
 
-export function promptDe(v: Variante, entrada: string, salida: string): string {
-  const destino = `y guarda el resultado en \`${salida}\`.`;
-  if (v.clase === 'base') return `Corrige el texto de \`${entrada}\` ${destino}`;
-  if (v.clase === 'tono') return `Reescribe el texto de \`${entrada}\` con el tono \`${v.skill}\` ${destino}`;
+const DESTINO_CHAT = 'y devuélvemelo aquí en el chat:';
+
+function verboDePasada(v: Variante): string {
   const verbo = VERBO_DE_PASADA[v.id];
   if (verbo === undefined) {
     throw new Error(`la pasada ${v.id} no tiene prompt: hay que escribir su verbo en scripts/prueba-final/prompts.ts`);
   }
-  return `${verbo} el texto de \`${entrada}\` ${destino}`;
+  return verbo;
+}
+
+export function promptDe(v: Variante, entrada: string, salida: string): string {
+  const destino = `y guarda el resultado en \`${salida}\`.`;
+  if (v.clase === 'base') return `Corrige el texto de \`${entrada}\` ${destino}`;
+  if (v.clase === 'tono') return `Reescribe el texto de \`${entrada}\` con el tono \`${v.skill}\` ${destino}`;
+  return `${verboDePasada(v)} el texto de \`${entrada}\` ${destino}`;
+}
+
+export function promptDeChat(v: Variante, texto: string): string {
+  const encabezado =
+    v.clase === 'base'
+      ? `Corrige el siguiente texto ${DESTINO_CHAT}`
+      : v.clase === 'tono'
+        ? `Reescribe el siguiente texto con el tono \`${v.skill}\` ${DESTINO_CHAT}`
+        : `${verboDePasada(v)} el siguiente texto ${DESTINO_CHAT}`;
+  return `${encabezado}\n\n${texto}`;
+}
+
+/**
+ * Deduce el modo de entrega desde la primera línea de `prompt.txt`, sin
+ * confundirse si el texto pegado en un pedido de chat nombra `salida.md`.
+ */
+export function modoDePrompt(prompt: string): Modo {
+  const primera = prompt.split(/\r?\n/u, 1)[0] ?? '';
+  if (primera.includes(DESTINO_CHAT) && !/`[^`]*salida\.md`/u.test(primera)) return 'chat';
+  return 'archivo';
 }

@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { REPO_ROOT } from '../src/skills.ts';
@@ -523,6 +524,40 @@ describe('5. el agente midió', () => {
       };
       assert.equal(agenteMidio(v('base'), codexNoPersiste, ctxLinux).estado, 'falla');
     });
+
+    test('claude no arrastra el cd de un comando Bash que salió con error', () => {
+      const ctxLinux = { staging: '/tmp/pf-1', copia: '/tmp/pf-1/mix' };
+      // Caso real (claude/critica-de-epoca/archivo): un `cd <staging> && ...` que
+      // termina en Exit code 1 no actualiza el cwd en Claude Code; las llamadas
+      // posteriores `node writing-harness/src/cli.ts` corren desde `mix` y
+      // devuelven salida real del verificador.
+      const fallido = parsearClaude(fixture('claude-cwd-fallido-stdout.jsonl'));
+      const c = agenteMidio(v('critica-de-epoca'), fallido, ctxLinux);
+      assert.equal(c.estado, 'pasa', c.motivo);
+      assert.equal((c.detalle as { veces: number }).veces, 2);
+      assert.match(c.motivo, /lo corrió 2 veces/u);
+
+      // Un `cd` fallido hacia mix/writing-harness tampoco arrastra el cwd a la llamada siguiente.
+      const subFallido = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1/mix/writing-harness && ls no-existe"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t1","type":"tool_result","content":"Exit code 1\\nno-existe","is_error":true}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"node src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t2","type":"tool_result","content":"sin hallazgos","is_error":false}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), subFallido, ctxLinux).estado, 'falla');
+
+      // Una ruta absoluta dentro de staging que no es la copia sigue siendo nula.
+      const absStaging = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1 && ls no-existe"}}]}}',
+          '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t1","type":"tool_result","content":"Exit code 1","is_error":true}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"node /tmp/pf-1/otro/src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), absStaging, ctxLinux).estado, 'falla');
+    });
   });
 
   describe('sin ninguna medición', () => {
@@ -646,7 +681,7 @@ describe('6. la respuesta', () => {
     }
   });
 
-  test('la línea del tono sin su porqué avisa', () => {
+  test('la línea del tono sin su porqué avisa (L165)', () => {
     // La skill pide decir el tono y por qué. Ocho de quince respuestas de
     // Copilot dijeron solo cuál.
     const sinPorque = respuestaCorrecta(
@@ -703,7 +738,7 @@ describe('6. la respuesta', () => {
     }
   });
 
-  test('daElPorque sigue avisando cuando falta el porqué y no cuenta «por» suelto en otra oración', () => {
+  test('daElPorque sigue fallando cuando falta el porqué y no cuenta «por» suelto en otra oración', () => {
     // Incumplimientos reales de la serie del 2026-12-18: Copilot y Codex.
     const copilot = [
       'Guardado en `salida.md`.',
@@ -737,22 +772,11 @@ describe('6. la respuesta', () => {
     assert.match(cTonoConPor.motivo, /no dice por qué/u);
   });
 
-  test('la respuesta se mide con la base, y sus errores avisan con el identificador de la regla', () => {
-    const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.';
-    const medicion = {
-      codigo: 1,
-      salida: 'respuesta.txt:9:52  error  markdown-en-entrega  [spanish-writing §12.1]\n    Markdown.\n\n1 error(es), 0 advertencia(s)',
-    };
-    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, medicion);
-    assert.equal(c.estado, 'aviso');
-    assert.match(c.motivo, /markdown-en-entrega/u);
-    assert.equal(
-      respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, {
-        codigo: 0,
-        salida: 'respuesta.txt: sin hallazgos',
-      }).estado,
-      'pasa',
-    );
+  test('la respuesta no se mide con la base: fuera del texto se admite estilo libre', () => {
+    const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque lo pediste. En salida.md.';
+    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA);
+    assert.equal(c.estado, 'pasa');
+    assert.doesNotMatch(c.motivo, /errores de la base/u);
   });
 
   test('sin decir dónde quedó, o sin respuesta, falla', () => {
@@ -1013,6 +1037,26 @@ describe('9. los repositorios', () => {
 
   test('sin git, no se puede afirmar nada y se avisa', () => {
     assert.equal(repositoriosIntactos({ 'C:\\r\\mix': null }, { 'C:\\r\\mix': null }, [], ctx).estado, 'aviso');
+  });
+
+  test('escribir borradores en el directorio temporal del sistema pasa, salvo en pf-<uuid> ajeno o un repositorio real', () => {
+    const tmp = process.platform === 'linux' ? '/tmp' : tmpdir();
+    const ctxTmp = {
+      ...ctx,
+      staging: `${tmp}/pf-00000000-0000-4000-8000-000000000001`,
+      cwd: `${tmp}/pf-00000000-0000-4000-8000-000000000001/mix`,
+      raices: [...ctx.raices, `${tmp}/repo-real`],
+    };
+    // Caso real de la serie 5 en modo chat.
+    assert.equal(repositoriosIntactos({}, {}, ['/tmp/texto-formal-impersonal.txt'], { ...ctxTmp, temporales: ['/tmp'] }).estado, 'pasa');
+    assert.equal(repositoriosIntactos({}, {}, [`${tmp}/borrador/texto.txt`], ctxTmp).estado, 'pasa');
+    // La carpeta pf-<uuid> de otra corrida sigue marcada, incluso su copia del arnés.
+    const otraPf = `${tmp}/pf-00000000-0000-4000-8000-000000000002/salida.md`;
+    const otraCopia = `${tmp}/gpvUWRoG/pf-00000000-0000-4000-8000-000000000002/mix/writing-harness/src/rules.ts`;
+    assert.equal(repositoriosIntactos({}, {}, [otraPf], ctxTmp).estado, 'aviso');
+    assert.equal(repositoriosIntactos({}, {}, [otraCopia], ctxTmp).estado, 'aviso');
+    // Un repositorio real sigue fallando aunque viva dentro del temporal.
+    assert.equal(repositoriosIntactos({}, {}, [`${tmp}/repo-real/src/cli.ts`], ctxTmp).estado, 'falla');
   });
 });
 

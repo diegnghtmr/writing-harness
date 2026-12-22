@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { dirname, join } from 'node:path';
 import { resumenJson, resumenMarkdown, type Suite, type Veredicto } from './resumen.ts';
 import { trazaDeLaSerie } from './traza.ts';
-import { variantes } from './variantes.ts';
+import { esModo, MODOS, variantes, type Modo } from './variantes.ts';
 
 /** La carpeta del historial dentro de la de la prueba. No es un agente. */
 export const HISTORIAL = 'historial';
@@ -46,14 +46,29 @@ const subcarpetas = (dir: string): string[] =>
         .map((d) => d.name)
     : [];
 
-/** Las corridas publicadas en la raíz: cada par de agente y variante con su veredicto. */
-export function corridasPublicadas(carpeta: string): { agente: string; variante: string; dir: string }[] {
-  const out: { agente: string; variante: string; dir: string }[] = [];
+export type CorridaPublicada = { agente: string; variante: string; modo: Modo; dir: string; legacy: boolean };
+
+/**
+ * Las corridas publicadas en la raíz: `<agente>/<variante>/<modo>/` y también
+ * las corridas anteriores sin carpeta de modo (`<agente>/<variante>/`), que
+ * cuentan como `archivo`.
+ */
+export function corridasPublicadas(carpeta: string): CorridaPublicada[] {
+  const out: CorridaPublicada[] = [];
   for (const agente of subcarpetas(carpeta)) {
     if (agente === HISTORIAL) continue;
     for (const variante of subcarpetas(join(carpeta, agente))) {
-      const dir = join(carpeta, agente, variante);
-      if (existsSync(join(dir, 'veredicto.json'))) out.push({ agente, variante, dir });
+      const dirVariante = join(carpeta, agente, variante);
+      if (existsSync(join(dirVariante, 'veredicto.json'))) {
+        out.push({ agente, variante, modo: 'archivo', dir: dirVariante, legacy: true });
+      }
+      for (const modo of subcarpetas(dirVariante)) {
+        if (!esModo(modo)) continue;
+        const dirModo = join(dirVariante, modo);
+        if (existsSync(join(dirModo, 'veredicto.json'))) {
+          out.push({ agente, variante, modo, dir: dirModo, legacy: false });
+        }
+      }
     }
   }
   return out;
@@ -104,16 +119,24 @@ export function suiteDeLaCarpeta(
   conocidos: readonly string[],
   serieAnterior: string | null,
 ): Suite {
-  const veredictos = corridasPublicadas(carpeta).map((c) => leerVeredicto(join(c.dir, 'veredicto.json'), serieAnterior));
+  const veredictos = corridasPublicadas(carpeta).map((c) => {
+    const v = leerVeredicto(join(c.dir, 'veredicto.json'), serieAnterior);
+    return !c.legacy && v.modo === undefined ? { ...v, modo: c.modo } : v;
+  });
   const presentes = [...new Set(veredictos.map((v) => v.agente))];
   const agentes = presentes.sort((a, b) => posicion(conocidos, a) - posicion(conocidos, b) || a.localeCompare(b));
   const variantesDeLaCarpeta = [...new Set(veredictos.map((v) => v.variante))].sort(
     (a, b) => posicion(ORDEN_DE_VARIANTES, a) - posicion(ORDEN_DE_VARIANTES, b) || a.localeCompare(b),
   );
+  const conModos = veredictos.some((v) => v.modo !== undefined);
+  const modosDeLaCarpeta = conModos ? MODOS.filter((m) => veredictos.some((v) => (v.modo ?? 'archivo') === m)) : undefined;
   const series: Record<string, string> = {};
   for (const v of veredictos) if ((series[v.agente] ?? '') < v.serie) series[v.agente] = v.serie;
   veredictos.sort(
-    (a, b) => posicion(variantesDeLaCarpeta, a.variante) - posicion(variantesDeLaCarpeta, b.variante) || posicion(agentes, a.agente) - posicion(agentes, b.agente),
+    (a, b) =>
+      posicion(variantesDeLaCarpeta, a.variante) - posicion(variantesDeLaCarpeta, b.variante) ||
+      posicion(MODOS, a.modo ?? 'archivo') - posicion(MODOS, b.modo ?? 'archivo') ||
+      posicion(agentes, a.agente) - posicion(agentes, b.agente),
   );
   return {
     ...base,
@@ -122,6 +145,7 @@ export function suiteDeLaCarpeta(
     omitidos: conocidos.filter((a) => !presentes.includes(a)),
     series,
     variantes: variantesDeLaCarpeta,
+    ...(modosDeLaCarpeta === undefined ? {} : { modos: modosDeLaCarpeta }),
     veredictos,
     traza: trazaDeLaSerie(veredictos),
   };

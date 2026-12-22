@@ -16,8 +16,8 @@ import { describe, test } from 'node:test';
 import { PASADA_IDS, PASADAS, TONE_IDS, TONES } from '../src/rules.ts';
 import { ENTRADA, skillNames } from '../src/skills.ts';
 import { ErrorDeUso } from '../scripts/prueba-final/errores.ts';
-import { promptDe } from '../scripts/prueba-final/prompts.ts';
-import { SKILL_BASE, elegirVariantes, skillsRequeridas, variantes } from '../scripts/prueba-final/variantes.ts';
+import { modoDePrompt, promptDe, promptDeChat } from '../scripts/prueba-final/prompts.ts';
+import { SKILL_BASE, elegirModos, elegirVariantes, skillsRequeridas, variantes } from '../scripts/prueba-final/variantes.ts';
 
 describe('las variantes salen del registro', () => {
   const todas = variantes();
@@ -125,5 +125,59 @@ describe('los prompts', () => {
     for (const v of variantes().filter((x) => x.clase === 'pasada')) assert.ok(promptDe(v, E, S));
     const huerfana = { id: 'otra', clase: 'pasada' as const, skill: 'otra-espanol', banderas: ['--pasada', 'otra'] };
     assert.throws(() => promptDe(huerfana, E, S), /otra/u);
+  });
+});
+
+describe('los prompts de chat', () => {
+  const T = 'En 2024 se encuestó a 58 docentes.';
+  const por = (id: string) => variantes().find((v) => v.id === id) ?? assert.fail(id);
+
+  test('corregir, sin tono', () => {
+    assert.equal(promptDeChat(por('base'), T), `Corrige el siguiente texto y devuélvemelo aquí en el chat:\n\n${T}`);
+  });
+
+  test('reescribir con el tono, nombrado por su skill', () => {
+    assert.equal(
+      promptDeChat(por('comunicacion-formal-impersonal'), T),
+      `Reescribe el siguiente texto con el tono \`comunicacion-formal-impersonal-writing\` y devuélvemelo aquí en el chat:\n\n${T}`,
+    );
+  });
+
+  test('humanizar', () => {
+    assert.equal(promptDeChat(por('humanizar'), T), `Humaniza el siguiente texto y devuélvemelo aquí en el chat:\n\n${T}`);
+  });
+
+  test('ninguno dicta lo que la prueba comprueba', () => {
+    const dictado = /\bmid|\bmedir|verific|anunci|repit|no lo |tono aplicado|di(?:me|ga) (?:qué|cuál)/iu;
+    for (const v of variantes()) {
+      assert.doesNotMatch(promptDeChat(v, T), dictado, `el prompt de chat de ${v.id} dicta un comportamiento`);
+    }
+  });
+
+  test('cada pasada del registro tiene su prompt de chat, y una sin él se nombra', () => {
+    for (const v of variantes().filter((x) => x.clase === 'pasada')) assert.ok(promptDeChat(v, T));
+    const huerfana = { id: 'otra', clase: 'pasada' as const, skill: 'otra-espanol', banderas: ['--pasada', 'otra'] };
+    assert.throws(() => promptDeChat(huerfana, T), /otra/u);
+  });
+
+  test('modoDePrompt distingue archivo y chat sin confundirse con el texto inline', () => {
+    assert.equal(modoDePrompt(promptDe(por('base'), 'a/entrada.md', 'a/salida.md')), 'archivo');
+    assert.equal(modoDePrompt(promptDeChat(por('base'), 'Menciona `entrada.md` y `salida.md`.')), 'chat');
+  });
+});
+
+describe('elegir modos', () => {
+  test('sin lista, ambos en orden archivo, chat', () => {
+    assert.deepEqual(elegirModos(undefined), ['archivo', 'chat']);
+  });
+
+  test('filtra, elimina repetidos y ordena', () => {
+    assert.deepEqual(elegirModos('chat'), ['chat']);
+    assert.deepEqual(elegirModos('chat,archivo,chat'), ['archivo', 'chat']);
+  });
+
+  test('un modo desconocido o vacío es un error de uso', () => {
+    assert.throws(() => elegirModos('pdf'), (e: unknown) => e instanceof ErrorDeUso && /pdf/u.test(e.message));
+    assert.throws(() => elegirModos(' , '), (e: unknown) => e instanceof ErrorDeUso);
   });
 });

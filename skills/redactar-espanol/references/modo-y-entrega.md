@@ -66,13 +66,16 @@ excepciones actúa.
    invisibles, artefactos de chatbot y pérdida o cambio de datos) no se omiten
    nunca.
 5. Si el usuario no pidió ponerlo en otro sitio, el texto medido va completo y
-   tal cual en la respuesta al usuario, en prosa llana y con el formato de
-   entrega de la base. En ese caso, guardarlo en un archivo, aunque sea para
-   medirlo, no es entregarlo, y medirlo tampoco: la tarea no termina hasta que
-   el texto está en la respuesta. Si el usuario pidió guardarlo en un archivo,
-   o dio un documento para que fuera en él, el texto va ahí tal cual y la
-   respuesta dice dónde quedó, sin repetirlo. En los dos casos, la respuesta
-   lleva la línea del tono y las advertencias que queden.
+   tal cual en la respuesta al usuario, separado de la conversación como un solo
+   texto delimitado según la sección 12 de la base: en un bloque cercado abierto
+   con ```` ```text ```` y cerrado con ```` ``` ```` o, si el chat no admite
+   bloques, entre las líneas fijas «INICIO DEL TEXTO» y «FIN DEL TEXTO». En ese
+   caso, guardarlo en un archivo, aunque sea para medirlo, no es entregarlo, y
+   medirlo tampoco: la tarea no termina hasta que el texto está en la
+   respuesta. Si el usuario pidió guardarlo en un archivo, o dio un documento
+   para que fuera en él, el texto va ahí tal cual y la respuesta dice dónde
+   quedó, sin repetirlo. En los dos casos, la respuesta lleva la línea del tono
+   y las advertencias que queden.
 6. Elegido el tono, se dice cuál y por qué en una línea. La línea incluye el
    nombre exacto de la skill y la categoría. Si el usuario lo nombró, el porqué
    es su pedido. Si no,
@@ -85,21 +88,24 @@ excepciones actúa.
    condición que falla, para que el usuario pueda pedir otro. Pasa sobre todo
    cuando el usuario nombró el tono, porque entonces el enrutamiento no se
    recorrió. La línea nunca describe el texto como algo que no es. Una decisión
-   que no se puede rebatir no es una decisión. Esa línea va aparte, fuera del
-   texto. Al corregir, dice que no se aplicó ningún tono y por qué: la forma es
-   de su autor.
-7. Cada advertencia que quede se nombra aparte, con el motivo por el que el
-   contexto la justifica. También va en una línea aparte cada contradicción
-   que traiga el original, con las dos versiones que se conservaron. Y lo mismo
-   cada agregado que la forma del tono pidió y el original no decía, y cada
-   pieza de esa forma que no se escribió porque el original no daba con qué. Si
-   se omitió alguna prohibición de la casa con permiso explícito del usuario,
-   también se declara aparte qué regla se omitió y por qué.
+   que no se puede rebatir no es una decisión. Esa línea va fuera del texto
+   delimitado, en la conversación libre. Al corregir, dice que no se aplicó
+   ningún tono y por qué: la forma es de su autor.
+7. Cada advertencia que quede se nombra aparte, fuera del texto delimitado y en
+   la conversación libre, con el motivo por el que el contexto la justifica.
+   También va en una línea aparte, fuera del texto delimitado, cada
+   contradicción que traiga el original, con las dos versiones que se
+   conservaron. Y lo mismo cada
+   agregado que la forma del tono pidió y el original no decía, y cada pieza de
+   esa forma que no se escribió porque el original no daba con qué. Si se omitió
+   alguna prohibición de la casa con permiso explícito del usuario, también se
+   declara fuera del texto delimitado qué regla se omitió y por qué. Si se
+   aplicó APA, se declaran allí los detalles provisionales aplicados.
 
 Que la herramienta de medición no aparezca en la primera búsqueda no quiere decir que
 falte. Buscarlo solo entre las skills no alcanza: antes de darlo por ausente,
 se buscan las instrucciones del proyecto en la carpeta donde se trabaja, y se
 siguen. Si dicen dónde está o cómo dejarlo disponible, se hace eso y después se
 vuelve a buscar. Si aun así no está, el texto no se mide y la entrega lo dice
-en una línea aparte, junto con lo que se intentó. Nunca se afirma una medición
-que no corrió.
+en una línea aparte, fuera del texto delimitado, junto con lo que se intentó.
+Nunca se afirma una medición que no corrió.

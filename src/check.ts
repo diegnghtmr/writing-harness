@@ -195,6 +195,21 @@ export function relevadas(tone?: string, pasadas: readonly string[] = []): { reg
   return out;
 }
 
+// Una línea suelta no es un párrafo breve si encabeza un bloque que la sigue:
+// una sola línea de menos de 10 palabras sin puntuación terminal (el mismo piso
+// de prosa que usa `paragraph-length-spread`), o una línea de metadatos
+// «Palabras clave: ...», aunque cierre con punto. Los títulos con «?» no se
+// eximen: la fuente de la regla no los define y «?» cierra oración en prosa.
+const MIN_PALABRAS_PROSA = 10;
+const LINEA_PALABRAS_CLAVE = /^palabras\s+clave\s*:/iu;
+const CIERRE_DE_ORACION = /[.!?…]["»')\]]*$/u;
+
+function esEncabezado(texto: string, palabras: number): boolean {
+  if (texto.includes('\n')) return false;
+  if (LINEA_PALABRAS_CLAVE.test(texto)) return true;
+  return palabras < MIN_PALABRAS_PROSA && !CIERRE_DE_ORACION.test(texto);
+}
+
 export function check(original: string, options: CheckOptions = {}): Finding[] {
   const permitidas = new Set(validarPermitidas(options.permitir));
   // Las listas de las reglas están en NFC. Un texto copiado de un PDF, o escrito
@@ -294,7 +309,9 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     // la medición entre párrafos contiguos. Un párrafo sin ninguno la reinicia:
     // contiguo quiere decir sin nada en medio.
     const abiertosAntes = new Map<string, Set<string>>();
-    for (const paragraph of splitParagraphs(text)) {
+    const parrafos = splitParagraphs(text);
+    for (let i = 0; i < parrafos.length; i++) {
+      const paragraph = parrafos[i]!;
       for (const sentence of paragraph.sentences) {
         for (const rule of lengthRules) {
           if (sentence.words > rule.max) {
@@ -330,8 +347,9 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       }
 
       const palabras = countWords(paragraph.text);
+      const encabezado = i < parrafos.length - 1 && esEncabezado(paragraph.text, palabras);
       for (const rule of paraRules) {
-        const corto = rule.min !== undefined && palabras < rule.min;
+        const corto = rule.min !== undefined && palabras < rule.min && !encabezado;
         const largo = rule.max !== undefined && palabras > rule.max;
         if (corto || largo) {
           findings.push({

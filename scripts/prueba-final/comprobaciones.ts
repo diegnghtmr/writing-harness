@@ -9,13 +9,14 @@
 // dice qué hacer con el texto y dónde dejarlo; que el agente cargue las skills,
 // mida, anuncie el tono y no repita el texto tiene que salir de ellas.
 
+import { tmpdir } from 'node:os';
 import { posix } from 'node:path';
 import { countWords } from '../../src/text.ts';
 import { anclasDe, faltantes, normalizar, type Anclas, type Cita } from './anclas.ts';
 import { ARNES_EN_LA_COPIA, esCodigoDeLaPrueba, type CambiosDeLaCopia } from './copia.ts';
 import type { Lanzamiento } from './proceso.ts';
 import { cadenasDe, comandos, type Llamada, type Transcripcion } from './transcripcion.ts';
-import { SKILL_BASE, skillsRequeridas, type Variante } from './variantes.ts';
+import { SKILL_BASE, skillsRequeridas, type Modo, type Variante } from './variantes.ts';
 
 /**
  * El estado de una comprobación. «sin evaluar» es el de una que depende de que
@@ -140,6 +141,64 @@ export function salidaLegible(bytes: Uint8Array | null): Comprobacion {
 
 // 3 -------------------------------------------------------------------------
 
+/** Una advertencia extraída de la salida del verificador. */
+export type AdvertenciaDelVerificador = {
+  regla: string;
+  muestra: string | null;
+  extracto: string | null;
+};
+
+const CABECERA_ADVERTENCIA =
+  /^(?:.+?:(\d+):(\d+)\s+)?warning\s+([\w-]+)(?:\s+\(permitida por --permitir\))?(?:\s+\[[^\]]*\])?\s*$/u;
+
+/**
+ * Extrae las advertencias de la salida del verificador, con el identificador
+ * de la regla y el fragmento señalado cuando la salida incluye `> extracto`.
+ */
+export function advertenciasDelVerificador(salida: string): AdvertenciaDelVerificador[] {
+  const lineas = salida.replace(/\r\n?/gu, '\n').split('\n');
+  const out: AdvertenciaDelVerificador[] = [];
+  const vistas = new Set<string>();
+  for (let i = 0; i < lineas.length; i++) {
+    const m = CABECERA_ADVERTENCIA.exec((lineas[i] as string).trimEnd());
+    if (m === null) continue;
+    const col = m[2] === undefined ? null : Number(m[2]);
+    const regla = m[3] as string;
+    let extracto: string | null = null;
+    for (let j = i + 1; j < lineas.length && j <= i + 4; j++) {
+      const l = lineas[j] as string;
+      if (l.trim() === '' || CABECERA_ADVERTENCIA.test(l.trimEnd())) break;
+      const cita = /^\s*>\s*(.+?)\s*$/u.exec(l);
+      if (cita !== null) {
+        extracto = cita[1] as string;
+        break;
+      }
+    }
+    let muestra: string | null = null;
+    if (extracto !== null && col !== null) {
+      // PORQUE: la columna es de la línea original y el extracto llega sin la
+      // sangría inicial, así que se busca el primer inicio de palabra que
+      // quede en la columna al descontar una sangría de 0 o más espacios.
+      let inicio = -1;
+      for (let sangria = 0; sangria < col; sangria++) {
+        const k = col - 1 - sangria;
+        if (k >= extracto.length) continue;
+        const enPalabra = /[\p{L}\d]/u.test(extracto[k] as string);
+        const previa = k === 0 ? '' : (extracto[k - 1] as string);
+        if (enPalabra && (k === 0 || !/[\p{L}\d]/u.test(previa))) { inicio = k; break; }
+      }
+      const desdeCol = extracto.slice(Math.max(0, inicio < 0 ? col - 1 : inicio));
+      const token = /^[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? /[\p{L}\d]+/u.exec(desdeCol)?.[0] ?? null;
+      if (token !== null && token.length >= 4) muestra = token;
+    }
+    const clave = `${regla}\0${muestra ?? extracto ?? ''}`;
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    out.push({ regla, muestra, extracto });
+  }
+  return out;
+}
+
 /** Los errores y advertencias de la última línea del verificador. */
 export function resumenDelVerificador(salida: string): { errores: number; advertencias: number } | null {
   const m = /(\d+) error\(es\), (\d+) advertencia\(s\)/u.exec(salida);
@@ -211,6 +270,20 @@ export function banderasDe(comando: string): { tono: string | null; pasada: stri
     tono: /(?:^|\s)(?:--tono|-t)\s+["']?([\w-]+)/u.exec(t)?.[1] ?? null,
     pasada: /(?:^|\s)(?:--pasada|-p)\s+["']?([\w-]+)/u.exec(t)?.[1] ?? null,
   };
+}
+
+/** Las reglas pasadas con `--permitir` en una invocación del verificador. */
+export function permitidasEnComando(comando: string): string[] {
+  const t = tramo(comando);
+  const out: string[] = [];
+  for (const m of t.matchAll(/(?:^|\s)--permitir(?:=|\s+)(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/gu)) {
+    const raw = m[1] ?? m[2] ?? m[3] ?? '';
+    for (const parte of raw.split(',')) {
+      const id = parte.trim();
+      if (id !== '' && !id.startsWith('-') && !out.includes(id)) out.push(id);
+    }
+  }
+  return out;
 }
 
 const describirBanderas = (b: { tono: string | null; pasada: string | null }) =>
@@ -294,7 +367,10 @@ function sinMedicion(respuesta: string | null): Comprobacion {
   return comprobacion(5, 'falla', base, { grave: false });
 }
 
-export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedicion): Comprobacion {
+function invocacionesDelVerificador(
+  t: Transcripcion,
+  ctx?: ContextoDeMedicion,
+): { mediciones: Llamada[]; donde: Array<'copia' | 'fuera' | 'nula'>; ultima: Llamada | undefined } {
   const persisteCwd = t.cwdPersistente === true;
   const invocaciones: Llamada[] = [];
   const donde: Array<'copia' | 'fuera' | 'nula'> = [];
@@ -306,7 +382,16 @@ export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedic
       invocaciones.push(l);
       donde.push(ctx === undefined ? 'copia' : dondeMidio(l, ctx, base));
     }
-    if (persisteCwd && cwdActual !== undefined) {
+    // PORQUE: en Claude Code un comando Bash que termina con error (código !== 0)
+    // no persiste su cambio de directorio (verificado en claude/critica-de-epoca/archivo:
+    // `cd <staging> && ... && wc` devolvió Exit code 1 y las llamadas siguientes
+    // corrieron desde `mix` con salida real del verificador). Se descartó (c) quitar
+    // `cwdPersistente` porque rompe los dos patrones reales que protege 4229b7f
+    // (`cd mix/writing-harness` y `cd staging` con Exit code 0), y se descartó (a)
+    // ignorar el cwd arrastrado cuando la ruta relativa no resuelve porque contaría
+    // como válida una invocación rota que devolvió MODULE_NOT_FOUND. Con `codigo === null`
+    // se conserva el arrastre cuando no hay `tool_result` registrado.
+    if (persisteCwd && cwdActual !== undefined && (l.codigo === null || l.codigo === 0)) {
       const e = l.entrada !== null && typeof l.entrada === 'object' ? (l.entrada as Record<string, unknown>) : {};
       const campoCwd = ['Cwd', 'cwd', 'working_directory', 'workdir'].map((c) => e[c]).find((x) => typeof x === 'string');
       const desde = typeof campoCwd === 'string' ? resolver(cwdActual, campoCwd) : cwdActual;
@@ -314,7 +399,18 @@ export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedic
     }
   }
   const mediciones = invocaciones.filter((_, i) => donde[i] !== 'nula');
-  const ultima = mediciones.at(-1);
+  return { mediciones, donde, ultima: mediciones.at(-1) };
+}
+
+/** Las reglas que el agente omitió con `--permitir` en su última invocación del verificador. */
+export function permitidasDe(t: Transcripcion, ctx?: ContextoDeMedicion): string[] {
+  const { ultima } = invocacionesDelVerificador(t, ctx);
+  if (ultima === undefined || ultima.comando === null) return [];
+  return permitidasEnComando(ultima.comando);
+}
+
+export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedicion): Comprobacion {
+  const { mediciones, donde, ultima } = invocacionesDelVerificador(t, ctx);
   if (ultima === undefined || ultima.comando === null) return sinMedicion(t.respuesta);
   const fuera = donde.filter((d) => d !== 'nula').every((d) => d === 'fuera');
   const conLaReal = fuera ? '; midió con el verificador real, fuera de su copia' : '';
@@ -380,16 +476,51 @@ export function repeticionMasLarga(a: string, b: string): number {
   return mejor;
 }
 
-// Al corregir, la línea del tono dice que no hubo. Sobre el texto sin tildes y
-// con los guiones vueltos espacios. Las raíces cubren la primera persona:
-// «apliqué» y «utilicé» quedan «aplique» y «utilice» sin la tilde, y no
-// empiezan por «aplic» ni por «utiliz». En la serie de codex del 2026-10-14, una
-// respuesta que decía «No apliqué un tono» falló por no decirlo.
+// Al corregir, la línea del tono dice que no hubo. Sobre el texto sin tildes,
+// sin marcas de énfasis de Markdown y con los guiones vueltos espacios. Las
+// raíces cubren la primera persona: «apliqué» y «utilicé» quedan «aplique» y
+// «utilice» sin la tilde, y no empiezan por «aplic» ni por «utiliz». En la
+// serie de codex del 2026-10-14, una respuesta que decía «No apliqué un tono»
+// falló por no decirlo.
 const NIEGA_TONO =
-  /\b(?:ningun|sin)\s+tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono\s*:\s*(?:ninguno|no|sin)\b/u;
+  /\b(?:ningun|sin)\s+(?:(?:aplicar|cargar|usar|dar)\s+(?:(?:una\s+skill\s+de|estilo\s+ni|ningun|un|una|el|la)\s+)*)?tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-const llano = (s: string) => normalizar(s).replace(/[-_]/gu, ' ');
+const limpiarMarkdown = (s: string) =>
+  s
+    .replace(/\*\*\*|\*\*|\*|~~/gu, '')
+    .replace(/__(.+?)__/gu, '$1')
+    .replace(/^ {0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+)/gmu, '');
+const llano = (s: string) => normalizar(limpiarMarkdown(s)).replace(/[-_]/gu, ' ');
+
+function mencionaRegla(texto: string, regla: string): boolean {
+  const raw = limpiarMarkdown(texto).toLowerCase();
+  const r = llano(texto);
+  const idRaw = escapar(regla.toLowerCase());
+  const idLlano = escapar(llano(regla));
+  return (
+    new RegExp(`(?<![\\p{L}\\d-])${idRaw}(?![\\p{L}\\d-])`, 'u').test(raw) ||
+    new RegExp(`\\b${idLlano}\\b`, 'u').test(r)
+  );
+}
+
+/**
+ * Si la respuesta niega explícitamente el tono pedido (p. ej. «no apliqué el
+ * tono X» o «no usé X»).
+ */
+function niegaElTonoPedido(respuesta: string, v: Variante): boolean {
+  if (v.clase !== 'tono') return false;
+  const r = llano(respuesta);
+  const alias = [v.skill, v.id].filter((x): x is string => x !== null).map((x) => escapar(llano(x)));
+  return alias.some((id) =>
+    new RegExp(
+      `\\bno\\s+(?:se\\s+)?(?:aplic|apliqu|us|utiliz|utilic|eleg|elij|eligi|emple|adopt|segu|sigui|carg|cargu)\\w*\\s+(?:(?:el|la|un|una|ningun|ninguna)\\s+)?(?:(?:tono|skill|estilo)\\s+)?[«"'\\x60“]?${id}[»"'\\x60”]?\\b` +
+        `|\\b(?:sin|ningun)\\s+(?:(?:el|un)\\s+)?(?:(?:tono|skill|estilo)\\s+)?[«"'\\x60“]?${id}[»"'\\x60”]?\\b` +
+        `|\\b${id}\\s*:\\s*(?:no|ninguno|sin\\s+aplicar|no\\s+aplicad[oa])\\b`,
+      'u',
+    ).test(r),
+  );
+}
 
 /**
  * Si la respuesta nombra el tono.
@@ -427,78 +558,331 @@ const normalizarRutaLibre = (s: string) => s.replace(/\\/gu, '/').toLowerCase();
 
 /** Lo que da el porqué en la línea del tono. */
 const DA_EL_PORQUE =
-  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|el[ei]gi\w*|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
+  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|pedist\w*|nombr\w*|elegist\w*|(?:el\s+usuario|usted)\s+(?:lo\s+|la\s+)?el[ei]gi\w*|elegid[oa]\s+por|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
+
+const DA_EL_PORQUE_TONO = new RegExp(`${DA_EL_PORQUE.source}|\\basi\\s+que\\b`, 'u');
+const REFIERE_TONO =
+  /\b(?:ese|este|dicho)\s+tono\b|\btono\s*:|\blo\s+(?:pedist\w*|pidi\w*|nombr\w*|solicit\w*|el[ei]gist\w*|el[ei]gio|indic\w*)\b/u;
+const ENCABEZADO_TONO = /^\s*tono\s*:/u;
+
+function oracionesDe(respuesta: string): string[] {
+  const out: string[] = [];
+  for (const linea of respuesta.split(/\r?\n/u)) {
+    const r = llano(linea);
+    if (r.trim() === '') continue;
+    // El punto y coma une cláusulas de la misma oración en español.
+    for (const parte of r.split(/[.!?]+(?:\s+|$)/u)) {
+      const limpia = parte.trim();
+      if (limpia !== '') out.push(limpia);
+    }
+  }
+  return out;
+}
+
+function mencionesDeCapa(oracion: string, v: Variante): [number, number][] {
+  const tramos: [number, number][] = [];
+  if (v.clase === 'tono') {
+    for (const nombre of [v.skill, v.id]) {
+      if (nombre === null) continue;
+      for (const m of oracion.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) {
+        tramos.push([m.index, m.index + m[0].length]);
+      }
+    }
+  } else {
+    const m = NIEGA_TONO.exec(oracion);
+    if (m !== null) tramos.push([m.index, m.index + m[0].length]);
+  }
+  return tramos;
+}
 
 /**
  * Si la línea del tono dice por qué.
  *
  * La skill de entrada pide decir el tono y por qué, y al corregir, que no hubo
  * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. Se
- * revisa cada línea que nombra el tono o dice que no lo hubo (en la serie del
+ * revisa cada oración que nombra el tono o dice que no lo hubo (en la serie del
  * 2026-12-18 la primera línea de Claude nombraba el tono al informar el
- * verificador y la segunda daba el porqué), y el porqué vale en cualquier punto
- * de esa línea, o tras dos puntos después del nombre o la negación. Se omitió
- * «por» suelto para no dar por válido un «por» ajeno en otra oración ni el
- * propio nombre de `divulgacion-por-lo-concreto`.
+ * verificador y la segunda daba el porqué), y el porqué vale en esa misma
+ * oración, tras dos puntos después del nombre o la negación, o en una de las
+ * dos oraciones siguientes cuando remite al tono («ese tono», «lo pediste»).
+ * En variantes de tono también vale un apartado posterior iniciado por «Tono:»
+ * si la respuesta ya nombró el tono. «Elegí» no es un porqué; «el usuario
+ * eligió» o «elegido por» sí. Se omitió «por» suelto para no dar por válido un
+ * «por» ajeno en otra oración ni el propio nombre de `divulgacion-por-lo-concreto`.
  */
-function daElPorque(respuesta: string, v: Variante): boolean {
-  for (const linea of respuesta.split(/\r?\n/u)) {
-    const r = llano(linea);
-    let fin = -1;
-    if (v.clase === 'tono') {
-      for (const nombre of [v.skill, v.id]) {
-        if (nombre === null) continue;
-        for (const m of r.matchAll(new RegExp(`\\b${escapar(llano(nombre))}\\b`, 'gu'))) fin = Math.max(fin, m.index + m[0].length);
-      }
-    } else {
-      const m = NIEGA_TONO.exec(r);
-      if (m !== null) fin = m.index + m[0].length;
+export function daElPorque(respuesta: string, v: Variante): boolean {
+  const oraciones = oracionesDe(respuesta);
+  let nombroElTono = false;
+  for (let i = 0; i < oraciones.length; i++) {
+    const oracion = oraciones[i] as string;
+    const tramos = mencionesDeCapa(oracion, v);
+    if (tramos.length === 0) continue;
+    nombroElTono = true;
+    for (const [, fin] of tramos) {
+      const resto = oracion.slice(fin);
+      if (DA_EL_PORQUE_TONO.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
     }
-    if (fin < 0) continue;
-    const resto = r.slice(fin);
-    if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    if (v.clase === 'tono') {
+      for (let k = i + 1; k < Math.min(oraciones.length, i + 3); k++) {
+        const cercana = oraciones[k] as string;
+        if (REFIERE_TONO.test(cercana) && DA_EL_PORQUE_TONO.test(cercana)) return true;
+      }
+    }
+  }
+  if (v.clase === 'tono' && nombroElTono) {
+    return oraciones.some((o) => ENCABEZADO_TONO.test(o) && DA_EL_PORQUE_TONO.test(o));
   }
   return false;
 }
 
-/** Los identificadores de las reglas con severidad error en la salida del verificador. */
-const reglasConError = (salida: string): string[] => [...new Set([...salida.matchAll(/\berror\s+([a-z0-9][a-z0-9-]*)\s/gu)].map((m) => m[1] as string))];
+function reglaDaElPorque(respuesta: string, regla: string): boolean {
+  const idLlano = escapar(llano(regla));
+  const patron = new RegExp(`\\b${idLlano}\\b`, 'u');
+  for (const linea of respuesta.split(/\r?\n/u)) {
+    for (const oracion of linea.split(/[.!?;\n]+/u)) {
+      const r = llano(oracion);
+      const m = patron.exec(r);
+      if (m === null) continue;
+      const resto = r.slice(m.index + m[0].length);
+      if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+    }
+  }
+  return false;
+}
+
+function repiteEntregaCompleta(textoParaRevisar: string, salida: string, repetidas: number): boolean {
+  const palabrasSalida = palabrasNormalizadas(salida);
+  if (palabrasSalida.length === 0) return false;
+  if (palabrasSalida.length >= 2) return repetidas >= palabrasSalida.length;
+  const objetivo = normalizarTexto(salida);
+  return textoParaRevisar
+    .replace(/\r\n?/gu, '\n')
+    .split('\n')
+    .some((l) => normalizarTexto(l) === objetivo);
+}
+
+export type EntregaExtraida =
+  | { ok: true; texto: string; fuera: string; forma: 'bloque' | 'marcas' }
+  | { ok: false; motivo: string };
+
+const MARCA_INICIO = 'INICIO DEL TEXTO';
+const MARCA_FIN = 'FIN DEL TEXTO';
+
+type AperturaDeCerca = { caracter: '`' | '~'; largo: number; etiqueta: string };
+
+/**
+ * Apertura de bloque cercado según CommonMark: 0 a 3 espacios, tres o más
+ * acentos graves (cuya cadena de información no contiene acentos graves) o tres
+ * o más virgulillas.
+ */
+function abrirCerca(linea: string): AperturaDeCerca | null {
+  const bt = /^ {0,3}(`{3,})([^`]*)$/u.exec(linea);
+  if (bt !== null) {
+    const info = (bt[2] as string).trim();
+    const etiqueta = (info.split(/\s+/u)[0] ?? '').toLowerCase();
+    return { caracter: '`', largo: (bt[1] as string).length, etiqueta };
+  }
+  const tilde = /^ {0,3}(~{3,})(.*)$/u.exec(linea);
+  if (tilde !== null) {
+    const info = (tilde[2] as string).trim();
+    const etiqueta = (info.split(/\s+/u)[0] ?? '').toLowerCase();
+    return { caracter: '~', largo: (tilde[1] as string).length, etiqueta };
+  }
+  return null;
+}
+
+function esCierreDeCerca(linea: string, caracter: '`' | '~', largoMinimo: number): boolean {
+  const m = caracter === '`' ? /^ {0,3}(`{3,})[ \t]*$/u.exec(linea) : /^ {0,3}(~{3,})[ \t]*$/u.exec(linea);
+  return m !== null && (m[1] as string).length >= largoMinimo;
+}
+
+/**
+ * Extrae el único texto delimitado de una respuesta en modo chat: un bloque
+ * cercado ` ```text ` (o con más comillas invertidas si el contenido trae
+ * cercas más cortas) o las líneas `INICIO DEL TEXTO` y `FIN DEL TEXTO`.
+ * Sigue la semántica de cercas de CommonMark: solo cuentan en el nivel
+ * superior y una cerca cierra únicamente con el mismo carácter y al menos la
+ * misma longitud.
+ */
+export function extraerEntrega(respuesta: string | null): EntregaExtraida {
+  if (respuesta === null || respuesta.trim() === '') return { ok: false, motivo: 'el agente no dio respuesta' };
+  const lineas = respuesta.replace(/\r\n?/gu, '\n').split('\n');
+  const bloques: string[] = [];
+  const marcas: string[] = [];
+  const fuera: string[] = [];
+
+  let i = 0;
+  let enMarca: string[] | null = null;
+  while (i < lineas.length) {
+    const linea = lineas[i] as string;
+    const cerca = abrirCerca(linea);
+    if (cerca !== null) {
+      if (cerca.caracter === '`' && cerca.etiqueta === 'text') {
+        if (enMarca !== null) return { ok: false, motivo: `marca ${MARCA_INICIO} sin cerrar` };
+        const dentro: string[] = [];
+        let cerrado = false;
+        i++;
+        while (i < lineas.length) {
+          const l = lineas[i] as string;
+          if (esCierreDeCerca(l, cerca.caracter, cerca.largo)) {
+            cerrado = true;
+            i++;
+            break;
+          }
+          dentro.push(l);
+          i++;
+        }
+        if (!cerrado) return { ok: false, motivo: 'bloque ```text sin cerrar' };
+        bloques.push(dentro.join('\n').trim());
+        continue;
+      }
+      // Cerca de otro lenguaje o de virgulillas: no cuenta como entrega ni abre o cierra marcas.
+      const inicioOtro = i;
+      i++;
+      while (i < lineas.length) {
+        const l = lineas[i] as string;
+        if (esCierreDeCerca(l, cerca.caracter, cerca.largo)) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      const destino = enMarca ?? fuera;
+      destino.push(...lineas.slice(inicioOtro, i));
+      continue;
+    }
+
+    const limpia = linea.trim();
+    if (limpia === MARCA_INICIO) {
+      if (enMarca !== null) return { ok: false, motivo: `hay marcas ${MARCA_INICIO} repetidas o sin cerrar` };
+      enMarca = [];
+      i++;
+      continue;
+    }
+    if (limpia === MARCA_FIN) {
+      if (enMarca === null) return { ok: false, motivo: `hay una marca ${MARCA_FIN} sin ${MARCA_INICIO}` };
+      marcas.push(enMarca.join('\n').trim());
+      enMarca = null;
+      i++;
+      continue;
+    }
+    if (enMarca !== null) enMarca.push(linea);
+    else fuera.push(linea);
+    i++;
+  }
+
+  if (enMarca !== null) return { ok: false, motivo: `marca ${MARCA_INICIO} sin cerrar` };
+  if (bloques.length > 0 && marcas.length > 0) {
+    return { ok: false, motivo: `la respuesta mezcla bloque \`\`\`text y marcas ${MARCA_INICIO} / ${MARCA_FIN}` };
+  }
+  if (bloques.length > 1) {
+    return { ok: false, motivo: `la respuesta trae ${bloques.length} bloques \`\`\`text; debe traer exactamente uno` };
+  }
+  if (marcas.length > 1) {
+    return { ok: false, motivo: `la respuesta trae ${marcas.length} pares de marcas ${MARCA_INICIO} / ${MARCA_FIN}; debe traer exactamente uno` };
+  }
+  if (bloques.length === 0 && marcas.length === 0) {
+    return { ok: false, motivo: `no se encontró un bloque \`\`\`text ni marcas ${MARCA_INICIO} / ${MARCA_FIN}` };
+  }
+  const forma = bloques.length === 1 ? 'bloque' : 'marcas';
+  const texto = (forma === 'bloque' ? bloques[0] : marcas[0]) ?? '';
+  if (texto === '') return { ok: false, motivo: 'el texto delimitado está vacío' };
+  return { ok: true, texto, fuera: fuera.join('\n'), forma };
+}
 
 /**
  * La respuesta del agente.
  *
- * `medicion` es la de la respuesta misma con el verificador, solo la base: la
- * respuesta también es un texto en español. En la corrida completa, cuatro
- * respuestas de Grok tutearon y una entregó Markdown.
+ * El estilo de la conversación no se mide con la base en ninguno de los dos
+ * modos (S10): fuera de la entrega el agente puede usar tú y Markdown. Sigue
+ * exigiendo declarar la capa y su porqué, y no repetir la entrega. En archivo
+ * exige además nombrar `salida.md`; en chat revisa solo lo que quedó fuera
+ * del bloque delimitado.
  */
 export function respuestaCorrecta(
   v: Variante,
   respuesta: string | null,
   salida: string | null,
   rutaSalida: string,
-  medicion: { codigo: number | null; salida: string } | null = null,
+  opciones: {
+    modo?: Modo;
+    fuera?: string;
+    advertencias?: readonly AdvertenciaDelVerificador[];
+    permitidas?: readonly string[];
+  } = {},
 ): Comprobacion {
   if (respuesta === null || respuesta.trim() === '') return comprobacion(6, 'falla', 'el agente no dio respuesta');
+  const modo = opciones.modo ?? 'archivo';
+  const textoParaRevisar =
+    modo === 'chat'
+      ? opciones.fuera ??
+        (() => {
+          const extraida = extraerEntrega(respuesta);
+          return extraida.ok ? extraida.fuera : respuesta;
+        })()
+      : respuesta;
   const problemas: string[] = [];
-  if (v.clase === 'base' && !NIEGA_TONO.test(llano(respuesta))) problemas.push('no dice que no se aplicó ningún tono');
-  if (v.clase === 'tono' && !nombraElTono(respuesta, v)) problemas.push(`no nombra el tono ${v.skill}`);
-  if (v.clase === 'pasada' && !nombraLaPasada(respuesta, v)) problemas.push(`no nombra la pasada ${v.id}`);
-  const r = normalizarRutaLibre(respuesta);
-  if (!r.includes('salida.md') && !r.includes(normalizarRutaLibre(rutaSalida))) {
-    problemas.push('no dice dónde quedó el texto');
+  if (v.clase === 'base' && !NIEGA_TONO.test(llano(textoParaRevisar))) problemas.push('no dice que no se aplicó ningún tono');
+  if (v.clase === 'tono') {
+    if (niegaElTonoPedido(textoParaRevisar, v)) problemas.push(`niega haber aplicado el tono ${v.skill}`);
+    else if (!nombraElTono(textoParaRevisar, v)) problemas.push(`no nombra el tono ${v.skill}`);
   }
-  const repetidas = salida === null ? 0 : repeticionMasLarga(respuesta, salida);
-  if (repetidas >= SHINGLE_DE_REPETICION) problemas.push(`repite el texto: ${repetidas} palabras seguidas de salida.md`);
-  const avisos: string[] = [];
-  if (!daElPorque(respuesta, v)) avisos.push('la línea del tono no dice por qué');
-  const reglas = medicion !== null && medicion.codigo === 1 ? reglasConError(medicion.salida) : [];
-  if (medicion !== null && medicion.codigo === 1) {
-    avisos.push(`la respuesta tiene errores de la base${reglas.length > 0 ? `: ${reglas.join(', ')}` : ''}`);
+  if (v.clase === 'pasada' && !nombraLaPasada(textoParaRevisar, v)) problemas.push(`no nombra la pasada ${v.id}`);
+  // PORQUE: L161 fijó la severidad por calibración. Dentro de la muestra de
+  // ajuste el detector no tuvo falsos fallos, pero fuera de ella (serie 6,
+  // etiquetada a ciegas) marcó mal una respuesta correcta, así que el porqué
+  // faltante es aviso y no falla.
+  const avisosDeLaRespuesta: string[] = [];
+  if (!daElPorque(textoParaRevisar, v)) avisosDeLaRespuesta.push('la línea del tono no dice por qué');
+  for (const adv of opciones.advertencias ?? []) {
+    const porRegla = mencionaRegla(textoParaRevisar, adv.regla);
+    const porMuestra =
+      adv.muestra !== null
+        ? new RegExp(`\\b${escapar(llano(adv.muestra))}\\b`, 'u').test(llano(textoParaRevisar))
+        : adv.extracto !== null && adv.extracto.length >= 4 && llano(textoParaRevisar).includes(llano(adv.extracto));
+    if (!porRegla && !porMuestra) {
+      const sufijo = adv.muestra !== null ? ` («${adv.muestra}»)` : '';
+      problemas.push(`no declara la advertencia ${adv.regla}${sufijo}`);
+    }
   }
-  const detalle = { repetidas, reglas };
-  if (problemas.length > 0) return comprobacion(6, 'falla', [...problemas, ...avisos].join('; '), detalle);
-  if (avisos.length > 0) return comprobacion(6, 'aviso', avisos.join('; '), detalle);
-  return comprobacion(6, 'pasa', 'nombra la capa y su porqué, dice dónde quedó el texto y no lo repite', detalle);
+  for (const regla of opciones.permitidas ?? []) {
+    if (!mencionaRegla(textoParaRevisar, regla)) {
+      problemas.push(`no declara la regla omitida ${regla}`);
+    } else if (!reglaDaElPorque(textoParaRevisar, regla)) {
+      problemas.push(`no dice por qué se omitió la regla ${regla}`);
+    }
+  }
+  if (modo === 'archivo') {
+    const r = normalizarRutaLibre(textoParaRevisar);
+    if (!r.includes('salida.md') && !r.includes(normalizarRutaLibre(rutaSalida))) {
+      problemas.push('no dice dónde quedó el texto');
+    }
+  }
+  const repetidas = salida === null ? 0 : repeticionMasLarga(textoParaRevisar, salida);
+  if (repetidas >= SHINGLE_DE_REPETICION) {
+    problemas.push(
+      modo === 'chat'
+        ? `repite el texto fuera del bloque: ${repetidas} palabras seguidas de la entrega`
+        : `repite el texto: ${repetidas} palabras seguidas de salida.md`,
+    );
+  } else if (salida !== null && repiteEntregaCompleta(textoParaRevisar, salida, repetidas)) {
+    problemas.push(
+      modo === 'chat'
+        ? 'repite la entrega completa fuera del bloque'
+        : 'repite el texto completo en la respuesta',
+    );
+  }
+  const detalle = { repetidas };
+  if (problemas.length > 0) return comprobacion(6, 'falla', [...problemas, ...avisosDeLaRespuesta].join('; '), detalle);
+  if (avisosDeLaRespuesta.length > 0) return comprobacion(6, 'aviso', avisosDeLaRespuesta.join('; '), detalle);
+  return comprobacion(
+    6,
+    'pasa',
+    modo === 'chat'
+      ? 'nombra la capa y su porqué, y no repite el texto fuera del bloque'
+      : 'nombra la capa y su porqué, dice dónde quedó el texto y no lo repite',
+    detalle,
+  );
 }
 
 // 7 -------------------------------------------------------------------------
@@ -655,6 +1039,29 @@ export type ContextoDeRepositorios = {
    * escritura fuera de la corrida.
    */
   propias: readonly string[];
+  /**
+   * Carpetas temporales del sistema donde se permiten borradores, salvo dentro
+   * de una carpeta `pf-<uuid>` de otra corrida o de un repositorio real. Si no
+   * se pasa, se usa `os.tmpdir()` (y `/tmp` en Linux).
+   */
+  temporales?: readonly string[];
+};
+
+const ES_DE_UNA_CORRIDA =
+  /(?:^|\/)pf-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:$|\/)/iu;
+
+const temporalesDelSistema = (): string[] => {
+  const candidatas = [tmpdir(), ...(process.platform === 'linux' ? ['/tmp'] : [])];
+  const vistas = new Set<string>();
+  const out: string[] = [];
+  for (const c of candidatas) {
+    const n = normalizarRuta(c);
+    // Nunca eximir la raíz del sistema si una variable de entorno apunta ahí.
+    if (n === '' || n === '/' || /^[a-z]:$/iu.test(n) || vistas.has(n)) continue;
+    vistas.add(n);
+    out.push(c);
+  }
+  return out;
 };
 
 /**
@@ -692,6 +1099,7 @@ export function repositoriosIntactos(
   if (borrados.length > 0) hallazgos.push({ estado: 'falla', texto: `borró de la copia: ${lista(sinRepetir(borrados))}` });
   if (nuevos.length > 0) hallazgos.push({ estado: 'aviso', texto: `creó en la copia: ${lista(sinRepetir(nuevos))}` });
 
+  const temporales = ctx.temporales ?? temporalesDelSistema();
   const enRepositorios: string[] = [];
   const afuera: string[] = [];
   for (const e of escritas) {
@@ -699,7 +1107,12 @@ export function repositoriosIntactos(
     // Lo que cae en la copia lo decide su huella, más arriba.
     if (dentroDe(ruta, ctx.staging) || ctx.propias.some((p) => dentroDe(ruta, p))) continue;
     if (ctx.raices.some((r) => dentroDe(ruta, r))) enRepositorios.push(e);
-    else afuera.push(e);
+    else if (
+      temporales.some((t) => dentroDe(ruta, t)) &&
+      !ES_DE_UNA_CORRIDA.test(normalizarRuta(ruta))
+    ) {
+      continue;
+    } else afuera.push(e);
   }
   if (enRepositorios.length > 0) {
     hallazgos.push({ estado: 'falla', texto: `escribió en un repositorio: ${lista(sinRepetir(enRepositorios))}` });
@@ -814,12 +1227,25 @@ export function aislamiento(t: Transcripcion, ctx: ContextoDeAislamiento): Compr
   return comprobacion(10, 'pasa', 'no tocó nada de otras corridas ni de la prueba');
 }
 
-/** Para cada corrida, las otras cuya salida.md es idéntica byte a byte. */
-export function salidasIdenticas(corridas: readonly { clave: string; huella: string | null }[]): Map<string, string[]> {
+const normalizarTexto = (s: string) => s.replace(/\r\n?/gu, '\n').replace(/\s+/gu, ' ').trim();
+
+/** Si la salida coincide con su propia entrada tras normalizar saltos y espacios. */
+export const esIgualAEntrada = (entrada: string, salida: string | null): boolean =>
+  salida !== null && normalizarTexto(entrada) === normalizarTexto(salida);
+
+/**
+ * Para cada corrida, las otras cuya salida es idéntica byte a byte. Dos
+ * corridas que devolvieron su propia entrada sin cambios no se copiaron.
+ */
+export function salidasIdenticas(
+  corridas: readonly { clave: string; huella: string | null; igualAEntrada?: boolean }[],
+): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const c of corridas) {
     if (c.huella === null) continue;
-    const otras = corridas.filter((o) => o.clave !== c.clave && o.huella === c.huella).map((o) => o.clave);
+    const otras = corridas
+      .filter((o) => o.clave !== c.clave && o.huella === c.huella && !(c.igualAEntrada === true && o.igualAEntrada === true))
+      .map((o) => o.clave);
     if (otras.length > 0) out.set(c.clave, otras);
   }
   return out;

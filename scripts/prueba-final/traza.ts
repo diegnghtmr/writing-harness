@@ -17,7 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DE_MIX } from './copia.ts';
 import { afecta, clasificar, nombreDelCambio, type Cambio } from './impacto.ts';
-import type { Veredicto } from './resumen.ts';
+import { claveDeCorrida, type Veredicto } from './resumen.ts';
 import { variantes, type Variante } from './variantes.ts';
 
 /** El arnés al empezar una serie, según git. */
@@ -154,7 +154,7 @@ export function vigenciaDe(
   };
   const out: Record<string, Vigencia> = {};
   for (const v of veredictos) {
-    const clave = `${v.agente}/${v.variante}`;
+    const clave = claveDeCorrida(v);
     const t = v.metadatos.traza;
     if (t === undefined) {
       out[clave] = { estado: 'desconocida', motivo: 'no registra con qué arnés se probó' };

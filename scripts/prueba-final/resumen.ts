@@ -15,6 +15,14 @@
 import { NOMBRES, type Comprobacion, type Juicio } from './comprobaciones.ts';
 import type { Traza, TrazaDeLaSerie, Vigencia } from './traza.ts';
 import type { Costo } from './transcripcion.ts';
+import { MODOS, type Modo } from './variantes.ts';
+
+/** La clave única de una corrida. Las anteriores a S10 no llevan modo. */
+export const claveDeCorrida = (c: { agente: string; variante: string; modo?: Modo }): string =>
+  c.modo === undefined ? `${c.agente}/${c.variante}` : `${c.agente}/${c.variante}/${c.modo}`;
+
+const etiquetaDeCorrida = (v: Pick<Veredicto, 'agente' | 'variante' | 'modo'>): string =>
+  v.modo === undefined ? `${v.agente}, ${v.variante}` : `${v.agente}, ${v.variante} (${v.modo})`;
 
 /** El estado de una corrida: el de sus comprobaciones, o `error` si el agente no la terminó. */
 export type EstadoDeCorrida = Juicio | 'error';
@@ -45,6 +53,8 @@ export type Metadatos = {
 export type Veredicto = {
   agente: string;
   variante: string;
+  /** El modo de entrega de la corrida. Falta en las series anteriores a S10, que son `archivo`. */
+  modo?: Modo;
   estado: EstadoDeCorrida;
   /** Por qué el agente no terminó la corrida, en una frase corta, o null si la terminó. */
   error: string | null;
@@ -67,10 +77,12 @@ export type Suite = {
   /** La fecha de la serie de cada agente. */
   series: Record<string, string>;
   variantes: string[];
+  /** Los modos de entrega presentes en la serie. Falta en las series anteriores a S10. */
+  modos?: Modo[];
   veredictos: Veredicto[];
   /** Con qué se probó la serie; null si alguna corrida no lo registra. */
   traza?: TrazaDeLaSerie | null;
-  /** Si cada celda, por `agente/variante`, sigue describiendo el arnés de hoy. */
+  /** Si cada celda, por `agente/variante` (o `agente/variante/modo`), sigue describiendo el arnés de hoy. */
   vigencia?: Record<string, Vigencia>;
 };
 
@@ -133,7 +145,7 @@ function lista(veredictos: readonly Veredicto[], estado: Juicio): string[] {
   const filas = veredictos.flatMap((v) =>
     v.comprobaciones
       .filter((c) => c.estado === estado)
-      .map((c) => `- ${v.agente}, ${v.variante}, ${c.numero} (${c.nombre}): ${c.motivo}`),
+      .map((c) => `- ${etiquetaDeCorrida(v)}, ${c.numero} (${c.nombre}): ${c.motivo}`),
   );
   return filas.length > 0 ? filas : [estado === 'falla' ? 'Ninguna.' : 'Ninguno.'];
 }
@@ -141,7 +153,7 @@ function lista(veredictos: readonly Veredicto[], estado: Juicio): string[] {
 function errores(veredictos: readonly Veredicto[], delQue: 'agente' | 'ejecutor'): string[] {
   const filas = veredictos
     .filter((v) => v.estado === 'error' && delEjecutor(v) === (delQue === 'ejecutor'))
-    .map((v) => `- ${v.agente}, ${v.variante}: ${v.error ?? 'sin motivo'}`);
+    .map((v) => `- ${etiquetaDeCorrida(v)}: ${v.error ?? 'sin motivo'}`);
   return filas.length > 0 ? filas : ['Ninguno.'];
 }
 
@@ -164,14 +176,14 @@ function lineaDelArnes(s: Suite): string[] {
  */
 function vigencias(s: Suite): string[] {
   if (s.vigencia === undefined) return [];
-  const de = (v: Veredicto) => s.vigencia?.[`${v.agente}/${v.variante}`];
+  const de = (v: Veredicto) => s.vigencia?.[claveDeCorrida(v)] ?? s.vigencia?.[`${v.agente}/${v.variante}`];
   const filas = s.veredictos
     .filter((v) => de(v)?.estado === 'desactualizada')
-    .map((v) => `- ${v.agente}, ${v.variante}: desactualizada: ${de(v)?.motivo}.`);
+    .map((v) => `- ${etiquetaDeCorrida(v)}: desactualizada: ${de(v)?.motivo}.`);
   const sinTraza = new Map<string, string[]>();
   for (const v of s.veredictos) {
     const x = de(v);
-    if (x?.estado === 'desconocida') sinTraza.set(x.motivo, [...(sinTraza.get(x.motivo) ?? []), `${v.agente}/${v.variante}`]);
+    if (x?.estado === 'desconocida') sinTraza.set(x.motivo, [...(sinTraza.get(x.motivo) ?? []), claveDeCorrida(v)]);
   }
   for (const [motivo, pares] of sinTraza) filas.push(`- Sin traza (${motivo}): ${pares.join(', ')}.`);
   return ['## Vigencia', '', ...(filas.length > 0 ? filas : ['Todas las celdas están vigentes.']), ''];
@@ -184,13 +196,22 @@ export function resumenMarkdown(s: Suite): string {
     s.docx.antes === s.docx.despues
       ? `no cambió (sha256 ${s.docx.antes})`
       : `cambió: sha256 ${s.docx.antes} antes y ${s.docx.despues} después`;
-  const buscar = (agente: string, variante: string) =>
-    s.veredictos.find((v) => v.agente === agente && v.variante === variante);
+  const conModos = s.modos !== undefined || s.veredictos.some((v) => v.modo !== undefined);
+  const modos: Modo[] = conModos
+    ? (s.modos ?? MODOS.filter((m) => s.veredictos.some((v) => (v.modo ?? 'archivo') === m)))
+    : [];
+  const buscar = (agente: string, variante: string, modo?: Modo) =>
+    s.veredictos.find((v) => v.agente === agente && v.variante === variante && (modo === undefined || (v.modo ?? 'archivo') === modo));
   // Con una sola serie, su fecha ya está arriba. Con varias, cada columna dice la suya.
   const varias = new Set(s.agentes.map((a) => s.series[a])).size > 1;
   const columna = (a: string) => (varias && s.series[a] ? `${a} (serie ${corta(s.series[a] as string)})` : a);
   const lineaDeSeries = varias ? [`- Series: ${s.agentes.map((a) => `${a} del ${s.series[a] ?? 'sin fecha'}`).join(', ')}.`] : [];
-  const marca = (a: string, variante: string) => MARCA[s.vigencia?.[`${a}/${variante}`]?.estado ?? 'vigente'];
+  const lineaDeModos = conModos ? [`- Modos: ${modos.join(', ')}.`] : [];
+  const marca = (a: string, variante: string, modo?: Modo) => {
+    const v = buscar(a, variante, modo);
+    const clave = v === undefined ? `${a}/${variante}` : claveDeCorrida(v);
+    return MARCA[(s.vigencia?.[clave] ?? s.vigencia?.[`${a}/${variante}`])?.estado ?? 'vigente'];
+  };
   const marcadas = Object.values(s.vigencia ?? {}).some((v) => v.estado !== 'vigente');
   const leyendaDeMarcas = marcadas
     ? [
@@ -198,6 +219,26 @@ export function resumenMarkdown(s: Suite): string {
         '`[desactualizada]`: un cambio posterior a la corrida la alcanza, y no se volvió a correr. `[sin traza]`: la corrida no registra con qué se probó, y no se da por vigente.',
       ]
     : [];
+  const encabezado = conModos
+    ? [`| Variante | Modo | ${s.agentes.map(columna).join(' | ')} |`, `|---|---|${s.agentes.map(() => '---').join('|')}|`]
+    : [`| Variante | ${s.agentes.map(columna).join(' | ')} |`, `|---|${s.agentes.map(() => '---').join('|')}|`];
+  const filas = conModos
+    ? s.variantes.flatMap((variante) =>
+        modos.map((modo) => {
+          const celdas = s.agentes.map((a) => {
+            const v = buscar(a, variante, modo);
+            return v === undefined ? celda(v) : `${celda(v)}${marca(a, variante, modo)}`;
+          });
+          return `| ${variante} | ${modo} | ${celdas.join(' | ')} |`;
+        }),
+      )
+    : s.variantes.map((variante) => {
+        const celdas = s.agentes.map((a) => {
+          const v = buscar(a, variante);
+          return v === undefined ? celda(v) : `${celda(v)}${marca(a, variante)}`;
+        });
+        return `| ${variante} | ${celdas.join(' | ')} |`;
+      });
   return [
     '# Prueba final con agentes',
     '',
@@ -206,19 +247,13 @@ export function resumenMarkdown(s: Suite): string {
     `- Texto: ${s.texto.modo}, ${s.texto.palabras} palabras (${secciones})`,
     `- base.docx: ${docx}`,
     `- Agentes: ${s.agentes.join(', ')}.${s.omitidos.length > 0 ? ` Quedaron fuera: ${s.omitidos.join(', ')}.` : ''}`,
+    ...lineaDeModos,
     ...lineaDeSeries,
     ...lineaDelArnes(s),
     `- Corridas: ${s.veredictos.length}. Pasan ${t.pasa}, con aviso ${t.aviso}, con falla ${t.falla}, con error del agente ${t.error}${t.ejecutor > 0 ? `, con error del ejecutor ${t.ejecutor}` : ''}.`,
     '',
-    `| Variante | ${s.agentes.map(columna).join(' | ')} |`,
-    `|---|${s.agentes.map(() => '---').join('|')}|`,
-    ...s.variantes.map((variante) => {
-      const celdas = s.agentes.map((a) => {
-        const v = buscar(a, variante);
-        return v === undefined ? celda(v) : `${celda(v)}${marca(a, variante)}`;
-      });
-      return `| ${variante} | ${celdas.join(' | ')} |`;
-    }),
+    ...encabezado,
+    ...filas,
     '',
     'Los números de cada celda son las comprobaciones que causaron su estado:',
     '',

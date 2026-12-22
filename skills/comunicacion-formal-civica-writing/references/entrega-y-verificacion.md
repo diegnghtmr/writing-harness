@@ -24,13 +24,16 @@ las siete oraciones queda en catorce palabras.
 
 ## 9. Formato de entrega
 
-Al redactar texto nuevo, entregar el texto solicitado. Si el usuario pide
-explicaciones o comentarios sobre decisiones estilísticas, estos van separados
-del texto producido.
+Rige la entrega de la sección 12 de la base. Al redactar texto nuevo, dentro
+del texto delimitado (o en el archivo pedido) va únicamente el texto solicitado.
+Si el usuario pide explicaciones o comentarios sobre decisiones estilísticas,
+van fuera del texto delimitado, en la conversación libre.
 
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni
-explicaciones, salvo que el usuario las solicite. El contenido original se
-preserva, solo se modifica la forma.
+Al reescribir texto existente, dentro del texto delimitado (o en el archivo
+pedido) va el texto reescrito sin preámbulos ni explicaciones; cualquier
+explicación que pida el usuario va fuera del texto delimitado, en la
+conversación libre. El contenido
+original se preserva, solo se modifica la forma.
 
 Cuando el original no aporta ningún documento ni ninguna cifra, la reescritura
 tampoco los inventa. El principio de la prueba a la vista obliga a nombrar la

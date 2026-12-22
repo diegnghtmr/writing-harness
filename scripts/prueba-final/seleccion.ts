@@ -7,26 +7,40 @@
 // serie de la raíz, y el ejecutor corre solo esos.
 
 import { celda, type Veredicto } from './resumen.ts';
+import { MODOS, type Modo } from './variantes.ts';
 
-export type Par = { agente: string; variante: string; celda: string };
+export type Par = { agente: string; variante: string; modo?: Modo; celda: string };
 
 /**
  * Los pares de la raíz que vuelven a correr: los que dieron falla o error y,
  * con `conAvisos`, también los que pasaron con aviso. Van en el orden de la
- * matriz, por variante y dentro de cada una por agente. Los que tocaría
- * repetir pero no se pueden correr, por un agente o una variante que no está
- * entre los dados, quedan en `fuera`.
+ * matriz, por variante, modo y agente. Los que tocaría repetir pero no se
+ * pueden correr, por un agente, una variante o un modo que no está entre los
+ * dados, quedan en `fuera`.
  */
 export function fallidas(
   veredictos: readonly Veredicto[],
-  o: { conAvisos: boolean; agentes: readonly string[]; variantes: readonly string[] },
+  o: { conAvisos: boolean; agentes: readonly string[]; variantes: readonly string[]; modos?: readonly Modo[] },
 ): { pares: Par[]; fuera: Par[] } {
   const estados = new Set(o.conAvisos ? ['falla', 'error', 'aviso'] : ['falla', 'error']);
   const posicion = (xs: readonly string[], x: string) => (xs.includes(x) ? xs.indexOf(x) : xs.length);
   const elegidos = veredictos
     .filter((v) => estados.has(v.estado))
-    .sort((a, b) => posicion(o.variantes, a.variante) - posicion(o.variantes, b.variante) || posicion(o.agentes, a.agente) - posicion(o.agentes, b.agente))
-    .map((v) => ({ agente: v.agente, variante: v.variante, celda: celda(v) }));
-  const corre = (p: Par) => o.agentes.includes(p.agente) && o.variantes.includes(p.variante);
+    .sort(
+      (a, b) =>
+        posicion(o.variantes, a.variante) - posicion(o.variantes, b.variante) ||
+        posicion(MODOS, a.modo ?? 'archivo') - posicion(MODOS, b.modo ?? 'archivo') ||
+        posicion(o.agentes, a.agente) - posicion(o.agentes, b.agente),
+    )
+    .map((v): Par => ({
+      agente: v.agente,
+      variante: v.variante,
+      ...(v.modo === undefined ? {} : { modo: v.modo }),
+      celda: celda(v),
+    }));
+  const corre = (p: Par) =>
+    o.agentes.includes(p.agente) &&
+    o.variantes.includes(p.variante) &&
+    (o.modos === undefined || o.modos.includes(p.modo ?? 'archivo'));
   return { pares: elegidos.filter(corre), fuera: elegidos.filter((p) => !corre(p)) };
 }

@@ -130,10 +130,12 @@ errores ni sobrecorregiste prosa humana legítima (consulta
 
 ## 9. Formato de entrega
 
-Al humanizar, entrega únicamente la versión final humanizada, sin preámbulos ni
-explicaciones, salvo que el usuario pida el detalle de los cambios. Si los pide,
-el borrador, los tells detectados y el resumen de cambios van después del texto,
-claramente separados. El texto humanizado, por sí solo, es la respuesta.
+Rige la entrega de la sección 12 de la base. Al humanizar, dentro del texto
+delimitado (o en el archivo pedido) va únicamente la versión final humanizada,
+sin preámbulos ni explicaciones. Si el usuario pide el detalle de los cambios,
+el borrador, los tells detectados y el resumen de cambios van fuera del texto
+delimitado y después del texto, en la conversación libre del chat, claramente
+separados.
 
 
 ## Archivos de referencia

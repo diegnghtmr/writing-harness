@@ -32,6 +32,8 @@ import {
   MODELO_DE_AGY,
   MODELO_DE_CLAUDE,
   MODELO_DE_CODEX,
+  ESFUERZO_DE_CLAUDE,
+  ESFUERZO_DE_CODEX,
   MODELO_DE_COPILOT,
   parsearAgy,
   parsearClaude,
@@ -597,6 +599,8 @@ describe('las líneas de comando', () => {
     assert.deepEqual(AGENTES.claude?.argumentos(ctx), [
       '--model',
       MODELO_DE_CLAUDE,
+      '--effort',
+      ESFUERZO_DE_CLAUDE,
       '--output-format',
       'stream-json',
       '--verbose',
@@ -745,6 +749,9 @@ describe('las líneas de comando', () => {
     assert.equal(MODELO_DE_CODEX, 'gpt-6-luna');
     assert.equal(MODELO_DE_AGY, 'gemini-4-hydrogen-medium');
     assert.equal(MODELO_DE_CLAUDE, 'claude-haiku-5-5');
+    // El esfuerzo lo eligió el usuario (L167): extra alto en los dos.
+    assert.equal(ESFUERZO_DE_CLAUDE, 'xhigh');
+    assert.equal(ESFUERZO_DE_CODEX, 'xhigh');
     for (const id of ['grok'] as const) {
       const args = AGENTES[id]?.argumentos(ctx) ?? [];
       assert.ok(!args.includes('--model') && !args.includes('-m'), `${id} no debe fijar modelo`);
@@ -807,6 +814,8 @@ describe('las líneas de comando', () => {
       'exec',
       '-m',
       MODELO_DE_CODEX,
+      '-c',
+      `model_reasoning_effort="${ESFUERZO_DE_CODEX}"`,
       '--disable',
       'multi_agent',
       '--disable',

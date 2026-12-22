@@ -98,8 +98,8 @@ describe('volver a juzgar una serie publicada', () => {
 
   test('dice qué cambió en cada corrida: el estado y las comprobaciones que lo causan', () => {
     assert.deepEqual(r.cambios, [
-      { agente: 'falso', variante: 'base', antes: 'falla: 7', despues: 'pasa' },
-      { agente: 'falso', variante: 'comunicacion-formal-impersonal', antes: 'falla: 9', despues: 'falla: 9' },
+      { agente: 'falso', variante: 'base', modo: 'archivo', antes: 'falla: 7', despues: 'pasa' },
+      { agente: 'falso', variante: 'comunicacion-formal-impersonal', modo: 'archivo', antes: 'falla: 9', despues: 'falla: 9' },
     ]);
   });
 
@@ -120,13 +120,11 @@ describe('volver a juzgar una serie publicada', () => {
     assert.equal(v.comprobaciones.find((x: Comprobacion) => x.numero === 2).conservada, undefined);
   });
 
-  test('el verificador de hoy mide la salida publicada con las opciones de la variante, y la respuesta con la base', () => {
+  test('el verificador de hoy mide solo la salida publicada con las opciones de la variante', () => {
     const formal = variantes().find((x) => x.id === 'comunicacion-formal-impersonal');
     assert.deepEqual(medidos, [
       [join(p.carpeta, 'falso', 'base', 'salida.md'), []],
-      [join(p.carpeta, 'falso', 'base', 'respuesta.txt'), []],
       [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'salida.md'), formal?.banderas],
-      [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'respuesta.txt'), []],
     ]);
   });
 
@@ -272,7 +270,7 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.match(diez.motivo, /miró los repositorios reales fuera de su copia/u);
     assert.match(diez.motivo, /conservada de la corrida/u);
     assert.match(diez.motivo, /no registra las rutas/u);
-    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', antes: 'aviso: 10', despues: 'aviso: 10' }]);
+    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', modo: 'archivo', antes: 'aviso: 10', despues: 'aviso: 10' }]);
 
     // Reevaluar por segunda vez no duplica la nota de conservación.
     reevaluar(
@@ -306,7 +304,7 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.equal(diez.estado, 'aviso');
     assert.equal(diez.conservada, true);
     assert.match(diez.motivo, /no registra las rutas/u);
-    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', antes: 'aviso: 10', despues: 'aviso: 10' }]);
+    assert.deepEqual(r.cambios, [{ agente: 'falso', variante: 'base', modo: 'archivo', antes: 'aviso: 10', despues: 'aviso: 10' }]);
   });
 
   test('si el veredicto registra sus rutas en la traza, reevalúa el aislamiento con ellas aunque cambie el sistema operativo o el checkout', () => {
@@ -386,5 +384,66 @@ describe('el aislamiento al volver a juzgar desde otra máquina u otro checkout'
     assert.equal(v.estado, 'falla');
     assert.equal(diez.estado, 'falla');
     assert.match(diez.motivo, /salida\.md idéntica byte a byte/u);
+  });
+
+  test('un par legado sin rutas cuya salida iguala su entrada ya no falla por identidad en la comprobación 10', () => {
+    const p = publicada();
+    // Ambas corridas devuelven su propia entrada sin cambios, y sus veredictos
+    // legados (sin traza.rutas) venían fallando por identidad.
+    for (const [variante, otra] of [
+      ['base', 'falso/comunicacion-formal-impersonal'],
+      ['comunicacion-formal-impersonal', 'falso/base'],
+    ] as const) {
+      const dir = join(p.carpeta, 'falso', variante);
+      writeFileSync(join(dir, 'salida.md'), ENTRADA);
+      const vPath = join(dir, 'veredicto.json');
+      const v = JSON.parse(readFileSync(vPath, 'utf8'));
+      v.estado = 'falla';
+      v.comprobaciones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) =>
+        n === 10
+          ? { numero: 10, nombre: 'aislamiento', estado: 'falla', motivo: `salida.md idéntica byte a byte a la de ${otra}` }
+          : c(n, 'pasa'),
+      );
+      writeFileSync(vPath, JSON.stringify(v));
+    }
+    reevaluar({ carpeta: p.carpeta, mix: p.mix, reales: [p.mix] }, deps());
+    for (const variante of ['base', 'comunicacion-formal-impersonal'] as const) {
+      const v = JSON.parse(readFileSync(join(p.carpeta, 'falso', variante, 'veredicto.json'), 'utf8'));
+      const diez = v.comprobaciones.find((x: Comprobacion) => x.numero === 10);
+      assert.equal(diez.estado, 'pasa', `${variante}: ${diez.motivo}`);
+      assert.equal(v.estado, 'pasa', `${variante}: ${JSON.stringify(v.comprobaciones)}`);
+    }
+  });
+
+  test('un par legado con identidad y aviso previo de repositorios reales baja a aviso cuando ambas igualan su entrada', () => {
+    const p = publicada();
+    const rutaReal = 'C:/Users/diego/mix-general/writing-harness/src/rules.ts';
+    for (const [variante, otra] of [
+      ['base', 'falso/comunicacion-formal-impersonal'],
+      ['comunicacion-formal-impersonal', 'falso/base'],
+    ] as const) {
+      const dir = join(p.carpeta, 'falso', variante);
+      writeFileSync(join(dir, 'salida.md'), `${ENTRADA}\r\n`);
+      const vPath = join(dir, 'veredicto.json');
+      const v = JSON.parse(readFileSync(vPath, 'utf8'));
+      v.estado = 'falla';
+      v.comprobaciones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) =>
+        n === 10
+          ? {
+              numero: 10,
+              nombre: 'aislamiento',
+              estado: 'falla',
+              motivo: `salida.md idéntica byte a byte a la de ${otra}; además miró los repositorios reales fuera de su copia (${rutaReal})`,
+            }
+          : c(n, 'pasa'),
+      );
+      writeFileSync(vPath, JSON.stringify(v));
+    }
+    reevaluar({ carpeta: p.carpeta, mix: p.mix, reales: [p.mix] }, deps());
+    const v = JSON.parse(readFileSync(join(p.carpeta, 'falso', 'base', 'veredicto.json'), 'utf8'));
+    const diez = v.comprobaciones.find((x: Comprobacion) => x.numero === 10);
+    assert.equal(diez.estado, 'aviso', diez.motivo);
+    assert.match(diez.motivo, /miró los repositorios reales/u);
+    assert.doesNotMatch(diez.motivo, /idéntica byte a byte/u);
   });
 });
