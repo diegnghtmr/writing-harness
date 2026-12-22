@@ -204,3 +204,26 @@ test('T46: pegado a «et al.» es un apellido aunque lo preceda una preposición
     'En la revisión de Abril *et al.* (2020) se halló un error.',
   ], 0, 0);
 });
+
+test('T46: basta el año detrás para dudar, sin fórmula ni localizador fijos', () => {
+  esperado([
+    'La autora Abril (2020) identificó tres grupos.',
+    'En su estudio, Abril (2020) distingue dos grupos.',
+    'La tabla (véase también Pérez y Abril, 2019) muestra el costo.',
+    'Según Abril (2022, sección 2), la tasa se duplicó.',
+    'La tasa se duplicó (Ríos y Abril, 2022, sección 2).',
+    'Los dos picos fueron en esas fechas (el Carnaval y Enero, 2024).',
+  ], 0, 1);
+});
+
+test('T46: «et al.» basta para el apellido, con localizador o sin año', () => {
+  esperado([
+    'La revisión de Abril et al. (2022, sección 2) aclara la duda.',
+    'Ruiz (2022) analizó la muestra. Luego, Abril et al. repitieron la prueba.',
+  ], 0, 0);
+});
+
+test('T46: con otro nombre detrás hay duda aunque preceda una preposición', () => {
+  esperado(['La obra de Abril Pérez et al. (2020) es clara.', 'El 5 de Mayo García et al. (2023) presentaron el informe.'], 0, 1);
+  esperado(['Según el informe de Abril (2020), no cambió.'], 1, 0);
+});
