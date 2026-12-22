@@ -17,6 +17,7 @@
 
 import { EXPRESIONES } from '../src/mediciones.ts';
 import { readSkill, skillNames } from '../src/skills.ts';
+import { claveDeCorpus } from './historico.ts';
 
 /**
  * Lo que cada skill enuncia en su prosa contra lo que se midió de su corpus.
@@ -123,7 +124,7 @@ export function pares(): Par[] {
 
   for (const skill of skillNames()) {
     const tabla = new Map(
-      EXPRESIONES.filter((e) => e.skill === skill).map((e) => [e.expresion, e.veces]),
+      EXPRESIONES.filter((e) => e.skill === claveDeCorpus(skill)).map((e) => [e.expresion, e.veces]),
     );
     if (tabla.size === 0) continue;
     // Se aplanan los espacios: la prosa va a ochenta columnas y un par cae

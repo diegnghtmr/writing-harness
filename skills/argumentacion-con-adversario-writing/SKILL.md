@@ -1,19 +1,19 @@
 ---
-name: solitario-writing
+name: argumentacion-con-adversario-writing
 description: >
-  Skill de tono para la polémica razonada en español latinoamericano.
-  Reconstruye la forma de argumentar medida en treinta piezas del proyecto
-  Solitario: tesis en las primeras palabras, la posición contraria dicha por
-  alguien que habla antes de ser refutada, objeción anticipada con su nombre,
+  Skill de tono para la polémica razonada en español latinoamericano. Sostiene
+  una tesis contra alguien con nombre y le da turno de palabra, medida sobre
+  treinta piezas: tesis en las primeras palabras, posición contraria dicha por
+  quien la defiende antes de refutarla, objeción anticipada con su nombre,
   concesión que acota la crítica antes de sostenerla, definición del término
   antes de discutirlo, y cierre que remata en la consecuencia sin recapitular.
-  Primera persona del singular que firma cada juicio, y trato de usted al
-  lector. Hereda toda la normativa de «spanish-writing». Úsese cuando el
+  Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
   usuario pida redactar, reescribir o revisar un texto que sostenga una tesis
   discutible contra quien la niega: ensayo polémico, columna de opinión,
-  alegato, réplica, crítica de una disciplina o de una práctica, o manifiesto
-  argumentado. También con «tono polémico», «tono de alegato», «escribe una
-  réplica», «rebate esto» o «defiende esta tesis».
+  alegato, réplica, crítica de una disciplina o práctica, o manifiesto
+  argumentado. También con «argumentación con adversario», «tono polémico»,
+  «tono de alegato», «escribe una réplica», «rebate esto» o «defiende esta
+  tesis».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -145,7 +145,7 @@ persona que la sostiene.
 
 ## 3. Base documental y depuración del corpus
 
-El material medido son treinta piezas del proyecto Solitario, 34.118 palabras y
+El material medido son treinta piezas del corpus de origen, 34.118 palabras y
 254 minutos de locución, con una media de 135 palabras por minuto. Las
 transcripciones proceden de un sistema automático de reconocimiento de voz y
 llevan marcas de tiempo cada pocos segundos.

@@ -65,9 +65,9 @@ function veredicto(agente: string, variante: string, estado: EstadoDeCorrida): V
 const SERIE = [
   veredicto('copilot', 'base', 'falla'),
   veredicto('grok', 'base', 'error'),
-  veredicto('copilot', 'camus', 'pasa'),
-  veredicto('grok', 'camus', 'aviso'),
-  veredicto('falso', 'han', 'falla'),
+  veredicto('copilot', 'comunicacion-formal-impersonal', 'pasa'),
+  veredicto('grok', 'comunicacion-formal-impersonal', 'aviso'),
+  veredicto('falso', 'critica-de-epoca', 'falla'),
   veredicto('copilot', 'retirado', 'falla'),
 ];
 
@@ -84,17 +84,27 @@ describe('qué vuelve a correr --fallidas', () => {
   });
 
   test('con --con-avisos, también las que pasaron con aviso', () => {
-    assert.deepEqual(claves(fallidas(SERIE, { conAvisos: true, ...todos }).pares), ['copilot/base', 'grok/base', 'grok/camus']);
+    assert.deepEqual(claves(fallidas(SERIE, { conAvisos: true, ...todos }).pares), [
+      'copilot/base',
+      'grok/base',
+      'grok/comunicacion-formal-impersonal',
+    ]);
   });
 
   test('las de un agente o una variante que no se pueden correr quedan fuera, y se dicen', () => {
     const r = fallidas(SERIE, { conAvisos: false, ...todos });
-    assert.deepEqual(claves(r.fuera), ['falso/han', 'copilot/retirado']);
+    assert.deepEqual(claves(r.fuera), ['falso/critica-de-epoca', 'copilot/retirado']);
   });
 
   test('--agentes y --variantes acotan', () => {
-    assert.deepEqual(claves(fallidas(SERIE, { conAvisos: true, agentes: ['grok'], variantes: TODAS }).pares), ['grok/base', 'grok/camus']);
-    assert.deepEqual(claves(fallidas(SERIE, { conAvisos: true, ...todos, variantes: ['camus'] }).pares), ['grok/camus']);
+    assert.deepEqual(claves(fallidas(SERIE, { conAvisos: true, agentes: ['grok'], variantes: TODAS }).pares), [
+      'grok/base',
+      'grok/comunicacion-formal-impersonal',
+    ]);
+    assert.deepEqual(
+      claves(fallidas(SERIE, { conAvisos: true, ...todos, variantes: ['comunicacion-formal-impersonal'] }).pares),
+      ['grok/comunicacion-formal-impersonal'],
+    );
   });
 
   test('una serie que pasó entera no tiene nada que volver a correr', () => {
@@ -166,16 +176,19 @@ describe('el comando con --fallidas', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /^ {2}copilot\/base: falla: 7$/mu);
     assert.match(r.stdout, /^ {2}grok\/base: error: cuota agotada$/mu);
-    assert.doesNotMatch(r.stdout, /^ {2}grok\/camus:/mu);
-    assert.doesNotMatch(r.stdout, /^ {2}copilot\/camus:/mu);
-    assert.match(r.stdout, /falso\/han/u, 'lo que no puede volver a correr también se dice');
+    assert.doesNotMatch(r.stdout, /^ {2}grok\/comunicacion-formal-impersonal:/mu);
+    assert.doesNotMatch(r.stdout, /^ {2}copilot\/comunicacion-formal-impersonal:/mu);
+    assert.match(r.stdout, /falso\/critica-de-epoca/u, 'lo que no puede volver a correr también se dice');
     assert.match(r.stdout, /^Corridas: 2, solo los pares elegidos\.$/mu);
   });
 
   test('con --con-avisos suma las que pasaron con aviso, y --agentes acota', () => {
     const e = escenario();
     publicar(e.carpeta, SERIE);
-    assert.match(sinEscribir(e.carpeta, '--fallidas', '--con-avisos', '--simular').stdout, /^ {2}grok\/camus: aviso: 8$/mu);
+    assert.match(
+      sinEscribir(e.carpeta, '--fallidas', '--con-avisos', '--simular').stdout,
+      /^ {2}grok\/comunicacion-formal-impersonal: aviso: 8$/mu,
+    );
     const solo = sinEscribir(e.carpeta, '--fallidas', '--agentes', 'grok', '--simular');
     assert.match(solo.stdout, /^ {2}grok\/base:/mu);
     assert.doesNotMatch(solo.stdout, /^ {2}copilot\/base:/mu);
@@ -237,7 +250,17 @@ describe('el comando con --afectadas', () => {
 
   test('--variantes acota lo que la tabla eligió', () => {
     const e = escenario();
-    const r = sinEscribir(e.carpeta, '--afectadas', '--desde', 'HEAD', '--variantes', 'camus', '--agentes', 'grok', '--simular');
+    const r = sinEscribir(
+      e.carpeta,
+      '--afectadas',
+      '--desde',
+      'HEAD',
+      '--variantes',
+      'comunicacion-formal-impersonal',
+      '--agentes',
+      'grok',
+      '--simular',
+    );
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /^Corridas: 1 agentes por 1 variantes/mu);
   });

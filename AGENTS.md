@@ -60,10 +60,10 @@ node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 ```
 
 ```
-schiavenato-writing
+comunicacion-formal-civica-writing
   Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma.
   Categoría: comunicacion-formal (Comunicación formal), puntuación 6, segundo: ninguna (0), margen 6.
-  Tono: schiavenato (schiavenato-writing), puntuación 4, segundo: camus (2), margen 2.
+  Tono: comunicacion-formal-civica (comunicacion-formal-civica-writing), puntuación 4, segundo: comunicacion-formal-impersonal (2), margen 2.
   Reclamado por: paso 1 (proposito:comunicar-formal, comunidadAfectada); paso 2 (comunidadAfectada, proposito:comunicar-formal).
   Paso 11 de 13 de la lista de redactar-espanol (categoría comunicacion-formal).
 ```
@@ -87,7 +87,7 @@ dentro de ella coincide en el paso 2, conserva la categoría, responde «tono po
 decidir» con la lista de tonos de esa categoría y debes preguntar al usuario
 qué tono aplicar (nunca elige uno por defecto ni borra la categoría). Un relato
 propio (`relatoPropio=si`) en registro formal puntúa en `comunicacion-formal`
-(`camus`) incluso con `proposito=otro`; sin registro formal, `relatoPropio` no
+(`comunicacion-formal-impersonal`) incluso con `proposito=otro`; sin registro formal, `relatoPropio` no
 reclama categoría por sí solo, de modo que con `proposito=otro` queda fuera de
 catálogo (si el pedido declara otro propósito del catálogo, como
 `proposito=comunicar-formal`, manda ese propósito). Repetir una misma clave en
@@ -142,7 +142,7 @@ deduce automáticamente. Con `--categoria` se valida una de las seis categorías
 (si se combina con `--tono`, exige coherencia o sale con 2). El tono se elige
 con el enrutamiento de dos pasos de `redactar-espanol` (sin tono por defecto: si
 queda «fuera de catálogo», se pregunta al usuario). Las dos opciones aceptan
-también el nombre de la skill: `camus-writing` vale por `camus`, y
+también el nombre de la skill: `comunicacion-formal-impersonal-writing` vale por `comunicacion-formal-impersonal`, y
 `humanizar-espanol` por `humanizar`.
 
 `--pasada apa` pide el perfil de APA, y solo así corre: sin pedirlo no actúa
@@ -469,10 +469,10 @@ regla, con un arreglo propuesto que deshacía el trabajo.
 ## Un tono acota por forma, no por materia
 
 Una skill de tono decide cómo suena un texto, no de qué trata. Cinco acotaban
-por el objeto. Dos siguen en el repositorio: `atenas` exigía una obra de ficción
-y `bettatech` un mecanismo de cómputo. Las otras tres, `sekkyoku`, `medicendai`
+por el objeto. Dos siguen en el repositorio: `critica-de-personaje` exigía una obra de ficción
+y `divulgacion-de-fundamentos` un mecanismo de cómputo. Las otras tres, `sekkyoku`, `medicendai`
 y `kenway`, se retiraron después y por otro motivo. Escrito así, quien pidiera
-`atenas` para un asunto real se topaba con una skill que se negaba a existir
+`critica-de-personaje` para un asunto real se topaba con una skill que se negaba a existir
 para él, y eso contradice a la base: la lista de `redactar-espanol` se recorre
 solo «si el usuario no indica el tono», y `spanish-writing` §3.1 dice que
 ninguna skill de tono puede contradecirla.

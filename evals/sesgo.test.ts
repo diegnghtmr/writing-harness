@@ -52,14 +52,14 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         registro: 'formal',
         rasgos: {},
         categoria: 'comunicacion-formal',
-        tono: 'camus',
+        tono: 'comunicacion-formal-impersonal',
       },
       {
         pedido: 'b',
         proposito: 'explicar',
         rasgos: { divulgacion: 'si' },
         categoria: 'divulgacion',
-        tono: 'fonda',
+        tono: 'divulgacion-por-lo-concreto',
       },
       {
         pedido: 'c',
@@ -78,14 +78,14 @@ describe('reparto cuenta lo que el enrutador decide', () => {
     ]);
     assert.deepEqual(filas.map((f) => f.tono).sort(), [...RUTA_IDS, TONO_POR_DECIDIR, FUERA_DE_CATALOGO].sort());
     assert.equal(filas.reduce((n, f) => n + f.cuenta, 0), 4);
-    assert.deepEqual(filas.find((f) => f.tono === 'camus'), {
-      tono: 'camus',
+    assert.deepEqual(filas.find((f) => f.tono === 'comunicacion-formal-impersonal'), {
+      tono: 'comunicacion-formal-impersonal',
       cuenta: 1,
       porcentaje: 25,
       pedidos: ['a'],
     });
-    assert.deepEqual(filas.find((f) => f.tono === 'fonda'), {
-      tono: 'fonda',
+    assert.deepEqual(filas.find((f) => f.tono === 'divulgacion-por-lo-concreto'), {
+      tono: 'divulgacion-por-lo-concreto',
       cuenta: 1,
       porcentaje: 25,
       pedidos: ['b'],
@@ -129,10 +129,10 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         proposito: 'explicar',
         rasgos: { divulgacion: 'si' },
         categoria: 'comunicacion-formal',
-        tono: 'camus',
+        tono: 'comunicacion-formal-impersonal',
       },
     ]);
-    assert.equal(fila?.tono, 'fonda');
+    assert.equal(fila?.tono, 'divulgacion-por-lo-concreto');
   });
 
   test('ordena de más a menos, y los empates en el orden de RUTAS con tono-por-decidir y fuera-de-catalogo al final', () => {
@@ -142,13 +142,13 @@ describe('reparto cuenta lo que el enrutador decide', () => {
         proposito: 'interpretar',
         rasgos: { epocal: 'si' },
         categoria: 'critica-y-ensayo',
-        tono: 'han',
+        tono: 'critica-de-epoca',
       },
     ]);
-    assert.equal(filas[0]?.tono, 'han');
+    assert.equal(filas[0]?.tono, 'critica-de-epoca');
     assert.deepEqual(
       filas.slice(1).map((f) => f.tono),
-      [...RUTA_IDS.filter((t) => t !== 'han'), TONO_POR_DECIDIR, FUERA_DE_CATALOGO],
+      [...RUTA_IDS.filter((t) => t !== 'critica-de-epoca'), TONO_POR_DECIDIR, FUERA_DE_CATALOGO],
     );
   });
 });
@@ -172,16 +172,16 @@ describe('la batería de pedidos típicos', () => {
     );
   });
 
-  test('el reparto es diagnóstico, no cuota: sumar cinco pedidos válidos de camus cuenta exacto y no falla', () => {
-    const cincoCamus: Pedido[] = Array.from({ length: 5 }, (_, i) => ({
+  test('el reparto es diagnóstico, no cuota: sumar cinco pedidos válidos de comunicacion-formal-impersonal cuenta exacto y no falla', () => {
+    const cincoFormales: Pedido[] = Array.from({ length: 5 }, (_, i) => ({
       pedido: `Oficio formal adicional ${i + 1}`,
       proposito: 'comunicar-formal',
       registro: 'formal',
       rasgos: {},
       categoria: 'comunicacion-formal',
-      tono: 'camus',
+      tono: 'comunicacion-formal-impersonal',
     }));
-    const ampliada = [...PEDIDOS, ...cincoCamus];
+    const ampliada = [...PEDIDOS, ...cincoFormales];
     const filasBase = reparto(PEDIDOS);
     const filasAmpliada = reparto(ampliada);
     const catsBase = repartoPorCategoria(PEDIDOS);
@@ -195,10 +195,10 @@ describe('la batería de pedidos típicos', () => {
       catsAmpliada.reduce((n, f) => n + f.cuenta, 0),
       ampliada.length,
     );
-    const camusAntes = filasBase.find((f) => f.tono === 'camus')?.cuenta ?? 0;
-    const camusDespues = filasAmpliada.find((f) => f.tono === 'camus')?.cuenta ?? 0;
-    assert.equal(camusDespues, camusAntes + 5);
-    assert.ok(camusDespues / ampliada.length > 0.25, 'la prueba debe rebasar el antiguo techo del 25 % sin fallar');
+    const antes = filasBase.find((f) => f.tono === 'comunicacion-formal-impersonal')?.cuenta ?? 0;
+    const despues = filasAmpliada.find((f) => f.tono === 'comunicacion-formal-impersonal')?.cuenta ?? 0;
+    assert.equal(despues, antes + 5);
+    assert.ok(despues / ampliada.length > 0.25, 'la prueba debe rebasar el antiguo techo del 25 % sin fallar');
 
     const catAntes = catsBase.find((c) => c.categoria === 'comunicacion-formal')?.cuenta ?? 0;
     const catDespues = catsAmpliada.find((c) => c.categoria === 'comunicacion-formal')?.cuenta ?? 0;

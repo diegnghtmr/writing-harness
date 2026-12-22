@@ -57,7 +57,7 @@ export const CASA: Record<string, string> = {
  * lados distintos. Reclamarlos juntos es lo que prueba que hay una sola casa.
  */
 export type ChecklistRef = {
-  /** Carpeta de la skill, tal cual: `spanish-writing`, `camus-writing`, ... */
+  /** Carpeta de la skill, tal cual: `spanish-writing`, `comunicacion-formal-impersonal-writing`, ... */
   skill: string;
   /** Texto literal del ítem o del título del patrón, sin el número. */
   item: string;
@@ -81,7 +81,9 @@ function frases(lista: readonly string[]): RegExp {
  * Para quién suena un tono, cuando eso decide si una palabra es legítima.
  *
  * `divulgacion` es lo que la categoría del mismo nombre explica a alguien que no
- * es del oficio (fonda, dotcsv, bettatech, freddy y fonseca). `formal` es todo
+ * es del oficio (divulgacion-por-lo-concreto, divulgacion-de-mecanismo,
+ * divulgacion-de-fundamentos, divulgacion-para-actuar y
+ * divulgacion-de-actualidad). `formal` es todo
  * lo demás: lo que se escribe para un lector que espera el registro culto. Un
  * consecutivo como «por ende» es léxico propio del segundo y voz impostada en el
  * primero, y esa es la única decisión que hoy lee este campo.
@@ -93,7 +95,7 @@ export const REGISTROS: readonly Registro[] = ['formal', 'divulgacion'];
 /**
  * Aspecto del texto que una regla gobierna, cuando otra capa puede relevarla.
  *
- * Existe uno solo y basta para lo que hay que resolver. `camus-writing` §3.1
+ * Existe uno solo y basta para lo que hay que resolver. `comunicacion-formal-impersonal-writing` §3.1
  * dice, por escrito, que cuando el usuario pide humanizar de forma explícita la
  * pasada decide el ritmo por encima del tono. Esa precedencia estaba declarada
  * en la prosa y no en el código, así que humanizar un texto académico producía
@@ -295,8 +297,8 @@ export type ShortSentenceRunRule = Common & {
 /**
  * Una racha de oraciones largas seguidas. El reverso del staccato.
  *
- * `fonseca-writing` §4.2 lo dice como prohibición: «Nunca cuatro largas
- * seguidas». `dotcsv-writing` §6.4 lo dice como exigencia: «Dos oraciones
+ * `divulgacion-de-actualidad-writing` §4.2 lo dice como prohibición: «Nunca cuatro largas
+ * seguidas». `divulgacion-de-mecanismo-writing` §6.4 lo dice como exigencia: «Dos oraciones
  * largas seguidas exigen una corta después». Son la misma forma vista desde los
  * dos lados, y ninguna clase de regla anterior la medía: `short-sentence-run`
  * caza la cadena de breves y dejaba pasar la cadena de largas, que es el
@@ -314,10 +316,10 @@ export type LongSentenceRunRule = Common & {
  * Qué proporción del texto cae dentro de una banda de longitud.
  *
  * Es la clase que faltaba para hacer cumplir lo que las skills declaran con más
- * frecuencia y nadie medía. `freddy-writing` pide «una de cada tres oraciones
- * entre tres y diez palabras». `dotcsv-writing`, «las breves son alrededor de
- * una de cada cuatro». `fonseca-writing`, «la mitad del texto por debajo de
- * quince». `bettatech-writing` da sus dos cuartiles. Todas son la misma medida
+ * frecuencia y nadie medía. `divulgacion-para-actuar-writing` pide «una de cada tres oraciones
+ * entre tres y diez palabras». `divulgacion-de-mecanismo-writing`, «las breves son alrededor de
+ * una de cada cuatro». `divulgacion-de-actualidad-writing`, «la mitad del texto por debajo de
+ * quince». `divulgacion-de-fundamentos-writing` da sus dos cuartiles. Todas son la misma medida
  * con distintos límites.
  *
  * Es advertencia y no error a propósito: una proporción sobre pocas oraciones
@@ -335,7 +337,7 @@ export type LengthBandRule = Common & {
   /**
    * Proporción máxima, para las skills que declaran la banda como minoría.
    *
-   * `han-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
+   * `critica-de-epoca-writing` §4 lo dice con las dos mitades: «La oración corta existe y es
    * minoría. Una de cada seis baja de diez palabras. No es el ritmo del texto,
    * es su acento». Con solo un piso, un texto hecho enteramente de frases cortas
    * pasaba, y ese es justo el defecto que la sección 15 llama letanía.
@@ -347,7 +349,7 @@ export type LengthBandRule = Common & {
 /**
  * La media de palabras por oración, dentro de la banda que la skill declara.
  *
- * Solo `bettatech-writing` §10 la enuncia como rango cerrado, y con un motivo
+ * Solo `divulgacion-de-fundamentos-writing` §10 la enuncia como rango cerrado, y con un motivo
  * medido: «Las medias por archivo van de 20,4 a 26,3, una banda muy estrecha
  * que ningún texto del corpus abandona». Una mediana la aproxima
  * `sentence-length-band`; una media no, porque la arrastra la cola.
@@ -445,7 +447,7 @@ export type QuoteLevelRule = Common & {
 /**
  * El texto debe alternar oraciones breves y largas, no igualarlas.
  *
- * Ni `camus-writing` ni `fonda-writing` declaran un número para esto: los dos
+ * Ni `comunicacion-formal-impersonal-writing` ni `divulgacion-por-lo-concreto-writing` declaran un número para esto: los dos
  * piden variar la longitud y ninguno dice cuánto. Los umbrales se toman
  * prestados del §4 de `humanizar-espanol`, que sí los fija: «oraciones breves
  * de seis a diez palabras junto a oraciones largas de veinticinco o más».
@@ -1169,9 +1171,9 @@ export const BASE_RULES: Rule[] = [
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'anti-slop-espanol', item: 'Cierres anunciados' },
-      { skill: 'fonda-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
+      { skill: 'divulgacion-por-lo-concreto-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
-        skill: 'catedra-writing',
+        skill: 'argumentacion-contra-doctrina-writing',
         item: '¿El cierre remata en una consecuencia breve, sin recapitular ni anunciarse como cierre?',
       },
     ],
@@ -1484,7 +1486,7 @@ export const BASE_RULES: Rule[] = [
       // catedra lo repite en su propia lista. Es la misma prohibición. fonda
       // dejó de repetirlo al reescribirse, porque duplicaba el ítem 10 de la
       // base, así que ahí no queda nada que reclamar.
-      { skill: 'catedra-writing', item: '¿No hay markdown ni asteriscos en el texto entregado?' },
+      { skill: 'argumentacion-contra-doctrina-writing', item: '¿No hay markdown ni asteriscos en el texto entregado?' },
     ],
   },
   {
@@ -1507,11 +1509,11 @@ export const BASE_RULES: Rule[] = [
       { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
       { skill: 'anti-slop-espanol', item: 'Conectores de molde al inicio de oración' },
       // La mitad de este ítem la hace cumplir esta regla y la otra mitad
-      // `triangulacion-conectores-variados`: aquella exige el repertorio ancho
+      // `investigacion-con-evidencia-conectores-variados`: aquella exige el repertorio ancho
       // y esta impide encadenar dos del mismo molde. El ítem pide las dos cosas
       // en una sola frase, así que lo reclaman las dos reglas.
       {
-        skill: 'triangulacion-writing',
+        skill: 'investigacion-con-evidencia-writing',
         item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
       },
     ],
@@ -1614,7 +1616,7 @@ export const BASE_RULES: Rule[] = [
       {
         // Es el corpus donde más pesa: diecinueve de sus veinte piezas cierran
         // con la liturgia del canal y trae 142 apariciones en total.
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El texto quedó libre de los artefactos de canal del modelo: saludo, credencial de presentación, petición de apoyo y despedida?',
       },
     ],
@@ -1642,23 +1644,23 @@ export const BASE_RULES: Rule[] = [
     checklist: [
       { skill: 'spanish-writing', item: '¿No hay formas de «vosotros» ni léxico peninsular?' },
       {
-        skill: 'catedra-writing',
+        skill: 'argumentacion-contra-doctrina-writing',
         item: '¿No se usa español peninsular (sin «vosotros», sin «coger» con sentido de «tomar», sin «vale» como muletilla)?',
       },
       {
-        skill: 'bettatech-writing',
+        skill: 'divulgacion-de-fundamentos-writing',
         item: '¿La interpelación al lector es sostenida y de usted, sin tuteo, sin «vos» y sin ninguna forma de «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se evitan el «vosotros» y el léxico peninsular, sin excepción, y el lector queda tratado de usted?',
       },
       {
-        skill: 'fonseca-writing',
+        skill: 'divulgacion-de-actualidad-writing',
         item: '¿Están ausentes el tuteo, que en el material medido solo aparece en bloques de autopromoción, y toda forma de «vosotros»?',
       },
       {
-        skill: 'schiavenato-writing',
+        skill: 'comunicacion-formal-civica-writing',
         item: '¿Queda descartado el tuteo al público y también el «vosotros»?',
       },
       // Estas dos enuncian la prohibición entera en un solo ítem, así que las
@@ -1666,11 +1668,11 @@ export const BASE_RULES: Rule[] = [
       // no la reclamaba nadie: quedaba anotada como criterio, es decir como
       // algo que solo una persona puede juzgar, cuando dos reglas ya la medían.
       {
-        skill: 'solitario-writing',
+        skill: 'argumentacion-con-adversario-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
     ],
@@ -1701,50 +1703,50 @@ export const BASE_RULES: Rule[] = [
         item: '¿El tratamiento al lector es «usted» o «ustedes», sin tuteo ni voseo?',
       },
       {
-        skill: 'camus-writing',
+        skill: 'comunicacion-formal-impersonal-writing',
         item: '¿Se usa tercera persona o primera del plural, o primera del singular si es el relato del propio usuario o la correspondencia formal que él firma, sin tutear al lector?',
       },
-      { skill: 'catedra-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
+      { skill: 'argumentacion-contra-doctrina-writing', item: '¿Domina el «nosotros» de autor, sin «tú» ni «usted»?' },
       {
-        skill: 'atenas-writing',
+        skill: 'critica-de-personaje-writing',
         item: '¿El público recibe tratamiento de «ustedes», sin alternar con el tuteo ni con el vos?',
       },
       {
-        skill: 'atenas-writing',
+        skill: 'critica-de-personaje-writing',
         item: '¿La generalización va con «uno» y no queda ninguna marca de «tú», ni siquiera impersonal?',
       },
       {
-        skill: 'bettatech-writing',
+        skill: 'divulgacion-de-fundamentos-writing',
         item: '¿La interpelación al lector es sostenida y de usted, sin tuteo, sin «vos» y sin ninguna forma de «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se evitan el «vosotros» y el léxico peninsular, sin excepción, y el lector queda tratado de usted?',
       },
       {
-        skill: 'fonseca-writing',
+        skill: 'divulgacion-de-actualidad-writing',
         item: '¿Están ausentes el tuteo, que en el material medido solo aparece en bloques de autopromoción, y toda forma de «vosotros»?',
       },
       {
-        skill: 'freddy-writing',
+        skill: 'divulgacion-para-actuar-writing',
         item: '¿El tratamiento es «ustedes» por defecto, «usted» en el consejo directo y «uno» en el paso intermedio, sin ningún «tú»?',
       },
       {
-        skill: 'schiavenato-writing',
+        skill: 'comunicacion-formal-civica-writing',
         item: '¿Queda descartado el tuteo al público y también el «vosotros»?',
       },
       {
-        skill: 'dotcsv-writing',
+        skill: 'divulgacion-de-mecanismo-writing',
         item: '¿Se reserva la primera persona del plural para el recorrido y el trato de usted para el lector?',
       },
       // Las mismas dos de la regla anterior: un solo ítem que prohíbe el tuteo,
       // el voseo y lo peninsular a la vez.
       {
-        skill: 'solitario-writing',
+        skill: 'argumentacion-con-adversario-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
       {
-        skill: 'adria-sola-writing',
+        skill: 'instruccion-de-metodo-writing',
         item: '¿El lector queda tratado de usted o de ustedes, sin tuteo, sin voseo y sin ninguna forma peninsular?',
       },
     ],
@@ -1811,7 +1813,7 @@ export const BASE_RULES: Rule[] = [
   },
   {
     // C28 (R50). El 30 % es el provisional del consolidado. No choca con el piso
-    // de 16 % de `triangulacion-parrafo-encadenado`: la banda de trabajo de ese
+    // de 16 % de `investigacion-con-evidencia-parrafo-encadenado`: la banda de trabajo de ese
     // tono queda por debajo de este techo. R50 no da muestra mínima: el piso de 2
     // párrafos no sale de la investigación y solo evita que 1 de 1 sea el 100 %.
     id: 'parrafos-que-abren-con-conector',
@@ -1893,9 +1895,9 @@ const ENLACE_AL_FRENTE =
   /^(?:no obstante|sin embargo|empero|por el contrario|en contraste|en cambio|con todo|ahora bien|en consecuencia|por consiguiente|por ende|por tanto|por lo tanto|por ello|de manera que|de modo que|de tal manera que|de ah[íi] que|adem[áa]s|asimismo|adicionalmente|en efecto|de hecho|del mismo modo|igualmente|an[áa]logamente|correlativamente|por cierto|en primer lugar|por un lado|por otro lado|por otra parte|por [úu]ltimo|en suma|con todo ello|es decir|en otras palabras|dicho de otro modo|en pocas palabras|en este sentido|con ello|aun as[íi]|en atenci[óo]n a|de esta manera|de lo contrario)(?:,|\s)/iu;
 
 export const TONES: Record<string, Tone> = {
-  camus: {
-    id: 'camus',
-    skill: 'camus-writing',
+  'comunicacion-formal-impersonal': {
+    id: 'comunicacion-formal-impersonal',
+    skill: 'comunicacion-formal-impersonal-writing',
     categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
@@ -1904,14 +1906,14 @@ export const TONES: Record<string, Tone> = {
         kind: 'sentence-length',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
-        // camus-writing §5.2 recomienda 25 y obliga a dividir por encima de 30.
+        // comunicacion-formal-impersonal-writing §5.2 recomienda 25 y obliga a dividir por encima de 30.
         // El techo medible es 30; 25 es preferencia, no incumplimiento.
         max: 30,
         message: 'La oración supera las 30 palabras.',
         fix: 'Dividirla. La extensión recomendada es 25 palabras.',
-        source: 'camus-writing §5.2',
+        source: 'comunicacion-formal-impersonal-writing §5.2',
         checklist: [
-          { skill: 'camus-writing', item: '¿Las oraciones no superan las 30 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Las oraciones no superan las 30 palabras?' },
         ],
       },
       {
@@ -1923,9 +1925,9 @@ export const TONES: Record<string, Tone> = {
         max: 150,
         message: 'El párrafo supera las 150 palabras.',
         fix: 'Partirlo. La extensión recomendada es de 50 a 100 palabras.',
-        source: 'camus-writing §5.1',
+        source: 'comunicacion-formal-impersonal-writing §5.1',
         checklist: [
-          { skill: 'camus-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
         ],
       },
       {
@@ -1939,29 +1941,29 @@ export const TONES: Record<string, Tone> = {
         min: 50,
         message: 'El párrafo queda por debajo de las 50 palabras recomendadas.',
         fix: 'Desarrollarlo o fundirlo con el vecino, salvo que sea una transición deliberada.',
-        source: 'camus-writing §5.1',
+        source: 'comunicacion-formal-impersonal-writing §5.1',
         checklist: [
-          { skill: 'camus-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
+          { skill: 'comunicacion-formal-impersonal-writing', item: '¿Los párrafos tienen entre 50 y 150 palabras?' },
         ],
       },
       variaLongitud(
-        'camus-varia-longitud',
-        'camus-writing',
+        'comunicacion-formal-impersonal-varia-longitud',
+        'comunicacion-formal-impersonal-writing',
         '¿Se varía la longitud de las oraciones en lugar de igualarlas?',
         '§5.2',
       ),
     ],
   },
-  fonda: {
-    id: 'fonda',
-    skill: 'fonda-writing',
+  'divulgacion-por-lo-concreto': {
+    id: 'divulgacion-por-lo-concreto',
+    skill: 'divulgacion-por-lo-concreto-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       // Fonda es el único tono que se define por lo que exige y no por lo que
       // prohíbe. Sin `must-contain` sus tres ítems eran incomprobables.
       {
-        id: 'fonda-interpela',
+        id: 'divulgacion-por-lo-concreto-interpela',
         kind: 'must-contain',
         severity: 'warning',
         // El corpus de este modelo tutea, y hasta la sección 9.2 de la base
@@ -1993,16 +1995,16 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'El texto no interpela al lector, y este tono se dirige a él.',
         fix: 'Interpelar de usted y de forma sostenida, no una vez y nunca más: «fíjese en», «piense en», «como usted sabe».',
-        source: 'fonda-writing §6.1',
+        source: 'divulgacion-por-lo-concreto-writing §6.1',
         checklist: [
           {
-            skill: 'fonda-writing',
+            skill: 'divulgacion-por-lo-concreto-writing',
             item: '¿Se interpela al lector de usted, con paso a «ustedes» solo al dirigirse al público?',
           },
         ],
       },
       {
-        id: 'fonda-primera-persona',
+        id: 'divulgacion-por-lo-concreto-primera-persona',
         kind: 'must-contain',
         severity: 'warning',
         // El ítem pide «el yo de quien escribe con su juicio y su opinión
@@ -2022,25 +2024,25 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'Falta la voz del autor: ni opinión en primera persona ni recorrido en plural.',
         fix: '«Creo que», «a mi juicio», «me parece», «no estoy seguro» para la posición y la duda propias. «Hemos visto», «volvamos a» para recorrer el argumento con el lector.',
-        source: 'fonda-writing §6.1',
+        source: 'divulgacion-por-lo-concreto-writing §6.1',
         checklist: [
           {
-            skill: 'fonda-writing',
+            skill: 'divulgacion-por-lo-concreto-writing',
             item: '¿Aparece el yo de quien escribe con su juicio y su opinión asumida, y la duda solo donde es real?',
           },
         ],
       },
       variaLongitud(
-        'fonda-varia-longitud',
-        'fonda-writing',
+        'divulgacion-por-lo-concreto-varia-longitud',
+        'divulgacion-por-lo-concreto-writing',
         '¿Las oraciones van de 12 a 26 palabras, con alguna mínima de tres o cuatro que remacha lo dicho?',
         '§7',
       ),
     ],
   },
-  catedra: {
-    id: 'catedra',
-    skill: 'catedra-writing',
+  'argumentacion-contra-doctrina': {
+    id: 'argumentacion-contra-doctrina',
+    skill: 'argumentacion-contra-doctrina-writing',
     categoria: 'argumentacion',
     registro: 'formal',
     rules: [
@@ -2066,10 +2068,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Coloquialismo en un texto de cátedra.',
         fix: 'Sustituir por la formulación analítica. «O sea» es «es decir».',
-        source: 'catedra-writing §11.2',
+        source: 'argumentacion-contra-doctrina-writing §11.2',
         checklist: [
           {
-            skill: 'catedra-writing',
+            skill: 'argumentacion-contra-doctrina-writing',
             item: '¿No hay coloquialismos, humor ni anécdotas personales?',
           },
         ],
@@ -2096,10 +2098,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'Faltan dispositivos de reformulación variados, que son el esqueleto de este tono.',
         fix: 'Formular la idea, reformularla con «es decir» o equivalente, y cerrar con la consecuencia con «por tanto».',
-        source: 'catedra-writing §9.1',
+        source: 'argumentacion-contra-doctrina-writing §9.1',
         checklist: [
           {
-            skill: 'catedra-writing',
+            skill: 'argumentacion-contra-doctrina-writing',
             item: '¿Los dispositivos de reformulación («es decir», «por tanto») están presentes y variados?',
           },
         ],
@@ -2110,16 +2112,16 @@ export const TONES: Record<string, Tone> = {
   // Los tonos que siguen tuvieron sus reglas de ritmo mecanizadas. El verificador
   // los acepta, así que su capa base y su enrutamiento funcionan, y sus ítems
   // quedan registrados en la cobertura como lo que son: criterio sin medir.
-  freddy: {
-    id: 'freddy',
-    skill: 'freddy-writing',
+  'divulgacion-para-actuar': {
+    id: 'divulgacion-para-actuar',
+    skill: 'divulgacion-para-actuar-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
         // §6.4: «Una de cada tres oraciones debe caer entre tres y diez
         // palabras. Es la proporción medida y es la que produce el ritmo».
-        id: 'freddy-banda-corta',
+        id: 'divulgacion-para-actuar-banda-corta',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2129,25 +2131,25 @@ export const TONES: Record<string, Tone> = {
         minSentences: 9,
         message: 'Faltan oraciones breves: este tono se dice en voz alta y su ritmo lo dan las cortas.',
         fix: 'Partir alguna larga y dejar el remate suelto. «Ahí están los datos». «Eso es todo, problema resuelto».',
-        source: 'freddy-writing §6.4',
+        source: 'divulgacion-para-actuar-writing §6.4',
         checklist: [
           {
-            skill: 'freddy-writing',
+            skill: 'divulgacion-para-actuar-writing',
             item: '¿Una de cada tres oraciones cae entre tres y diez palabras?',
           },
         ],
       },
       variaLongitud(
-        'freddy-varia-longitud',
-        'freddy-writing',
+        'divulgacion-para-actuar-varia-longitud',
+        'divulgacion-para-actuar-writing',
         '¿Alternan oraciones largas y cortas en lugar de encadenar longitudes parecidas?',
         '§6.4',
       ),
     ],
   },
-  fonseca: {
-    id: 'fonseca',
-    skill: 'fonseca-writing',
+  'divulgacion-de-actualidad': {
+    id: 'divulgacion-de-actualidad',
+    skill: 'divulgacion-de-actualidad-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
@@ -2156,7 +2158,7 @@ export const TONES: Record<string, Tone> = {
         // La mediana medida es 14, así que la banda es la mitad del texto en 14
         // o menos. Se mide la proporción y no la mediana porque es lo que el
         // ítem enuncia, y porque una proporción dice dónde falla.
-        id: 'fonseca-mitad-breve',
+        id: 'divulgacion-de-actualidad-mitad-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2166,17 +2168,17 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'El texto no tiene la mitad de sus oraciones por debajo de quince palabras.',
         fix: 'Bajar la mediana partiendo periodos. Este registro vive por debajo de quince y se estira solo para enumerar.',
-        source: 'fonseca-writing §4.1',
+        source: 'divulgacion-de-actualidad-writing §4.1',
         checklist: [
           {
-            skill: 'fonseca-writing',
+            skill: 'divulgacion-de-actualidad-writing',
             item: '¿La mediana de oración del texto queda cerca de 14 palabras, con la mitad del texto por debajo de 15?',
           },
         ],
       },
       {
         // §4.2, y lo dice como prohibición: «Nunca cuatro largas seguidas».
-        id: 'fonseca-cuatro-largas',
+        id: 'divulgacion-de-actualidad-cuatro-largas',
         kind: 'long-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2184,26 +2186,26 @@ export const TONES: Record<string, Tone> = {
         maxRun: 3,
         message: 'Cadena de oraciones largas seguidas.',
         fix: 'Cortar con una breve que ordene. Dos o tres breves y después una larga, no cuatro largas en fila.',
-        source: 'fonseca-writing §4.2',
+        source: 'divulgacion-de-actualidad-writing §4.2',
         checklist: [
           {
-            skill: 'fonseca-writing',
+            skill: 'divulgacion-de-actualidad-writing',
             item: '¿Se alternan tramos breves con una oración larga que ordena, sin cuatro largas seguidas ni una ristra de cortas fuera de un remate?',
           },
         ],
       },
     ],
   },
-  dotcsv: {
-    id: 'dotcsv',
-    skill: 'dotcsv-writing',
+  'divulgacion-de-mecanismo': {
+    id: 'divulgacion-de-mecanismo',
+    skill: 'divulgacion-de-mecanismo-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
         // §6.4: «La oración breve, de menos de 10 palabras, cierra el tramo y
         // fija la idea», y el ítem pide que sean una de cada cuatro.
-        id: 'dotcsv-un-cuarto-breve',
+        id: 'divulgacion-de-mecanismo-un-cuarto-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2213,17 +2215,17 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Faltan oraciones breves que cierren tramo: son una de cada cuatro en este registro.',
         fix: 'Después de cada tramo largo, una oración de menos de diez palabras que fije la idea.',
-        source: 'dotcsv-writing §6.4',
+        source: 'divulgacion-de-mecanismo-writing §6.4',
         checklist: [
           {
-            skill: 'dotcsv-writing',
+            skill: 'divulgacion-de-mecanismo-writing',
             item: '¿Después de cada tramo largo hay una oración breve, y las breves son alrededor de una de cada cuatro?',
           },
         ],
       },
       {
         // §6.4: «Dos oraciones largas seguidas exigen una corta después».
-        id: 'dotcsv-largas-seguidas',
+        id: 'divulgacion-de-mecanismo-largas-seguidas',
         kind: 'long-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2231,10 +2233,10 @@ export const TONES: Record<string, Tone> = {
         maxRun: 2,
         message: 'Tres oraciones largas seguidas sin una breve que descargue.',
         fix: 'Meter la oración breve que el tramo pide. Dos largas seguidas ya exigen una corta después.',
-        source: 'dotcsv-writing §6.4',
+        source: 'divulgacion-de-mecanismo-writing §6.4',
         checklist: [
           {
-            skill: 'dotcsv-writing',
+            skill: 'divulgacion-de-mecanismo-writing',
             item: '¿Después de cada tramo largo hay una oración breve, y las breves son alrededor de una de cada cuatro?',
           },
         ],
@@ -2246,14 +2248,14 @@ export const TONES: Record<string, Tone> = {
   // motivo: es el único cuyo corpus es prosa escrita por el autor. Los otros
   // doce se midieron sobre habla transcrita, donde la puntuación la pone el
   // transcriptor y ninguna cifra de oración es atribuible.
-  han: {
-    id: 'han',
-    skill: 'han-writing',
+  'critica-de-epoca': {
+    id: 'critica-de-epoca',
+    skill: 'critica-de-epoca-writing',
     categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
       {
-        id: 'han-oracion-maxima',
+        id: 'critica-de-epoca-oracion-maxima',
         kind: 'sentence-length',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2263,10 +2265,10 @@ export const TONES: Record<string, Tone> = {
         max: 40,
         message: 'La oración supera las 40 palabras.',
         fix: 'Partirla. La mediana medida del modelo es de 16 palabras y su mitad central va de 11 a 22.',
-        source: 'han-writing §4',
+        source: 'critica-de-epoca-writing §4',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿Ninguna oración pasa de cuarenta palabras y la mitad central del texto se mantiene entre once y veintidós?',
           },
         ],
@@ -2279,7 +2281,7 @@ export const TONES: Record<string, Tone> = {
         // piso se pone en la mitad de lo medido y el techo en el doble, que es
         // la banda dentro de la cual la cifra sigue describiendo un acento. Sin
         // el techo, la letanía que la sección 15 prohíbe pasaba entera.
-        id: 'han-banda-corta',
+        id: 'critica-de-epoca-banda-corta',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2290,16 +2292,16 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'La proporción de oraciones breves se salió de la banda: acá son acento, no ritmo.',
         fix: 'Una de cada seis baja de diez palabras. Ni ninguna, que borra el acento, ni tantas que el texto se vuelva letanía.',
-        source: 'han-writing §4',
+        source: 'critica-de-epoca-writing §4',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿Las oraciones de menos de diez palabras se quedan alrededor de una de cada seis, sin llegar a ser el ritmo del texto?',
           },
         ],
       },
       {
-        id: 'han-staccato',
+        id: 'critica-de-epoca-staccato',
         kind: 'short-sentence-run',
         gobierna: 'ritmo-de-oracion',
         severity: 'error',
@@ -2313,16 +2315,16 @@ export const TONES: Record<string, Tone> = {
         maxRun: 2,
         message: 'Más de dos oraciones cortas seguidas.',
         fix: 'Fundirlas por subordinación o coordinación. Una frase breve golpea porque alrededor hay frases que no lo son.',
-        source: 'han-writing §15',
+        source: 'critica-de-epoca-writing §15',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿No hay más de dos oraciones cortas seguidas sin una oración larga que las corte?',
           },
         ],
       },
       {
-        id: 'han-copula',
+        id: 'critica-de-epoca-copula',
         kind: 'pattern-ratio',
         severity: 'warning',
         // La cópula es el motor de la frase sentenciosa, que es la caricatura
@@ -2373,16 +2375,16 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Más de la mitad de las oraciones se apoyan en «ser» o «estar».',
         fix: 'Pasar a verbo pleno de acción, de transformación o de supresión. En el modelo, siete de cada diez oraciones lo hacen.',
-        source: 'han-writing §7',
+        source: 'critica-de-epoca-writing §7',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿La mayoría de las oraciones se apoya en un verbo pleno y no en «ser» ni en «estar»?',
           },
         ],
       },
       {
-        id: 'han-cantidad-sin-cifra',
+        id: 'critica-de-epoca-cantidad-sin-cifra',
         kind: 'forbidden-pattern',
         severity: 'error',
         // El modelo no usa una sola cifra como prueba en 96 oraciones, y ese
@@ -2409,26 +2411,26 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Cantidad afirmada sin cifra.',
         fix: 'O se da la cifra, o se suprime la cuantificación y se afirma el cambio sin fingir que se midió.',
-        source: 'han-writing §9',
+        source: 'critica-de-epoca-writing §9',
         checklist: [
           {
-            skill: 'han-writing',
+            skill: 'critica-de-epoca-writing',
             item: '¿El texto queda libre de cantidades sin cifra, del tipo «dimensiones epidémicas» o «cada vez más»?',
           },
         ],
       },
     ],
   },
-  bettatech: {
-    id: 'bettatech',
-    skill: 'bettatech-writing',
+  'divulgacion-de-fundamentos': {
+    id: 'divulgacion-de-fundamentos',
+    skill: 'divulgacion-de-fundamentos-writing',
     categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
         // §10: «Las medias por archivo van de 20,4 a 26,3, una banda muy
         // estrecha que ningún texto del corpus abandona».
-        id: 'bettatech-media-oracion',
+        id: 'divulgacion-de-fundamentos-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2437,16 +2439,16 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'La media de oración se salió de la banda que este registro no abandona.',
         fix: 'Si va corta, encadenar el razonamiento hasta su consecuencia. Si va larga, cortar las conclusiones y las definiciones.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],
       },
       {
-        id: 'bettatech-cuartil-breve',
+        id: 'divulgacion-de-fundamentos-cuartil-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2456,16 +2458,16 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'Falta el cuartil breve: un cuarto del texto va por debajo de catorce palabras.',
         fix: 'Las conclusiones y las definiciones van cortas. Ahí es donde este registro baja.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],
       },
       {
-        id: 'bettatech-cuartil-largo',
+        id: 'divulgacion-de-fundamentos-cuartil-largo',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2475,24 +2477,24 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'Falta el cuartil largo: un cuarto del texto pasa de treinta y una palabras.',
         fix: 'Las unidades largas enumeran condiciones o encadenan un razonamiento hasta su consecuencia. Sin ellas el mecanismo no se explica.',
-        source: 'bettatech-writing §10',
+        source: 'divulgacion-de-fundamentos-writing §10',
         checklist: [
           {
-            skill: 'bettatech-writing',
+            skill: 'divulgacion-de-fundamentos-writing',
             item: '¿La media de palabras por oración queda entre 20 y 26, con un cuarto del texto por debajo de 14 y un cuarto por encima de 31?',
           },
         ],
       },
     ],
   },
-  schiavenato: {
-    id: 'schiavenato',
-    skill: 'schiavenato-writing',
+  'comunicacion-formal-civica': {
+    id: 'comunicacion-formal-civica',
+    skill: 'comunicacion-formal-civica-writing',
     categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
       {
-        id: 'schiavenato-relleno-oral',
+        id: 'comunicacion-formal-civica-relleno-oral',
         kind: 'forbidden-pattern',
         severity: 'error',
         // La sección 6.2 cuenta el habla del modelo y saca de ahí tres reglas
@@ -2512,16 +2514,16 @@ export const TONES: Record<string, Tone> = {
         ),
         message: 'Relleno oral que no articula nada.',
         fix: 'Suprimirlo. Si la oración pierde el enlace, el enlace era «entonces», «pero» o «porque», que este tono sí conserva.',
-        source: 'schiavenato-writing §6.2',
+        source: 'comunicacion-formal-civica-writing §6.2',
         checklist: [
           {
-            skill: 'schiavenato-writing',
+            skill: 'comunicacion-formal-civica-writing',
             item: '¿Están fuera los rellenos orales del modelo, del tipo «es que» de arranque, «pues», «o sea», «listo», «obviamente» y «realmente», y «entonces» quedó en una aparición cada quinientas palabras como máximo?',
           },
         ],
       },
       {
-        id: 'schiavenato-palabra-repetida',
+        id: 'comunicacion-formal-civica-palabra-repetida',
         kind: 'forbidden-pattern',
         severity: 'warning',
         // El ítem 16 nombra cinco cosas y esta regla cubre una: la repetición
@@ -2545,33 +2547,33 @@ export const TONES: Record<string, Tone> = {
         pattern: /(?<!\p{L})(\p{L}{2,})[ \t]+\1(?!\p{L})/giu,
         message: 'Palabra repetida de inmediato.',
         fix: 'En el habla es énfasis y en el texto es un tropiezo. Suprimir la segunda, o cambiarla por la palabra que de verdad intensifica.',
-        source: 'schiavenato-writing §5.5',
+        source: 'comunicacion-formal-civica-writing §5.5',
         checklist: [
           {
-            skill: 'schiavenato-writing',
+            skill: 'comunicacion-formal-civica-writing',
             item: '¿Quedan fuera del cuerpo del texto las marcas de redes y de habla, como emojis, mayúsculas enfáticas, groserías, repetición inmediata de palabra y enlaces?',
           },
         ],
       },
     ],
   },
-  atenas: {
-    id: 'atenas',
-    skill: 'atenas-writing',
+  'critica-de-personaje': {
+    id: 'critica-de-personaje',
+    skill: 'critica-de-personaje-writing',
     categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
       variaLongitud(
-        'atenas-varia-longitud',
-        'atenas-writing',
+        'critica-de-personaje-varia-longitud',
+        'critica-de-personaje-writing',
         '¿El texto alterna tramos largos de análisis con golpes cortos de énfasis?',
         '§6',
       ),
     ],
   },
-  solitario: {
-    id: 'solitario',
-    skill: 'solitario-writing',
+  'argumentacion-con-adversario': {
+    id: 'argumentacion-con-adversario',
+    skill: 'argumentacion-con-adversario-writing',
     categoria: 'argumentacion',
     registro: 'formal',
     rules: [
@@ -2580,7 +2582,7 @@ export const TONES: Record<string, Tone> = {
         // oraciones reconstruidas queda por debajo de 12 palabras, y el 25 % en
         // los pasajes declamados. Se toma el mínimo de las dos, que es lo que
         // se puede afirmar de cualquier texto de este tono.
-        id: 'solitario-cuarto-breve',
+        id: 'argumentacion-con-adversario-cuarto-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2590,17 +2592,17 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'Faltan oraciones breves: este tono golpea con ellas entre los periodos de argumento.',
         fix: 'Dejar caer la afirmación corta después del razonamiento largo, en lugar de igualar todas las oraciones.',
-        source: 'solitario-writing §7.4',
+        source: 'argumentacion-con-adversario-writing §7.4',
         checklist: [
           {
-            skill: 'solitario-writing',
+            skill: 'argumentacion-con-adversario-writing',
             item: '¿Al menos una de cada cuatro oraciones queda por debajo de doce palabras, alternando con los periodos largos del argumento?',
           },
         ],
       },
       variaLongitud(
-        'solitario-varia-longitud',
-        'solitario-writing',
+        'argumentacion-con-adversario-varia-longitud',
+        'argumentacion-con-adversario-writing',
         '¿Al menos una de cada cuatro oraciones queda por debajo de doce palabras, alternando con los periodos largos del argumento?',
         '§7.4',
       ),
@@ -2610,9 +2612,9 @@ export const TONES: Record<string, Tone> = {
   // la traen y doce no traen ni un signo. Las dos reglas de longitud salen solo
   // de los ocho, y su §3 lo declara antes que ninguna cifra. Las otras dos no
   // dependen de la puntuación, y por eso son las que mandan.
-  'adria-sola': {
-    id: 'adria-sola',
-    skill: 'adria-sola-writing',
+  'instruccion-de-metodo': {
+    id: 'instruccion-de-metodo',
+    skill: 'instruccion-de-metodo-writing',
     categoria: 'instruccion',
     registro: 'formal',
     rules: [
@@ -2622,7 +2624,7 @@ export const TONES: Record<string, Tone> = {
         // el piso es la mitad y no una media que se pueda compensar entre
         // tramos. Se mide la proporción y no la mediana porque una proporción
         // dice además dónde falla.
-        id: 'adria-sola-mitad-breve',
+        id: 'instruccion-de-metodo-mitad-breve',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2632,10 +2634,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 8,
         message: 'El texto no tiene la mitad de sus oraciones en catorce palabras o menos.',
         fix: 'Partir periodos. Este registro avanza en unidades que caben en una respiración y se estira solo para enumerar o para encadenar una consecuencia.',
-        source: 'adria-sola-writing §4.1',
+        source: 'instruccion-de-metodo-writing §4.1',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿La mitad de las oraciones queda en catorce palabras o menos, con la mediana cerca de doce?',
           },
         ],
@@ -2645,7 +2647,7 @@ export const TONES: Record<string, Tone> = {
         // hace lo que la mediana no puede: la media la arrastra la cola, así
         // que una media dentro de la banda dice que las largas están y que no
         // se comieron el texto.
-        id: 'adria-sola-media-oracion',
+        id: 'instruccion-de-metodo-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2654,10 +2656,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 10,
         message: 'La media de oración se salió de la banda que este registro no abandona.',
         fix: 'Si va corta, el texto se quedó en la instrucción suelta y falta explicar por qué el paso está ahí. Si va larga, dejó de mandar y volvió a exponer.',
-        source: 'adria-sola-writing §4.2',
+        source: 'instruccion-de-metodo-writing §4.2',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿La media de palabras por oración queda entre doce y diecinueve, que es la banda que ningún archivo del corpus abandona?',
           },
         ],
@@ -2669,7 +2671,7 @@ export const TONES: Record<string, Tone> = {
         //
         // Lo que se comprueba no es que el texto hable del lector, sino que le
         // mande hacer algo. Por eso el patrón son imperativos de acción y no
-        // los de consideración que pide `fonda-interpela`: un texto que invita
+        // los de consideración que pide `divulgacion-por-lo-concreto-interpela`: un texto que invita
         // a fijarse y a pensar cumple aquel tono y no cumple este.
         //
         // Van en usted porque la base lo exige en su §9.2, aunque el corpus
@@ -2689,7 +2691,7 @@ export const TONES: Record<string, Tone> = {
         // de usted es el subjuntivo y cualquier sustantivo acabado en «e» lo
         // parecería, así que la lista se enumera y crece cuando se descubre que
         // le falta un verbo corriente de instrucción.
-        id: 'adria-sola-manda-hacer',
+        id: 'instruccion-de-metodo-manda-hacer',
         kind: 'must-contain',
         severity: 'warning',
         pattern: frases([
@@ -2784,10 +2786,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 6,
         message: 'El texto no le manda hacer nada al lector, y este tono le entrega un método.',
         fix: 'Terminar los pasos en imperativo de usted y con qué ejecutarlos: «anote», «sustituya», «practique». Pasarlo a «se recomienda» es perder el tono entero.',
-        source: 'adria-sola-writing §5.1',
+        source: 'instruccion-de-metodo-writing §5.1',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿El texto le manda hacer algo al lector, con imperativo de usted y de forma sostenida, en lugar de exponerle el asunto y nada más?',
           },
         ],
@@ -2807,7 +2809,7 @@ export const TONES: Record<string, Tone> = {
         // tiene niveles de verdad, y al que sube se lo dice sin vender nada.
         // Las demás no admiten esa lectura y podrían bloquear; separarlas en
         // dos reglas por eso sería partir en dos lo que la prosa declara junto.
-        id: 'adria-sola-promesa-inflada',
+        id: 'instruccion-de-metodo-promesa-inflada',
         kind: 'forbidden-pattern',
         severity: 'warning',
         pattern: frases([
@@ -2827,10 +2829,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Promesa de transformación: nombra el destino en vez de lo que el método produce.',
         fix: 'Decir qué va a poder hacer el lector que hoy no puede, en cuánto tiempo y con qué trabajo. Siempre es más pequeño y siempre es comprobable.',
-        source: 'adria-sola-writing §9.2',
+        source: 'instruccion-de-metodo-writing §9.2',
         checklist: [
           {
-            skill: 'adria-sola-writing',
+            skill: 'instruccion-de-metodo-writing',
             item: '¿Queda fuera la promesa de transformación, la que nombra el destino al que el método lleva en lugar de lo que el método produce?',
           },
         ],
@@ -2847,9 +2849,9 @@ export const TONES: Record<string, Tone> = {
   // un solo documento, y aunque sus cinco bloques concuerdan entre sí, eso
   // sostiene una banda y no una precisión. La convención de esta casa es que
   // una cifra que no se puede contrastar entre archivos avisa.
-  triangulacion: {
-    id: 'triangulacion',
-    skill: 'triangulacion-writing',
+  'investigacion-con-evidencia': {
+    id: 'investigacion-con-evidencia',
+    skill: 'investigacion-con-evidencia-writing',
     categoria: 'investigacion',
     registro: 'formal',
     rules: [
@@ -2858,7 +2860,7 @@ export const TONES: Record<string, Tone> = {
         // palabras». El piso declarado es del 20 %, bastante por debajo de lo
         // medido, para que la regla acuse a un texto que abandonó el registro y
         // no a uno que respiró.
-        id: 'triangulacion-oracion-larga',
+        id: 'investigacion-con-evidencia-oracion-larga',
         kind: 'sentence-length-band',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2868,10 +2870,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Faltan oraciones largas: este registro sostiene el dato, la reserva y la consecuencia en un mismo periodo.',
         fix: 'Unir por subordinación lo que quedó en afirmaciones sueltas. Una oración de este tono suele llevar de qué se afirma, con qué se sostiene y qué se sigue de ello.',
-        source: 'triangulacion-writing §4.1',
+        source: 'investigacion-con-evidencia-writing §4.1',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Una de cada tres oraciones supera las treinta palabras, o al menos una de cada cinco?',
           },
         ],
@@ -2881,7 +2883,7 @@ export const TONES: Record<string, Tone> = {
         // apartados largos la sostienen entre 25,6 y 27,6». La banda declarada
         // va de 21 a 32, más ancha que lo medido y a propósito: con un solo
         // documento detrás, apretarla sería confundir lo medido con lo sabido.
-        id: 'triangulacion-media-oracion',
+        id: 'investigacion-con-evidencia-media-oracion',
         kind: 'sentence-length-mean',
         gobierna: 'ritmo-de-oracion',
         severity: 'warning',
@@ -2890,10 +2892,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'La media de oración se salió de la banda de este registro.',
         fix: 'Por debajo, el texto se quedó en la afirmación suelta y no está confrontando nada. Por encima, el periodo dejó de tener juntas y hay que partirlo.',
-        source: 'triangulacion-writing §4.2',
+        source: 'investigacion-con-evidencia-writing §4.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿La media de palabras por oración cae entre veintiuna y treinta y dos?',
           },
         ],
@@ -2904,17 +2906,17 @@ export const TONES: Record<string, Tone> = {
         // dos de sus 87 párrafos bajan. Un párrafo de esta forma abre con lo que
         // va a sostener, trae la evidencia, la confronta y recién concluye; en
         // 40 palabras eso no cabe.
-        id: 'triangulacion-parrafo-desarrolla',
+        id: 'investigacion-con-evidencia-parrafo-desarrolla',
         kind: 'paragraph-length',
         gobierna: 'ritmo-de-parrafo',
         severity: 'warning',
         min: 40,
         message: 'Párrafo demasiado corto para desarrollar: este registro no enuncia por párrafo, desarrolla.',
         fix: 'Traer al párrafo la evidencia que sostiene lo que afirma, o fundirlo con el que lo continúa.',
-        source: 'triangulacion-writing §4.3',
+        source: 'investigacion-con-evidencia-writing §4.3',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los párrafos desarrollan, con ninguno por debajo de cuarenta palabras?',
           },
         ],
@@ -2936,7 +2938,7 @@ export const TONES: Record<string, Tone> = {
         // que otra castiga. Se descubrió generando una frase por alternativa y
         // corriéndolas contra la base; el censo dio dos, las dos de este tono,
         // y `evals/colision.test.ts` impide que vuelva a pasar en cualquiera.
-        id: 'triangulacion-conectores-variados',
+        id: 'investigacion-con-evidencia-conectores-variados',
         kind: 'must-contain',
         severity: 'warning',
         pattern:
@@ -2945,10 +2947,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'El repertorio de conectores es demasiado estrecho para este registro.',
         fix: 'Variar la relación que cada paso declara con el anterior. Repetir el mismo enlace no es cohesión, es una muletilla con aspecto de método.',
-        source: 'triangulacion-writing §6.1',
+        source: 'investigacion-con-evidencia-writing §6.1',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
           },
         ],
@@ -2966,7 +2968,7 @@ export const TONES: Record<string, Tone> = {
         // Sobre los diecisiete documentos de prueba y sobre el corpus, las
         // cuatro dan cero, de manera que la regla no puede marcar en falso nada
         // de lo que hay escrito hoy.
-        id: 'triangulacion-andamiaje',
+        id: 'investigacion-con-evidencia-andamiaje',
         kind: 'forbidden-pattern',
         severity: 'warning',
         pattern: frases([
@@ -2977,10 +2979,10 @@ export const TONES: Record<string, Tone> = {
         ]),
         message: 'Andamiaje escolar: este registro no anuncia que mira, dice qué encontró.',
         fix: 'Nombrar el sujeto que dice algo y el verbo con que lo dice. «Se observa que el daño fue desigual» es «El registro muestra un daño desigual».',
-        source: 'triangulacion-writing §7.4',
+        source: 'investigacion-con-evidencia-writing §7.4',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿El texto está libre del andamiaje escolar, sin «se observa que», sin «cabe destacar» y sin «en conclusión»?',
           },
         ],
@@ -2999,7 +3001,7 @@ export const TONES: Record<string, Tone> = {
         // Solo acota «porque». No exige «ya que», porque una regla que obligue
         // a una palabra concreta produce prosa que la repite, que es el defecto
         // contrario y peor.
-        id: 'triangulacion-causa-llana',
+        id: 'investigacion-con-evidencia-causa-llana',
         kind: 'pattern-ratio',
         severity: 'warning',
         pattern: /(?<!\p{L})porque(?!\p{L})/iu,
@@ -3007,10 +3009,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'La causa se dice casi siempre con «porque»: este registro la dice con «ya que» o «puesto que».',
         fix: 'Cambiar la mayoría por «ya que», «puesto que» o «dado que», y dejar «porque» para donde la causa sea la respuesta directa a un por qué.',
-        source: 'triangulacion-writing §5.2',
+        source: 'investigacion-con-evidencia-writing §5.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿La causa se dice con «ya que» y la consecuencia con «de manera que», antes que con «porque» y «así que»?',
           },
         ],
@@ -3030,7 +3032,7 @@ export const TONES: Record<string, Tone> = {
         // 139 palabras: variación del 9 %, la más baja de los dieciséis
         // documentos de prueba del arnés. Una media y un piso no describen un
         // ritmo, y lo que no se pide, converge.
-        id: 'triangulacion-parrafo-disperso',
+        id: 'investigacion-con-evidencia-parrafo-disperso',
         kind: 'paragraph-length-spread',
         gobierna: 'ritmo-de-parrafo',
         severity: 'warning',
@@ -3038,10 +3040,10 @@ export const TONES: Record<string, Tone> = {
         minParagraphs: 6,
         message: 'Los párrafos miden todos casi lo mismo, y este registro alterna el que desarrolla con el que gira en tres líneas.',
         fix: 'Partir el más denso donde cambia de asunto, o dejar en un párrafo corto el giro que hoy va enterrado dentro de uno largo. Al menos uno tiene que romper el patrón.',
-        source: 'triangulacion-writing §4.4',
+        source: 'investigacion-con-evidencia-writing §4.4',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los párrafos difieren de tamaño entre sí, con al menos uno que rompa el patrón, en vez de medir todos casi lo mismo?',
           },
         ],
@@ -3060,7 +3062,7 @@ export const TONES: Record<string, Tone> = {
         // referencia y se queda con las 35 glosas, que es lo que se quería.
         // Es el cuarto delator de este repositorio que marcaba de más antes de
         // afinarse.
-        id: 'triangulacion-glosa',
+        id: 'investigacion-con-evidencia-glosa',
         kind: 'must-contain',
         severity: 'warning',
         pattern: /\((?!(?:op|cit|ibid|vid|cf|pp?)\b)[a-záéíóúüñ][^)0-9]{3,60}\)/gu,
@@ -3068,10 +3070,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Ningún término se explica entre paréntesis, y este registro glosa casi en cada párrafo.',
         fix: 'Poner al lado del término su traducción llana, su forma en la lengua de origen o el nombre alterno con que se lo conoce, entre paréntesis y sin abrir oración.',
-        source: 'triangulacion-writing §7.5',
+        source: 'investigacion-con-evidencia-writing §7.5',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los términos que lo necesitan traen su glosa entre paréntesis, sin abrir oración para explicarlos?',
           },
         ],
@@ -3085,7 +3087,7 @@ export const TONES: Record<string, Tone> = {
         // sobra. Al escribirse esta regla, el texto que el arnés producía con
         // este tono traía uno solo en 949 palabras, y ninguno de los otros
         // quince documentos de prueba pasaba de cuatro.
-        id: 'triangulacion-adverbio-variado',
+        id: 'investigacion-con-evidencia-adverbio-variado',
         kind: 'must-contain',
         severity: 'warning',
         pattern: /(?<!\p{L})[a-záéíóúüñ]{4,}mente(?!\p{L})/gu,
@@ -3093,10 +3095,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Faltan adverbios en -mente: este registro los reparte cada pocas líneas y casi nunca repite el mismo.',
         fix: 'Graduar con ellos lo que se afirma, dentro de la oración y no al principio: «requiere inexorablemente», «delimita ciertamente», «se organiza instantáneamente».',
-        source: 'triangulacion-writing §7.6',
+        source: 'investigacion-con-evidencia-writing §7.6',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Los adverbios en -mente aparecen cada pocas líneas, dentro de la oración y sin repetirse?',
           },
         ],
@@ -3122,7 +3124,7 @@ export const TONES: Record<string, Tone> = {
         // dicho en la §17.3 en vez de bajarle el piso a la regla, porque ese
         // apartado se apoya en el orden de los pasos y no en la relación entre
         // ellos, y avisarle no es acusarlo en falso.
-        id: 'triangulacion-parrafo-encadenado',
+        id: 'investigacion-con-evidencia-parrafo-encadenado',
         kind: 'paragraph-opening-ratio',
         severity: 'warning',
         pattern: ENLACE_AL_FRENTE,
@@ -3130,10 +3132,10 @@ export const TONES: Record<string, Tone> = {
         minParagraphs: 6,
         message: 'Casi ningún párrafo abre declarando qué relación tiene con el anterior, y es lo que hace a este tono.',
         fix: 'Poner al frente de algún párrafo el enlace que dice qué hace con el anterior, y que al menos uno lo contradiga: «No obstante», «Por el contrario», «En consecuencia».',
-        source: 'triangulacion-writing §6.2',
+        source: 'investigacion-con-evidencia-writing §6.2',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Al menos un párrafo abre contradiciendo al que acaba de terminar, y no todos abren con un enlace?',
           },
         ],
@@ -3155,7 +3157,7 @@ export const TONES: Record<string, Tone> = {
         // que el registro «cabe holgado» bajo el techo de la base, y el texto lo
         // leyó como permiso en vez de como exigencia: tres corridas seguidas
         // dieron 5,1 %, 7,7 % y 7,3 %. Lo que no se pide, converge.
-        id: 'triangulacion-punto-y-coma',
+        id: 'investigacion-con-evidencia-punto-y-coma',
         kind: 'pattern-ratio-floor',
         severity: 'warning',
         pattern: /;/u,
@@ -3163,10 +3165,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Casi no hay punto y coma, y en este registro es la junta con que dos afirmaciones se leen juntas.',
         fix: 'Donde hoy hay punto entre dos afirmaciones que no se pueden leer por separado, poner punto y coma y seguir en minúscula. También va delante del gerundio o de la aposición que renombra lo dicho.',
-        source: 'triangulacion-writing §5.5',
+        source: 'investigacion-con-evidencia-writing §5.5',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿El punto y coma aparece en al menos una de cada doce oraciones, uniendo lo que no se puede leer por separado?',
           },
         ],
@@ -3199,9 +3201,9 @@ export const TONES: Record<string, Tone> = {
         // No choca con `conectores-de-molde-seguidos`, que es de la base y es
         // error: aquella prohíbe dos seguidos de una lista de trece, y esta
         // pide una de cada cuatro repartidas. Una de cada cuatro sin dos
-        // seguidas se escribe sin esfuerzo, y `triangulacion-conectores-variados`
+        // seguidas se escribe sin esfuerzo, y `investigacion-con-evidencia-conectores-variados`
         // ya obliga además a que sean cinco distintos.
-        id: 'triangulacion-oracion-encadenada',
+        id: 'investigacion-con-evidencia-oracion-encadenada',
         kind: 'pattern-ratio-floor',
         severity: 'warning',
         pattern: ENLACE_AL_FRENTE,
@@ -3209,10 +3211,10 @@ export const TONES: Record<string, Tone> = {
         minSentences: 12,
         message: 'Las oraciones van una detrás de otra sin decir qué relación tienen, y este registro lo declara casi en una de cada dos.',
         fix: 'Poner al frente de la oración el enlace que dice qué hace con la anterior: «Por ende», «Por consiguiente», «No obstante», «De hecho», «En este sentido». Sin dos seguidas y sin repetir el mismo.',
-        source: 'triangulacion-writing §6',
+        source: 'investigacion-con-evidencia-writing §6',
         checklist: [
           {
-            skill: 'triangulacion-writing',
+            skill: 'investigacion-con-evidencia-writing',
             item: '¿Al menos una de cada cuatro oraciones abre declarando qué relación tiene con la anterior?',
           },
         ],
@@ -3786,8 +3788,8 @@ export const PASADAS: Record<string, Pasada> = {
     skill: 'humanizar-espanol',
     rules: RITMO_DE_HUMANIZAR,
     // `humanizar-espanol` §4: «variar el ritmo, y es la estrategia decisiva.
-    // También es el punto donde esta skill se aparta de camus-writing».
-    // `camus-writing` §3.1 dice lo mismo desde el otro lado.
+    // También es el punto donde esta skill se aparta de «comunicacion-formal-impersonal-writing»».
+    // `comunicacion-formal-impersonal-writing` §3.1 dice lo mismo desde el otro lado.
     //
     // Solo el ritmo de oración. Sobre el párrafo, esa §4 dice «con la longitud
     // de los párrafos también variada» y no da ningún número, así que no tiene

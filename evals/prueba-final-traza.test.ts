@@ -264,33 +264,50 @@ describe('la vigencia de cada celda', () => {
   });
 
   test('un commit que git no reconoce tampoco', () => {
-    assert.equal(vig([veredicto('grok', 'camus', traza())], null)['grok/camus']?.estado, 'desconocida');
+    assert.equal(
+      vig([veredicto('grok', 'comunicacion-formal-impersonal', traza())], null)['grok/comunicacion-formal-impersonal']?.estado,
+      'desconocida',
+    );
   });
 
   test('un cambio en su tono la deja desactualizada, con la ruta en el motivo', () => {
-    const v = vig([veredicto('grok', 'camus', traza())], ['skills/camus-writing/SKILL.md'])['grok/camus'];
+    const v = vig(
+      [veredicto('grok', 'comunicacion-formal-impersonal', traza())],
+      ['skills/comunicacion-formal-impersonal-writing/SKILL.md'],
+    )['grok/comunicacion-formal-impersonal'];
     assert.equal(v?.estado, 'desactualizada');
-    assert.match(v?.motivo ?? '', /skills\/camus-writing\/SKILL\.md/u);
+    assert.match(v?.motivo ?? '', /skills\/comunicacion-formal-impersonal-writing\/SKILL\.md/u);
   });
 
   test('un cambio en otro tono, en lo que solo juzga o en lo que no cambia el uso la deja vigente', () => {
-    const r = vig([veredicto('grok', 'camus', traza())], ['skills/han-writing/SKILL.md', 'scripts/prueba-final/comprobaciones.ts', 'README.md']);
-    assert.equal(r['grok/camus']?.estado, 'vigente');
+    const r = vig(
+      [veredicto('grok', 'comunicacion-formal-impersonal', traza())],
+      ['skills/critica-de-epoca-writing/SKILL.md', 'scripts/prueba-final/comprobaciones.ts', 'README.md'],
+    );
+    assert.equal(r['grok/comunicacion-formal-impersonal']?.estado, 'vigente');
   });
 
   test('un cambio en las instrucciones de mix las deja a todas desactualizadas', () => {
-    const r = vigenciaDe([veredicto('grok', 'camus', traza()), veredicto('grok', 'base', traza())], { mix: { ...MIX, 'AGENTS.md': 'otra' }, docx: 'h-docx' }, () => []);
-    assert.equal(r['grok/camus']?.estado, 'desactualizada');
+    const r = vigenciaDe(
+      [veredicto('grok', 'comunicacion-formal-impersonal', traza()), veredicto('grok', 'base', traza())],
+      { mix: { ...MIX, 'AGENTS.md': 'otra' }, docx: 'h-docx' },
+      () => [],
+    );
+    assert.equal(r['grok/comunicacion-formal-impersonal']?.estado, 'desactualizada');
     assert.equal(r['grok/base']?.estado, 'desactualizada');
     assert.match(r['grok/base']?.motivo ?? '', /AGENTS\.md de mix/u);
   });
 
   test('git se consulta una vez por estado del arnés, no una por celda', () => {
     let llamadas = 0;
-    vigenciaDe([veredicto('grok', 'camus', traza()), veredicto('grok', 'base', traza()), veredicto('agy', 'base', traza())], actual, () => {
-      llamadas++;
-      return [];
-    });
+    vigenciaDe(
+      [veredicto('grok', 'comunicacion-formal-impersonal', traza()), veredicto('grok', 'base', traza()), veredicto('agy', 'base', traza())],
+      actual,
+      () => {
+        llamadas++;
+        return [];
+      },
+    );
     assert.equal(llamadas, 1);
   });
 });
@@ -304,25 +321,29 @@ describe('las marcas en la matriz', () => {
     agentes: ['grok', 'copilot'],
     omitidos: [],
     series: { grok: '2026-10-06T00:00:00.000Z', copilot: '2026-10-06T00:00:00.000Z' },
-    variantes: ['base', 'camus'],
+    variantes: ['base', 'comunicacion-formal-impersonal'],
     veredictos: vs,
     ...extra,
   });
-  const vs = [veredicto('grok', 'base', traza()), veredicto('grok', 'camus', traza()), veredicto('copilot', 'base', undefined)];
+  const vs = [
+    veredicto('grok', 'base', traza()),
+    veredicto('grok', 'comunicacion-formal-impersonal', traza()),
+    veredicto('copilot', 'base', undefined),
+  ];
 
   test('sin vigencia calculada, la matriz queda como antes', () => {
     const md = resumenMarkdown(suite(vs));
-    assert.match(md, /^\| camus \| pasa \| sin correr \|$/mu);
+    assert.match(md, /^\| comunicacion-formal-impersonal \| pasa \| sin correr \|$/mu);
     assert.doesNotMatch(md, /desactualizada|sin traza/u);
   });
 
   test('cada celda lleva su marca, y el motivo va en su sección', () => {
-    const vigencia = vigenciaDe(vs, { mix: MIX, docx: 'h-docx' }, () => ['skills/camus-writing/SKILL.md']);
+    const vigencia = vigenciaDe(vs, { mix: MIX, docx: 'h-docx' }, () => ['skills/comunicacion-formal-impersonal-writing/SKILL.md']);
     const md = resumenMarkdown(suite(vs, { vigencia, traza: trazaDeLaSerie(vs) }));
     assert.match(md, /^\| base \| pasa \| pasa \[sin traza\] \|$/mu);
-    assert.match(md, /^\| camus \| pasa \[desactualizada\] \| sin correr \|$/mu);
+    assert.match(md, /^\| comunicacion-formal-impersonal \| pasa \[desactualizada\] \| sin correr \|$/mu);
     assert.match(md, /^## Vigencia$/mu);
-    assert.match(md, /^- grok, camus: desactualizada: .*skills\/camus-writing\/SKILL\.md/mu);
+    assert.match(md, /^- grok, comunicacion-formal-impersonal: desactualizada: .*skills\/comunicacion-formal-impersonal-writing\/SKILL\.md/mu);
     assert.match(md, /^- Sin traza \(.*\): copilot\/base\.$/mu);
     assert.match(md, /^- Arnés: sin traza/mu, 'una corrida sin traza deja a la serie sin traza');
   });

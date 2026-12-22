@@ -146,32 +146,34 @@ corpus y tonos medidos.
 
 | Categoría | Propósito | Qué hace por el lector | Tonos |
 |---|---|---|---|
-| `divulgacion` | explicar, informar | Explica algo a alguien ajeno al oficio. | `bettatech-writing`, `freddy-writing`, `dotcsv-writing`, `fonseca-writing`, `fonda-writing` |
-| `argumentacion` | argumentar | Defiende una idea frente a otra. | `solitario-writing`, `catedra-writing` |
-| `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `atenas-writing`, `han-writing` |
-| `instruccion` | instruir | Enseña un método paso a paso. | `adria-sola-writing` |
-| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `schiavenato-writing`, `camus-writing` |
-| `investigacion` | investigar | Informes, tesis y marcos teóricos. | `triangulacion-writing` |
+| `divulgacion` | explicar, informar | Explica algo a alguien ajeno al oficio. | `divulgacion-de-fundamentos-writing`, `divulgacion-para-actuar-writing`, `divulgacion-de-mecanismo-writing`, `divulgacion-de-actualidad-writing`, `divulgacion-por-lo-concreto-writing` |
+| `argumentacion` | argumentar | Defiende una idea frente a otra. | `argumentacion-con-adversario-writing`, `argumentacion-contra-doctrina-writing` |
+| `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `critica-de-personaje-writing`, `critica-de-epoca-writing` |
+| `instruccion` | instruir | Enseña un método paso a paso. | `instruccion-de-metodo-writing` |
+| `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `comunicacion-formal-civica-writing`, `comunicacion-formal-impersonal-writing` |
+| `investigacion` | investigar | Informes, tesis y marcos teóricos. | `investigacion-con-evidencia-writing` |
 
 | Skill de tono | Cuándo se usa | Voz |
 |---|---|---|
-| `fonda-writing` | Texto que le explica algo a un lector que no es del oficio, entrando por algo concreto: guiones de video, ensayos didácticos, material de clase, blogs, pódcast. La filosofía y la cultura son de donde salió el corpus, y la misma forma sirve para cualquier asunto que se le pueda contar a alguien sentado enfrente. | Conversacional, interpelación de usted, entrada por algo concreto y glosa constante |
-| `catedra-writing` | Exposición que sostiene una tesis contra otra: lecciones magistrales, cursos, análisis sistemáticos de un autor o una doctrina, economía y filosofía política. | Analítica y adversarial, «nosotros» de autor, sin interpelación al lector |
-| `han-writing` | Diagnóstico epocal y ensayo filosófico breve, construido por oposición de conceptos. | Aforística, sin dato empírico, capítulo corto |
-| `adria-sola-writing` | Texto que le entrega al lector un método para que lo ejecute: guías, manuales de procedimiento, protocolos de estudio y de trabajo, rutinas, cursos. | Oración corta, imperativo sostenido, pasos numerados que terminan en una instrucción |
-| `freddy-writing` | Divulgación tecnológica y educativa que busca mover a alguien a actuar. | El mecanismo antes del juicio, cifra repartida, imperativo frecuente |
-| `dotcsv-writing` | Divulgación técnica de un mecanismo difícil para público general. | Reducción del problema a su versión mínima, entusiasmo repartido |
-| `bettatech-writing` | Fundamentos de informática y computación antes que la receta práctica. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
-| `fonseca-writing` | Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad: explicadores de noticias, análisis de coyuntura, boletines, hilos informativos. Que el hecho sea internacional o económico es de donde se midió, no lo que la forma exige. Si el asunto es atemporal, conceptual o académico, corresponde otro tono. | Entrada por el hecho, alternancia brusca de longitud, como mucho un apodo burlón por pieza |
-| `schiavenato-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
-| `atenas-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
-| `solitario-writing` | Texto que sostiene una tesis contra quien la niega: ensayo polémico, alegato, réplica, crítica de una disciplina o de una práctica. | Tesis en la primera oración, adversario con turno de palabra, concesión antes de la refutación |
-| `triangulacion-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
-| `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
+| `divulgacion-por-lo-concreto-writing` | Texto que le explica algo a un lector que no es del oficio, entrando por algo concreto: guiones de video, ensayos didácticos, material de clase, blogs, pódcast. La filosofía y la cultura son de donde salió el corpus, y la misma forma sirve para cualquier asunto que se le pueda contar a alguien sentado enfrente. | Conversacional, interpelación de usted, entrada por algo concreto y glosa constante |
+| `argumentacion-contra-doctrina-writing` | Exposición que sostiene una tesis contra otra: lecciones magistrales, cursos, análisis sistemáticos de un autor o una doctrina, economía y filosofía política. | Analítica y adversarial, «nosotros» de autor, sin interpelación al lector |
+| `critica-de-epoca-writing` | Diagnóstico epocal y ensayo filosófico breve, construido por oposición de conceptos. | Aforística, sin dato empírico, capítulo corto |
+| `instruccion-de-metodo-writing` | Texto que le entrega al lector un método para que lo ejecute: guías, manuales de procedimiento, protocolos de estudio y de trabajo, rutinas, cursos. | Oración corta, imperativo sostenido, pasos numerados que terminan en una instrucción |
+| `divulgacion-para-actuar-writing` | Divulgación tecnológica y educativa que busca mover a alguien a actuar. | El mecanismo antes del juicio, cifra repartida, imperativo frecuente |
+| `divulgacion-de-mecanismo-writing` | Divulgación técnica de un mecanismo difícil para público general. | Reducción del problema a su versión mínima, entusiasmo repartido |
+| `divulgacion-de-fundamentos-writing` | Fundamentos de informática y computación antes que la receta práctica. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
+| `divulgacion-de-actualidad-writing` | Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad: explicadores de noticias, análisis de coyuntura, boletines, hilos informativos. Que el hecho sea internacional o económico es de donde se midió, no lo que la forma exige. Si el asunto es atemporal, conceptual o académico, corresponde otro tono. | Entrada por el hecho, alternancia brusca de longitud, como mucho un apodo burlón por pieza |
+| `comunicacion-formal-civica-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
+| `critica-de-personaje-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
+| `argumentacion-con-adversario-writing` | Texto que sostiene una tesis contra quien la niega: ensayo polémico, alegato, réplica, crítica de una disciplina o de una práctica. | Tesis en la primera oración, adversario con turno de palabra, concesión antes de la refutación |
+| `investigacion-con-evidencia-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
+| `comunicacion-formal-impersonal-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
 
 Cada tono tiene además un registro, y el registro decide algunas palabras. Los
-cinco de la categoría Divulgación, `fonda-writing`, `dotcsv-writing`,
-`bettatech-writing`, `freddy-writing` y `fonseca-writing`, le hablan a quien no
+cinco de la categoría Divulgación, `divulgacion-por-lo-concreto-writing`,
+`divulgacion-de-mecanismo-writing`, `divulgacion-de-fundamentos-writing`,
+`divulgacion-para-actuar-writing` y `divulgacion-de-actualidad-writing`, le
+hablan a quien no
 es del oficio: ahí «por consiguiente» y «por ende» suenan impostados y conviene
 «por tanto», «así que» o una oración que muestre la consecuencia. Los demás son
 de registro formal, y en ellos esos consecutivos se usan con libertad.
@@ -196,30 +198,33 @@ ella quiere usar. En ambos pasos, ante un empate de puntuación decide:
 primero, más exigencias cumplidas; segundo, la opción más estrecha según el
 orden siguiente (de lo estrecho a lo amplio); tercero, el orden alfabético.
 
-1. Si el asunto es un personaje de una obra de ficción, `atenas-writing`.
+1. Si el asunto es un personaje de una obra de ficción,
+   `critica-de-personaje-writing`.
 2. Si la tesis se sostiene contra alguien que la niega y ese alguien tiene
-   nombre, `solitario-writing`.
-3. Si la tesis se sostiene contra otra doctrina, `catedra-writing`.
-4. Si es un diagnóstico de la época por oposición de conceptos, `han-writing`.
-5. Si son fundamentos de computación antes que la receta, `bettatech-writing`.
+   nombre, `argumentacion-con-adversario-writing`.
+3. Si la tesis se sostiene contra otra doctrina, `argumentacion-contra-doctrina-writing`.
+4. Si es un diagnóstico de la época por oposición de conceptos,
+   `critica-de-epoca-writing`.
+5. Si son fundamentos de computación antes que la receta, `divulgacion-de-fundamentos-writing`.
 6. Si el lector recibe un método para ejecutarlo sobre sí mismo,
-   `adria-sola-writing`.
-7. Si explica un mecanismo para mover a alguien a actuar, `freddy-writing`.
-8. Si explica un mecanismo técnico a público general, `dotcsv-writing`.
+   `instruccion-de-metodo-writing`.
+7. Si explica un mecanismo para mover a alguien a actuar, `divulgacion-para-actuar-writing`.
+8. Si explica un mecanismo técnico a público general, `divulgacion-de-mecanismo-writing`.
 9. Si hay evidencia de más de una clase sobre el mismo asunto y teoría con que
-   leerla, `triangulacion-writing`.
+   leerla, `investigacion-con-evidencia-writing`.
 10. Si el texto parte de un acontecimiento concreto y reciente, que le pone
-    fecha de caducidad, `fonseca-writing`.
+    fecha de caducidad, `divulgacion-de-actualidad-writing`.
 11. Si el texto le explica a una comunidad algo que la afecta y el autor firma
-    lo que afirma, `schiavenato-writing`.
+    lo que afirma, `comunicacion-formal-civica-writing`.
 12. Si el texto le explica algo a un lector que no es del oficio, entrando por
-    algo concreto, `fonda-writing`.
+    algo concreto, `divulgacion-por-lo-concreto-writing`.
 13. Si el asunto admite voz impersonal, si el texto se dirige a alguien sin
     tuteo ni complicidad o si es el relato de lo que le pasó al propio usuario,
-    en primera persona del singular, en comunicación formal, `camus-writing`.
+    en primera persona del singular, en comunicación formal,
+    `comunicacion-formal-impersonal-writing`.
 
 Los pasos 10 y 11 se cruzan sin que ninguno contenga al otro, y los separa por
-dónde entra el texto: la forma de `fonseca-writing` entra por el hecho, así que
+dónde entra el texto: la forma de `divulgacion-de-actualidad-writing` entra por el hecho, así que
 el paso 10 corresponde solo cuando el texto parte del acontecimiento, y cuando
 parte de lo que una comunidad necesita saber sobre algo que la afecta, el hecho
 es contexto y corresponde el paso 11.

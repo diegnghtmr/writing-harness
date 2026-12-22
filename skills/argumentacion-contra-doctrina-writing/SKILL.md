@@ -1,19 +1,18 @@
 ---
-name: catedra-writing
+name: argumentacion-contra-doctrina-writing
 description: >
   Skill de tono para exposición analítica y polémica en español latinoamericano.
-  Reconstruye la forma de argumentar de Juan Ramón Rallo, medida en sus libros y
-  en veinte transcripciones: apertura que fija la tesis y nombra a quien la
-  sostiene, definición del concepto tomada del bando contrario, reconstrucción
-  de la tesis rival en su versión más fuerte antes de refutarla, descomposición
-  en proposiciones enumeradas que caen una a una, y cierre corto que remata en
-  una consecuencia. Voz de «nosotros» de autor, cortés con el adversario y
+  Expone una tesis contra una doctrina o escuela, medida sobre corpus escrito y
+  veinte transcripciones: apertura que fija la tesis y nombra la posición rival,
+  definición del concepto tomada del bando contrario, reconstrucción de la tesis
+  rival en su versión más fuerte antes de refutarla, descomposición en
+  proposiciones enumeradas que caen una a una, y cierre corto que remata en una
+  consecuencia. Voz de «nosotros» de autor, cortés con el adversario y
   despiadada con su tesis. Hereda toda la normativa de «spanish-writing». Úsese
   cuando el usuario pida redactar, reescribir o revisar guiones de curso o de
-  video, lecciones magistrales, exposiciones teóricas, análisis sistemáticos de un
-  autor o de una doctrina, o textos de economía y filosofía política que
-  sostengan una tesis contra otra. También con «tono de cátedra», «lección
-  magistral» o «análisis sistemático».
+  video, exposiciones teóricas, análisis de un autor o de una doctrina, o textos de economía y filosofía política que
+  sostengan una tesis contra otra. También con «argumentación contra doctrina»,
+  «tono de cátedra», «lección magistral» o «análisis sistemático».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -144,26 +143,18 @@ variedad del español. Qué se toma y qué no está en la sección 11.
 
 ## 3. De dónde sale este tono
 
-Juan Ramón Rallo es economista y jurista, doctor en Economía por la
-Universidad Rey Juan Carlos con una tesis dirigida por Jesús Huerta de Soto.
-Enseña en IE University y en la Universidad Francisco Marroquín de Madrid, es
-decano de la Escuela de Grado de la Universidad de las Hespérides y socio
-fundador del Instituto Juan de Mariana. Publica libros, artículos académicos,
-columnas y videos de análisis en su propio canal.
+Este tono procede de una obra que combina producción académica en economía,
+libros extensos de análisis para lector general y videos breves sobre la
+noticia del día, todos con la misma armazón argumentativa (la procedencia
+completa está en la sección 15). Por eso este tono no es divulgación llana ni
+artículo técnico cerrado: es el orden con el que se coloca un argumento cuando
+el propósito declarado es refutar una doctrina o una escuela.
 
-Importa de dónde viene la mezcla. Es un académico con producción en revistas
-especializadas que además escribe libros de mil páginas para lector general y
-graba videos de quince minutos sobre la noticia de ayer, y las tres cosas
-comparten la misma armazón. Por eso este tono no es un tono de divulgación ni un
-tono de paper: es el orden con el que un economista formado en la tradición
-austriaca coloca un argumento cuando su propósito declarado es refutar a
-alguien.
-
-Este documento se apoya en dos cuerpos medidos. El primero son sus libros y su
-artículo académico, unas cuarenta mil palabras. El segundo son veinte
-transcripciones de sus videos, de las que dieciséis son monólogos suyos y suman
-treinta y un mil setecientas palabras. Las cifras de las dos columnas están en
-la sección 15.
+Este documento se apoya en dos cuerpos medidos. El primero reúne obra escrita
+de análisis y un artículo académico, unas cuarenta mil palabras. El segundo son
+veinte transcripciones de exposiciones habladas, de las que dieciséis son
+monólogos y suman treinta y un mil setecientas palabras. Las cifras de las dos
+columnas están en la sección 15.
 
 Lo que la comparación arroja, dicho de una vez: la arquitectura es la misma, los
 conectores son los mismos y hasta son algo más frecuentes hablando, el cierre es
@@ -855,8 +846,12 @@ Se ejecuta después de la lista normativa de la base.
 
 ## 15. Fuentes
 
-Material consultado, todo él producido por el propio autor y leído o medido de
-forma directa para escribir este documento.
+Material consultado, todo él producido por Juan Ramón Rallo y leído o medido de
+forma directa para escribir este documento. Juan Ramón Rallo es economista y
+jurista, doctor en Economía por la Universidad Rey Juan Carlos con una tesis
+dirigida por Jesús Huerta de Soto; enseña en IE University y en la Universidad
+Francisco Marroquín de Madrid, es decano de la Escuela de Grado de la
+Universidad de las Hespérides y socio fundador del Instituto Juan de Mariana.
 
 Corpus escrito. Fragmento oficial del primer tomo de «Anti-Marx. Crítica a la
 economía política marxista» (Deusto, 2022), unas cuarenta mil palabras que

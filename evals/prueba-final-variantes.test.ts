@@ -63,7 +63,11 @@ describe('las variantes salen del registro', () => {
   test('la entrada y la base siempre; la del tono o la pasada cuando la hay', () => {
     const por = (id: string) => todas.find((v) => v.id === id) ?? assert.fail(id);
     assert.deepEqual(skillsRequeridas(por('base')), [ENTRADA, SKILL_BASE]);
-    assert.deepEqual(skillsRequeridas(por('camus')), [ENTRADA, SKILL_BASE, 'camus-writing']);
+    assert.deepEqual(skillsRequeridas(por('comunicacion-formal-impersonal')), [
+      ENTRADA,
+      SKILL_BASE,
+      'comunicacion-formal-impersonal-writing',
+    ]);
     assert.deepEqual(skillsRequeridas(por('humanizar')), [ENTRADA, SKILL_BASE, 'humanizar-espanol']);
   });
 });
@@ -77,15 +81,15 @@ describe('elegir variantes', () => {
 
   test('por identificador o por nombre de skill, en el orden del registro', () => {
     assert.deepEqual(
-      elegirVariantes('humanizar-espanol,camus-writing,base', todas).map((v) => v.id),
-      ['base', 'camus', 'humanizar'],
+      elegirVariantes('humanizar-espanol,comunicacion-formal-impersonal-writing,base', todas).map((v) => v.id),
+      ['base', 'comunicacion-formal-impersonal', 'humanizar'],
     );
   });
 
   test('una que no existe es un error de uso que lista las que hay', () => {
     assert.throws(
       () => elegirVariantes('base,inventado', todas),
-      (e: unknown) => e instanceof ErrorDeUso && /inventado/u.test(e.message) && /camus/u.test(e.message),
+      (e: unknown) => e instanceof ErrorDeUso && /inventado/u.test(e.message) && /comunicacion-formal-impersonal/u.test(e.message),
     );
   });
 });
@@ -101,8 +105,8 @@ describe('los prompts', () => {
 
   test('reescribir con el tono, nombrado por su skill', () => {
     assert.equal(
-      promptDe(por('camus'), E, S),
-      `Reescribe el texto de \`${E}\` con el tono \`camus-writing\` y guarda el resultado en \`${S}\`.`,
+      promptDe(por('comunicacion-formal-impersonal'), E, S),
+      `Reescribe el texto de \`${E}\` con el tono \`comunicacion-formal-impersonal-writing\` y guarda el resultado en \`${S}\`.`,
     );
   });
 

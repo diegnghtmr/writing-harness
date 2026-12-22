@@ -27,9 +27,13 @@ const solo = (texto: string, tone: string, regla: string) =>
 
 describe('sentence-length-band: qué proporción del texto cae en una banda', () => {
   test('dispara cuando faltan las breves que el tono declara', () => {
-    // freddy pide una de cada tres entre 3 y 10 palabras. Doce oraciones de
+    // divulgacion-para-actuar pide una de cada tres entre 3 y 10 palabras. Doce oraciones de
     // veinte no tienen ninguna.
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 20)), 'freddy', 'freddy-banda-corta');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 20)),
+      'divulgacion-para-actuar',
+      'divulgacion-para-actuar-banda-corta',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 12 oraciones \(0 %\)/u);
     assert.match(f[0]!.message, /al menos el 33 %/u);
@@ -37,18 +41,22 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
 
   test('calla cuando la proporción se cumple', () => {
     const mezcla = [5, 20, 6, 22, 8, 25, 7, 21, 9, 24, 4, 19];
-    assert.deepEqual(solo(conLongitudes(mezcla), 'freddy', 'freddy-banda-corta'), []);
+    assert.deepEqual(solo(conLongitudes(mezcla), 'divulgacion-para-actuar', 'divulgacion-para-actuar-banda-corta'), []);
   });
 
   test('el piso de oraciones impide el falso positivo sobre un texto corto', () => {
     // Cuatro oraciones largas no son un perfil, son cuatro oraciones. Sin piso,
     // cualquier párrafo suelto quedaría marcado.
-    assert.deepEqual(solo(conLongitudes([20, 20, 20, 20]), 'freddy', 'freddy-banda-corta'), []);
+    assert.deepEqual(solo(conLongitudes([20, 20, 20, 20]), 'divulgacion-para-actuar', 'divulgacion-para-actuar-banda-corta'), []);
   });
 
   test('la banda sin techo cuenta de su mínimo en adelante', () => {
-    // bettatech pide un cuarto del texto por encima de 31 palabras.
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 22)), 'bettatech', 'bettatech-cuartil-largo');
+    // divulgacion-de-fundamentos pide un cuarto del texto por encima de 31 palabras.
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 22)),
+      'divulgacion-de-fundamentos',
+      'divulgacion-de-fundamentos-cuartil-largo',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /de 32 en adelante palabras/u);
   });
@@ -56,64 +64,76 @@ describe('sentence-length-band: qué proporción del texto cae en una banda', ()
 
 describe('sentence-length-mean: la media dentro de la banda declarada', () => {
   test('dispara por debajo de la banda', () => {
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 10)), 'bettatech', 'bettatech-media-oracion');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 10)),
+      'divulgacion-de-fundamentos',
+      'divulgacion-de-fundamentos-media-oracion',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /La media es 10\.0 y la banda declarada va de 20 a 26/u);
   });
 
   test('dispara por encima de la banda', () => {
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => 40)), 'bettatech', 'bettatech-media-oracion');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 40)),
+      'divulgacion-de-fundamentos',
+      'divulgacion-de-fundamentos-media-oracion',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /La media es 40\.0/u);
   });
 
   test('calla dentro de la banda', () => {
     assert.deepEqual(
-      solo(conLongitudes(Array.from({ length: 12 }, () => 23)), 'bettatech', 'bettatech-media-oracion'),
+      solo(conLongitudes(Array.from({ length: 12 }, () => 23)), 'divulgacion-de-fundamentos', 'divulgacion-de-fundamentos-media-oracion'),
       [],
     );
   });
 });
 
 describe('long-sentence-run: la cadena de oraciones largas', () => {
-  test('dispara con cuatro largas seguidas, que fonseca prohíbe', () => {
-    const f = solo(conLongitudes([35, 35, 35, 35]), 'fonseca', 'fonseca-cuatro-largas');
+  test('dispara con cuatro largas seguidas, que divulgacion-de-actualidad prohíbe', () => {
+    const f = solo(conLongitudes([35, 35, 35, 35]), 'divulgacion-de-actualidad', 'divulgacion-de-actualidad-cuatro-largas');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /Hay 4 de 30 palabras o más/u);
   });
 
   test('calla con tres, que es lo que tolera', () => {
-    assert.deepEqual(solo(conLongitudes([35, 35, 35, 8]), 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(conLongitudes([35, 35, 35, 8]), 'divulgacion-de-actualidad', 'divulgacion-de-actualidad-cuatro-largas'), []);
   });
 
   test('una breve en medio corta la racha', () => {
-    assert.deepEqual(solo(conLongitudes([35, 35, 8, 35, 35]), 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(conLongitudes([35, 35, 8, 35, 35]), 'divulgacion-de-actualidad', 'divulgacion-de-actualidad-cuatro-largas'), []);
   });
 
   test('la racha no cruza el corte de párrafo', () => {
     // Un punto y aparte reinicia el ritmo, igual que en la racha corta. Sin
     // esto, dos párrafos que abren y cierran largo se marcarían como cadena.
     const dos = `${conLongitudes([35, 35])}\n\n${conLongitudes([35, 35])}`;
-    assert.deepEqual(solo(dos, 'fonseca', 'fonseca-cuatro-largas'), []);
+    assert.deepEqual(solo(dos, 'divulgacion-de-actualidad', 'divulgacion-de-actualidad-cuatro-largas'), []);
   });
 
-  test('dotcsv tolera menos: dos largas seguidas ya exigen una corta', () => {
-    assert.equal(solo(conLongitudes([35, 35, 35]), 'dotcsv', 'dotcsv-largas-seguidas').length, 1);
-    assert.deepEqual(solo(conLongitudes([35, 35, 8]), 'dotcsv', 'dotcsv-largas-seguidas'), []);
+  test('divulgacion-de-mecanismo tolera menos: dos largas seguidas ya exigen una corta', () => {
+    assert.equal(solo(conLongitudes([35, 35, 35]), 'divulgacion-de-mecanismo', 'divulgacion-de-mecanismo-largas-seguidas').length, 1);
+    assert.deepEqual(solo(conLongitudes([35, 35, 8]), 'divulgacion-de-mecanismo', 'divulgacion-de-mecanismo-largas-seguidas'), []);
   });
 });
 
 // El tono nuevo pide longitud donde los otros doce la acotan, asi que sus dos
 // reglas de oracion se prueban al reves que las de arriba: lo que dispara es un
 // texto demasiado corto, no uno demasiado largo.
-describe('triangulacion: el primer tono que exige periodo largo', () => {
+describe('investigacion-con-evidencia: el primer tono que exige periodo largo', () => {
   const LARGA = 34;
   const CORTA = 12;
 
   test('dispara cuando el texto se queda en afirmaciones sueltas', () => {
     // Doce oraciones de doce palabras: ninguna pasa de treinta, y el tono pide
     // que una de cada cinco lo haga.
-    const f = solo(conLongitudes(Array.from({ length: 12 }, () => CORTA)), 'triangulacion', 'triangulacion-oracion-larga');
+    const f = solo(
+      conLongitudes(Array.from({ length: 12 }, () => CORTA)),
+      'investigacion-con-evidencia',
+      'investigacion-con-evidencia-oracion-larga',
+    );
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 12 oraciones \(0 %\)/u);
   });
@@ -121,29 +141,37 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
   test('calla cuando el periodo largo esta', () => {
     // Cinco de doce por encima de treinta, holgadamente sobre el piso del 20 %.
     const mezcla = [LARGA, CORTA, LARGA, CORTA, LARGA, CORTA, LARGA, CORTA, LARGA, CORTA, CORTA, CORTA];
-    assert.deepEqual(solo(conLongitudes(mezcla), 'triangulacion', 'triangulacion-oracion-larga'), []);
+    assert.deepEqual(solo(conLongitudes(mezcla), 'investigacion-con-evidencia', 'investigacion-con-evidencia-oracion-larga'), []);
   });
 
   test('la media dispara por los dos lados, que es lo que hace una banda', () => {
-    const corto = solo(conLongitudes(Array.from({ length: 12 }, () => 14)), 'triangulacion', 'triangulacion-media-oracion');
+    const corto = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 14)),
+      'investigacion-con-evidencia',
+      'investigacion-con-evidencia-media-oracion',
+    );
     assert.equal(corto.length, 1, 'una media de 14 esta por debajo del piso de 21');
-    const largo = solo(conLongitudes(Array.from({ length: 12 }, () => 40)), 'triangulacion', 'triangulacion-media-oracion');
+    const largo = solo(
+      conLongitudes(Array.from({ length: 12 }, () => 40)),
+      'investigacion-con-evidencia',
+      'investigacion-con-evidencia-media-oracion',
+    );
     assert.equal(largo.length, 1, 'una media de 40 pasa el techo de 32');
     assert.deepEqual(
-      solo(conLongitudes(Array.from({ length: 12 }, () => 26)), 'triangulacion', 'triangulacion-media-oracion'),
+      solo(conLongitudes(Array.from({ length: 12 }, () => 26)), 'investigacion-con-evidencia', 'investigacion-con-evidencia-media-oracion'),
       [],
       'una media de 26 es la del corpus y no puede marcarse',
     );
   });
 
   test('el parrafo lleva piso y no techo, al reves que los demas tonos', () => {
-    // La otra mitad de lo mismo. `camus` marca el parrafo que pasa de 150
+    // La otra mitad de lo mismo. `comunicacion-formal-impersonal` marca el parrafo que pasa de 150
     // palabras; este marca el que no llega a 40.
-    const corto = check('Una afirmacion corta que no sostiene nada de nada.', { tone: 'triangulacion' })
-      .filter((f) => f.rule === 'triangulacion-parrafo-desarrolla');
+    const corto = check('Una afirmacion corta que no sostiene nada de nada.', { tone: 'investigacion-con-evidencia' })
+      .filter((f) => f.rule === 'investigacion-con-evidencia-parrafo-desarrolla');
     assert.equal(corto.length, 1);
-    const largo = check(conLongitudes([30, 30]), { tone: 'triangulacion' })
-      .filter((f) => f.rule === 'triangulacion-parrafo-desarrolla');
+    const largo = check(conLongitudes([30, 30]), { tone: 'investigacion-con-evidencia' })
+      .filter((f) => f.rule === 'investigacion-con-evidencia-parrafo-desarrolla');
     assert.deepEqual(largo, [], 'sesenta palabras pasan el piso de cuarenta');
   });
 
@@ -153,7 +181,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // palabras, con una variacion del 48 %.
     const parrafo = conLongitudes([30, 30, 30, 30]);
     const uniforme = Array.from({ length: 8 }, () => parrafo).join('\n\n');
-    const f = solo(uniforme, 'triangulacion', 'triangulacion-parrafo-disperso');
+    const f = solo(uniforme, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-disperso');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /Var[íi]an un 0 %/u);
   });
@@ -163,7 +191,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // corto bastan. La regla pide que algo se salga, no una dispersion alta.
     const parrafo = conLongitudes([30, 30, 30, 30]);
     const variado = [...Array.from({ length: 7 }, () => parrafo), conLongitudes([12])].join('\n\n');
-    assert.deepEqual(solo(variado, 'triangulacion', 'triangulacion-parrafo-disperso'), []);
+    assert.deepEqual(solo(variado, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-disperso'), []);
   });
 
   test('paragraph-length-spread: no mide un texto de pocos parrafos', () => {
@@ -171,7 +199,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // deliberado: en un texto corto no hay nada que dispersar.
     const parrafo = conLongitudes([30, 30, 30, 30]);
     const pocos = Array.from({ length: 5 }, () => parrafo).join('\n\n');
-    assert.deepEqual(solo(pocos, 'triangulacion', 'triangulacion-parrafo-disperso'), []);
+    assert.deepEqual(solo(pocos, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-disperso'), []);
   });
 
   test('paragraph-length-spread: una linea suelta no cuenta como parrafo corto', () => {
@@ -179,7 +207,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // justo en los textos que no la tienen, y la regla se volveria decorativa.
     const parrafo = conLongitudes([30, 30, 30, 30]);
     const conTitulo = ['Sobre el asunto', ...Array.from({ length: 8 }, () => parrafo)].join('\n\n');
-    assert.equal(solo(conTitulo, 'triangulacion', 'triangulacion-parrafo-disperso').length, 1);
+    assert.equal(solo(conTitulo, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-disperso').length, 1);
   });
 
   test('la glosa entre parentesis se pide, y la referencia no cuenta como glosa', () => {
@@ -187,29 +215,29 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // texto que este arnes producia con este tono traia cero glosas y el corpus
     // trae 63, una cada 194 palabras.
     const sinGlosa = conLongitudes(Array.from({ length: 12 }, () => 26));
-    assert.equal(solo(sinGlosa, 'triangulacion', 'triangulacion-glosa').length, 1);
+    assert.equal(solo(sinGlosa, 'investigacion-con-evidencia', 'investigacion-con-evidencia-glosa').length, 1);
 
     // El canario, y hace falta: el corpus trae 67 parentesis de referencia y 35
     // de glosa, con el mismo signo. Sin distinguirlos, un texto que solo cite
     // fuentes pasaria como si estuviera glosando.
     const soloCitas = sinGlosa + ' Una afirmacion con fuente (Ibid., p. 19) y otra (op. cit.) y otra mas (2012, p. 94).';
-    assert.equal(solo(soloCitas, 'triangulacion', 'triangulacion-glosa').length, 1);
+    assert.equal(solo(soloCitas, 'investigacion-con-evidencia', 'investigacion-con-evidencia-glosa').length, 1);
 
     const conGlosa = sinGlosa + ' Las formas (gestalten) ordenan el caos sensible en fenomenos (percepciones).';
-    assert.deepEqual(solo(conGlosa, 'triangulacion', 'triangulacion-glosa'), []);
+    assert.deepEqual(solo(conGlosa, 'investigacion-con-evidencia', 'investigacion-con-evidencia-glosa'), []);
   });
 
   test('el adverbio en -mente se pide variado, no repetido', () => {
     const base = conLongitudes(Array.from({ length: 12 }, () => 26));
-    assert.equal(solo(base, 'triangulacion', 'triangulacion-adverbio-variado').length, 1);
+    assert.equal(solo(base, 'investigacion-con-evidencia', 'investigacion-con-evidencia-adverbio-variado').length, 1);
 
     // Cuatro veces el mismo no alcanza, que es justo el vicio del rasgo: el
     // corpus trae 63 formas distintas para 97 apariciones.
     const repetido = base + ' Ciertamente. Ciertamente. Ciertamente. Ciertamente.';
-    assert.equal(solo(repetido, 'triangulacion', 'triangulacion-adverbio-variado').length, 1);
+    assert.equal(solo(repetido, 'investigacion-con-evidencia', 'investigacion-con-evidencia-adverbio-variado').length, 1);
 
     const variado = base + ' Requiere inexorablemente. Delimita ciertamente. Organiza instantaneamente. Gradua puntualmente.';
-    assert.deepEqual(solo(variado, 'triangulacion', 'triangulacion-adverbio-variado'), []);
+    assert.deepEqual(solo(variado, 'investigacion-con-evidencia', 'investigacion-con-evidencia-adverbio-variado'), []);
   });
 
   test('el repertorio de conectores se mide por variedad y no por cantidad', () => {
@@ -217,7 +245,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
     // hay repertorio, y es justo la muletilla que la seccion 8 de la skill
     // llama metodo con aspecto de metodo.
     const uno = Array.from({ length: 12 }, () => 'Por ende ' + Array.from({ length: 25 }, () => 'palabra').join(' ') + '.').join(' ');
-    const f = solo(uno, 'triangulacion', 'triangulacion-conectores-variados');
+    const f = solo(uno, 'investigacion-con-evidencia', 'investigacion-con-evidencia-conectores-variados');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /Se esperaban 5, hay 1/u);
 
@@ -225,7 +253,7 @@ describe('triangulacion: el primer tono que exige periodo largo', () => {
       .map((c) => c + ' ' + Array.from({ length: 25 }, () => 'palabra').join(' ') + '.')
       .concat(Array.from({ length: 6 }, () => conLongitudes([25])))
       .join(' ');
-    assert.deepEqual(solo(varios, 'triangulacion', 'triangulacion-conectores-variados'), []);
+    assert.deepEqual(solo(varios, 'investigacion-con-evidencia', 'investigacion-con-evidencia-conectores-variados'), []);
   });
 });
 
@@ -237,7 +265,7 @@ describe('paragraph-opening-ratio: cuántos párrafos declaran su relación con 
     // El defecto real. Con la §6.2 escrita solo en prosa, tres textos seguidos
     // salieron con uno de cada ocho contra el 32,2 % del corpus.
     const plano = Array.from({ length: 8 }, () => parrafo).join('\n\n');
-    const f = solo(plano, 'triangulacion', 'triangulacion-parrafo-encadenado');
+    const f = solo(plano, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 7 p[áa]rrafos, 0 %/u);
     assert.match(f[0]!.message, /el m[íi]nimo es 16 %/u);
@@ -254,7 +282,7 @@ describe('paragraph-opening-ratio: cuántos párrafos declaran su relación con 
       parrafo,
       parrafo,
     ].join('\n\n');
-    assert.deepEqual(solo(encadenado, 'triangulacion', 'triangulacion-parrafo-encadenado'), []);
+    assert.deepEqual(solo(encadenado, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado'), []);
   });
 
   test('el primer párrafo no entra en la cuenta, porque no tiene anterior', () => {
@@ -262,7 +290,7 @@ describe('paragraph-opening-ratio: cuántos párrafos declaran su relación con 
     // primero: ese enlace no declara ninguna relación, ya que no hay nada
     // antes, y contarlo dejaría pasar un texto que no encadena nada.
     const soloElPrimero = [conEnlace('No obstante'), ...Array.from({ length: 7 }, () => parrafo)].join('\n\n');
-    const f = solo(soloElPrimero, 'triangulacion', 'triangulacion-parrafo-encadenado');
+    const f = solo(soloElPrimero, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 7 p[áa]rrafos/u);
   });
@@ -281,12 +309,12 @@ describe('paragraph-opening-ratio: cuántos párrafos declaran su relación con 
       parrafo,
       parrafo,
     ].join('\n\n');
-    assert.equal(solo(enmarcado, 'triangulacion', 'triangulacion-parrafo-encadenado').length, 1);
+    assert.equal(solo(enmarcado, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado').length, 1);
   });
 
   test('no mide un texto de pocos párrafos', () => {
     const pocos = Array.from({ length: 6 }, () => parrafo).join('\n\n');
-    assert.deepEqual(solo(pocos, 'triangulacion', 'triangulacion-parrafo-encadenado'), []);
+    assert.deepEqual(solo(pocos, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado'), []);
   });
 
   test('una línea suelta no cuenta como párrafo sin encadenar', () => {
@@ -302,14 +330,14 @@ describe('paragraph-opening-ratio: cuántos párrafos declaran su relación con 
       parrafo,
       parrafo,
     ].join('\n\n');
-    assert.deepEqual(solo(conTitulo, 'triangulacion', 'triangulacion-parrafo-encadenado'), []);
+    assert.deepEqual(solo(conTitulo, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado'), []);
   });
 });
 
 describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
   test('dispara cuando el texto no lleva punto y coma', () => {
     const sinJunta = conLongitudes(Array.from({ length: 12 }, () => 26));
-    const f = solo(sinJunta, 'triangulacion', 'triangulacion-punto-y-coma');
+    const f = solo(sinJunta, 'investigacion-con-evidencia', 'investigacion-con-evidencia-punto-y-coma');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 12 oraciones, 0 %/u);
     assert.match(f[0]!.message, /el m[íi]nimo es 8 %/u);
@@ -318,12 +346,12 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
   test('calla con uno solo cada doce oraciones', () => {
     const doce = Array.from({ length: 11 }, () => conLongitudes([26])).join(' ');
     const conJunta = `${doce} La mente ordena la realidad para interpretarla; apoyandose en lo que el sujeto ya cree saber.`;
-    assert.deepEqual(solo(conJunta, 'triangulacion', 'triangulacion-punto-y-coma'), []);
+    assert.deepEqual(solo(conJunta, 'investigacion-con-evidencia', 'investigacion-con-evidencia-punto-y-coma'), []);
   });
 
   test('no mide un texto de pocas oraciones', () => {
     const pocas = conLongitudes(Array.from({ length: 11 }, () => 26));
-    assert.deepEqual(solo(pocas, 'triangulacion', 'triangulacion-punto-y-coma'), []);
+    assert.deepEqual(solo(pocas, 'investigacion-con-evidencia', 'investigacion-con-evidencia-punto-y-coma'), []);
   });
 
   test('dispara cuando las oraciones no declaran su relación con la anterior', () => {
@@ -331,7 +359,7 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
     // 43 % de sus oraciones y el apartado conceptual el 49 %; el texto que
     // motivó esta regla iba en el 20 %, con la apertura de párrafo ya correcta.
     const sueltas = conLongitudes(Array.from({ length: 16 }, () => 26));
-    const f = solo(sueltas, 'triangulacion', 'triangulacion-oracion-encadenada');
+    const f = solo(sueltas, 'investigacion-con-evidencia', 'investigacion-con-evidencia-oracion-encadenada');
     assert.equal(f.length, 1);
     assert.match(f[0]!.message, /0 de 16 oraciones, 0 %/u);
     assert.match(f[0]!.message, /el m[íi]nimo es 25 %/u);
@@ -348,12 +376,12 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
       partes.push(i % 4 === 0 ? `${enlaces[i / 4]}, ${cuerpo}.` : `${cuerpo}.`);
     }
     const texto = partes.join(' ');
-    assert.deepEqual(solo(texto, 'triangulacion', 'triangulacion-oracion-encadenada'), []);
+    assert.deepEqual(solo(texto, 'investigacion-con-evidencia', 'investigacion-con-evidencia-oracion-encadenada'), []);
 
     // Y el canario que lo vuelve una prueba: el piso del tono se cumple sin
     // disparar la regla de la base que prohíbe dos enlaces seguidos.
     assert.deepEqual(
-      check(texto, { tone: 'triangulacion' }).filter((f) => f.rule === 'conectores-de-molde-seguidos'),
+      check(texto, { tone: 'investigacion-con-evidencia' }).filter((f) => f.rule === 'conectores-de-molde-seguidos'),
       [],
     );
   });
@@ -372,8 +400,8 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
       cuerpo,
       cuerpo,
     ].join('\n\n');
-    assert.deepEqual(solo(texto, 'triangulacion', 'triangulacion-parrafo-encadenado'), []);
-    assert.equal(solo(texto, 'triangulacion', 'triangulacion-oracion-encadenada').length, 1);
+    assert.deepEqual(solo(texto, 'investigacion-con-evidencia', 'investigacion-con-evidencia-parrafo-encadenado'), []);
+    assert.equal(solo(texto, 'investigacion-con-evidencia', 'investigacion-con-evidencia-oracion-encadenada').length, 1);
   });
 
   test('el piso del tono deja sitio bajo el techo de la base', () => {
@@ -383,7 +411,7 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
     const doce = Array.from({ length: 11 }, () => conLongitudes([26])).join(' ');
     const conJunta = `${doce} La mente ordena la realidad para interpretarla; apoyandose en lo que el sujeto ya cree saber.`;
     assert.deepEqual(
-      check(conJunta, { tone: 'triangulacion' }).filter((f) => f.rule === 'punto-y-coma-abusado'),
+      check(conJunta, { tone: 'investigacion-con-evidencia' }).filter((f) => f.rule === 'punto-y-coma-abusado'),
       [],
     );
 
@@ -391,7 +419,7 @@ describe('pattern-ratio-floor: el piso que la base no puede dar', () => {
     // techo de la base existe y dispara de verdad cuando se lo pasa.
     const abusado = Array.from({ length: 12 }, () => 'Una afirmacion cualquiera; y su continuacion.').join(' ');
     assert.equal(
-      check(abusado, { tone: 'triangulacion' }).filter((f) => f.rule === 'punto-y-coma-abusado').length,
+      check(abusado, { tone: 'investigacion-con-evidencia' }).filter((f) => f.rule === 'punto-y-coma-abusado').length,
       1,
     );
   });
@@ -405,7 +433,7 @@ describe('ahora los trece tonos discriminan', () => {
     assert.deepEqual(sinReglas, []);
   });
 
-  test('atenas se queda con una sola regla de ritmo, y es correcto', () => {
+  test('critica-de-personaje se queda con una sola regla de ritmo, y es correcto', () => {
     // Es el único que casi no dispara sobre prosa real, y no es un hueco. Su
     // §6.5 dice que su corpus no permite medir oraciones: «Cualquier cifra de
     // oración o de párrafo extraída de ahí sería un artefacto del
@@ -415,9 +443,9 @@ describe('ahora los trece tonos discriminan', () => {
     // golpes cortos, y eso es exactamente lo que su regla mide. Ponerle una
     // banda o una media sería inventar una medición que la skill se niega a
     // hacer, que es peor que no tener regla.
-    const reglas = TONES.atenas?.rules ?? [];
+    const reglas = TONES['critica-de-personaje']?.rules ?? [];
     assert.deepEqual(reglas.map((r) => r.kind), ['sentence-length-spread']);
-    const fuente = readSkill('atenas-writing');
+    const fuente = readSkill('critica-de-personaje-writing');
     assert.match(fuente, /sería un artefacto del\s+transcriptor/u);
     assert.match(fuente, /no hay\s+techo fijo de oración/u);
   });

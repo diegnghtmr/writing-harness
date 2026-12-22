@@ -68,7 +68,13 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['fundamentos', 'mueveAActuar', 'mecanismo', 'actualidad', 'divulgacion'],
     registro: 'divulgacion',
     ancho: 5,
-    tonos: ['bettatech', 'freddy', 'dotcsv', 'fonseca', 'fonda'],
+    tonos: [
+      'divulgacion-de-fundamentos',
+      'divulgacion-para-actuar',
+      'divulgacion-de-mecanismo',
+      'divulgacion-de-actualidad',
+      'divulgacion-por-lo-concreto',
+    ],
   },
   argumentacion: {
     id: 'argumentacion',
@@ -78,7 +84,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['contraOtraTesis', 'adversarioConNombre'],
     registro: 'formal',
     ancho: 2,
-    tonos: ['solitario', 'catedra'],
+    tonos: ['argumentacion-con-adversario', 'argumentacion-contra-doctrina'],
   },
   'critica-y-ensayo': {
     id: 'critica-y-ensayo',
@@ -88,7 +94,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['obraDeFiccion', 'personaje', 'epocal'],
     registro: 'formal',
     ancho: 1,
-    tonos: ['atenas', 'han'],
+    tonos: ['critica-de-personaje', 'critica-de-epoca'],
   },
   instruccion: {
     id: 'instruccion',
@@ -98,7 +104,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['metodoPersonal'],
     registro: 'formal',
     ancho: 3,
-    tonos: ['adria-sola'],
+    tonos: ['instruccion-de-metodo'],
   },
   'comunicacion-formal': {
     id: 'comunicacion-formal',
@@ -108,7 +114,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['comunidadAfectada', 'relatoPropio'],
     registro: 'formal',
     ancho: 6,
-    tonos: ['schiavenato', 'camus'],
+    tonos: ['comunicacion-formal-civica', 'comunicacion-formal-impersonal'],
   },
   investigacion: {
     id: 'investigacion',
@@ -118,7 +124,7 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     rasgos: ['evidenciaCruzada'],
     registro: 'formal',
     ancho: 4,
-    tonos: ['triangulacion'],
+    tonos: ['investigacion-con-evidencia'],
   },
 };
 

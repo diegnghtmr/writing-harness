@@ -18,6 +18,7 @@ import { CORPUS } from '../src/corpus.ts';
 import { TONES } from '../src/rules.ts';
 import { readSkill } from '../src/skills.ts';
 import { ASUNTOS, PISO, SIN_DECLARAR, muestrasDe, tocanElAsunto } from './asuntos.ts';
+import { claveDeCorpus } from './historico.ts';
 
 /**
  * Los tonos que tienen corpus, que son los únicos a los que esta regla alcanza.
@@ -30,7 +31,7 @@ import { ASUNTOS, PISO, SIN_DECLARAR, muestrasDe, tocanElAsunto } from './asunto
 const conCorpus = new Set(CORPUS.map((c) => c.skill));
 const tonos = Object.values(TONES)
   .map((t) => t.skill)
-  .filter((s) => conCorpus.has(s));
+  .filter((s) => conCorpus.has(claveDeCorpus(s)));
 const declarados = new Map(ASUNTOS.map((a) => [a.skill, a]));
 const sinDeclarar = new Set(SIN_DECLARAR.map((s) => s.skill));
 
@@ -67,17 +68,17 @@ describe('los ejemplos de un tono son del asunto de su corpus', () => {
     // Congelada por contenido, no por longitud: cambiar un nombre por otro
     // conserva la cuenta y no conserva el hecho.
     assert.deepEqual([...sinDeclarar].sort(), [
-      'adria-sola-writing',
-      'atenas-writing',
-      'bettatech-writing',
-      'catedra-writing',
-      'dotcsv-writing',
-      'fonda-writing',
-      'fonseca-writing',
-      'freddy-writing',
-      'han-writing',
-      'schiavenato-writing',
-      'solitario-writing',
+      'argumentacion-con-adversario-writing',
+      'argumentacion-contra-doctrina-writing',
+      'comunicacion-formal-civica-writing',
+      'critica-de-epoca-writing',
+      'critica-de-personaje-writing',
+      'divulgacion-de-actualidad-writing',
+      'divulgacion-de-fundamentos-writing',
+      'divulgacion-de-mecanismo-writing',
+      'divulgacion-para-actuar-writing',
+      'divulgacion-por-lo-concreto-writing',
+      'instruccion-de-metodo-writing',
     ]);
   });
 

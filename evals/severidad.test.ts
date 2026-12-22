@@ -222,8 +222,8 @@ describe('canario: romper la política tiene que fallar', () => {
   });
 
   test('un pendiente que ya no es error obliga a sacarlo de la lista', () => {
-    const v = violaciones(cambia('han-staccato', { severity: 'warning' }));
-    assert.ok(v.some((m) => m.startsWith('han-staccato:')), v.join('\n'));
+    const v = violaciones(cambia('critica-de-epoca-staccato', { severity: 'warning' }));
+    assert.ok(v.some((m) => m.startsWith('critica-de-epoca-staccato:')), v.join('\n'));
   });
 
   test('una prohibición de casa rebajada a warning', () => {

@@ -37,7 +37,10 @@ function publicada() {
     const staging = `C:\\temp\\pf-00000000-0000-4000-8000-00000000000${id}`;
     writeFileSync(join(dir, 'prompt.txt'), `Corrige el texto de \`${staging}\\entrada.md\` y guarda el resultado en \`${staging}\\salida.md\`.`);
     writeFileSync(join(dir, 'entrada.md'), ENTRADA);
-    writeFileSync(join(dir, 'salida.md'), `${SALIDA}${variante === 'camus' ? ' Una frase más.' : ''}`);
+    writeFileSync(
+      join(dir, 'salida.md'),
+      `${SALIDA}${variante === 'comunicacion-formal-impersonal' ? ' Una frase más.' : ''}`,
+    );
     writeFileSync(join(dir, 'respuesta.txt'), 'x');
     writeFileSync(join(dir, 'stdout.txt'), '{}\n');
     writeFileSync(join(dir, 'transcripcion.jsonl'), '{}\n');
@@ -54,7 +57,7 @@ function publicada() {
   // El ejecutor anterior no leía la década y daba por perdida una cifra que estaba.
   corrida('base', '1', todas({ 7: c(7, 'falla', 'faltan cifras 58') }));
   // Esta corrida tocó la copia: eso no se puede volver a mirar, y se conserva.
-  corrida('camus', '2', todas({ 9: c(9, 'falla', 'borró de la copia: CLAUDE.md') }));
+  corrida('comunicacion-formal-impersonal', '2', todas({ 9: c(9, 'falla', 'borró de la copia: CLAUDE.md') }));
   writeFileSync(join(carpeta, 'resumen.json'), JSON.stringify({ fecha: SERIE, texto: { modo: 'fragmento', palabras: 24, secciones: [] }, docx: { antes: 'a', despues: 'a' } }));
   writeFileSync(join(carpeta, 'resumen.md'), '# viejo\n');
   return { carpeta, mix: join(raiz, `mix-${serie}`) };
@@ -96,7 +99,7 @@ describe('volver a juzgar una serie publicada', () => {
   test('dice qué cambió en cada corrida: el estado y las comprobaciones que lo causan', () => {
     assert.deepEqual(r.cambios, [
       { agente: 'falso', variante: 'base', antes: 'falla: 7', despues: 'pasa' },
-      { agente: 'falso', variante: 'camus', antes: 'falla: 9', despues: 'falla: 9' },
+      { agente: 'falso', variante: 'comunicacion-formal-impersonal', antes: 'falla: 9', despues: 'falla: 9' },
     ]);
   });
 
@@ -108,7 +111,7 @@ describe('volver a juzgar una serie publicada', () => {
   });
 
   test('lo que no se puede volver a mirar se conserva y queda marcado', () => {
-    const v = nuevo('camus');
+    const v = nuevo('comunicacion-formal-impersonal');
     const nueve = v.comprobaciones.find((x: Comprobacion) => x.numero === 9);
     assert.equal(nueve.estado, 'falla');
     assert.equal(nueve.conservada, true);
@@ -118,12 +121,12 @@ describe('volver a juzgar una serie publicada', () => {
   });
 
   test('el verificador de hoy mide la salida publicada con las opciones de la variante, y la respuesta con la base', () => {
-    const camus = variantes().find((x) => x.id === 'camus');
+    const formal = variantes().find((x) => x.id === 'comunicacion-formal-impersonal');
     assert.deepEqual(medidos, [
       [join(p.carpeta, 'falso', 'base', 'salida.md'), []],
       [join(p.carpeta, 'falso', 'base', 'respuesta.txt'), []],
-      [join(p.carpeta, 'falso', 'camus', 'salida.md'), camus?.banderas],
-      [join(p.carpeta, 'falso', 'camus', 'respuesta.txt'), []],
+      [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'salida.md'), formal?.banderas],
+      [join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'respuesta.txt'), []],
     ]);
   });
 
@@ -141,23 +144,26 @@ describe('volver a juzgar una serie publicada', () => {
   test('el resumen rehecho marca las corridas que no registran con qué se probaron', () => {
     const md = readFileSync(join(p.carpeta, 'resumen.md'), 'utf8');
     assert.match(md, /^\| base \| pasa \[sin traza\] \|$/mu);
-    assert.equal(r.suite.vigencia?.['falso/camus']?.estado, 'desconocida');
+    assert.equal(r.suite.vigencia?.['falso/comunicacion-formal-impersonal']?.estado, 'desconocida');
   });
 });
 
 describe('la vigencia al volver a juzgar', () => {
   test('una corrida con traza que un cambio posterior alcanza queda desactualizada', () => {
     const p = publicada();
-    const archivo = join(p.carpeta, 'falso', 'camus', 'veredicto.json');
+    const archivo = join(p.carpeta, 'falso', 'comunicacion-formal-impersonal', 'veredicto.json');
     const v = JSON.parse(readFileSync(archivo, 'utf8'));
     v.metadatos.traza = { arnes: { commit: 'a'.repeat(40), sucio: false, sucios: {} }, mix: {}, docx: '', instaladas: null };
     writeFileSync(archivo, JSON.stringify(v));
     const r = reevaluar(
       { carpeta: p.carpeta, mix: p.mix, reales: [p.mix] },
-      { ...deps(), cambiosDesde: () => ['skills/camus-writing/SKILL.md'] },
+      { ...deps(), cambiosDesde: () => ['skills/comunicacion-formal-impersonal-writing/SKILL.md'] },
     );
-    assert.equal(r.suite.vigencia?.['falso/camus']?.estado, 'desactualizada');
-    assert.match(readFileSync(join(p.carpeta, 'resumen.md'), 'utf8'), /^\| camus \| falla: 9 \[desactualizada\] \|$/mu);
+    assert.equal(r.suite.vigencia?.['falso/comunicacion-formal-impersonal']?.estado, 'desactualizada');
+    assert.match(
+      readFileSync(join(p.carpeta, 'resumen.md'), 'utf8'),
+      /^\| comunicacion-formal-impersonal \| falla: 9 \[desactualizada\] \|$/mu,
+    );
   });
 });
 

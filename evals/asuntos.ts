@@ -46,7 +46,7 @@ export type Asunto = {
 
 export const ASUNTOS: readonly Asunto[] = [
   {
-    skill: 'triangulacion-writing',
+    skill: 'investigacion-con-evidencia-writing',
     asunto:
       'Un informe de investigación sobre la mentira: su definición frente a la verdad y al engaño, ' +
       'la percepción como proceso, los actos de habla, y una encuesta con entrevistas sobre lo mismo.',
@@ -74,17 +74,17 @@ export const ASUNTOS: readonly Asunto[] = [
  * que este archivo viene a impedir.
  */
 export const SIN_DECLARAR: readonly { skill: string; porque: string }[] = [
-  { skill: 'adria-sola-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'atenas-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'bettatech-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'catedra-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'dotcsv-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'fonda-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'fonseca-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'freddy-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'han-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'schiavenato-writing', porque: 'corpus borrado antes de que existiera la regla' },
-  { skill: 'solitario-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'argumentacion-con-adversario-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'argumentacion-contra-doctrina-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'comunicacion-formal-civica-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'critica-de-epoca-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'critica-de-personaje-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'divulgacion-de-actualidad-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'divulgacion-de-fundamentos-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'divulgacion-de-mecanismo-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'divulgacion-para-actuar-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'divulgacion-por-lo-concreto-writing', porque: 'corpus borrado antes de que existiera la regla' },
+  { skill: 'instruccion-de-metodo-writing', porque: 'corpus borrado antes de que existiera la regla' },
 ];
 
 /**

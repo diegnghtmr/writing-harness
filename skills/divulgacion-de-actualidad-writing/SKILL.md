@@ -1,18 +1,18 @@
 ---
-name: fonseca-writing
+name: divulgacion-de-actualidad-writing
 description: >
-  Skill de tono para divulgación de actualidad: política internacional,
-  geopolítica, conflictos y economía. Aplica el registro de análisis de
-  coyuntura medido sobre veinte transcripciones del canal Solo Fonseca
-  (Enrique Fonseca): oración corta con alternancia brusca, interpelación
+  Skill de tono para divulgación de actualidad: parte de un hecho reciente con
+  fecha de caducidad en política internacional, geopolítica, conflictos o
+  economía. Aplica el registro de análisis de coyuntura medido sobre veinte
+  transcripciones: oración corta con alternancia brusca, interpelación
   sostenida al público en «ustedes», marcadores de recapitulación y de escala,
   pregunta anticipada al público, y cifra abundante con atribución escasa.
   Úsese cuando el usuario pida redactar, reescribir o revisar guiones de vídeo
   de actualidad, explicadores de noticias, análisis de coyuntura, boletines,
   hilos informativos o piezas de divulgación geopolítica y económica. También
-  aplica cuando pida «estilo Fonseca», «tono de análisis geopolítico»,
-  «explicador de noticias» o «como un vídeo de actualidad». Hereda toda la
-  normativa de «spanish-writing».
+  aplica cuando pida «divulgación de actualidad», «tono de análisis
+  geopolítico», «explicador de noticias» o «como un vídeo de actualidad».
+  Hereda toda la normativa de «spanish-writing».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -348,9 +348,9 @@ entra después. Es un recurso, no el defecto.
 La variante interrogativa existe: «¿Quiénes son los buenos en el conflicto árabe
 israelí?». La pregunta no adorna, compromete al texto con una respuesta.
 
-Los veinte archivos tienen después una fórmula fija de presentación, «y ahora
-sí, vamos a ver un poco de historia, soy Fonseca y bienvenidos». Pertenece al
-formato de vídeo. No se traslada a texto escrito, y el agente no la imita.
+Los veinte archivos tienen después una fórmula fija de presentación del
+presentador y saludo de bienvenida al canal. Pertenece al formato de vídeo. No
+se traslada a texto escrito, y el agente no la imita.
 
 ### 7.2. Desarrollo
 

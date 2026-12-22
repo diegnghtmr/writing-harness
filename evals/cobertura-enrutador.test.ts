@@ -54,12 +54,27 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
       'comunicacion-formal',
       'investigacion',
     ]);
-    assert.deepEqual([...CATEGORIAS.divulgacion.tonos].sort(), ['bettatech', 'dotcsv', 'fonda', 'fonseca', 'freddy']);
-    assert.deepEqual([...CATEGORIAS.argumentacion.tonos].sort(), ['catedra', 'solitario']);
-    assert.deepEqual([...CATEGORIAS['critica-y-ensayo'].tonos].sort(), ['atenas', 'han']);
-    assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['adria-sola']);
-    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), ['camus', 'schiavenato']);
-    assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['triangulacion']);
+    assert.deepEqual([...CATEGORIAS.divulgacion.tonos].sort(), [
+      'divulgacion-de-actualidad',
+      'divulgacion-de-fundamentos',
+      'divulgacion-de-mecanismo',
+      'divulgacion-para-actuar',
+      'divulgacion-por-lo-concreto',
+    ]);
+    assert.deepEqual([...CATEGORIAS.argumentacion.tonos].sort(), [
+      'argumentacion-con-adversario',
+      'argumentacion-contra-doctrina',
+    ]);
+    assert.deepEqual([...CATEGORIAS['critica-y-ensayo'].tonos].sort(), [
+      'critica-de-epoca',
+      'critica-de-personaje',
+    ]);
+    assert.deepEqual([...CATEGORIAS.instruccion.tonos], ['instruccion-de-metodo']);
+    assert.deepEqual([...CATEGORIAS['comunicacion-formal'].tonos].sort(), [
+      'comunicacion-formal-civica',
+      'comunicacion-formal-impersonal',
+    ]);
+    assert.deepEqual([...CATEGORIAS.investigacion.tonos], ['investigacion-con-evidencia']);
   });
 
   test('cada tono declara su categoría y coincide con src/categorias.ts', () => {
@@ -96,13 +111,13 @@ describe('taxonomía de dos niveles (C33, §2.2)', () => {
   });
 
   test('canario: assertCategorias falla si un tono tiene categoría contradictoria o una categoría queda vacía', () => {
-    const camus = TONES.camus!;
-    const origCat = camus.categoria;
+    const impersonal = TONES['comunicacion-formal-impersonal']!;
+    const origCat = impersonal.categoria;
     try {
-      camus.categoria = 'divulgacion';
-      assert.throws(() => assertCategorias(), /camus/u);
+      impersonal.categoria = 'divulgacion';
+      assert.throws(() => assertCategorias(), /comunicacion-formal-impersonal/u);
     } finally {
-      camus.categoria = origCat;
+      impersonal.categoria = origCat;
     }
 
     const origTonos = CATEGORIAS.instruccion.tonos;
@@ -124,7 +139,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     const desconocido = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'desconocido' });
     assert.deepEqual(ausente, desconocido);
     assert.equal(ausente.destino, 'enrutado');
-    assert.equal(ausente.tono, 'fonda');
+    assert.equal(ausente.tono, 'divulgacion-por-lo-concreto');
 
     const negado = sugerirTono({ proposito: 'explicar', divulgacion: 'no' });
     assert.equal(negado.destino, 'tono-por-decidir');
@@ -159,19 +174,22 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       assert.equal(sinTonoEnCritica.paso1.categoria, 'critica-y-ensayo');
       assert.ok(sinTonoEnCritica.paso1.puntuacion > 0);
       assert.ok(sinTonoEnCritica.paso1.reclamadoPor.includes('proposito:interpretar'));
-      assert.deepEqual([...sinTonoEnCritica.tonosDeCategoria], ['atenas', 'han']);
+      assert.deepEqual([...sinTonoEnCritica.tonosDeCategoria], [
+        'critica-de-personaje',
+        'critica-de-epoca',
+      ]);
       assert.equal(sinTonoEnCritica.paso2, null);
     }
   });
 
-  test('freddy exige mueveAActuar acompañado de mecanismo o divulgacion, no solo el propósito', () => {
+  test('divulgacion-para-actuar exige mueveAActuar acompañado de mecanismo o divulgacion, no solo el propósito', () => {
     const sinMecanismo = sugerirTono({
       proposito: 'informar',
       mueveAActuar: 'si',
       mecanismo: 'no',
     });
     assert.equal(sinMecanismo.categoria, 'divulgacion');
-    assert.notEqual(sinMecanismo.tono, 'freddy');
+    assert.notEqual(sinMecanismo.tono, 'divulgacion-para-actuar');
 
     const convocatoria = sugerirTono({
       proposito: 'informar',
@@ -179,7 +197,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       mueveAActuar: 'si',
     });
     assert.equal(convocatoria.categoria, 'divulgacion');
-    assert.notEqual(convocatoria.tono, 'freddy');
+    assert.notEqual(convocatoria.tono, 'divulgacion-para-actuar');
 
     const conMecanismo = sugerirTono({
       proposito: 'informar',
@@ -187,7 +205,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       mecanismo: 'si',
     });
     assert.equal(conMecanismo.destino, 'enrutado');
-    assert.equal(conMecanismo.tono, 'freddy');
+    assert.equal(conMecanismo.tono, 'divulgacion-para-actuar');
 
     const conDivulgacion = sugerirTono({
       proposito: 'explicar',
@@ -195,14 +213,14 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
       divulgacion: 'si',
     });
     assert.equal(conDivulgacion.destino, 'enrutado');
-    assert.equal(conDivulgacion.tono, 'freddy');
+    assert.equal(conDivulgacion.tono, 'divulgacion-para-actuar');
   });
 
   test('relato propio puntúa por sí solo en comunicacion-formal únicamente en registro formal; con proposito=comunicar-formal manda el propósito', () => {
     const formal = sugerirTono({ proposito: 'otro', registro: 'formal', relatoPropio: 'si' });
     assert.equal(formal.destino, 'enrutado');
     assert.equal(formal.categoria, 'comunicacion-formal');
-    assert.equal(formal.tono, 'camus');
+    assert.equal(formal.tono, 'comunicacion-formal-impersonal');
     assert.ok(formal.paso1.reclamadoPor.includes('relatoPropio'));
     assert.ok(formal.paso2.reclamadoPor.includes('relatoPropio'));
 
@@ -218,12 +236,12 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(conProposito.destino, 'enrutado');
     assert.equal(conProposito.categoria, 'comunicacion-formal');
-    assert.equal(conProposito.tono, 'camus');
+    assert.equal(conProposito.tono, 'comunicacion-formal-impersonal');
     assert.ok(conProposito.paso1.reclamadoPor.includes('proposito:comunicar-formal'));
   });
 
   test('desempate determinista: más exigencias, luego campo ancho (estrecho a amplio), luego alfabético', () => {
-    // Empate en puntuación y en exigencias entre freddy (ancho 7) y dotcsv (ancho 8): gana el más estrecho (freddy).
+    // Empate en puntuación y en exigencias entre divulgacion-para-actuar (ancho 7) y divulgacion-de-mecanismo (ancho 8): gana el más estrecho.
     const r1 = sugerirTono({
       proposito: 'explicar',
       mueveAActuar: 'si',
@@ -232,11 +250,11 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r1.destino, 'enrutado');
     assert.equal(r1.categoria, 'divulgacion');
-    assert.equal(r1.tono, 'freddy');
-    assert.equal(r1.paso2.segundo?.id, 'dotcsv');
+    assert.equal(r1.tono, 'divulgacion-para-actuar');
+    assert.equal(r1.paso2.segundo?.id, 'divulgacion-de-mecanismo');
     assert.equal(r1.paso2.margen, 0);
 
-    // Empate en puntuación y exigencias entre fonseca (ancho 10) y fonda (ancho 12): gana fonseca.
+    // Empate en puntuación y exigencias entre divulgacion-de-actualidad (ancho 10) y divulgacion-por-lo-concreto (ancho 12): gana el más estrecho.
     const r2 = sugerirTono({
       proposito: 'informar',
       actualidad: 'si',
@@ -244,11 +262,11 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r2.destino, 'enrutado');
     assert.equal(r2.categoria, 'divulgacion');
-    assert.equal(r2.tono, 'fonseca');
-    assert.equal(r2.paso2.segundo?.id, 'fonda');
+    assert.equal(r2.tono, 'divulgacion-de-actualidad');
+    assert.equal(r2.paso2.segundo?.id, 'divulgacion-por-lo-concreto');
     assert.equal(r2.paso2.margen, 0);
 
-    // Empate en puntuación y exigencias entre schiavenato (ancho 11) y camus (ancho 13): gana schiavenato.
+    // Empate en puntuación y exigencias entre comunicacion-formal-civica (ancho 11) y comunicacion-formal-impersonal (ancho 13): gana comunicacion-formal-civica.
     const r3 = sugerirTono({
       proposito: 'comunicar-formal',
       comunidadAfectada: 'si',
@@ -256,11 +274,11 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r3.destino, 'enrutado');
     assert.equal(r3.categoria, 'comunicacion-formal');
-    assert.equal(r3.tono, 'schiavenato');
-    assert.equal(r3.paso2.segundo?.id, 'camus');
+    assert.equal(r3.tono, 'comunicacion-formal-civica');
+    assert.equal(r3.paso2.segundo?.id, 'comunicacion-formal-impersonal');
     assert.equal(r3.paso2.margen, 0);
 
-    // Más exigencias gana a menos exigencias (solitario 2 vs catedra 1).
+    // Más exigencias gana a menos exigencias (argumentacion-con-adversario 2 vs argumentacion-contra-doctrina 1).
     const r4 = sugerirTono({
       proposito: 'argumentar',
       contraOtraTesis: 'si',
@@ -268,7 +286,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r4.destino, 'enrutado');
     assert.equal(r4.categoria, 'argumentacion');
-    assert.equal(r4.tono, 'solitario');
+    assert.equal(r4.tono, 'argumentacion-con-adversario');
     assert.ok(r4.paso2.margen > 0);
 
     // Empate en paso 1 (categoría): actualidad (divulgacion, ancho 5) frente a
@@ -280,7 +298,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     });
     assert.equal(r5.destino, 'enrutado');
     assert.equal(r5.categoria, 'divulgacion');
-    assert.equal(r5.tono, 'fonseca');
+    assert.equal(r5.tono, 'divulgacion-de-actualidad');
     assert.equal(r5.paso1.segundo?.id, 'comunicacion-formal');
     assert.equal(r5.paso1.margen, 0);
   });
@@ -300,7 +318,7 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
   test('--enrutar imprime categoría, tono, puntuación, segundo mejor y margen; tono por decidir y fuera de catálogo cuando corresponde', () => {
     const ok = corre(['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si']);
     assert.equal(ok.codigo, 0, ok.errores);
-    assert.match(ok.salida, /^schiavenato-writing/u);
+    assert.match(ok.salida, /^comunicacion-formal-civica-writing/u);
     assert.match(ok.salida, /comunicacion-formal/u);
     assert.match(ok.salida, /margen/u);
     assert.match(ok.salida, /segundo:/u);
@@ -309,8 +327,8 @@ describe('enrutador de dos pasos, tres valores, desempate y margen (§4.1, D18)'
     assert.equal(porDecidir.codigo, 0, porDecidir.errores);
     assert.match(porDecidir.salida, /tono por decidir/u);
     assert.match(porDecidir.salida, /critica-y-ensayo/u);
-    assert.match(porDecidir.salida, /atenas/u);
-    assert.match(porDecidir.salida, /han/u);
+    assert.match(porDecidir.salida, /critica-de-personaje/u);
+    assert.match(porDecidir.salida, /critica-de-epoca/u);
     assert.doesNotMatch(porDecidir.salida, /fuera de catálogo/u);
 
     const fuera = corre(['--enrutar', 'proposito=otro']);
@@ -357,10 +375,69 @@ describe('opción --categoria del CLI (C33)', () => {
   });
 
   test('--categoria válida con --tono coherente produce la misma salida que --tono solo', () => {
-    const soloTono = corre([archivo, '--tono', 'camus']);
-    const conCat = corre([archivo, '--categoria', 'comunicacion-formal', '--tono', 'camus']);
+    const soloTono = corre([archivo, '--tono', 'comunicacion-formal-impersonal']);
+    const conCat = corre([
+      archivo,
+      '--categoria',
+      'comunicacion-formal',
+      '--tono',
+      'comunicacion-formal-impersonal',
+    ]);
     assert.equal(soloTono.codigo, 0, soloTono.errores);
     assert.deepEqual(conCat, soloTono);
+  });
+
+  test('los ids renombrados de divulgación se resuelven en --tono y encajan en --categoria divulgacion', () => {
+    for (const id of [
+      'divulgacion-por-lo-concreto',
+      'divulgacion-de-mecanismo',
+      'divulgacion-de-fundamentos',
+      'divulgacion-para-actuar',
+      'divulgacion-de-actualidad',
+    ]) {
+      const soloTono = corre([archivo, '--tono', id]);
+      assert.notEqual(soloTono.codigo, 2, `${id}: ${soloTono.errores}`);
+      const conCat = corre([archivo, '--categoria', 'divulgacion', '--tono', id]);
+      assert.deepEqual(conCat, soloTono, id);
+      const otraCat = corre([archivo, '--categoria', 'argumentacion', '--tono', id]);
+      assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria argumentacion`);
+      assert.equal(otraCat.salida, '');
+      assert.match(otraCat.errores, /divulgacion/u);
+    }
+  });
+
+  test('los ids renombrados de argumentación se resuelven en --tono y encajan en --categoria argumentacion', () => {
+    for (const id of ['argumentacion-con-adversario', 'argumentacion-contra-doctrina']) {
+      const soloTono = corre([archivo, '--tono', id]);
+      assert.notEqual(soloTono.codigo, 2, `${id}: ${soloTono.errores}`);
+      const conCat = corre([archivo, '--categoria', 'argumentacion', '--tono', id]);
+      assert.deepEqual(conCat, soloTono, id);
+      const otraCat = corre([archivo, '--categoria', 'divulgacion', '--tono', id]);
+      assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria divulgacion`);
+      assert.equal(otraCat.salida, '');
+      assert.match(otraCat.errores, /argumentacion/u);
+    }
+  });
+
+  test('los ids renombrados de crítica, instrucción, comunicación formal e investigación se resuelven en --tono y encajan en su --categoria', () => {
+    const casos: readonly [string, CategoriaId, CategoriaId][] = [
+      ['critica-de-personaje', 'critica-y-ensayo', 'divulgacion'],
+      ['critica-de-epoca', 'critica-y-ensayo', 'divulgacion'],
+      ['instruccion-de-metodo', 'instruccion', 'divulgacion'],
+      ['comunicacion-formal-impersonal', 'comunicacion-formal', 'divulgacion'],
+      ['comunicacion-formal-civica', 'comunicacion-formal', 'divulgacion'],
+      ['investigacion-con-evidencia', 'investigacion', 'divulgacion'],
+    ];
+    for (const [id, cat, ajena] of casos) {
+      const soloTono = corre([archivo, '--tono', id]);
+      assert.notEqual(soloTono.codigo, 2, `${id}: ${soloTono.errores}`);
+      const conCat = corre([archivo, '--categoria', cat, '--tono', id]);
+      assert.deepEqual(conCat, soloTono, id);
+      const otraCat = corre([archivo, '--categoria', ajena, '--tono', id]);
+      assert.equal(otraCat.codigo, 2, `${id} debía fallar con --categoria ${ajena}`);
+      assert.equal(otraCat.salida, '');
+      assert.match(otraCat.errores, new RegExp(cat, 'u'));
+    }
   });
 
   test('--categoria sola acepta cualquiera de las seis categorías y mide con base y anti-slop', () => {
@@ -372,7 +449,7 @@ describe('opción --categoria del CLI (C33)', () => {
   });
 
   test('--categoria contradictoria con --tono sale con 2 sin medir nada', () => {
-    const r = corre([archivo, '--categoria', 'divulgacion', '--tono', 'camus']);
+    const r = corre([archivo, '--categoria', 'divulgacion', '--tono', 'comunicacion-formal-impersonal']);
     assert.equal(r.codigo, 2);
     assert.equal(r.salida, '');
     assert.match(r.errores, /comunicacion-formal/u);
@@ -390,7 +467,7 @@ describe('opción --categoria del CLI (C33)', () => {
   });
 
   test('B1: --categoria repetida con valores contradictorios sale con 2; duplicado idéntico aplica una sola vez', () => {
-    const contra = corre([archivo, '--categoria', 'investigacion', '--categoria', 'divulgacion', '--tono', 'fonda']);
+    const contra = corre([archivo, '--categoria', 'investigacion', '--categoria', 'divulgacion', '--tono', 'divulgacion-por-lo-concreto']);
     assert.equal(contra.codigo, 2);
     assert.equal(contra.salida, '');
     assert.match(contra.errores, /--categoria/u);
@@ -400,8 +477,8 @@ describe('opción --categoria del CLI (C33)', () => {
     assert.equal(contraSinTono.codigo, 2);
     assert.equal(contraSinTono.salida, '');
 
-    const unaVez = corre([archivo, '--categoria', 'divulgacion', '--tono', 'fonda']);
-    const duplicada = corre([archivo, '--categoria', 'divulgacion', '--categoria', 'divulgacion', '--tono', 'fonda']);
+    const unaVez = corre([archivo, '--categoria', 'divulgacion', '--tono', 'divulgacion-por-lo-concreto']);
+    const duplicada = corre([archivo, '--categoria', 'divulgacion', '--categoria', 'divulgacion', '--tono', 'divulgacion-por-lo-concreto']);
     assert.equal(unaVez.codigo, 0, unaVez.errores);
     assert.deepEqual(duplicada, unaVez);
   });
@@ -447,7 +524,7 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
         sugerirTono,
       );
       assert.ok(informe.categoriasInalcanzables.includes('investigacion'));
-      assert.ok(informe.tonosInalcanzables.includes('triangulacion'));
+      assert.ok(informe.tonosInalcanzables.includes('investigacion-con-evidencia'));
     } finally {
       cat.propositos = origPropositos;
       cat.rasgos = origRasgos;
@@ -455,18 +532,18 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
   });
 
   test('canario 2: vaciar las exigencias reales de una ruta en RUTAS hace fallar la cobertura por tono inalcanzable', () => {
-    const dotcsv = RUTAS.find((r) => r.tono === 'dotcsv') as { exige: readonly Clausula[] };
-    assert.ok(dotcsv);
-    const origExige = dotcsv.exige;
+    const mecanismo = RUTAS.find((r) => r.tono === 'divulgacion-de-mecanismo') as { exige: readonly Clausula[] };
+    assert.ok(mecanismo);
+    const origExige = mecanismo.exige;
     try {
-      dotcsv.exige = [];
+      mecanismo.exige = [];
       const informe = evaluarCobertura(
         PEDIDOS.map((p) => ({ pedido: p.pedido, rasgos: rasgosDe(p) })),
         sugerirTono,
       );
-      assert.ok(informe.tonosInalcanzables.includes('dotcsv'));
+      assert.ok(informe.tonosInalcanzables.includes('divulgacion-de-mecanismo'));
     } finally {
-      dotcsv.exige = origExige;
+      mecanismo.exige = origExige;
     }
   });
 
@@ -509,11 +586,11 @@ describe('cobertura del enrutador sobre evals/pedidos.ts y canarios (§4.2)', ()
         return {
           destino: 'enrutado',
           categoria: 'comunicacion-formal',
-          tono: 'camus',
-          skill: 'camus-writing',
+          tono: 'comunicacion-formal-impersonal',
+          skill: 'comunicacion-formal-impersonal-writing',
           porque: 'Respaldo silencioso.',
           paso1: { categoria: 'comunicacion-formal', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
-          paso2: { tono: 'camus', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
+          paso2: { tono: 'comunicacion-formal-impersonal', puntuacion: 0, exigenciasCumplidas: 0, reclamadoPor: [], segundo: null, margen: 0, candidatos: [] },
         };
       }
       return s;

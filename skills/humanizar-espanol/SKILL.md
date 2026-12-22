@@ -85,7 +85,7 @@ un tono (sección 5).
 
 | Situación | Acción |
 | --- | --- |
-| El texto viene de «camus-writing» con cadenas de oraciones cortas | La pasada puede fundirlas (sección 5) |
+| El texto viene de «comunicacion-formal-impersonal-writing» con cadenas de oraciones cortas | La pasada puede fundirlas (sección 5) |
 | El usuario aporta una muestra de su escritura | Se analiza antes de reescribir y la voz se ajusta a la suya, no a una genérica (sección 6) |
 | El texto pide un dato concreto que el original no trae | No se inventa: se le pide al autor (sección 4) |
 | Texto de divulgación o de opinión | Cabe más personalidad: voz, juicio y ritmo variado (sección 4) |
@@ -205,8 +205,8 @@ empieza por identificar en el texto cada patrón que recoge, y eso no se hace de
 memoria.
 
 La primera es variar el ritmo, y es la estrategia decisiva. También es el punto
-donde esta skill se aparta de «camus-writing», porque aquí no buscamos la
-frase telegráfica y uniforme al estilo de Camus: una sucesión de oraciones
+donde esta skill se aparta de «comunicacion-formal-impersonal-writing», porque
+aquí no buscamos la frase telegráfica y uniforme: una sucesión de oraciones
 cortas e iguales es tan mecánica como una sucesión de largas e iguales. Lo
 humano es el contraste. La base normativa «spanish-writing» no entra en este
 conflicto: no dice nada sobre longitudes.
@@ -344,7 +344,7 @@ reescritura lo que la capa ya cubre; hay que leer su catálogo entero.
 Esta skill no es un tono. Es una pasada que se ejecuta sobre un texto ya
 redactado, y solo cuando el usuario la pide de forma explícita. No sustituye
 a la skill de tono. Lo único que le está permitido sobrescribir es el ritmo:
-si el texto viene de «camus-writing» y trae cadenas de oraciones cortas, esta
+si el texto viene de «comunicacion-formal-impersonal-writing» y trae cadenas de oraciones cortas, esta
 pasada puede fundirlas, porque la petición explícita de humanizar es lo que
 autoriza ese cambio de criterio.
 

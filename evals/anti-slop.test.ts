@@ -73,7 +73,7 @@ describe('el anti-slop corre siempre, sin pedir nada', () => {
   }
 
   test('con un tono puesto también corre, y no hace falta pasada', () => {
-    const f = check('Los expertos señalan que el precio subió.', { tone: 'camus' });
+    const f = check('Los expertos señalan que el precio subió.', { tone: 'comunicacion-formal-impersonal' });
     assert.ok(f.some((x) => x.rule === 'atribuciones-vagas'));
   });
 
@@ -191,19 +191,19 @@ describe('humanizar sigue relevando el ritmo de oración', () => {
   });
 
   test('con tono y pasada se retira oracion-maxima y el anti-slop sigue puesto', () => {
-    const sin = ids(rulesFor('camus'));
-    const con = ids(rulesFor('camus', ['humanizar']));
+    const sin = ids(rulesFor('comunicacion-formal-impersonal'));
+    const con = ids(rulesFor('comunicacion-formal-impersonal', ['humanizar']));
     assert.ok(sin.includes('oracion-maxima'));
     assert.ok(!con.includes('oracion-maxima'), 'la pasada dejó de relevar el ritmo de oración');
     for (const id of ids(reglasDeAntiSlop())) assert.ok(con.includes(id), `${id} se perdió al pedir humanizar`);
-    assert.ok(relevadas('camus', ['humanizar']).some((c) => c.regla === 'oracion-maxima'));
-    assert.ok(relevadas('camus', ['humanizar']).every((c) => c.por === 'humanizar'));
+    assert.ok(relevadas('comunicacion-formal-impersonal', ['humanizar']).some((c) => c.regla === 'oracion-maxima'));
+    assert.ok(relevadas('comunicacion-formal-impersonal', ['humanizar']).every((c) => c.por === 'humanizar'));
   });
 
-  test('el CLI con --tono camus --pasada humanizar sigue avisando del relevo', () => {
-    const r = cli(['--tono', 'camus', '--pasada', 'humanizar'], 'El texto llega y se lee.');
+  test('el CLI con --tono comunicacion-formal-impersonal --pasada humanizar sigue avisando del relevo', () => {
+    const r = cli(['--tono', 'comunicacion-formal-impersonal', '--pasada', 'humanizar'], 'El texto llega y se lee.');
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /La pasada humanizar releva al tono camus en el ritmo/u);
+    assert.match(r.stdout, /La pasada humanizar releva al tono comunicacion-formal-impersonal en el ritmo/u);
     assert.match(r.stdout, /oracion-maxima/u);
   });
 

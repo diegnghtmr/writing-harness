@@ -523,7 +523,7 @@ describe('capa base', () => {
     // camus y catedra tenían cada uno la suya. Con la base encima habrían sido
     // tres hallazgos por cada «tú», que es como se deja de leer una salida.
     const t = 'Si tienes dudas puedes revisar el anexo.';
-    for (const tone of ['camus', 'catedra']) {
+    for (const tone of ['comunicacion-formal-impersonal', 'argumentacion-contra-doctrina']) {
       const f = check(t, { tone }).filter((x) => /tuteo|usted/u.test(x.rule));
       assert.equal(f.length, 2, `${tone} marcó ${f.length} veces en vez de una por marca`);
       assert.deepEqual([...new Set(f.map((x) => x.rule))], ['tratamiento-de-usted']);
@@ -692,7 +692,10 @@ describe('falsos positivos que costaron caro', () => {
     // Marcaba «dentro de una sociedad mercantil». Como coloquialismo
     // rioplatense existe, pero aparece en cualquier párrafo del idioma.
     const t = 'Como dentro de una sociedad mercantil los productores trabajan separados.';
-    assert.deepEqual(check(t, { tone: 'catedra' }).filter((x) => x.rule === 'coloquialismos'), []);
+    assert.deepEqual(
+      check(t, { tone: 'argumentacion-contra-doctrina' }).filter((x) => x.rule === 'coloquialismos'),
+      [],
+    );
   });
 
   test('el formato de los números y la mayúscula de título no los mide la base', () => {
@@ -710,7 +713,7 @@ describe('falsos positivos que costaron caro', () => {
     ]) {
       assert.deepEqual(check(texto), [], texto);
       assert.deepEqual(
-        check(texto, { tone: 'camus' }).filter((x) => lo_que_median.includes(x.rule)),
+        check(texto, { tone: 'comunicacion-formal-impersonal' }).filter((x) => lo_que_median.includes(x.rule)),
         [],
         texto,
       );
@@ -744,9 +747,13 @@ describe('lo que el texto debe contener', () => {
     'Detrás de esa apariencia hay una relación entre personas concretas. ' +
     'El fetichismo nombra justamente esa inversión de la mirada corriente.';
 
-  test('fonda reclama interpelación, voz propia y ritmo cuando faltan', () => {
-    const f = check(academico, { tone: 'fonda' }).map((x) => x.rule).sort();
-    assert.deepEqual(f, ['fonda-interpela', 'fonda-primera-persona', 'fonda-varia-longitud']);
+  test('divulgacion-por-lo-concreto reclama interpelación, voz propia y ritmo cuando faltan', () => {
+    const f = check(academico, { tone: 'divulgacion-por-lo-concreto' }).map((x) => x.rule).sort();
+    assert.deepEqual(f, [
+      'divulgacion-por-lo-concreto-interpela',
+      'divulgacion-por-lo-concreto-primera-persona',
+      'divulgacion-por-lo-concreto-varia-longitud',
+    ]);
   });
 
   test('ya no se exigen preguntas retóricas, porque la prosa dejó de pedirlas', () => {
@@ -761,21 +768,21 @@ describe('lo que el texto debe contener', () => {
 
   test('un texto corto no tiene que cumplir esas exigencias', () => {
     // Pedirle preguntas retóricas a una nota de dos oraciones sería ruido.
-    assert.deepEqual(check('Una nota breve. Nada más que eso.', { tone: 'fonda' }), []);
+    assert.deepEqual(check('Una nota breve. Nada más que eso.', { tone: 'divulgacion-por-lo-concreto' }), []);
   });
 
-  test('camus no reclama nada de eso', () => {
-    const f = check(academico, { tone: 'camus' }).map((x) => x.rule);
-    assert.ok(!f.some((r) => r.startsWith('fonda-')));
+  test('comunicacion-formal-impersonal no reclama nada de eso', () => {
+    const f = check(academico, { tone: 'comunicacion-formal-impersonal' }).map((x) => x.rule);
+    assert.ok(!f.some((r) => r.startsWith('divulgacion-por-lo-concreto-')));
   });
 
-  test('catedra reclama dispositivos de reformulación variados', () => {
+  test('argumentacion-contra-doctrina reclama dispositivos de reformulación variados', () => {
     assert.ok(
-      check(academico, { tone: 'catedra' }).some((x) => x.rule === 'reformuladores-presentes'),
+      check(academico, { tone: 'argumentacion-contra-doctrina' }).some((x) => x.rule === 'reformuladores-presentes'),
     );
     const conReformuladores = `${academico} Es decir, el valor es social. Por tanto, no es natural.`;
     assert.ok(
-      !check(conReformuladores, { tone: 'catedra' }).some(
+      !check(conReformuladores, { tone: 'argumentacion-contra-doctrina' }).some(
         (x) => x.rule === 'reformuladores-presentes',
       ),
     );
@@ -786,22 +793,22 @@ describe('capa de tono', () => {
   test('el relleno oral se marca solo donde es relleno', () => {
     const relleno = 'Es que el contrato no se firmó. Pues el plazo venció. O sea, nadie respondió.';
     assert.equal(
-      check(relleno, { tone: 'schiavenato' }).filter((x) => x.rule === 'schiavenato-relleno-oral').length,
+      check(relleno, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'comunicacion-formal-civica-relleno-oral').length,
       3,
     );
     // «pues» causal a mitad de frase es correcto, y «listo», «claro» y
     // «cierto» son adjetivo, adjetivo y sustantivo antes que muletilla.
     const legitimo = 'No vino, pues estaba enfermo, y el trámite quedó listo con el dato claro y cierto.';
     assert.deepEqual(
-      check(legitimo, { tone: 'schiavenato' }).filter((x) => x.rule === 'schiavenato-relleno-oral'),
+      check(legitimo, { tone: 'comunicacion-formal-civica' }).filter((x) => x.rule === 'comunicacion-formal-civica-relleno-oral'),
       [],
     );
   });
 
   test('la palabra repetida no cruza el corte de párrafo', () => {
     assert.equal(
-      check('El caso es muy muy grave y el juez lo lo confirmó.', { tone: 'schiavenato' })
-        .filter((x) => x.rule === 'schiavenato-palabra-repetida').length,
+      check('El caso es muy muy grave y el juez lo lo confirmó.', { tone: 'comunicacion-formal-civica' })
+        .filter((x) => x.rule === 'comunicacion-formal-civica-palabra-repetida').length,
       2,
     );
     // Un título que acaba en una palabra y un párrafo que empieza con esa
@@ -809,19 +816,19 @@ describe('capa de tono', () => {
     // marcaba, y así se descubrió corriéndola sobre las propias skills.
     assert.deepEqual(
       check('Variedad de español\n\nEspañol colombiano, con el habla de Bogotá.', {
-        tone: 'schiavenato',
-      }).filter((x) => x.rule === 'schiavenato-palabra-repetida'),
+        tone: 'comunicacion-formal-civica',
+      }).filter((x) => x.rule === 'comunicacion-formal-civica-palabra-repetida'),
       [],
     );
   });
 
-  test('la cópula de han cuenta el verbo y descarta el sustantivo y el gerundio', () => {
+  test('la cópula de critica-de-epoca cuenta el verbo y descarta el sustantivo y el gerundio', () => {
     // La regla estuvo rota en las dos direcciones a la vez. El descarte del
     // gerundio se escribió `\p{L}+ndo`, que no describe un gerundio sino
     // cualquier palabra acabada en esas letras, así que «es profundo» y «es
     // rotundo» salían del recuento. Y contaba «el son» y «esta era», que son
     // sustantivos y no llevan verbo.
-    const copula = allRules().find((r) => r.id === 'han-copula');
+    const copula = allRules().find((r) => r.id === 'critica-de-epoca-copula');
     const re = (copula as { pattern: RegExp }).pattern;
     for (const s of [
       'El argumento es profundo',
@@ -845,8 +852,8 @@ describe('capa de tono', () => {
   const larga =
     'Como dentro de una sociedad mercantil los seres humanos producen de manera separada e independiente, y como el carácter social de ese trabajo solo se manifiesta al intercambiar mercancías que son resultado del trabajo concreto y heterogéneo de muchos productores distintos, se hace necesario igualar los distintos tipos de trabajo.';
 
-  test('camus marca la oración que pasa de 30 palabras', () => {
-    const f = check(larga, { tone: 'camus' });
+  test('comunicacion-formal-impersonal marca la oración que pasa de 30 palabras', () => {
+    const f = check(larga, { tone: 'comunicacion-formal-impersonal' });
     const largas = f.filter((x) => x.rule === 'oracion-maxima');
     assert.equal(largas.length, 1);
     assert.match(largas[0]!.message, /Tiene \d+\./u);
@@ -857,15 +864,15 @@ describe('capa de tono', () => {
     assert.deepEqual(check(larga), []);
   });
 
-  test('catedra tolera la oración larga a propósito', () => {
-    assert.deepEqual(check(larga, { tone: 'catedra' }), []);
+  test('argumentacion-contra-doctrina tolera la oración larga a propósito', () => {
+    assert.deepEqual(check(larga, { tone: 'argumentacion-contra-doctrina' }), []);
   });
 
   test('un tono inexistente falla en vez de pasar en silencio', () => {
     assert.throws(() => check('texto', { tone: 'inventado' }), /tono desconocido/u);
   });
 
-  test('fonda pide interpelación y la de usted la satisface', () => {
+  test('divulgacion-por-lo-concreto pide interpelación y la de usted la satisface', () => {
     // Antes este test decía «fonda no prohíbe el tuteo, lo exige». La base lo
     // prohíbe desde el §9.2 y el tono conserva la exigencia de interpelar, no
     // la forma. Seis oraciones porque `minSentences` es 6.
@@ -873,14 +880,16 @@ describe('capa de tono', () => {
       'Fíjese en el detalle. Piense en lo que implica. La distinción no es menor. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
     assert.deepEqual(
-      check(conUsted, { tone: 'fonda' }).filter((x) => x.rule === 'fonda-interpela'),
+      check(conUsted, { tone: 'divulgacion-por-lo-concreto' }).filter((x) => x.rule === 'divulgacion-por-lo-concreto-interpela'),
       [],
     );
 
     const sinNadie =
       'El detalle importa. Lo que implica no es menor. La distinción tampoco. ' +
       'El término tiene dos sentidos. El primero es corriente. El segundo no lo es.';
-    assert.ok(check(sinNadie, { tone: 'fonda' }).some((x) => x.rule === 'fonda-interpela'));
+    assert.ok(
+      check(sinNadie, { tone: 'divulgacion-por-lo-concreto' }).some((x) => x.rule === 'divulgacion-por-lo-concreto-interpela'),
+    );
   });
 });
 
@@ -1030,17 +1039,17 @@ describe('reglas estructurales', () => {
 
   test('el párrafo largo es error y el corto advertencia', () => {
     const largo = `${'palabra '.repeat(160)}final.`;
-    const fLargo = check(largo, { tone: 'camus' }).find((x) => x.rule === 'parrafo-maximo');
+    const fLargo = check(largo, { tone: 'comunicacion-formal-impersonal' }).find((x) => x.rule === 'parrafo-maximo');
     assert.equal(fLargo?.severity, 'error');
 
     const corto = 'Un párrafo breve de transición que no llega a las cincuenta palabras.';
-    const fCorto = check(corto, { tone: 'camus' }).find((x) => x.rule === 'parrafo-minimo');
+    const fCorto = check(corto, { tone: 'comunicacion-formal-impersonal' }).find((x) => x.rule === 'parrafo-minimo');
     assert.equal(fCorto?.severity, 'warning');
   });
 
-  test('catedra no hereda los límites de párrafo de camus', () => {
+  test('argumentacion-contra-doctrina no hereda los límites de párrafo de comunicacion-formal-impersonal', () => {
     const corto = 'Un párrafo breve de transición que no llega a las cincuenta palabras.';
-    assert.deepEqual(check(corto, { tone: 'catedra' }), []);
+    assert.deepEqual(check(corto, { tone: 'argumentacion-contra-doctrina' }), []);
   });
 });
 
@@ -1083,7 +1092,7 @@ describe('fixtures', () => {
 
   test('el fixture sucio incumple lo que dice incumplir', () => {
     assert.deepEqual(
-      cuenta(check(fixture('sucio.txt'), { tone: 'camus', pasadas: ['humanizar'] })),
+      cuenta(check(fixture('sucio.txt'), { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] })),
       {
         'apertura-de-etiqueta': 1,
         'no-raya': 2,
@@ -1099,9 +1108,9 @@ describe('fixtures', () => {
   test('el mismo fixture sin la pasada suma el techo de oración del tono', () => {
     // Esta es la precedencia vista desde el fixture, que es el sitio donde más
     // se nota: los mismos bytes dan un hallazgo más cuando nadie pidió
-    // humanizar. La oración larga de `sucio.txt` incumple a camus y no incumple
-    // a la pasada, y quien pide humanizar aceptó el criterio de la pasada.
-    assert.deepEqual(cuenta(check(fixture('sucio.txt'), { tone: 'camus' })), {
+    // humanizar. La oración larga de `sucio.txt` incumple al tono formal y no
+    // incumple a la pasada, y quien pide humanizar aceptó el criterio de la pasada.
+    assert.deepEqual(cuenta(check(fixture('sucio.txt'), { tone: 'comunicacion-formal-impersonal' })), {
       'no-raya': 2,
       'oracion-maxima': 1,
       'punto-y-coma-espaciado': 1,
@@ -1112,7 +1121,7 @@ describe('fixtures', () => {
   test('el fixture limpio no da ningún hallazgo', () => {
     // Es la mitad que de verdad protege: sin ella, una regla demasiado ancha
     // pasaría los tests marcando todo.
-    assert.deepEqual(check(fixture('limpio.txt'), { tone: 'camus', pasadas: ['humanizar'] }), []);
+    assert.deepEqual(check(fixture('limpio.txt'), { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] }), []);
   });
 
   test('los dos fixtures dicen lo mismo, y solo cambia la forma', () => {

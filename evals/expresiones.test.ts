@@ -48,12 +48,12 @@ describe('las cifras de apariciones se pueden emparejar con lo medido', () => {
     // La prueba de que el convenio es «X» N y no N «X». En dotcsv la prosa
     // escribe «aquí» 340. «vale» 113. «bueno» 92. Con el convenio al revés,
     // «vale» se llevaba el 340 de «aquí», y así toda la lista corrida.
-    const dotcsv = new Map(
-      PARES.filter((p) => p.skill === 'dotcsv-writing').map((p) => [p.expresion, p.prosa]),
+    const mecanismo = new Map(
+      PARES.filter((p) => p.skill === 'divulgacion-de-mecanismo-writing').map((p) => [p.expresion, p.prosa]),
     );
-    assert.equal(dotcsv.get('vale'), 113);
-    assert.equal(dotcsv.get('bueno'), 92);
-    assert.equal(dotcsv.get('claro'), 79);
+    assert.equal(mecanismo.get('vale'), 113);
+    assert.equal(mecanismo.get('bueno'), 92);
+    assert.equal(mecanismo.get('claro'), 79);
   });
 });
 

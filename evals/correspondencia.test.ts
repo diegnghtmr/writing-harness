@@ -159,8 +159,8 @@ describe('cada regla cita una sección que existe', () => {
     // canario anterior comprobaba que un encabezado inventado no estuviera en
     // una skill, que es una afirmación sobre el archivo y no sobre el gate.
     const casos: [string, string][] = [
-      ['seccion-inexistente', 'camus-writing §99'],
-      ['subseccion-inexistente', 'camus-writing §99.1'],
+      ['seccion-inexistente', 'comunicacion-formal-impersonal-writing §99'],
+      ['subseccion-inexistente', 'comunicacion-formal-impersonal-writing §99.1'],
       ['skill-inexistente', 'inventada-writing §1'],
       ['patron-inexistente', 'anti-slop-espanol, patrón 999'],
       ['compuesta-con-una-rota', 'spanish-writing §5.5 y §99.9'],
@@ -169,7 +169,11 @@ describe('cada regla cita una sección que existe', () => {
       assert.equal(citasRotas([{ id, source }]).length, 1, `${source} tenía que caer`);
     }
     // Y las buenas de cada forma no caen.
-    for (const source of ['camus-writing §5.1', 'anti-slop-espanol, patrón 32', 'spanish-writing §5.5 y §5.6']) {
+    for (const source of [
+      'comunicacion-formal-impersonal-writing §5.1',
+      'anti-slop-espanol, patrón 32',
+      'spanish-writing §5.5 y §5.6',
+    ]) {
       assert.deepEqual(citasRotas([{ id: 'buena', source }]), [], source);
     }
   });

@@ -19,6 +19,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { TONE_IDS } from '../src/rules.ts';
 import { ENTRADA, readSkill, skillNames } from '../src/skills.ts';
 
 /** Lo que el instalador acepta. Copiado de su mensaje de error, no deducido. */
@@ -176,33 +177,34 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
   });
 
   /**
-   * El disparador con el que se pide cada tono por el nombre de su modelo.
+   * El disparador con el que se pide cada tono por su nombre propio o funcional.
    *
    * Va como lista y no como heurística porque la primera versión fue heurística
    * y no servía: aceptaba cualquier frase que empezara por «tono de», así que
-   * `dotcsv` podía perder «estilo DotCSV» y seguir pasando gracias a «tono de
-   * divulgación técnica», que además comparte con otra skill. Una lista dice
-   * exactamente qué se perdería.
+   * una skill podía perder su disparador propio y seguir pasando gracias a uno
+   * genérico que además comparte con otra skill. Una lista dice exactamente qué
+   * se perdería.
    *
-   * `camus` y `solitario` no están, y no es un olvido. `camus` es el último paso
-   * de la lista y se pide por la voz, no por el nombre. `solitario` nunca declaró
-   * uno. Que falten está escrito acá para que sea una decisión visible y no un
-   * hueco: el día que alguien les escriba el suyo, entra en esta lista.
+   * Todos los tonos tienen nombres funcionales (D21) y se piden por su
+   * función, no por el autor del corpus de origen.
    */
   const POR_SU_NOMBRE: Record<string, string> = {
-    'adria-sola-writing': 'estilo adrià solà',
-    'atenas-writing': 'estilo secreto de atenas',
-    'bettatech-writing': 'en estilo bettatech',
-    'catedra-writing': 'tono de cátedra',
-    'dotcsv-writing': 'estilo dotcsv',
-    'fonda-writing': 'estilo fonda',
-    'fonseca-writing': 'estilo fonseca',
-    'freddy-writing': 'tono freddy',
-    'han-writing': 'tono han',
-    'schiavenato-writing': 'en estilo schiavenato',
+    'argumentacion-con-adversario-writing': 'argumentación con adversario',
+    'argumentacion-contra-doctrina-writing': 'argumentación contra doctrina',
+    'comunicacion-formal-civica-writing': 'comunicación formal cívica',
+    'comunicacion-formal-impersonal-writing': 'comunicación formal impersonal',
+    'critica-de-epoca-writing': 'crítica de época',
+    'critica-de-personaje-writing': 'crítica de personaje',
+    'divulgacion-de-actualidad-writing': 'divulgación de actualidad',
+    'divulgacion-de-fundamentos-writing': 'divulgación de fundamentos',
+    'divulgacion-de-mecanismo-writing': 'divulgación de mecanismo',
+    'divulgacion-para-actuar-writing': 'divulgación para actuar',
+    'divulgacion-por-lo-concreto-writing': 'divulgación por lo concreto',
+    'instruccion-de-metodo-writing': 'instrucción de método',
+    'investigacion-con-evidencia-writing': 'investigación con evidencia',
   };
 
-  test('los diez que se piden por su nombre lo conservan', () => {
+  test('los que se piden por su nombre lo conservan', () => {
     const perdidos = Object.entries(POR_SU_NOMBRE)
       .filter(([skill, frase]) => !disparadores(skill).includes(frase))
       .map(([skill, frase]) => `${skill}: ya no se puede pedir con «${frase}»`);
@@ -231,6 +233,216 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
     const d = 'Trato de «ustedes». Hereda de «spanish-writing». Úsese con «tono X».';
     const citas = [...d.slice(d.search(/Úsese|Disparar|También con/u)).matchAll(/«([^»]+)»/gu)];
     assert.deepEqual(citas.map((m) => m[1]), ['tono X']);
+  });
+});
+
+describe('el renombre conserva las formas de pedir cada tono', () => {
+  // Quitar el autor de una descripción no autoriza a quitar las frases que no
+  // lo nombran. Estas se perdieron por el camino y se restituyeron.
+  const DEBE_ACEPTAR: Record<string, string[]> = {
+    'critica-de-epoca': ['crítica de época', 'crítica de la época', 'ensayo de diagnóstico'],
+    'argumentacion-con-adversario': ['defiende esta tesis', 'rebate esto'],
+    'argumentacion-contra-doctrina': ['análisis sistemático', 'lección magistral'],
+  };
+  test('cada descripción cita sus frases de invocación', () => {
+    for (const [id, frases] of Object.entries(DEBE_ACEPTAR)) {
+      const d = (campoDeFrontmatter(readSkill(`${id}-writing`), 'description') ?? '').replace(/\s+/gu, ' ');
+      for (const f of frases) assert.ok(d.includes(`«${f}»`), `${id}: falta «${f}»`);
+    }
+  });
+
+  test('el corpus de crítica de personaje se describe como transcripciones', () => {
+    const d = (campoDeFrontmatter(readSkill('critica-de-personaje-writing'), 'description') ?? '').replace(/\s+/gu, ' ');
+    assert.match(d, /veinte transcripciones/u);
+    assert.doesNotMatch(d, /guiones medidos/u);
+  });
+});
+
+describe('D21: el modelo de origen figura solo en Fuentes', () => {
+  const MODELOS_RENOMBRADOS: Record<string, RegExp> = {
+    'divulgacion-por-lo-concreto': /La Fonda|estilo Fonda|Darin|McNabb/iu,
+    'divulgacion-de-mecanismo': /DotCSV|Carlos Santana/iu,
+    'divulgacion-de-fundamentos': /BettaTech/iu,
+    'divulgacion-para-actuar': /Freddy|Platzi/iu,
+    'divulgacion-de-actualidad': /Fonseca|VisualPolitik|VisualEconomik|Only\s+Fons/iu,
+    // Mayúscula sola o precedida de «estilo»/«tono»: «en solitario» es español común.
+    'argumentacion-con-adversario': /Solitario|(?:[Ee]stilo|[Tt]ono)\s+(?:de\s+)?solitario/u,
+    'argumentacion-contra-doctrina': /Rallo|Juan Ram[oó]n/iu,
+    // Sin «Atenas» suelta: la ciudad puede aparecer en un ejemplo.
+    'critica-de-personaje': /Secreto\s*de\s*Atenas/iu,
+    // Sin «Han» suelto: «Han llegado» abre oraciones en español.
+    // Sensible a mayúsculas: «Han» cuenta solo en contexto de atribución
+    // («estilo de Han», «según Han», «de Han»), nunca como verbo.
+    'critica-de-epoca':
+      /Byung[- ]Chul|M[üu]digkeitsgesellschaft|Saratxaga|[Ss]ociedad\s+del\s+cansancio|(?:[Ee]stilo|[Tt]ono)\s+(?:de\s+)?(?:Han|han)\b|[Ss]egún\s+Han\b|\bde\s+Han\b/u,
+    // Sin «Adrià» suelto: «Adriana» es un nombre común.
+    // «Adrià» con su tilde, que «Adriana» no lleva.
+    'instruccion-de-metodo': /Adri[àa]\s+Sol[àa]|Solà|(?<!\p{L})Adrià(?!\p{L})/iu,
+    'comunicacion-formal-impersonal': /\bCamus\b|El\s+extranjero|Valente/iu,
+    'comunicacion-formal-civica': /Schiavenato|Rivadeneira|(?<!\p{L})Ángelo(?!\p{L})|(?:estilo|tono)\s+(?:de\s+)?[ÁA]ngelo/iu,
+  };
+
+  /** Cada atribución por su nombre completo: la regex basta con una, esto exige todas. */
+  const ATRIBUCIONES: Record<string, string[]> = {
+    'divulgacion-por-lo-concreto': ['La Fonda Filosófica', 'Darin McNabb'],
+    'divulgacion-de-mecanismo': ['DotCSV', 'Carlos Santana Vega'],
+    'divulgacion-de-fundamentos': ['BettaTech'],
+    'divulgacion-para-actuar': ['Freddy Vega', 'Platzi'],
+    'divulgacion-de-actualidad': [
+      'Enrique Alberto Fonseca Porras', 'Solo Fonseca', 'VisualPolitik', 'VisualEconomik', 'Only Fons',
+    ],
+    'argumentacion-con-adversario': ['Solitario'],
+    'argumentacion-contra-doctrina': ['Juan Ramón Rallo'],
+    'critica-de-personaje': ['Secreto de Atenas'],
+    'critica-de-epoca': [
+      'Byung-Chul Han', 'La sociedad del cansancio', 'Die Müdigkeitsgesellschaft', 'Arantzazu Saratxaga Arregi',
+    ],
+    'instruccion-de-metodo': ['Adrià Solà Pastor'],
+    'comunicacion-formal-impersonal': ['Albert Camus', 'El extranjero', 'José Ángel Valente'],
+    'comunicacion-formal-civica': ['Ángelo Schiavenato Rivadeneira'],
+  };
+
+  /**
+   * La sección Fuentes y el resto, cortando por encabezados de nivel dos. Lo
+   * que venga después de Fuentes en otra sección cuenta como fuera. Se aplanan
+   * los espacios para que un nombre partido entre dos líneas siga siendo uno.
+   */
+  const separar = (md: string, id: string): { dentro: string; fuera: string } => {
+    // Hasta tres espacios de sangría siguen siendo un encabezado en Markdown.
+    const bloques = md.split(/(?=^ {0,3}## )/mu);
+    const esFuentes = (b: string) => /^ {0,3}## \d+\. Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
+    const fuentes = bloques.filter(esFuentes);
+    assert.equal(fuentes.length, 1, `${id}: falta una sección Fuentes única`);
+    const plegar = (s: string) => s.normalize('NFC').replace(/\s+/gu, ' ');
+    return { dentro: plegar(fuentes[0]!), fuera: plegar(bloques.filter((b) => !esFuentes(b)).join('\n')) };
+  };
+
+  /** Tonos cuyo corpus de origen es anónimo (sin autor ni canal nombrado). */
+  const SIN_AUTOR_DE_ORIGEN: Record<string, { prohibido: RegExp; procedencia: RegExp }> = {
+    'investigacion-con-evidencia': {
+      prohibido: /triangulaci[oó]n/iu,
+      procedencia: /informe de investigaci[oó]n/iu,
+    },
+  };
+
+  const verificarD21 = (md: string, modelo: RegExp, id: string) => {
+    const { dentro, fuera } = separar(md, id);
+    assert.doesNotMatch(fuera, modelo, `${id}: modelo fuera de Fuentes`);
+    assert.match(dentro, modelo, `${id}: falta la procedencia`);
+  };
+
+  test('cada atribución, por su nombre, está en Fuentes y en ningún otro sitio', () => {
+    assert.deepEqual(Object.keys(ATRIBUCIONES).sort(), Object.keys(MODELOS_RENOMBRADOS).sort());
+    for (const [id, nombres] of Object.entries(ATRIBUCIONES)) {
+      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      for (const nombre of nombres) {
+        assert.ok(dentro.includes(nombre), `${id}: falta ${nombre} en Fuentes`);
+        assert.ok(!fuera.includes(nombre), `${id}: ${nombre} fuera de Fuentes`);
+      }
+    }
+  });
+
+  test('las regex no marcan español común ni nombres ajenos', () => {
+    for (const [id, frase] of [
+      ['critica-de-personaje', 'Visité Atenas el lunes.'],
+      ['critica-de-epoca', 'Han llegado tarde y han medido mal.'],
+      ['instruccion-de-metodo', 'Adriana vendrá sola.'],
+    ] as const) {
+      assert.doesNotMatch(frase, MODELOS_RENOMBRADOS[id]!, `${id}: falso positivo en «${frase}»`);
+    }
+    for (const [id, frase] of [
+      ['critica-de-personaje', 'como @SecretodeAtenas'],
+      ['critica-de-epoca', 'en estilo han'],
+      ['comunicacion-formal-impersonal', 'El\nextranjero'],
+    ] as const) {
+      assert.match(frase, MODELOS_RENOMBRADOS[id]!, `${id}: debería marcar «${frase}»`);
+    }
+  });
+
+  test('D21 distingue la atribución abreviada del español común', () => {
+    for (const [id, frase] of [
+      ['critica-de-epoca', 'Escriba en el tono de Han.'],
+      ['critica-de-epoca', 'Según Han, la época cambió.'],
+      ['critica-de-epoca', 'Escriba en estilo de Han.'],
+      ['instruccion-de-metodo', 'Use el tono de Adrià.'],
+      ['comunicacion-formal-civica', 'Escriba en estilo Ángelo.'],
+      ['argumentacion-con-adversario', 'Escriba en estilo solitario.'],
+      ['divulgacion-de-actualidad', 'como en visualeconomik y only fons'],
+    ] as const) {
+      const md = readSkill(`${id}-writing`).replace(/^## /mu, `${frase}\n\n## `);
+      assert.throws(() => verificarD21(md, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
+    }
+    for (const [id, frase] of [
+      ['critica-de-epoca', 'Según han dicho, han medido de más.'],
+      ['argumentacion-con-adversario', 'Trabaja en solitario.'],
+      ['comunicacion-formal-civica', 'Angelina llegó.'],
+    ] as const) {
+      assert.doesNotMatch(frase, MODELOS_RENOMBRADOS[id]!, `${id}: falso positivo en «${frase}»`);
+    }
+  });
+
+  test('un encabezado con sangría después de Fuentes también cuenta como fuera', () => {
+    assert.throws(
+      () => verificarD21('## 1. Rol\nLimpio.\n## 2. Fuentes\nSolitario.\n  ## 3. Apéndice\nSolitario.\n', /Solitario/u, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
+  });
+
+  test('lo que va después de Fuentes en otra sección cuenta como fuera', () => {
+    assert.throws(
+      () => verificarD21('## 1. Rol\nLimpio.\n## 2. Fuentes\nSolitario.\n## 3. Notas\nSolitario.\n', /Solitario/u, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
+  });
+
+  test('D21: el modelo de origen figura solo en Fuentes en todos los tonos', () => {
+    const cubiertos = [...Object.keys(MODELOS_RENOMBRADOS), ...Object.keys(SIN_AUTOR_DE_ORIGEN)].sort();
+    assert.deepEqual(cubiertos, [...TONE_IDS].sort(), 'la cobertura D21 debe abarcar los trece tonos');
+
+    for (const [id, modelo] of Object.entries(MODELOS_RENOMBRADOS)) {
+      verificarD21(readSkill(`${id}-writing`), modelo, id);
+    }
+    for (const [id, { prohibido, procedencia }] of Object.entries(SIN_AUTOR_DE_ORIGEN)) {
+      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      assert.doesNotMatch(fuera, prohibido, `${id}: identificador antiguo fuera de Fuentes`);
+      assert.match(dentro, procedencia, `${id}: falta la procedencia del corpus`);
+    }
+  });
+
+  test('el guardián D21 falla en las dos direcciones y no marca español común', () => {
+    const modelo = /Solitario/u;
+    assert.throws(
+      () => verificarD21('## 1. Rol\nProyecto Solitario.\n## 2. Fuentes\nProyecto Solitario.\n', modelo, 'x'),
+      /modelo fuera de Fuentes/u,
+    );
+    assert.throws(
+      () => verificarD21('## 1. Rol\nTexto limpio.\n## 2. Fuentes\nSin autor.\n', modelo, 'x'),
+      /falta la procedencia/u,
+    );
+    assert.throws(
+      () => verificarD21('## 1. Rol\nSin sección.\n', modelo, 'x'),
+      /falta una sección Fuentes única/u,
+    );
+    // «en solitario» con minúscula es español común y no dispara /Solitario/u.
+    assert.doesNotThrow(() =>
+      verificarD21('## 1. Rol\nPiezas largas en solitario.\n## 2. Fuentes\nProyecto Solitario.\n', modelo, 'x'),
+    );
+    // «han» en minúscula es el verbo haber y no dispara el patrón de critica-de-epoca.
+    assert.doesNotThrow(() =>
+      verificarD21(
+        '## 1. Rol\nSe han medido noventa y seis oraciones.\n## 20. Fuentes\nByung-Chul Han.\n',
+        MODELOS_RENOMBRADOS['critica-de-epoca']!,
+        'critica-de-epoca',
+      ),
+    );
+    // «sola» sin acento grave es español común y no dispara el patrón de instruccion-de-metodo.
+    assert.doesNotThrow(() =>
+      verificarD21(
+        '## 1. Rol\nUna sola aparición.\n## 12. Fuentes\nAdrià Solà Pastor.\n',
+        MODELOS_RENOMBRADOS['instruccion-de-metodo']!,
+        'instruccion-de-metodo',
+      ),
+    );
   });
 });
 

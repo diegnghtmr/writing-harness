@@ -1,5 +1,5 @@
 ---
-name: triangulacion-writing
+name: investigacion-con-evidencia-writing
 description: >
   Skill de tono para la prosa expositiva que encadena posiciones y datos que no
   dicen lo mismo. Aplica el registro medido sobre un informe de investigación de
@@ -11,9 +11,9 @@ description: >
   alcance se usará un término. Úsese cuando el usuario pida redactar, reescribir
   o revisar informes de investigación, marcos teóricos, apartados de
   metodología, análisis de resultados, monografías, tesis, trabajos de grado y
-  estados del arte. También aplica cuando pida «tono de investigación», «marco
-  teórico» o «análisis de resultados». Hereda toda la normativa de
-  «spanish-writing».
+  estados del arte. También aplica cuando pida «investigación con evidencia»,
+  «tono de investigación», «marco teórico» o «análisis de resultados». Hereda
+  toda la normativa de «spanish-writing».
 metadata:
   author: diegnghtmr
   version: "1.0"

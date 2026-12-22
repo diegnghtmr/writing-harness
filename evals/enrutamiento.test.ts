@@ -157,67 +157,67 @@ describe('la ayuda dice qué paso lee cada rasgo y con qué motivo', () => {
   test('divulgacion la leen tres pasos de divulgación, y dos de ellos piden otro rasgo', () => {
     assert.deepEqual(rutasQueLeen('divulgacion'), [
       {
-        tono: 'freddy',
-        skill: 'freddy-writing',
+        tono: 'divulgacion-para-actuar',
+        skill: 'divulgacion-para-actuar-writing',
         categoria: 'divulgacion',
-        paso: paso('freddy'),
-        cuando: cuando('freddy'),
+        paso: paso('divulgacion-para-actuar'),
+        cuando: cuando('divulgacion-para-actuar'),
         con: ['mueveAActuar'],
       },
       {
-        tono: 'dotcsv',
-        skill: 'dotcsv-writing',
+        tono: 'divulgacion-de-mecanismo',
+        skill: 'divulgacion-de-mecanismo-writing',
         categoria: 'divulgacion',
-        paso: paso('dotcsv'),
-        cuando: cuando('dotcsv'),
+        paso: paso('divulgacion-de-mecanismo'),
+        cuando: cuando('divulgacion-de-mecanismo'),
         con: ['mecanismo'],
       },
       {
-        tono: 'fonda',
-        skill: 'fonda-writing',
+        tono: 'divulgacion-por-lo-concreto',
+        skill: 'divulgacion-por-lo-concreto-writing',
         categoria: 'divulgacion',
-        paso: paso('fonda'),
-        cuando: cuando('fonda'),
+        paso: paso('divulgacion-por-lo-concreto'),
+        cuando: cuando('divulgacion-por-lo-concreto'),
         con: [],
       },
     ]);
   });
 
-  test('relatoPropio lo lee camus en comunicacion-formal, con su motivo específico', () => {
-    const camus = RUTAS.find((r) => r.tono === 'camus');
+  test('relatoPropio lo lee comunicacion-formal-impersonal en comunicacion-formal, con su motivo específico', () => {
+    const impersonal = RUTAS.find((r) => r.tono === 'comunicacion-formal-impersonal');
     assert.deepEqual(rutasQueLeen('relatoPropio'), [
       {
-        tono: 'camus',
-        skill: 'camus-writing',
+        tono: 'comunicacion-formal-impersonal',
+        skill: 'comunicacion-formal-impersonal-writing',
         categoria: 'comunicacion-formal',
-        paso: paso('camus'),
-        cuando: camus?.motivos?.[0]?.cuando,
+        paso: paso('comunicacion-formal-impersonal'),
+        cuando: impersonal?.motivos?.[0]?.cuando,
         con: [],
       },
     ]);
   });
 
-  test('mueveAActuar pide mecanismo o divulgacion en freddy', () => {
+  test('mueveAActuar pide mecanismo o divulgacion en divulgacion-para-actuar', () => {
     assert.deepEqual(rutasQueLeen('mueveAActuar'), [
       {
-        tono: 'freddy',
-        skill: 'freddy-writing',
+        tono: 'divulgacion-para-actuar',
+        skill: 'divulgacion-para-actuar-writing',
         categoria: 'divulgacion',
-        paso: paso('freddy'),
-        cuando: cuando('freddy'),
+        paso: paso('divulgacion-para-actuar'),
+        cuando: cuando('divulgacion-para-actuar'),
         con: ['mecanismo', 'divulgacion'],
       },
     ]);
   });
 
-  test('obraDeFiccion pide personaje en atenas', () => {
+  test('obraDeFiccion pide personaje en critica-de-personaje', () => {
     assert.deepEqual(rutasQueLeen('obraDeFiccion'), [
       {
-        tono: 'atenas',
-        skill: 'atenas-writing',
+        tono: 'critica-de-personaje',
+        skill: 'critica-de-personaje-writing',
         categoria: 'critica-y-ensayo',
-        paso: paso('atenas'),
-        cuando: cuando('atenas'),
+        paso: paso('critica-de-personaje'),
+        cuando: cuando('critica-de-personaje'),
         con: ['personaje'],
       },
     ]);
@@ -289,19 +289,19 @@ describe('la lista de rasgos y el tipo que los documenta coinciden', () => {
 
 /** Un conjunto de rasgos que alcanza cada uno de los trece tonos en su categoría. */
 const UN_CASO_POR_TONO: Record<string, Rasgos> = {
-  atenas: { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
-  solitario: { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
-  catedra: { proposito: 'argumentar', contraOtraTesis: 'si' },
-  han: { proposito: 'interpretar', epocal: 'si' },
-  schiavenato: { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
-  fonseca: { proposito: 'informar', actualidad: 'si' },
-  bettatech: { proposito: 'explicar', fundamentos: 'si' },
-  'adria-sola': { proposito: 'instruir', metodoPersonal: 'si' },
-  freddy: { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
-  dotcsv: { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
-  fonda: { proposito: 'explicar', divulgacion: 'si' },
-  triangulacion: { proposito: 'investigar', evidenciaCruzada: 'si' },
-  camus: { proposito: 'comunicar-formal', registro: 'formal' },
+  'critica-de-personaje': { proposito: 'interpretar', obraDeFiccion: 'si', personaje: 'si' },
+  'argumentacion-con-adversario': { proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si' },
+  'argumentacion-contra-doctrina': { proposito: 'argumentar', contraOtraTesis: 'si' },
+  'critica-de-epoca': { proposito: 'interpretar', epocal: 'si' },
+  'comunicacion-formal-civica': { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
+  'divulgacion-de-actualidad': { proposito: 'informar', actualidad: 'si' },
+  'divulgacion-de-fundamentos': { proposito: 'explicar', fundamentos: 'si' },
+  'instruccion-de-metodo': { proposito: 'instruir', metodoPersonal: 'si' },
+  'divulgacion-para-actuar': { proposito: 'explicar', mueveAActuar: 'si', mecanismo: 'si' },
+  'divulgacion-de-mecanismo': { proposito: 'explicar', mecanismo: 'si', divulgacion: 'si' },
+  'divulgacion-por-lo-concreto': { proposito: 'explicar', divulgacion: 'si' },
+  'investigacion-con-evidencia': { proposito: 'investigar', evidenciaCruzada: 'si' },
+  'comunicacion-formal-impersonal': { proposito: 'comunicar-formal', registro: 'formal' },
 };
 
 describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
@@ -317,16 +317,16 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('lo específico gana a lo general dentro de cada categoría', () => {
     const a = sugerirTono({ proposito: 'argumentar', contraOtraTesis: 'si', adversarioConNombre: 'si', divulgacion: 'si' });
-    assert.equal(a.tono, 'solitario');
+    assert.equal(a.tono, 'argumentacion-con-adversario');
 
     const b = sugerirTono({ proposito: 'explicar', mecanismo: 'si', divulgacion: 'si', mueveAActuar: 'si' });
-    assert.equal(b.tono, 'freddy');
+    assert.equal(b.tono, 'divulgacion-para-actuar');
 
     const c = sugerirTono({ proposito: 'informar', actualidad: 'si', divulgacion: 'si' });
-    assert.equal(c.tono, 'fonseca');
+    assert.equal(c.tono, 'divulgacion-de-actualidad');
 
     const d = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
-    assert.equal(d.tono, 'schiavenato');
+    assert.equal(d.tono, 'comunicacion-formal-civica');
   });
 
   test('la misma petición da siempre la misma respuesta', () => {
@@ -363,9 +363,9 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('las tres rutas ensanchadas son alcanzables por su único rasgo de forma incluso con proposito=otro', () => {
     for (const [rasgo, categoria, tono] of [
-      ['actualidad', 'divulgacion', 'fonseca'],
-      ['comunidadAfectada', 'comunicacion-formal', 'schiavenato'],
-      ['divulgacion', 'divulgacion', 'fonda'],
+      ['actualidad', 'divulgacion', 'divulgacion-de-actualidad'],
+      ['comunidadAfectada', 'comunicacion-formal', 'comunicacion-formal-civica'],
+      ['divulgacion', 'divulgacion', 'divulgacion-por-lo-concreto'],
     ] as const) {
       const s = sugerirTono({ proposito: 'otro', [rasgo]: 'si' });
       assert.equal(s.destino, 'enrutado', `${rasgo} no enrutó ${tono}`);
@@ -376,28 +376,28 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
     }
   });
 
-  test('fonseca parte del hecho y schiavenato parte de la comunidad afectada', () => {
-    assert.match(RUTAS.find((r) => r.tono === 'fonseca')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
+  test('divulgacion-de-actualidad parte del hecho y comunicacion-formal-civica parte de la comunidad afectada', () => {
+    assert.match(RUTAS.find((r) => r.tono === 'divulgacion-de-actualidad')?.cuando ?? '', /^Texto que parte de un acontecimiento/u);
     const empate = sugerirTono({ proposito: 'otro', actualidad: 'si', comunidadAfectada: 'si' });
     assert.equal(empate.destino, 'enrutado');
-    assert.equal(empate.tono, 'fonseca');
+    assert.equal(empate.tono, 'divulgacion-de-actualidad');
 
     const porHecho = sugerirTono({ proposito: 'informar', actualidad: 'si', comunidadAfectada: 'si' });
     assert.equal(porHecho.destino, 'enrutado');
-    assert.equal(porHecho.tono, 'fonseca');
+    assert.equal(porHecho.tono, 'divulgacion-de-actualidad');
 
     const soloComunidad = sugerirTono({ proposito: 'otro', comunidadAfectada: 'si' });
     assert.equal(soloComunidad.destino, 'enrutado');
-    assert.equal(soloComunidad.tono, 'schiavenato');
+    assert.equal(soloComunidad.tono, 'comunicacion-formal-civica');
 
     const porComunidad = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', actualidad: 'si' });
     assert.equal(porComunidad.destino, 'enrutado');
-    assert.equal(porComunidad.tono, 'schiavenato');
+    assert.equal(porComunidad.tono, 'comunicacion-formal-civica');
   });
 
-  test('el último paso (camus) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
+  test('el último paso (comunicacion-formal-impersonal) nombra las voces que admite (impersonal, sin tuteo ni complicidad) y no el ámbito', () => {
     const ultima = RUTAS[RUTAS.length - 1];
-    assert.equal(ultima?.tono, 'camus');
+    assert.equal(ultima?.tono, 'comunicacion-formal-impersonal');
     const cuando = ultima?.cuando ?? '';
     assert.match(cuando, /impersonal/u);
     assert.match(cuando, /sin tuteo ni complicidad/u);
@@ -406,9 +406,9 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('el motivo se puede leer y discutir, y no nombra la materia de origen en las tres rutas ensanchadas', () => {
     const cuando = (tono: string) => RUTAS.find((r) => r.tono === tono)?.cuando ?? '';
-    assert.doesNotMatch(cuando('schiavenato'), /jur[íi]dic|pol[íi]tic|derecho/iu);
-    assert.doesNotMatch(cuando('fonseca'), /internacional|geopol[íi]tic|econom/iu);
-    assert.doesNotMatch(cuando('fonda'), /filos[óo]f|human[íi]stic|cultural/iu);
+    assert.doesNotMatch(cuando('comunicacion-formal-civica'), /jur[íi]dic|pol[íi]tic|derecho/iu);
+    assert.doesNotMatch(cuando('divulgacion-de-actualidad'), /internacional|geopol[íi]tic|econom/iu);
+    assert.doesNotMatch(cuando('divulgacion-por-lo-concreto'), /filos[óo]f|human[íi]stic|cultural/iu);
     for (const rasgos of [
       { proposito: 'comunicar-formal', comunidadAfectada: 'si' },
       { proposito: 'interpretar', epocal: 'si' },
@@ -424,32 +424,32 @@ describe('el procedimiento decide en dos pasos y nunca cae por defecto', () => {
 
   test('la lista de estrechez conserva el orden de estrecho a amplio', () => {
     assert.deepEqual(RUTA_IDS, [
-      'atenas',
-      'solitario',
-      'catedra',
-      'han',
-      'bettatech',
-      'adria-sola',
-      'freddy',
-      'dotcsv',
-      'triangulacion',
-      'fonseca',
-      'schiavenato',
-      'fonda',
-      'camus',
+      'critica-de-personaje',
+      'argumentacion-con-adversario',
+      'argumentacion-contra-doctrina',
+      'critica-de-epoca',
+      'divulgacion-de-fundamentos',
+      'instruccion-de-metodo',
+      'divulgacion-para-actuar',
+      'divulgacion-de-mecanismo',
+      'investigacion-con-evidencia',
+      'divulgacion-de-actualidad',
+      'comunicacion-formal-civica',
+      'divulgacion-por-lo-concreto',
+      'comunicacion-formal-impersonal',
     ]);
   });
 
-  test('relatoPropio en comunicación formal da su motivo específico y no le quita el texto a schiavenato', () => {
+  test('relatoPropio en comunicación formal da su motivo específico y no le quita el texto a comunicacion-formal-civica', () => {
     const s = sugerirTono({ proposito: 'comunicar-formal', registro: 'formal', relatoPropio: 'si' });
     assert.equal(s.destino, 'enrutado');
     assert.equal(s.categoria, 'comunicacion-formal');
-    assert.equal(s.tono, 'camus');
+    assert.equal(s.tono, 'comunicacion-formal-impersonal');
     assert.match(s.porque, /primera persona del singular/u);
     assert.doesNotMatch(s.porque, /acad[ée]mic/iu);
 
     const cruce = sugerirTono({ proposito: 'comunicar-formal', comunidadAfectada: 'si', relatoPropio: 'si' });
     assert.equal(cruce.destino, 'enrutado');
-    assert.equal(cruce.tono, 'schiavenato');
+    assert.equal(cruce.tono, 'comunicacion-formal-civica');
   });
 });

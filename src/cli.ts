@@ -2,7 +2,7 @@
 //
 //   node src/cli.ts <archivo...> [--tono <id>] [--categoria <id>] [--pasada humanizar]
 //   node src/cli.ts <reescritura> --contra <original> [--pasada humanizar]
-//   cat texto.txt | node src/cli.ts --tono camus
+//   cat texto.txt | node src/cli.ts --tono comunicacion-formal-impersonal
 //   node src/cli.ts --enrutar proposito=comunicar-formal,comunidadAfectada=si
 //
 // Sale con 1 si hay errores, para poder encadenarlo en un hook o en CI. Sale
@@ -72,10 +72,11 @@ type Capa = { skill: string };
  * El identificador que corresponde a un valor de `--tono` o `--pasada`, o
  * `undefined` si no corresponde a ninguno.
  *
- * Vale también el nombre de la skill: `camus-writing` por `camus`,
- * `humanizar-espanol` por `humanizar`. Un agente que acababa de cargar
- * `camus-writing` pasó ese nombre y recibió «tono desconocido», y una persona
- * cometió el mismo error: el nombre que se acaba de leer es el que se escribe.
+ * Vale también el nombre de la skill: `comunicacion-formal-impersonal-writing`
+ * por `comunicacion-formal-impersonal`, `humanizar-espanol` por `humanizar`.
+ * Un agente que acababa de cargar la skill pasó ese nombre y recibió «tono
+ * desconocido», y una persona cometió el mismo error: el nombre que se acaba de
+ * leer es el que se escribe.
  * Sale del campo `skill` de cada capa, así que un tono nuevo lo trae sin tocar
  * nada acá.
  */
@@ -346,12 +347,12 @@ function parse(argv: string[]): {
         throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
       }
       enrutar(valor);
-      process.exit(0);
+      throw new Salida(0);
     } else if (arg === '--tono' || arg === '-t') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--tono necesita un valor');
       // Desde acá corre el identificador: el aviso de lo relevado y la medición
-      // dicen `camus` aunque se haya pedido `camus-writing`.
+      // dicen `comunicacion-formal-impersonal` aunque se haya pedido `comunicacion-formal-impersonal-writing`.
       tone = identificador(valor, TONES);
       if (tone === undefined) throw desconocido('tono desconocido', valor, TONES);
     } else if (arg === '--categoria') {
@@ -399,7 +400,7 @@ function parse(argv: string[]): {
       contra = valor;
     } else if (arg === '--help' || arg === '-h') {
       console.log(USAGE);
-      process.exit(0);
+      throw new Salida(0);
     } else if (arg.startsWith('-')) {
       throw new Error(`opción desconocida: ${arg}`);
     } else {
@@ -418,6 +419,23 @@ function parse(argv: string[]): {
     throw new Error('--contra compara una sola reescritura con su original, y se pasaron varios archivos');
   }
   return { files, tone, categoria, pasadas, permitir, contar, contra };
+}
+
+/**
+ * Terminar con un código después de haber impreso lo que había que imprimir.
+ *
+ * No se termina el proceso en seco: en una tubería la escritura grande es
+ * asíncrona, y salir en seco corta lo impreso sin que quien lee se entere. Se
+ * lanza esto, el `catch` de abajo fija `exitCode`, y el proceso termina solo
+ * cuando stdout y stderr se vaciaron. `evals/salida.test.ts` impide que vuelva
+ * la salida en seco.
+ */
+class Salida extends Error {
+  readonly codigo: number;
+  constructor(codigo: number) {
+    super(`salida con código ${codigo}`);
+    this.codigo = codigo;
+  }
 }
 
 function readStdin(): Uint8Array {
@@ -517,7 +535,7 @@ function main(): void {
   // leerse. Sin el uso, porque no es una opción mal escrita.
   if (rechazos.length > 0) {
     console.error((huboRechazoCodificacion ? [...rechazos, REMEDIO] : rechazos).join('\n'));
-    process.exit(2);
+    throw new Salida(2);
   }
 
   // En `.docx`, se valida que el zip y su XML se puedan abrir antes de imprimir
@@ -537,7 +555,7 @@ function main(): void {
   }
   if (rechazos.length > 0) {
     console.error(rechazos.join('\n'));
-    process.exit(2);
+    throw new Salida(2);
   }
 
   // El original se valida antes de medir nada, con la misma regla que la
@@ -555,11 +573,11 @@ function main(): void {
     const r = decodificar(bytes);
     if ('motivo' in r) {
       console.error(`error: el original ${contra} ${r.motivo}. No se mide.\n${REMEDIO}`);
-      process.exit(2);
+      throw new Salida(2);
     }
     if (r.texto.trim() === '') {
       console.error(`error: el original ${contra} está vacío: no hay nada que conservar. No se mide.`);
-      process.exit(2);
+      throw new Salida(2);
     }
     original = r.texto;
   }
@@ -613,13 +631,19 @@ function main(): void {
   }
 
   console.log(reports.join('\n\n'));
-  process.exit(errors > 0 ? 1 : 0);
+  // `exitCode` y no `exit()`: en una tubería la escritura grande es asíncrona, y
+  // salir acá cortaría el informe. El proceso termina solo cuando se vacía.
+  process.exitCode = errors > 0 ? 1 : 0;
 }
 
 try {
   main();
 } catch (err) {
-  console.error(`error: ${(err as Error).message}\n`);
-  console.error(USAGE);
-  process.exit(2);
+  if (err instanceof Salida) {
+    process.exitCode = err.codigo;
+  } else {
+    console.error(`error: ${(err as Error).message}\n`);
+    console.error(USAGE);
+    process.exitCode = 2;
+  }
 }

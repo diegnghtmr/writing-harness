@@ -1,10 +1,10 @@
 ---
-name: fonda-writing
+name: divulgacion-por-lo-concreto-writing
 description: >
   Skill de tono para divulgación filosófica, humanística y cultural en español
-  latinoamericano. Reconstruye, sobre treinta guiones medidos, la forma de exponer de La Fonda
-  Filosófica, el proyecto de Darin McNabb: entrada por una pregunta o un objeto que ya está
-  sobre la mesa, bisagra explícita hacia el autor que se va a leer, glosa
+  latinoamericano. Explica a un lector que no es del oficio entrando por una
+  pregunta o un objeto concreto que ya está sobre la mesa, sobre treinta
+  guiones medidos: bisagra explícita hacia el autor que se va a leer, glosa
   constante de los términos, cita corta con comentario pegado, ejemplo material
   sostenido hasta agotarlo y digresión marcada. Interpelación al lector de
   usted, con paso a «ustedes» al dirigirse al público. Alternancia de oraciones
@@ -12,8 +12,8 @@ description: >
   «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o revisar
   guiones de video, ensayos de divulgación, material de clase, textos de blog o
   de pódcast, o exposiciones filosóficas y humanísticas para lector no
-  especialista. También con «estilo Fonda», «tono de divulgación» o «como si se
-  lo explicara a alguien».
+  especialista. También con «divulgación por lo concreto», «tono de
+  divulgación» o «como si se lo explicara a alguien».
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -143,20 +143,15 @@ base. Dónde infringe y qué se escribe en su lugar está en la sección 12.
 
 ## 3. De dónde sale este tono, y qué se midió
 
-La Fonda Filosófica es un proyecto de divulgación que Darin McNabb, doctor en
-filosofía y durante más de dos décadas profesor e investigador de la
-Universidad Veracruzana, sostiene desde 2011.
+Este tono procede de un proyecto de divulgación filosófica de largo recorrido
+en México (la procedencia completa está en la sección 16). En cada texto
+conviven cuatro capas: precisión conceptual de especialista, habla coloquial
+mexicana, oído atento a los términos en otra lengua y una primera persona que
+no se esconde.
 
-Importa quién escribe porque explica la mezcla. Es un académico con obra propia
-sobre Peirce y sobre Deleuze, angloparlante de origen, radicado en México desde
-hace décadas. De ahí salen las cuatro capas que conviven en cada texto:
-precisión conceptual de especialista, habla coloquial mexicana, oído bilingüe
-para las palabras y una primera persona que no se esconde.
-
-El nombre no es decorativo. La casa es una fonda, quien lee es comensal y lo
-que se sirve es poco al lado de la obra que hay que ir a leer. El texto nunca
-se propone sustituir la lectura del autor tratado. Se propone dar ganas de
-hacerla.
+La exposición funciona como sobremesa: lo que se sirve es poco al lado de la
+obra que conviene ir a leer. El texto nunca se propone sustituir la lectura del
+autor tratado. Se propone dar ganas de hacerla.
 
 Todo lo que este documento afirma sobre frecuencias está contado sobre un
 corpus de 30 guiones completos, 95.038 palabras. Cuando una regla se apoya en
@@ -690,10 +685,13 @@ Se ejecuta después de la lista normativa de la base.
 
 ### 16.1. El corpus medido
 
-Treinta guiones completos de La Fonda Filosófica, transcritos de los videos
-publicados por el propio autor, 95.038 palabras en total. La selección
-privilegia los videos más vistos, incluye trabajo reciente y añade cobertura de
-catálogo, y excluye cortos, transmisiones en vivo, pódcast y entrevistas.
+Treinta guiones completos de La Fonda Filosófica, proyecto de divulgación
+sostenido desde 2011 por Darin McNabb (doctor en filosofía, profesor e
+investigador de la Universidad Veracruzana, con obra sobre Peirce y Deleuze),
+transcritos de los videos publicados por el propio autor, 95.038 palabras en
+total. La selección privilegia los videos más vistos, incluye trabajo reciente
+y añade cobertura de catálogo, y excluye cortos, transmisiones en vivo, pódcast
+y entrevistas.
 
 Canal de origen: https://www.youtube.com/@darinmex/videos
 

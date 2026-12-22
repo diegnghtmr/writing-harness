@@ -149,23 +149,29 @@ describe('el plan por impacto', () => {
   const cambio = (ruta: string, origen: Cambio['origen'] = 'arnes'): Cambio => ({ origen, ruta });
 
   test('un cambio en un tono corre solo ese tono', () => {
-    const p = planDeImpacto([cambio('skills/camus-writing/SKILL.md')]);
-    assert.deepEqual(ids(p.variantes), ['camus']);
+    const p = planDeImpacto([cambio('skills/comunicacion-formal-impersonal-writing/SKILL.md')]);
+    assert.deepEqual(ids(p.variantes), ['comunicacion-formal-impersonal']);
     assert.equal(p.reevaluar, false);
   });
 
   test('dos tonos y la pasada corren esas tres, en el orden del registro', () => {
     const p = planDeImpacto([
       cambio('skills/humanizar-espanol/SKILL.md'),
-      cambio('skills/han-writing/SKILL.md'),
-      cambio('skills/camus-writing/SKILL.md'),
+      cambio('skills/critica-de-epoca-writing/SKILL.md'),
+      cambio('skills/comunicacion-formal-impersonal-writing/SKILL.md'),
     ]);
-    const orden = ids(variantes()).filter((id) => ['camus', 'han', 'humanizar'].includes(id));
+    const orden = ids(variantes()).filter((id) =>
+      ['comunicacion-formal-impersonal', 'critica-de-epoca', 'humanizar'].includes(id),
+    );
     assert.deepEqual(ids(p.variantes), orden);
   });
 
   test('un cambio que alcanza a todas gana a los demás', () => {
-    const p = planDeImpacto([cambio('skills/camus-writing/SKILL.md'), cambio('base.docx', 'carpeta'), cambio('README.md')]);
+    const p = planDeImpacto([
+      cambio('skills/comunicacion-formal-impersonal-writing/SKILL.md'),
+      cambio('base.docx', 'carpeta'),
+      cambio('README.md'),
+    ]);
     assert.deepEqual(ids(p.variantes), ids(variantes()));
   });
 
@@ -185,10 +191,10 @@ describe('el plan por impacto', () => {
   });
 
   test('las líneas dicen cada ruta con su efecto y su motivo, las variantes y los agentes', () => {
-    const p = planDeImpacto([cambio('skills/camus-writing/SKILL.md'), cambio('AGENTS.md', 'mix')]);
+    const p = planDeImpacto([cambio('skills/comunicacion-formal-impersonal-writing/SKILL.md'), cambio('AGENTS.md', 'mix')]);
     const lineas = lineasDelImpacto(p, { desde: '1c0581d', agentes: ['copilot', 'grok'] }).join('\n');
     assert.match(lineas, /1c0581d/u);
-    assert.match(lineas, /skills\/camus-writing\/SKILL\.md/u);
+    assert.match(lineas, /skills\/comunicacion-formal-impersonal-writing\/SKILL\.md/u);
     assert.match(lineas, /AGENTS\.md de mix/u);
     for (const c of p.clasificados) assert.ok(lineas.includes(c.motivo), c.motivo);
     assert.match(lineas, /^Variantes: todas \(\d+\)/mu);

@@ -532,7 +532,7 @@ describe('varios avisos globales con tono y pasada', () => {
       'Ya llegaron.',
       'Regresamos mañana.',
     ].join('\r\n\r\n');
-    const f = check(texto, { tone: 'camus', pasadas: ['humanizar'] });
+    const f = check(texto, { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] });
     for (const id of ['densidad-de-conectores', 'parrafos-que-abren-con-conector', 'humanizar-varia-longitud']) {
       assert.ok(f.some((x) => x.rule === id && x.severity === 'warning'), id);
     }

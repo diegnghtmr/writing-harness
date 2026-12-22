@@ -769,7 +769,16 @@ describe('la prosa extraída de .docx y .tex corre las reglas de texto con posic
         ].join(''),
       }),
     );
-    const r = corre([f, '--pasada', 'apa', '--tono', 'camus', '--permitir', 'no-raya', '--conteos']);
+    const r = corre([
+      f,
+      '--pasada',
+      'apa',
+      '--tono',
+      'comunicacion-formal-impersonal',
+      '--permitir',
+      'no-raya',
+      '--conteos',
+    ]);
     assert.equal(r.codigo, 0, r.salida + r.errores);
     assert.match(r.salida, /warning\s+no-raya \(permitida por --permitir\)/u);
     assert.match(r.salida, /Conteos \(informativos, sin umbral\):/u);

@@ -55,36 +55,36 @@ describe('los dominios están declarados donde tienen que estarlo', () => {
     // Sin esta comprobación, el test de arriba pasa aunque la función no mire
     // nada. Se simula el descuido que de verdad puede ocurrir: alguien agrega
     // un techo de oración a un tono y se olvida del dominio.
-    const original = TONES.schiavenato?.rules;
+    const original = TONES['comunicacion-formal-civica']?.rules;
     assert.ok(original);
     try {
-      TONES.schiavenato.rules = [
+      TONES['comunicacion-formal-civica'].rules = [
         ...original,
         {
-          id: 'schiavenato-inventada',
+          id: 'comunicacion-formal-civica-inventada',
           kind: 'sentence-length',
           severity: 'error',
           max: 30,
           message: 'x',
           fix: 'x',
-          source: 'schiavenato-writing §0',
-          checklist: [{ skill: 'schiavenato-writing', item: 'x' }],
+          source: 'comunicacion-formal-civica-writing §0',
+          checklist: [{ skill: 'comunicacion-formal-civica-writing', item: 'x' }],
         },
       ];
       assert.throws(() => assertDominios(), /es de clase sentence-length, que gobierna ritmo-de-oracion/u);
     } finally {
-      TONES.schiavenato.rules = original;
+      TONES['comunicacion-formal-civica'].rules = original;
     }
   });
 
   test('el gate caza un dominio puesto en una regla que no es de ritmo', () => {
-    const original = TONES.schiavenato?.rules;
+    const original = TONES['comunicacion-formal-civica']?.rules;
     assert.ok(original);
     try {
-      TONES.schiavenato.rules = original.map((r) => ({ ...r, gobierna: 'ritmo-de-oracion' as const }));
+      TONES['comunicacion-formal-civica'].rules = original.map((r) => ({ ...r, gobierna: 'ritmo-de-oracion' as const }));
       assert.throws(() => assertDominios(), /su clase no gobierna ninguno/u);
     } finally {
-      TONES.schiavenato.rules = original;
+      TONES['comunicacion-formal-civica'].rules = original;
     }
   });
 
@@ -127,7 +127,7 @@ describe('los dominios están declarados donde tienen que estarlo', () => {
     for (const pasada of Object.values(PASADAS)) {
       assert.ok(!pasada.anula.includes('ritmo-de-parrafo'), `${pasada.id} releva el párrafo`);
     }
-    assert.ok(ids(rulesFor('camus', ['humanizar'])).includes('parrafo-maximo'));
+    assert.ok(ids(rulesFor('comunicacion-formal-impersonal', ['humanizar'])).includes('parrafo-maximo'));
   });
 });
 
@@ -141,16 +141,16 @@ describe('caso 1: sin pasada, el tono manda entero', () => {
     }
   });
 
-  test('el texto humanizado incumple camus, que es lo correcto sin la pasada', () => {
-    const hallazgos = check(HUMANIZADO, { tone: 'camus' });
+  test('el texto humanizado incumple comunicacion-formal-impersonal, que es lo correcto sin la pasada', () => {
+    const hallazgos = check(HUMANIZADO, { tone: 'comunicacion-formal-impersonal' });
     assert.ok(
       hallazgos.some((f) => f.rule === 'oracion-maxima'),
-      'camus por su cuenta tiene que seguir pidiendo oraciones de 30 palabras o menos',
+      'comunicacion-formal-impersonal por su cuenta tiene que seguir pidiendo oraciones de 30 palabras o menos',
     );
   });
 
   test('relevadas no devuelve nada cuando no se pidió ninguna pasada', () => {
-    assert.deepEqual(relevadas('camus', []), []);
+    assert.deepEqual(relevadas('comunicacion-formal-impersonal', []), []);
   });
 });
 
@@ -176,8 +176,8 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   test('el texto que rompía ahora pasa, y la razón es la pasada', () => {
     // Este es el caso que lo destapó. Con la pasada no hay hallazgos; sin ella,
     // los mismos bytes dan errores de longitud. La diferencia es la precedencia.
-    assert.deepEqual(check(HUMANIZADO, { tone: 'camus', pasadas: ['humanizar'] }), []);
-    assert.ok(check(HUMANIZADO, { tone: 'camus' }).length > 0);
+    assert.deepEqual(check(HUMANIZADO, { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] }), []);
+    assert.ok(check(HUMANIZADO, { tone: 'comunicacion-formal-impersonal' }).length > 0);
   });
 
   test('se retira lo que la pasada gobierna, y solo eso', () => {
@@ -194,12 +194,12 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   });
 
   test('lo que no es ritmo del tono sigue mandando', () => {
-    // Un texto humanizado de fonda sigue teniendo que interpelar al lector: la
+    // Un texto humanizado de divulgacion-por-lo-concreto sigue teniendo que interpelar al lector: la
     // pasada gobierna el ritmo, no la persona.
-    const puestas = ids(rulesFor('fonda', ['humanizar']));
-    assert.ok(puestas.includes('fonda-interpela'));
-    assert.ok(puestas.includes('fonda-primera-persona'));
-    assert.ok(!puestas.includes('fonda-varia-longitud'));
+    const puestas = ids(rulesFor('divulgacion-por-lo-concreto', ['humanizar']));
+    assert.ok(puestas.includes('divulgacion-por-lo-concreto-interpela'));
+    assert.ok(puestas.includes('divulgacion-por-lo-concreto-primera-persona'));
+    assert.ok(!puestas.includes('divulgacion-por-lo-concreto-varia-longitud'));
   });
 
   test('ninguna regla de la base se retira jamás', () => {
@@ -215,7 +215,7 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   });
 
   test('la pasada pone su propio ritmo en el lugar del que retiró', () => {
-    const puestas = ids(rulesFor('camus', ['humanizar']));
+    const puestas = ids(rulesFor('comunicacion-formal-impersonal', ['humanizar']));
     assert.ok(puestas.includes('humanizar-uniformidad-larga'), 'sin esto, la uniformidad larga pasa');
     assert.ok(puestas.includes('staccato'), 'sin esto, el ritmo queda sin gobierno');
     assert.ok(puestas.includes('humanizar-varia-longitud'));
@@ -232,7 +232,7 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
     // prohíbe.
     const larga = `${Array.from({ length: 35 }, () => 'palabra').join(' ')}.`;
     const uniforme = `${Array.from({ length: 19 }, () => larga).join(' ')} Fue el suelo.`;
-    const hallazgos = check(uniforme, { tone: 'dotcsv', pasadas: ['humanizar'] });
+    const hallazgos = check(uniforme, { tone: 'divulgacion-de-mecanismo', pasadas: ['humanizar'] });
     assert.ok(
       hallazgos.some((f) => f.rule === 'humanizar-uniformidad-larga'),
       'la pasada volvió a dejar pasar la cadena de largas',
@@ -244,8 +244,8 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
     // como estaba, así que cualquiera que llamara a `check` con la lista
     // repetida seguía reventando con «regla duplicada».
     assert.deepEqual(
-      check('El texto llega y se lee.', { tone: 'camus', pasadas: ['humanizar', 'humanizar'] }),
-      check('El texto llega y se lee.', { tone: 'camus', pasadas: ['humanizar'] }),
+      check('El texto llega y se lee.', { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar', 'humanizar'] }),
+      check('El texto llega y se lee.', { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] }),
     );
   });
 
@@ -253,19 +253,22 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
     // Relevar no es indultar. Una cadena de oraciones cortas sigue siendo un
     // hallazgo, y ahora lo pone la pasada en vez del tono.
     const staccato = 'El sismo llegó. No fue grande. Nadie lo esperaba. La ciudad cayó. Nada quedó en pie. Todo se perdió.';
-    const hallazgos = check(staccato, { tone: 'camus', pasadas: ['humanizar'] });
+    const hallazgos = check(staccato, { tone: 'comunicacion-formal-impersonal', pasadas: ['humanizar'] });
     assert.ok(hallazgos.some((f) => f.rule === 'staccato'), 'la pasada tiene que cazar la racha');
   });
 
   test('relevadas dice qué se retiró y quién lo hizo', () => {
-    const cedidas = relevadas('camus', ['humanizar']);
+    const cedidas = relevadas('comunicacion-formal-impersonal', ['humanizar']);
     // El párrafo no está en la lista: la pasada no lo gobierna.
-    assert.deepEqual(cedidas.map((c) => c.regla).sort(), ['camus-varia-longitud', 'oracion-maxima']);
+    assert.deepEqual(cedidas.map((c) => c.regla).sort(), [
+      'comunicacion-formal-impersonal-varia-longitud',
+      'oracion-maxima',
+    ]);
     assert.deepEqual([...new Set(cedidas.map((c) => c.por))], ['humanizar']);
   });
 });
 
-describe('fonda reconoce la primera persona cuando la hay', () => {
+describe('divulgacion-por-lo-concreto reconoce la primera persona cuando la hay', () => {
   // El caso mínimo que destapó el defecto: seis marcas inequívocas de primera
   // persona y la regla decía que el texto no tenía voz de autor, porque su lista
   // de ocho frases no las incluía. «me parece» estaba en la lista y aun así
@@ -281,14 +284,14 @@ describe('fonda reconoce la primera persona cuando la hay', () => {
     'La norma existía desde antes. El control no alcanzaba a quien construía sin licencia.';
 
   test('no dispara sobre un texto lleno de primera persona', () => {
-    const hallazgos = check(CON_VOZ, { tone: 'fonda' });
-    assert.deepEqual(hallazgos.filter((f) => f.rule === 'fonda-primera-persona'), []);
+    const hallazgos = check(CON_VOZ, { tone: 'divulgacion-por-lo-concreto' });
+    assert.deepEqual(hallazgos.filter((f) => f.rule === 'divulgacion-por-lo-concreto-primera-persona'), []);
   });
 
   test('sigue disparando sobre un texto que de verdad no tiene voz de autor', () => {
-    const hallazgos = check(SIN_VOZ, { tone: 'fonda' });
+    const hallazgos = check(SIN_VOZ, { tone: 'divulgacion-por-lo-concreto' });
     assert.ok(
-      hallazgos.some((f) => f.rule === 'fonda-primera-persona'),
+      hallazgos.some((f) => f.rule === 'divulgacion-por-lo-concreto-primera-persona'),
       'ensanchar el patrón no puede dejarlo sin morder',
     );
   });

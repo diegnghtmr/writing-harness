@@ -98,7 +98,7 @@ describe('las referencias internas de cada skill apuntan a algo', () => {
   test('el detector lee de verdad los encabezados', () => {
     // Si `seccionesDe` devolviera un conjunto vacío, el primer test fallaría
     // por todos lados; si devolviera todo, pasaría sin comprobar nada.
-    const tri = seccionesDe(readSkill('triangulacion-writing'));
+    const tri = seccionesDe(readSkill('investigacion-con-evidencia-writing'));
     assert.ok(tri.has('17'), 'no encontró la sección 17');
     assert.ok(tri.has('5.3'), 'no encontró la subsección 5.3');
     assert.ok(!tri.has('99'));

@@ -58,7 +58,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Carta de queja al banco por un cobro duplicado en la tarjeta',
@@ -66,7 +66,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: { relatoPropio: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Carta de presentación para una práctica profesional',
@@ -74,7 +74,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Reseña de unos audífonos para un blog',
@@ -82,7 +82,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     // Cambio anotado (U10a): camus -> fuera-de-catalogo. Es un relato personal
@@ -100,7 +100,7 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si' },
     categoria: 'argumentacion',
-    tono: 'catedra',
+    tono: 'argumentacion-contra-doctrina',
   },
   {
     // Cambio anotado (U10a): camus -> fonda (divulgacion). Antes caía por
@@ -110,14 +110,14 @@ const AUDITORIA: readonly Pedido[] = [
     proposito: 'explicar',
     rasgos: {},
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     pedido: 'Instrucciones para instalar Python',
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Explicación de cómo funcionan las vacunas, para público general',
@@ -125,7 +125,7 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mecanismo: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'dotcsv',
+    tono: 'divulgacion-de-mecanismo',
   },
   {
     // Cambio anotado (U10a): camus -> fuera-de-catalogo. Antes caía por descarte
@@ -148,14 +148,14 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mueveAActuar: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     pedido: 'Entrada de blog sobre hábitos de estudio',
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Resumen de una noticia reciente',
@@ -163,56 +163,56 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { actualidad: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     pedido: 'Ensayo sobre un personaje de una novela',
     proposito: 'interpretar',
     rasgos: { obraDeFiccion: 'si', personaje: 'si' },
     categoria: 'critica-y-ensayo',
-    tono: 'atenas',
+    tono: 'critica-de-personaje',
   },
   {
     pedido: 'Ensayo que refuta a un autor con nombre propio',
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si', adversarioConNombre: 'si' },
     categoria: 'argumentacion',
-    tono: 'solitario',
+    tono: 'argumentacion-con-adversario',
   },
   {
     pedido: 'Crítica de la asistencia obligatoria a clase',
     proposito: 'argumentar',
     rasgos: { contraOtraTesis: 'si' },
     categoria: 'argumentacion',
-    tono: 'catedra',
+    tono: 'argumentacion-contra-doctrina',
   },
   {
     pedido: 'Informe de investigación que cruza encuestas y entrevistas',
     proposito: 'investigar',
     rasgos: { evidenciaCruzada: 'si' },
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
   {
     pedido: 'Tutorial de recursión',
     proposito: 'explicar',
     rasgos: { fundamentos: 'si' },
     categoria: 'divulgacion',
-    tono: 'bettatech',
+    tono: 'divulgacion-de-fundamentos',
   },
   {
     pedido: 'Explicación de los derechos de los inquilinos para los vecinos',
     proposito: 'comunicar-formal',
     rasgos: { comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'Ensayo sobre la cultura del agotamiento',
     proposito: 'interpretar',
     rasgos: { epocal: 'si' },
     categoria: 'critica-y-ensayo',
-    tono: 'han',
+    tono: 'critica-de-epoca',
   },
   {
     pedido: 'Acta de una reunión del consejo estudiantil',
@@ -220,21 +220,21 @@ const AUDITORIA: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Texto para convencer a los compañeros de curso de ir a votar',
     proposito: 'comunicar-formal',
     rasgos: { mueveAActuar: 'si', comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'La inflación después de la subida de las tasas de interés de esta semana',
     proposito: 'informar',
     rasgos: { actualidad: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
@@ -257,21 +257,21 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'formal',
     rasgos: {},
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Instructivo para que los empleados nuevos pidan vacaciones en la plataforma de recursos humanos',
     proposito: 'instruir',
     rasgos: { metodoPersonal: 'si' },
     categoria: 'instruccion',
-    tono: 'adria-sola',
+    tono: 'instruccion-de-metodo',
   },
   {
     pedido: 'Hilo para redes sobre la reforma pensional aprobada ayer y lo que cambia para los trabajadores',
     proposito: 'informar',
     rasgos: { actualidad: 'si', comunidadAfectada: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonseca',
+    tono: 'divulgacion-de-actualidad',
   },
   {
     pedido: 'Reclamación a una aseguradora que se niega a cubrir el choque del carro del usuario',
@@ -279,14 +279,14 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'formal',
     rasgos: { relatoPropio: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'camus',
+    tono: 'comunicacion-formal-impersonal',
   },
   {
     pedido: 'Explicación para los vecinos del edificio de por qué subió la cuota de administración y en qué se gasta',
     proposito: 'comunicar-formal',
     rasgos: { comunidadAfectada: 'si' },
     categoria: 'comunicacion-formal',
-    tono: 'schiavenato',
+    tono: 'comunicacion-formal-civica',
   },
   {
     pedido: 'Entrada del blog del colegio que les explica a los padres qué es la dislexia, a partir de un caso de clase',
@@ -294,7 +294,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'fonda',
+    tono: 'divulgacion-por-lo-concreto',
   },
   {
     // Cambio anotado (U10a): camus -> critica-y-ensayo (tono-por-decidir). Antes
@@ -313,7 +313,7 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mueveAActuar: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'freddy',
+    tono: 'divulgacion-para-actuar',
   },
   {
     pedido: 'Guion de un video para explicarles a estudiantes de colegio cómo funciona el GPS',
@@ -321,32 +321,32 @@ const AMPLIACION: readonly Pedido[] = [
     registro: 'divulgacion',
     rasgos: { mecanismo: 'si', divulgacion: 'si' },
     categoria: 'divulgacion',
-    tono: 'dotcsv',
+    tono: 'divulgacion-de-mecanismo',
   },
   {
     // Cambio anotado (U10a): camus -> triangulacion (investigacion). Antes caía
     // por descarte en camus con rasgos vacíos; §2.2 asigna tesis y marcos
-    // teóricos a la categoría investigacion, cuyo tono es triangulacion.
+    // teóricos a la categoría investigacion, cuyo tono es investigacion-con-evidencia.
     pedido: 'Introducción del primer capítulo de una tesis de derecho sobre la prescripción de las deudas',
     proposito: 'investigar',
     registro: 'formal',
     rasgos: {},
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
   {
     pedido: 'Explicación para la clase de programación de cómo funciona por dentro una tabla hash',
     proposito: 'explicar',
     rasgos: { fundamentos: 'si', mecanismo: 'si' },
     categoria: 'divulgacion',
-    tono: 'bettatech',
+    tono: 'divulgacion-de-fundamentos',
   },
   {
     pedido: 'Informe de un proyecto de aula que cruza una encuesta a los estudiantes con sus notas para explicar la deserción',
     proposito: 'investigar',
     rasgos: { evidenciaCruzada: 'si' },
     categoria: 'investigacion',
-    tono: 'triangulacion',
+    tono: 'investigacion-con-evidencia',
   },
 ];
 

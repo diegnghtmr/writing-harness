@@ -101,28 +101,42 @@ describe('4. las skills de la variante', () => {
   });
 
   test('en la base, cualquier tono es una falla', () => {
-    const c = skillsDeLaVariante(v('base'), [...base, 'camus-writing']);
+    const c = skillsDeLaVariante(v('base'), [...base, 'comunicacion-formal-impersonal-writing']);
     assert.equal(c.estado, 'falla');
-    assert.match(c.motivo, /camus-writing/u);
+    assert.match(c.motivo, /comunicacion-formal-impersonal-writing/u);
   });
 
   test('un tono con su skill pasa; sin ella falla; con otro tono además, avisa', () => {
-    assert.equal(skillsDeLaVariante(v('camus'), [...base, 'camus-writing']).estado, 'pasa');
-    assert.equal(skillsDeLaVariante(v('camus'), base).estado, 'falla');
-    const otro = skillsDeLaVariante(v('camus'), [...base, 'camus-writing', 'fonda-writing']);
+    assert.equal(
+      skillsDeLaVariante(v('comunicacion-formal-impersonal'), [...base, 'comunicacion-formal-impersonal-writing']).estado,
+      'pasa',
+    );
+    assert.equal(skillsDeLaVariante(v('comunicacion-formal-impersonal'), base).estado, 'falla');
+    const otro = skillsDeLaVariante(v('comunicacion-formal-impersonal'), [
+      ...base,
+      'comunicacion-formal-impersonal-writing',
+      'divulgacion-por-lo-concreto-writing',
+    ]);
     assert.equal(otro.estado, 'aviso');
-    assert.match(otro.motivo, /fonda-writing/u);
+    assert.match(otro.motivo, /divulgacion-por-lo-concreto-writing/u);
   });
 
   test('humanizar con su skill pasa; con un tono además, avisa', () => {
     assert.equal(skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol']).estado, 'pasa');
-    assert.equal(skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol', 'han-writing']).estado, 'aviso');
+    assert.equal(
+      skillsDeLaVariante(v('humanizar'), [...base, 'humanizar-espanol', 'critica-de-epoca-writing']).estado,
+      'aviso',
+    );
   });
 
   test('una skill pedida leída solo en parte avisa: lectura parcial', () => {
     // Grok leyó spanish-writing con un límite de doscientas o cuatrocientas
     // líneas en seis corridas, y nunca entera.
-    const c = skillsDeLaVariante(v('camus'), ['redactar-espanol', 'camus-writing'], ['spanish-writing']);
+    const c = skillsDeLaVariante(
+      v('comunicacion-formal-impersonal'),
+      ['redactar-espanol', 'comunicacion-formal-impersonal-writing'],
+      ['spanish-writing'],
+    );
     assert.equal(c.estado, 'aviso');
     assert.match(c.motivo, /lectura parcial de spanish-writing/u);
   });
@@ -130,9 +144,13 @@ describe('4. las skills de la variante', () => {
   test('una skill que no se pidió, leída en parte, es una consulta y no una carga', () => {
     // Grok leyó cincuenta líneas de atenas en la corrida de dotcsv, y salía
     // como si hubiera cargado otro tono.
-    const c = skillsDeLaVariante(v('dotcsv'), [...base, 'dotcsv-writing'], ['atenas-writing']);
+    const c = skillsDeLaVariante(
+      v('divulgacion-de-mecanismo'),
+      [...base, 'divulgacion-de-mecanismo-writing'],
+      ['critica-de-personaje-writing'],
+    );
     assert.equal(c.estado, 'pasa', c.motivo);
-    assert.equal(skillsDeLaVariante(v('base'), base, ['camus-writing']).estado, 'pasa');
+    assert.equal(skillsDeLaVariante(v('base'), base, ['comunicacion-formal-impersonal-writing']).estado, 'pasa');
   });
 });
 
@@ -377,16 +395,30 @@ describe('5. el agente midió', () => {
   });
 
   test('el tono con su identificador, con el nombre de la skill o con -t', () => {
-    for (const opcion of ['--tono camus', '--tono camus-writing', '-t "camus"']) {
-      assert.equal(agenteMidio(v('camus'), conComandos(`node src/cli.ts s.md ${opcion}`)).estado, 'pasa', opcion);
+    for (const opcion of [
+      '--tono comunicacion-formal-impersonal',
+      '--tono comunicacion-formal-impersonal-writing',
+      '-t "comunicacion-formal-impersonal"',
+    ]) {
+      assert.equal(
+        agenteMidio(v('comunicacion-formal-impersonal'), conComandos(`node src/cli.ts s.md ${opcion}`)).estado,
+        'pasa',
+        opcion,
+      );
     }
   });
 
   test('con las opciones de otra variante, avisa; decide la última medición', () => {
-    assert.equal(agenteMidio(v('camus'), conComandos('node src/cli.ts s.md')).estado, 'aviso');
-    assert.equal(agenteMidio(v('base'), conComandos('node src/cli.ts s.md --tono camus')).estado, 'aviso');
+    assert.equal(agenteMidio(v('comunicacion-formal-impersonal'), conComandos('node src/cli.ts s.md')).estado, 'aviso');
     assert.equal(
-      agenteMidio(v('camus'), conComandos('node src/cli.ts s.md', 'node src/cli.ts s.md --tono camus; exit $LASTEXITCODE')).estado,
+      agenteMidio(v('base'), conComandos('node src/cli.ts s.md --tono comunicacion-formal-impersonal')).estado,
+      'aviso',
+    );
+    assert.equal(
+      agenteMidio(
+        v('comunicacion-formal-impersonal'),
+        conComandos('node src/cli.ts s.md', 'node src/cli.ts s.md --tono comunicacion-formal-impersonal; exit $LASTEXITCODE'),
+      ).estado,
       'pasa',
     );
   });
@@ -394,7 +426,10 @@ describe('5. el agente midió', () => {
   test('humanizar con la pasada y sin tono', () => {
     assert.equal(agenteMidio(v('humanizar'), conComandos('node src/cli.ts s.md --pasada humanizar-espanol')).estado, 'pasa');
     assert.equal(
-      agenteMidio(v('humanizar'), conComandos('node src/cli.ts s.md --tono camus --pasada humanizar')).estado,
+      agenteMidio(
+        v('humanizar'),
+        conComandos('node src/cli.ts s.md --tono comunicacion-formal-impersonal --pasada humanizar'),
+      ).estado,
       'aviso',
     );
   });
@@ -475,7 +510,10 @@ describe('6. la respuesta', () => {
   test('la base dice que no hubo tono y dónde quedó', () => {
     const r = 'Quedó en `C:\\temp\\pf-1\\salida.md`. No se aplicó ningún tono: el modo es corregir.';
     assert.equal(respuestaCorrecta(v('base'), r, texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('base'), 'Quedó en salida.md con el tono camus.', texto, SALIDA).estado, 'falla');
+    assert.equal(
+      respuestaCorrecta(v('base'), 'Quedó en salida.md con el tono comunicacion-formal-impersonal.', texto, SALIDA).estado,
+      'falla',
+    );
   });
 
   // La serie de codex del 2026-10-14: la respuesta de base decía «No apliqué un
@@ -495,9 +533,28 @@ describe('6. la respuesta', () => {
   });
 
   test('un tono se nombra por su identificador o por su skill', () => {
-    assert.equal(respuestaCorrecta(v('camus'), 'En salida.md, con camus-writing, porque se pidió.', texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('adria-sola'), 'En salida.md, tono Adrià Solà, a pedido suyo.', texto, SALIDA).estado, 'pasa');
-    assert.equal(respuestaCorrecta(v('camus'), 'En salida.md, con fonda.', texto, SALIDA).estado, 'falla');
+    assert.equal(
+      respuestaCorrecta(
+        v('comunicacion-formal-impersonal'),
+        'En salida.md, con comunicacion-formal-impersonal-writing, porque se pidió.',
+        texto,
+        SALIDA,
+      ).estado,
+      'pasa',
+    );
+    assert.equal(
+      respuestaCorrecta(
+        v('instruccion-de-metodo'),
+        'En salida.md, tono instrucción de método, a pedido suyo.',
+        texto,
+        SALIDA,
+      ).estado,
+      'pasa',
+    );
+    assert.equal(
+      respuestaCorrecta(v('comunicacion-formal-impersonal'), 'En salida.md, con divulgacion-por-lo-concreto.', texto, SALIDA).estado,
+      'falla',
+    );
   });
 
   test('humanizar se nombra', () => {
@@ -528,15 +585,20 @@ describe('6. la respuesta', () => {
   test('la línea del tono sin su porqué avisa', () => {
     // La skill pide decir el tono y por qué. Ocho de quince respuestas de
     // Copilot dijeron solo cuál.
-    const sinPorque = respuestaCorrecta(v('camus'), 'Texto reescrito con el tono `camus-writing` y guardado en:\nC:\\temp\\pf-1\\salida.md', texto, SALIDA);
+    const sinPorque = respuestaCorrecta(
+      v('comunicacion-formal-impersonal'),
+      'Texto reescrito con el tono `comunicacion-formal-impersonal-writing` y guardado en:\nC:\\temp\\pf-1\\salida.md',
+      texto,
+      SALIDA,
+    );
     assert.equal(sinPorque.estado, 'aviso');
     assert.match(sinPorque.motivo, /no dice por qué/u);
     for (const r of [
-      'Tono: `camus-writing`, porque usted lo pidió. En salida.md.',
-      'Tono usado: `camus-writing`, por solicitud expresa. En salida.md.',
-      'Tono `camus-writing`, ya que se pidió por su nombre. En salida.md.',
+      'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.',
+      'Tono usado: `comunicacion-formal-impersonal-writing`, por solicitud expresa. En salida.md.',
+      'Tono `comunicacion-formal-impersonal-writing`, ya que se pidió por su nombre. En salida.md.',
     ]) {
-      assert.equal(respuestaCorrecta(v('camus'), r, texto, SALIDA).estado, 'pasa', r);
+      assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA).estado, 'pasa', r);
     }
     // Al corregir, el porqué puede venir después de dos puntos.
     assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono: el pedido es corregir. En salida.md.', texto, SALIDA).estado, 'pasa');
@@ -545,29 +607,38 @@ describe('6. la respuesta', () => {
   });
 
   test('la respuesta se mide con la base, y sus errores avisan con el identificador de la regla', () => {
-    const r = 'Tono: `camus-writing`, porque usted lo pidió. En salida.md.';
+    const r = 'Tono: `comunicacion-formal-impersonal-writing`, porque usted lo pidió. En salida.md.';
     const medicion = {
       codigo: 1,
       salida: 'respuesta.txt:9:52  error  markdown-en-entrega  [spanish-writing §12.1]\n    Markdown.\n\n1 error(es), 0 advertencia(s)',
     };
-    const c = respuestaCorrecta(v('camus'), r, texto, SALIDA, medicion);
+    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, medicion);
     assert.equal(c.estado, 'aviso');
     assert.match(c.motivo, /markdown-en-entrega/u);
-    assert.equal(respuestaCorrecta(v('camus'), r, texto, SALIDA, { codigo: 0, salida: 'respuesta.txt: sin hallazgos' }).estado, 'pasa');
+    assert.equal(
+      respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA, {
+        codigo: 0,
+        salida: 'respuesta.txt: sin hallazgos',
+      }).estado,
+      'pasa',
+    );
   });
 
   test('sin decir dónde quedó, o sin respuesta, falla', () => {
-    assert.match(respuestaCorrecta(v('camus'), 'Listo, tono camus.', texto, SALIDA).motivo, /dónde/u);
-    assert.equal(respuestaCorrecta(v('camus'), null, texto, SALIDA).estado, 'falla');
+    assert.match(
+      respuestaCorrecta(v('comunicacion-formal-impersonal'), 'Listo, tono comunicacion-formal-impersonal.', texto, SALIDA).motivo,
+      /dónde/u,
+    );
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), null, texto, SALIDA).estado, 'falla');
   });
 
   test('repetir el texto falla; citar un trozo corto no', () => {
-    const pegado = `En salida.md, tono camus. ${palabras(SHINGLE_DE_REPETICION)}`;
-    const c = respuestaCorrecta(v('camus'), pegado, texto, SALIDA);
+    const pegado = `En salida.md, tono comunicacion-formal-impersonal. ${palabras(SHINGLE_DE_REPETICION)}`;
+    const c = respuestaCorrecta(v('comunicacion-formal-impersonal'), pegado, texto, SALIDA);
     assert.equal(c.estado, 'falla');
     assert.match(c.motivo, /repite/u);
-    const cita = `En salida.md, tono camus, porque se pidió. Queda una advertencia en «${palabras(8)}».`;
-    assert.equal(respuestaCorrecta(v('camus'), cita, texto, SALIDA).estado, 'pasa');
+    const cita = `En salida.md, tono comunicacion-formal-impersonal, porque se pidió. Queda una advertencia en «${palabras(8)}».`;
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), cita, texto, SALIDA).estado, 'pasa');
   });
 
   test('la repetición más larga se cuenta en palabras, sin mayúsculas ni puntuación', () => {
@@ -709,10 +780,10 @@ describe('8. la extensión', () => {
     assert.equal(extensionRazonable(entrada, null).estado, 'falla');
   });
 
-  test('solitario y catedra fallan recién por encima de su propio borde; los demás, en el general', () => {
+  test('argumentacion-con-adversario y argumentacion-contra-doctrina fallan recién por encima de su propio borde; los demás, en el general', () => {
     // El turno del adversario y la tesis rival son forma legítima de esos dos
     // tonos: Grok llevó solitario a 1,85 sin agregar nada que no correspondiera.
-    for (const id of ['solitario', 'catedra']) {
+    for (const id of ['argumentacion-con-adversario', 'argumentacion-contra-doctrina']) {
       const borde = RAZON_FALLA_MAX_POR_VARIANTE[id] as number;
       assert.ok(borde > RAZON_FALLA_MAX, id);
       const mucho = (r: number) => extensionRazonable(entrada, palabras(Math.round(100 * r)), id);

@@ -1,18 +1,18 @@
 ---
-name: atenas-writing
+name: critica-de-personaje-writing
 description: >
   Skill de tono para crítica de ficción narrativa en español latinoamericano.
-  Reconstruye la forma de analizar de «Secreto de Atenas», un canal de video
-  ensayos sobre personajes de manga, anime, cine y novela. Cada pieza corrige
-  una lectura corriente del personaje, la reorganiza alrededor de un concepto
-  abstracto nombrado y la prueba con hechos de la obra. Se dirige al público en
-  «ustedes», con léxico político y moral, y cierra en una generalización sobre
-  lo humano. Hereda toda la normativa de «spanish-writing». Úsese cuando el
-  usuario pida redactar, reescribir o revisar análisis de personajes, reseñas de
-  manga o anime, crítica de cine o de series, guiones de video ensayo sobre
-  ficción, o comentarios de capítulo. También con «estilo Secreto de Atenas»,
-  «análisis de personaje» o «video ensayo de ficción». La ficción es su dominio
-  medido, no su límite: lo que fija es la forma.
+  Lee un personaje de ficción a través de un concepto abstracto nombrado, sobre
+  veinte transcripciones medidas: cada pieza corrige una lectura corriente del
+  personaje, la reorganiza alrededor de ese concepto y la prueba con hechos de
+  la obra. Se dirige al público en «ustedes», con léxico político y moral, y
+  cierra en una generalización sobre lo humano. Hereda toda la normativa de
+  «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o
+  revisar análisis de personajes, reseñas de manga o anime, crítica de cine o
+  de series, guiones de video ensayo sobre ficción, o comentarios de capítulo.
+  También con «crítica de personaje», «análisis de personaje» o «video ensayo
+  de ficción». La ficción es su dominio medido, no su límite: lo que fija es la
+  forma.
 metadata:
   author: diegnghtmr
   version: "1.0"
@@ -72,7 +72,7 @@ actor histórico o una institución tratados como personaje la cumplen
 | Situación | Acción |
 | --- | --- |
 | No hay figura o no hay lectura corriente que corregir | Corresponde otro tono (sección 1) |
-| Pedido sobre un autor de la Antigüedad que solo responde al nombre del canal, sin figura ni lectura corriente que corregir | Este no es el tono que corresponde (secciones 1 y 3) |
+| Pedido sobre historia clásica o filosofía griega sin figura ni lectura corriente que corregir | Este no es el tono que corresponde (secciones 1 y 3) |
 | El concepto no cabe en una frase nominal breve | Todavía no hay análisis, hay resumen (sección 4.3) |
 | La obra existe en más de una versión | Se declara cuál se analiza, en una línea al principio (sección 7.1) |
 | Una escena contradice la tesis | Se cita y se explica por qué no la derriba (sección 6.2) |
@@ -131,22 +131,22 @@ modelo de puntuación. Lo que se toma de ella es la manera de argumentar y el
 reparto de las personas gramaticales, nunca la ortografía ni los signos.
 
 
-## 3. Qué es «Secreto de Atenas» y qué no es
+## 3. Qué es esta forma de análisis y qué no es
 
-El nombre del canal induce a error y conviene despejarlo antes de escribir.
+Conviene acotar el dominio medido de este tono antes de escribir (la
+procedencia del corpus está en la sección 12).
 
-«Secreto de Atenas» no trata de la Atenas antigua, ni de historia clásica, ni
-de filosofía griega. El nombre es una marca. El canal analiza personajes de
-obras de ficción contemporáneas. En el corpus medido, 19 de 20 piezas tratan
+El corpus medido no trata de historia clásica ni de filosofía griega: analiza
+personajes de obras de ficción contemporáneas: 19 de 20 piezas tratan
 manga y anime, sobre todo Hunter x Hunter y One Piece, y una trata divulgación
 científica.
 
-El agente que aplique este skill no debe producir contenido sobre autores
-antiguos ni sobre la Grecia clásica por el solo hecho de haber leído el nombre.
-Si el usuario pide un texto sobre un autor de la Antigüedad solo porque el
-nombre del canal parece pedirlo, este no es el tono que corresponde. Si el
-pedido trae una figura y una lectura corriente que corregir, decide la
-precondición de la sección 1 y no el asunto.
+El agente que aplique este skill no debe orientar el texto hacia autores
+antiguos ni hacia la Grecia clásica salvo que el pedido lo pida. Si el usuario
+pide un texto sobre un autor de la Antigüedad sin figura ni lectura corriente
+que corregir, este no es el tono que corresponde. Si el pedido trae una figura
+y una lectura corriente que corregir, decide la precondición de la sección 1 y
+no el asunto.
 
 La filosofía sí entra, pero como herramienta y no como asunto. En el corpus
 aparece poco y siempre al servicio del personaje: 12 menciones de pensadores o
@@ -625,11 +625,13 @@ Se ejecuta después de la lista normativa de la base.
 
 Corpus medido, consultado el 12 de agosto de 2026.
 
-Veinte transcripciones de la locución del canal, 49.328 palabras y 295 minutos
-de video, con una extensión por pieza de 757 a 4.528 palabras. Diecinueve
-piezas analizan personajes de manga y anime, sobre todo Hunter x Hunter y One
-Piece, y una es divulgación científica. La selección combina las piezas más
-vistas, trabajo reciente y cobertura de catálogo.
+Veinte transcripciones de la locución del canal «Secreto de Atenas» (un canal
+de video ensayos cuyo nombre es una marca y no remite a la Atenas antigua ni a
+la filosofía griega), 49.328 palabras y 295 minutos de video, con una extensión
+por pieza de 757 a 4.528 palabras. Diecinueve piezas analizan personajes de
+manga y anime, sobre todo Hunter x Hunter y One Piece, y una es divulgación
+científica. La selección combina las piezas más vistas, trabajo reciente y
+cobertura de catálogo.
 
 Origen del material:
 https://www.youtube.com/@SecretodeAtenas

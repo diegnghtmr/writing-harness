@@ -107,7 +107,7 @@ export type Rasgos = {
  *
  * - `{ rasgo }`: exige `rasgo === 'si'`. Con `oPropositos`, también la cumple el
  *   propósito indicado siempre que `rasgo !== 'no'` (o siempre si `noDescartaConNo`
- *   está activo, como en `camus`, que cubre tanto comunicación formal impersonal
+ *   está activo, como en `comunicacion-formal-impersonal`, que cubre tanto comunicación formal impersonal
  *   sin relato propio como relato propio formal).
  * - `{ alguno }`: exige que al menos un rasgo de la lista sea `'si'`; con
  *   `oPropositos`, también la cumple el propósito indicado salvo si todos los
@@ -128,7 +128,7 @@ export type Clausula =
   | { propositos: readonly Exclude<Proposito, 'otro'>[] }
   | { registro: Registro };
 
-/** Motivo alternativo cuando un rasgo concreto reclama la ruta (p. ej., `relatoPropio` en `camus`). */
+/** Motivo alternativo cuando un rasgo concreto reclama la ruta (p. ej., `relatoPropio` en `comunicacion-formal-impersonal`). */
 export type MotivoEspecifico = {
   rasgo: RasgoId;
   /** Fragmento literal de la misma celda «Cuándo se usa» en la tabla de la entrada. */
@@ -166,8 +166,8 @@ export type Ruta = {
  */
 export const RUTAS: readonly Ruta[] = [
   {
-    tono: 'atenas',
-    skill: 'atenas-writing',
+    tono: 'critica-de-personaje',
+    skill: 'critica-de-personaje-writing',
     categoria: 'critica-y-ensayo',
     cuando: 'Análisis de un personaje de ficción',
     ancho: 1,
@@ -175,8 +175,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['interpretar'] }],
   },
   {
-    tono: 'solitario',
-    skill: 'solitario-writing',
+    tono: 'argumentacion-con-adversario',
+    skill: 'argumentacion-con-adversario-writing',
     categoria: 'argumentacion',
     cuando: 'Texto que sostiene una tesis contra quien la niega',
     ancho: 2,
@@ -184,8 +184,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['argumentar'] }],
   },
   {
-    tono: 'catedra',
-    skill: 'catedra-writing',
+    tono: 'argumentacion-contra-doctrina',
+    skill: 'argumentacion-contra-doctrina-writing',
     categoria: 'argumentacion',
     cuando: 'Exposición que sostiene una tesis contra otra',
     ancho: 3,
@@ -193,8 +193,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['argumentar'] }],
   },
   {
-    tono: 'han',
-    skill: 'han-writing',
+    tono: 'critica-de-epoca',
+    skill: 'critica-de-epoca-writing',
     categoria: 'critica-y-ensayo',
     cuando: 'Diagnóstico epocal y ensayo filosófico breve',
     ancho: 4,
@@ -202,8 +202,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['interpretar'] }],
   },
   {
-    tono: 'bettatech',
-    skill: 'bettatech-writing',
+    tono: 'divulgacion-de-fundamentos',
+    skill: 'divulgacion-de-fundamentos-writing',
     categoria: 'divulgacion',
     cuando: 'Fundamentos de informática y computación antes que la receta',
     ancho: 5,
@@ -211,8 +211,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ rasgo: 'mecanismo' }, { propositos: ['explicar'] }],
   },
   {
-    tono: 'adria-sola',
-    skill: 'adria-sola-writing',
+    tono: 'instruccion-de-metodo',
+    skill: 'instruccion-de-metodo-writing',
     categoria: 'instruccion',
     cuando: 'Texto que le entrega al lector un método para que lo ejecute',
     ancho: 6,
@@ -220,8 +220,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['instruir'] }],
   },
   {
-    tono: 'freddy',
-    skill: 'freddy-writing',
+    tono: 'divulgacion-para-actuar',
+    skill: 'divulgacion-para-actuar-writing',
     categoria: 'divulgacion',
     cuando: 'Divulgación tecnológica y educativa que busca mover a alguien a actuar',
     ancho: 7,
@@ -229,8 +229,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
-    tono: 'dotcsv',
-    skill: 'dotcsv-writing',
+    tono: 'divulgacion-de-mecanismo',
+    skill: 'divulgacion-de-mecanismo-writing',
     categoria: 'divulgacion',
     cuando: 'Divulgación técnica de un mecanismo difícil para público general',
     ancho: 8,
@@ -238,8 +238,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
-    tono: 'triangulacion',
-    skill: 'triangulacion-writing',
+    tono: 'investigacion-con-evidencia',
+    skill: 'investigacion-con-evidencia-writing',
     categoria: 'investigacion',
     cuando: 'Texto que sostiene cada afirmación con evidencia de más de una clase',
     ancho: 9,
@@ -247,8 +247,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['investigar'] }],
   },
   {
-    tono: 'fonseca',
-    skill: 'fonseca-writing',
+    tono: 'divulgacion-de-actualidad',
+    skill: 'divulgacion-de-actualidad-writing',
     categoria: 'divulgacion',
     cuando: 'Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad',
     ancho: 10,
@@ -256,8 +256,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['informar', 'explicar'] }],
   },
   {
-    tono: 'schiavenato',
-    skill: 'schiavenato-writing',
+    tono: 'comunicacion-formal-civica',
+    skill: 'comunicacion-formal-civica-writing',
     categoria: 'comunicacion-formal',
     cuando: 'Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma',
     ancho: 11,
@@ -265,8 +265,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['comunicar-formal'] }, { registro: 'formal' }],
   },
   {
-    tono: 'fonda',
-    skill: 'fonda-writing',
+    tono: 'divulgacion-por-lo-concreto',
+    skill: 'divulgacion-por-lo-concreto-writing',
     categoria: 'divulgacion',
     cuando: 'Texto que le explica algo a un lector que no es del oficio, entrando por algo concreto',
     ancho: 12,
@@ -274,8 +274,8 @@ export const RUTAS: readonly Ruta[] = [
     suma: [{ propositos: ['explicar', 'informar'] }],
   },
   {
-    tono: 'camus',
-    skill: 'camus-writing',
+    tono: 'comunicacion-formal-impersonal',
+    skill: 'comunicacion-formal-impersonal-writing',
     categoria: 'comunicacion-formal',
     cuando: 'Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad',
     ancho: 13,
