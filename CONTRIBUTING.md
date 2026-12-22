@@ -520,22 +520,25 @@ Miran si detrás de la palabra hay un año.
 
 1. **Apellido seguro: no se marca.** La palabra pegada a «et al.» («El estudio de
    Abril et al. (2021)») y la entrada de «Referencias» («Abril, B. (2020).»).
-2. **Fecha segura: `mayusculas-de-calendario` (error).** La preposición o el
-   artículo va pegado a la palabra y no sigue otro nombre («el 15 de Abril
-   (2020)»); hay dos palabras de calendario en una lista («Marzo y Abril (2020)»);
-   o, dentro del paréntesis, va tras un nombre con coma y antes del año («(Bogotá,
-   Abril, 2020)»). También cuando no hay un año detrás («Llueve cada Abril»).
-3. **Duda: `calendario-dudoso` (warning).** Sigue un año entre paréntesis, o una
-   coma y un año dentro de un paréntesis: «Según Abril (2020)», «(Pérez y Abril,
-   2019)», «(Carnaval y Agosto, 2024)», «Bogotá, Abril (2020)», «El pasado Lunes
-   García et al. (2020)» o «(Abril, 2020)».
+2. **Fecha segura: `mayusculas-de-calendario` (error).** Pegado delante va un
+   artículo o «en», «de», «durante», «desde», «hasta», «entre», «para», «hacia» o
+   «tras», y detrás no sigue otro nombre, solo o unido con «y» («el 15 de Abril
+   (2020)»). O hay dos palabras de calendario en una lista («Marzo y Abril (2020)»),
+   o un nombre con coma antes y un año después («(Bogotá, Abril, 2020)»). También
+   cuando no sigue un año («Llueve cada Abril»).
+3. **Duda: `calendario-dudoso` (warning).** Sigue un año, tras una coma o al abrir un
+   paréntesis: «Según Abril (2020)», «(Pérez y Abril, 2019)», «(Carnaval y Agosto,
+   2024)», «propuesto por Abril (2020)», «El pasado Lunes García et al. (2020)»,
+   «(como se citó en Abril, 2022)» o «(Abril, 2020)».
 
-No se marca la palabra que sigue a un punto, porque puede abrir oración: tampoco en
-«(cf. Abril, 2020)». La que va pegada a un paréntesis solo se mira si después hay
-coma y año, así que «(Abril de 2020)» pasa. Son límites conocidos.
+El error mira la palabra que sigue a una minúscula o a una coma; el aviso, además, la
+que va pegada a «(» o «;». Ninguna mira la que sigue a un punto, porque puede abrir
+oración: tampoco en «(cf. Abril, 2020)». Y «(Abril de 2020)» pasa, porque el aviso
+exige la coma. Son límites conocidos.
 
-El costo conocido del error es una cita de dos autores que se apelliden ambos
-como un mes, un día o una estación: se marca aunque sea correcta.
+El error tiene dos costos conocidos: marca aunque sea correcta la cita de dos autores
+que se apelliden ambos como un mes, un día o una estación, y la de «El dato de Abril
+(2020)», que se puede escribir «Según Abril (2020)».
 
 ### Las reglas que comparan dos textos
 

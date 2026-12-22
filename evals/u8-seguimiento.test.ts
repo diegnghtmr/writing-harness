@@ -227,3 +227,28 @@ test('T46: con otro nombre detrás hay duda aunque preceda una preposición', ()
   esperado(['La obra de Abril Pérez et al. (2020) es clara.', 'El 5 de Mayo García et al. (2023) presentaron el informe.'], 0, 1);
   esperado(['Según el informe de Abril (2020), no cambió.'], 1, 0);
 });
+
+test('T46: el paréntesis anidado o largo no cambia la duda', () => {
+  const lista = Array.from({ length: 16 }, (_, i) => `González y Herrera, ${2000 + i}; `).join('');
+  esperado([
+    'Se verificó el dato (copia (a); Ríos y Abril, 2021).',
+    'Se verificó el dato (copia (a); Abril, 2021).',
+    `El dato (${lista}Ríos y Abril, 2023) cambió.`,
+    `El dato (${lista}Abril, 2023) cambió.`,
+    'Según Abril (2023; véase también Pérez, 2024), la cifra subió.',
+  ], 0, 1);
+});
+
+test('T46: una cantidad con decimales no es un año', () => {
+  esperado(['El pago del pasado Lunes (1250,50 euros) quedó registrado.', 'El coste (cada Viernes, 1234,56 euros) varía.'], 1, 0);
+});
+
+test('T46: el artículo o «al» pegado es fecha; «a» y «por» también presentan a un autor', () => {
+  esperado(['La votación se aplazó al Lunes (2024).', 'El festival se celebró un Domingo (2023).', 'Llegó una Primavera (2021) especialmente seca.'], 1, 0);
+  esperado(['El modelo propuesto por Abril (2020) es simple.', 'El texto cita a Abril (2020).'], 0, 1);
+});
+
+test('T46: tras la preposición, un segundo autor o la cita secundaria dejan la duda', () => {
+  esperado(['El informe de Abril y García (2023) se publicó.', 'La cifra (como se citó en Abril, 2022) cambió.', 'La cifra (Pérez, 1990, citado en Abril, 2022) cambió.'], 0, 1);
+  esperado(['El 15 de Abril, Pérez (2020) lo anunció.'], 1, 0);
+});

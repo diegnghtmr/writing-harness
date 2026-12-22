@@ -951,18 +951,18 @@ const CAL_EN_REFERENCIAS = String.raw`(?:^|\n)[ \t]{0,3}(?:#{1,6}[ \t]+)?(?:\*\*
 const CAL_PREFIJO_REF = String.raw`${CAL_EN_REFERENCIAS}[ \t]*(?:(?:[-*+][ \t]+|\d+\.[ \t]+)?|(?:[-*+][ \t]+|\d+\.[ \t]+)?\p{L}[^\n]*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*(?:,\s*(?:(?:y|e|&|\.{3}|\.\s\.\s\.|…)\s+)?|\s+(?:y|e|&)\s+))`;
 const CAL_ADELANTE_REF = String.raw`${CAL}(?:\s+(?:(?:${CAL_PARTICULA}|y|e)\s+)*\p{Lu}[\p{L}'’-]*)*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*[^\n()]*\(\s*${CAL_ANIO}(?:,[^)\n]*)?\)\.`;
 
-// Fecha segura: la preposición o el artículo pegado a la palabra, sin otro nombre
-// detrás («el 15 de Abril (2020)»), dos palabras de calendario en una lista («Marzo y Abril») o un nombre
-// con coma antes del mes y el año («Bogotá, Abril, 2020»), que APA no admite como
-// lista de autores porque le falta la «y».
-const CAL_PREPOSICION = String.raw`(?<!\p{L})(?:[Ee]n|[Dd]e|[Dd]el|[Ee]l|[Ll]a|[Ll]as|[Ll]os|[Dd]urante|[Dd]esde|[Hh]asta|[Ee]ntre|[Pp]ara|[Hh]acia|[Tt]ras)\s+`;
+// Fecha segura: la preposición o el artículo pegado a la palabra, sin otro autor
+// detrás («el 15 de Abril (2020)»), dos palabras de calendario en una lista («Marzo
+// y Abril») o un nombre con coma antes del mes y el año («Bogotá, Abril, 2020»), que
+// APA no admite como lista de autores porque le falta la «y». «A», «por», «con» y
+// «según» no están: también presentan a un autor («propuesto por Abril (2020)»).
+const CAL_PREPOSICION = String.raw`(?<!\p{L})(?<!cit(?:ó|ad[oa]s?)\s+)(?:[Ee]n|[Dd]el?|[Ee]l|[Aa]l|[Ll][ao]s?|[Uu]n(?:[ao]s?)?|[Dd]urante|[Dd]esde|[Hh]asta|[Ee]ntre|[Pp]ara|[Hh]acia|[Tt]ras)\s+`;
 const CAL_SEP = String.raw`(?:\s*,\s*(?:(?:y|e|&)\s+)?|\s+(?:y|e|&)\s+)`;
-const CAL_ES_FECHA = String.raw`(?<=${CAL_PREPOSICION})(?!${CAL}\s+${CAL_APELLIDO})|(?<=(?<!\p{L})${CAL}${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
+const CAL_ES_FECHA = String.raw`(?<=${CAL_PREPOSICION})(?!${CAL}(?:\s+(?:y|e|&))?\s+${CAL_APELLIDO})|(?<=(?<!\p{L})${CAL}${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
 
-// Duda: sigue un año entre paréntesis, o una coma y un año dentro de un paréntesis.
-const CAL_CON_ANIO =
-  String.raw`(?=${CAL}${CAL_MAS_AUTORES}\s*\(\s*${CAL_ANIO}\s*[,)])|` +
-  String.raw`(?=${CAL}${CAL_MAS_AUTORES},\s*${CAL_ANIO}\s*[,;)])(?<=\([^()]{0,300})`;
+// Duda: sigue un año, tras una coma o al abrir un paréntesis. La coma de «1250,50»
+// es decimal y no cierra un año.
+const CAL_CON_ANIO = String.raw`(?=${CAL}${CAL_MAS_AUTORES}(?:,\s*|\s*\(\s*)${CAL_ANIO}\s*(?:,(?!\d{1,3}(?!\d))|[;)]))`;
 
 // Apellido seguro: pegado a «et al.» o en una entrada de la lista de referencias.
 const CAL_APELLIDO_SEGURO = String.raw`(?=${CAL}${CAL_ET_AL})|(?=${CAL_ADELANTE_REF})(?<=${CAL_PREFIJO_REF})`;
