@@ -351,7 +351,10 @@ describe('correcciones de la revisión nativa (A–G)', () => {
   });
 
   test('B: --contra con --enrutar sale con 2 en los dos órdenes, sin enrutar', () => {
-    for (const args of [['--contra', 'x.txt', '--enrutar', 'comunidadAfectada'], ['--enrutar', 'comunidadAfectada', '--contra', 'x.txt']]) {
+    for (const args of [
+      ['--contra', 'x.txt', '--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si'],
+      ['--enrutar', 'proposito=comunicar-formal,comunidadAfectada=si', '--contra', 'x.txt'],
+    ]) {
       const r = corre(args);
       assert.equal(r.code, 2);
       assert.match(r.err, /--contra/u);

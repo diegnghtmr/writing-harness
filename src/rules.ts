@@ -11,6 +11,8 @@
 // las dos representaciones divergen, que es exactamente el bicho que ya nos
 // mordió con la raya y con el punto y coma.
 
+import { type CategoriaId, validarCategorias } from './categorias.ts';
+
 /**
  * Qué tan firme es la cifra o la lista que sostiene una regla.
  *
@@ -640,11 +642,13 @@ export type Rule =
   | ApaRule
   | ApaDocumentoRule;
 
-/** Un tono es un conjunto de reglas propias más un nombre. Nada más. */
+/** Un tono es un conjunto de reglas propias más un nombre, registro y categoría. */
 export type Tone = {
   id: string;
   /** Carpeta de la skill que lo declara. */
   skill: string;
+  /** Categoría funcional a la que pertenece este tono (C33, §2.2). */
+  categoria: CategoriaId;
   /** Para quién suena el tono. Lo leen las reglas con `registros`. */
   registro: Registro;
   rules: Rule[];
@@ -1892,6 +1896,7 @@ export const TONES: Record<string, Tone> = {
   camus: {
     id: 'camus',
     skill: 'camus-writing',
+    categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
       {
@@ -1950,6 +1955,7 @@ export const TONES: Record<string, Tone> = {
   fonda: {
     id: 'fonda',
     skill: 'fonda-writing',
+    categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       // Fonda es el único tono que se define por lo que exige y no por lo que
@@ -2035,6 +2041,7 @@ export const TONES: Record<string, Tone> = {
   catedra: {
     id: 'catedra',
     skill: 'catedra-writing',
+    categoria: 'argumentacion',
     registro: 'formal',
     rules: [
       {
@@ -2106,6 +2113,7 @@ export const TONES: Record<string, Tone> = {
   freddy: {
     id: 'freddy',
     skill: 'freddy-writing',
+    categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
@@ -2140,6 +2148,7 @@ export const TONES: Record<string, Tone> = {
   fonseca: {
     id: 'fonseca',
     skill: 'fonseca-writing',
+    categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
@@ -2188,6 +2197,7 @@ export const TONES: Record<string, Tone> = {
   dotcsv: {
     id: 'dotcsv',
     skill: 'dotcsv-writing',
+    categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
@@ -2239,6 +2249,7 @@ export const TONES: Record<string, Tone> = {
   han: {
     id: 'han',
     skill: 'han-writing',
+    categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
       {
@@ -2411,6 +2422,7 @@ export const TONES: Record<string, Tone> = {
   bettatech: {
     id: 'bettatech',
     skill: 'bettatech-writing',
+    categoria: 'divulgacion',
     registro: 'divulgacion',
     rules: [
       {
@@ -2476,6 +2488,7 @@ export const TONES: Record<string, Tone> = {
   schiavenato: {
     id: 'schiavenato',
     skill: 'schiavenato-writing',
+    categoria: 'comunicacion-formal',
     registro: 'formal',
     rules: [
       {
@@ -2545,6 +2558,7 @@ export const TONES: Record<string, Tone> = {
   atenas: {
     id: 'atenas',
     skill: 'atenas-writing',
+    categoria: 'critica-y-ensayo',
     registro: 'formal',
     rules: [
       variaLongitud(
@@ -2558,6 +2572,7 @@ export const TONES: Record<string, Tone> = {
   solitario: {
     id: 'solitario',
     skill: 'solitario-writing',
+    categoria: 'argumentacion',
     registro: 'formal',
     rules: [
       {
@@ -2598,6 +2613,7 @@ export const TONES: Record<string, Tone> = {
   'adria-sola': {
     id: 'adria-sola',
     skill: 'adria-sola-writing',
+    categoria: 'instruccion',
     registro: 'formal',
     rules: [
       {
@@ -2834,6 +2850,7 @@ export const TONES: Record<string, Tone> = {
   triangulacion: {
     id: 'triangulacion',
     skill: 'triangulacion-writing',
+    categoria: 'investigacion',
     registro: 'formal',
     rules: [
       {
@@ -4337,6 +4354,13 @@ export function assertRegistros(): void {
       );
     }
   }
+}
+
+/**
+ * Todo tono declara su categoría y coincide con la partición de `src/categorias.ts`.
+ */
+export function assertCategorias(): void {
+  validarCategorias(TONES);
 }
 
 /**
