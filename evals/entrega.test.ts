@@ -18,7 +18,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { ENTRADA, readSkill } from '../src/skills.ts';
+import { ENTRADA, readSkillDir } from '../src/skills.ts';
 
 /** El número del paso que dice dónde va el texto. Los pasos 6 y 7 dicen qué más va en la respuesta. */
 const ENTREGA = 5;
@@ -86,7 +86,7 @@ const AFIRMACIONES: readonly { dice: string; frases: readonly RegExp[] }[] = [
 const faltan = (paso: string): string[] =>
   AFIRMACIONES.filter((a) => !a.frases.every((f) => f.test(paso))).map((a) => a.dice);
 
-const PASOS = pasosDeLaEntrega(readSkill(ENTRADA));
+const PASOS = pasosDeLaEntrega(readSkillDir(ENTRADA));
 
 describe('la entrega dice dónde va el texto', () => {
   test('el paso 5 dice las cuatro cosas', () => {
@@ -155,5 +155,10 @@ describe('el gate falla cuando tiene que fallar', () => {
 
   test('no toma un paso 5 de otra sección', () => {
     assert.equal(pasosDeLaEntrega(doc('4. Solo hay cuatro.')).get(ENTREGA), undefined);
+  });
+
+  test('encuentra ## 3. La entrega cuando el detalle se movió a references/', () => {
+    const combinado = ['# Entrada\n\n## Contrato de uso\n\nResumen.', `## 3. La entrega\n\n5. ${paso}\n`].join('\n\n');
+    assert.equal(pasosDeLaEntrega(combinado).get(ENTREGA), paso);
   });
 });

@@ -20,7 +20,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { TONE_IDS } from '../src/rules.ts';
-import { ENTRADA, readSkill, skillNames } from '../src/skills.ts';
+import { type ArchivoDeSkill, ENTRADA, readSkill, readSkillFiles, skillNames } from '../src/skills.ts';
 
 /** Lo que el instalador acepta. Copiado de su mensaje de error, no deducido. */
 const MAXIMO_DESCRIPCION = 1024;
@@ -303,19 +303,57 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
   };
 
   /**
-   * La sección Fuentes y el resto, cortando por encabezados de nivel dos. Lo
-   * que venga después de Fuentes en otra sección cuenta como fuera. Se aplanan
-   * los espacios para que un nombre partido entre dos líneas siga siendo uno.
+   * Regla D21 por directorio de skill (`SKILL.md` + `references/*.md` + `assets/*.md`):
+   *
+   * El modelo o autor de origen solo puede aparecer en uno de dos lugares (y
+   * debe existir exactamente un único foco de fuentes por skill):
+   *   1. Un archivo dedicado a fuentes: `references/fuentes.md` (todo su
+   *      contenido cuenta como `dentro`).
+   *   2. Una sección única `## N. Fuentes` o `## Fuentes` dentro de `SKILL.md`
+   *      o de un archivo en `references/*.md` (solo ese bloque, hasta el
+   *      siguiente `## `, cuenta como `dentro`).
+   *
+   * Todo el resto del directorio (el resto de `SKILL.md`, cualquier otro
+   * archivo en `references/*.md` y cualquier archivo en `assets/*.md`) cuenta
+   * como `fuera`, donde el autor sigue terminantemente prohibido.
    */
-  const separar = (md: string, id: string): { dentro: string; fuera: string } => {
-    // Hasta tres espacios de sangría siguen siendo un encabezado en Markdown.
-    const bloques = md.split(/(?=^ {0,3}## )/mu);
-    const esFuentes = (b: string) => /^ {0,3}## \d+\. Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
-    const fuentes = bloques.filter(esFuentes);
-    assert.equal(fuentes.length, 1, `${id}: falta una sección Fuentes única`);
+  const separarDir = (archivos: readonly ArchivoDeSkill[], id: string): { dentro: string; fuera: string } => {
+    const esArchivoFuentes = (file: string) => /^references\/fuentes\.md$/u.test(file);
+    const esSeccionFuentes = (b: string) => /^ {0,3}## (?:\d+\.\s+)?Fuentes\r?$/mu.test(b.split('\n')[0] ?? '');
+    const dentroPartes: string[] = [];
+    const fueraPartes: string[] = [];
+    let focosFuentes = 0;
+
+    for (const { file, content } of archivos) {
+      if (esArchivoFuentes(file)) {
+        focosFuentes++;
+        dentroPartes.push(content);
+        continue;
+      }
+      // Hasta tres espacios de sangría siguen siendo un encabezado en Markdown.
+      const bloques = content.split(/(?=^ {0,3}## )/mu);
+      for (const b of bloques) {
+        if (file !== 'SKILL.md' && !file.startsWith('references/')) {
+          // En assets/ no se admiten fuentes ni nombres de autor.
+          fueraPartes.push(b);
+          continue;
+        }
+        if (esSeccionFuentes(b)) {
+          focosFuentes++;
+          dentroPartes.push(b);
+        } else {
+          fueraPartes.push(b);
+        }
+      }
+    }
+
+    assert.equal(focosFuentes, 1, `${id}: falta una sección Fuentes única`);
     const plegar = (s: string) => s.normalize('NFC').replace(/\s+/gu, ' ');
-    return { dentro: plegar(fuentes[0]!), fuera: plegar(bloques.filter((b) => !esFuentes(b)).join('\n')) };
+    return { dentro: plegar(dentroPartes.join('\n')), fuera: plegar(fueraPartes.join('\n')) };
   };
+
+  const separar = (md: string, id: string): { dentro: string; fuera: string } =>
+    separarDir([{ file: 'SKILL.md', content: md }], id);
 
   /** Tonos cuyo corpus de origen es anónimo (sin autor ni canal nombrado). */
   const SIN_AUTOR_DE_ORIGEN: Record<string, { prohibido: RegExp; procedencia: RegExp }> = {
@@ -325,16 +363,21 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     },
   };
 
-  const verificarD21 = (md: string, modelo: RegExp, id: string) => {
-    const { dentro, fuera } = separar(md, id);
+  const verificarD21Dir = (archivos: readonly ArchivoDeSkill[], modelo: RegExp, id: string) => {
+    const { dentro, fuera } = separarDir(archivos, id);
     assert.doesNotMatch(fuera, modelo, `${id}: modelo fuera de Fuentes`);
     assert.match(dentro, modelo, `${id}: falta la procedencia`);
   };
 
+  const verificarD21 = (md: string, modelo: RegExp, id: string) =>
+    verificarD21Dir([{ file: 'SKILL.md', content: md }], modelo, id);
+
+  const archivosD21 = (id: string) => readSkillFiles(`${id}-writing`, undefined, { incluirAssets: true });
+
   test('cada atribución, por su nombre, está en Fuentes y en ningún otro sitio', () => {
     assert.deepEqual(Object.keys(ATRIBUCIONES).sort(), Object.keys(MODELOS_RENOMBRADOS).sort());
     for (const [id, nombres] of Object.entries(ATRIBUCIONES)) {
-      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      const { dentro, fuera } = separarDir(archivosD21(id), id);
       for (const nombre of nombres) {
         assert.ok(dentro.includes(nombre), `${id}: falta ${nombre} en Fuentes`);
         assert.ok(!fuera.includes(nombre), `${id}: ${nombre} fuera de Fuentes`);
@@ -369,8 +412,11 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
       ['argumentacion-con-adversario', 'Escriba en estilo solitario.'],
       ['divulgacion-de-actualidad', 'como en visualeconomik y only fons'],
     ] as const) {
-      const md = readSkill(`${id}-writing`).replace(/^## /mu, `${frase}\n\n## `);
-      assert.throws(() => verificarD21(md, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
+      // La frase se inyecta en SKILL.md; las fuentes viven en el resto del directorio.
+      const archivos = archivosD21(id).map((a) =>
+        a.file === 'SKILL.md' ? { ...a, content: a.content.replace(/^## /mu, `${frase}\n\n## `) } : a,
+      );
+      assert.throws(() => verificarD21Dir(archivos, MODELOS_RENOMBRADOS[id]!, id), /modelo fuera de Fuentes/u, `${id}: se escapó «${frase}»`);
     }
     for (const [id, frase] of [
       ['critica-de-epoca', 'Según han dicho, han medido de más.'],
@@ -400,13 +446,100 @@ describe('D21: el modelo de origen figura solo en Fuentes', () => {
     assert.deepEqual(cubiertos, [...TONE_IDS].sort(), 'la cobertura D21 debe abarcar los trece tonos');
 
     for (const [id, modelo] of Object.entries(MODELOS_RENOMBRADOS)) {
-      verificarD21(readSkill(`${id}-writing`), modelo, id);
+      verificarD21Dir(archivosD21(id), modelo, id);
     }
     for (const [id, { prohibido, procedencia }] of Object.entries(SIN_AUTOR_DE_ORIGEN)) {
-      const { dentro, fuera } = separar(readSkill(`${id}-writing`), id);
+      const { dentro, fuera } = separarDir(archivosD21(id), id);
       assert.doesNotMatch(fuera, prohibido, `${id}: identificador antiguo fuera de Fuentes`);
       assert.match(dentro, procedencia, `${id}: falta la procedencia del corpus`);
     }
+  });
+
+  test('D21 por directorio: permite references/fuentes.md y prohíbe autores en otros references/ y assets/', () => {
+    const modelo = /Solitario/u;
+    assert.doesNotThrow(() =>
+      verificarD21Dir(
+        [
+          { file: 'SKILL.md', content: '# Tono\n\nVer `references/fuentes.md`.\n' },
+          { file: 'references/estilo.md', content: '## 3. Voz\n\nPiezas largas en solitario.\n' },
+          { file: 'references/fuentes.md', content: '# Fuentes\n\nProyecto Solitario.\n' },
+        ],
+        modelo,
+        'x',
+      ),
+    );
+    assert.doesNotThrow(() =>
+      verificarD21Dir(
+        [
+          { file: 'SKILL.md', content: '# Tono\n\nContrato compacto.\n' },
+          { file: 'references/detalle.md', content: '## 1. Rol\nLimpio.\n## Fuentes\nProyecto Solitario.\n' },
+        ],
+        modelo,
+        'x',
+      ),
+    );
+    assert.throws(
+      () =>
+        verificarD21Dir(
+          [
+            { file: 'SKILL.md', content: '# Tono\nLimpio.\n' },
+            { file: 'references/estilo.md', content: '## 3. Voz\nComo Proyecto Solitario.\n' },
+            { file: 'references/fuentes.md', content: '# Fuentes\nProyecto Solitario.\n' },
+          ],
+          modelo,
+          'x',
+        ),
+      /modelo fuera de Fuentes/u,
+    );
+    assert.throws(
+      () =>
+        verificarD21Dir(
+          [
+            { file: 'SKILL.md', content: '# Tono\nComo Proyecto Solitario.\n' },
+            { file: 'references/fuentes.md', content: '# Fuentes\nProyecto Solitario.\n' },
+          ],
+          modelo,
+          'x',
+        ),
+      /modelo fuera de Fuentes/u,
+    );
+    assert.throws(
+      () =>
+        verificarD21Dir(
+          [
+            { file: 'SKILL.md', content: '# Tono\nLimpio.\n' },
+            { file: 'references/fuentes.md', content: '# Fuentes\nProyecto Solitario.\n' },
+            { file: 'assets/muestra.md', content: '> Muestra de Proyecto Solitario.\n' },
+          ],
+          modelo,
+          'x',
+        ),
+      /modelo fuera de Fuentes/u,
+    );
+    assert.throws(
+      () =>
+        verificarD21Dir(
+          [
+            { file: 'SKILL.md', content: '## 2. Fuentes\nProyecto Solitario.\n' },
+            { file: 'references/fuentes.md', content: '# Fuentes\nProyecto Solitario.\n' },
+          ],
+          modelo,
+          'x',
+        ),
+      /falta una sección Fuentes única/u,
+    );
+    assert.throws(
+      () =>
+        verificarD21Dir(
+          [
+            { file: 'SKILL.md', content: '# Tono\nLimpio.\n' },
+            { file: 'references/fuentes.md', content: '# Fuentes\nSin autor.\n' },
+          ],
+          modelo,
+          'x',
+        ),
+      /falta la procedencia/u,
+    );
   });
 
   test('el guardián D21 falla en las dos direcciones y no marca español común', () => {

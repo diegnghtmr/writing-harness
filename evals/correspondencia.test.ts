@@ -14,8 +14,9 @@
 // que se actualiza el dato.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { TONES, TONE_IDS, allRules, assertRules } from '../src/rules.ts';
 import {
@@ -25,7 +26,8 @@ import {
   cataloguePatterns,
   declarations,
   itemKey,
-  readSkill,
+  readSkillDir,
+  readSkillFiles,
   skillNames,
 } from '../src/skills.ts';
 import { SIN_REGLA } from './cobertura.ts';
@@ -103,8 +105,8 @@ describe('correspondencia entre las reglas y la prosa', () => {
  * segunda ronda lo cazaron. Ahora entiende las tres formas que el repositorio
  * usa: la sección, la sección compuesta, y el patrón numerado del catálogo.
  */
-export function citasRotas(reglas: readonly { id: string; source: string }[]): string[] {
-  const vivas = new Set(skillNames());
+export function citasRotas(reglas: readonly { id: string; source: string }[], dir: string = SKILLS_DIR): string[] {
+  const vivas = new Set(skillNames(dir));
   const rotas: string[] = [];
 
   for (const r of reglas) {
@@ -115,7 +117,7 @@ export function citasRotas(reglas: readonly { id: string; source: string }[]): s
         rotas.push(`${r.id} apunta a la skill ${skill}, que no existe`);
         continue;
       }
-      const numeros = new Set(cataloguePatterns(skill).map((d) => d.number));
+      const numeros = new Set(cataloguePatterns(skill, dir).map((d) => d.number));
       if (!numeros.has(Number(patron[2]))) rotas.push(`${r.id} -> ${r.source}`);
       continue;
     }
@@ -130,11 +132,12 @@ export function citasRotas(reglas: readonly { id: string; source: string }[]): s
       rotas.push(`${r.id} apunta a la skill ${skill}, que no existe`);
       continue;
     }
-    const prosa = readSkill(skill).replace(/\r\n/gu, '\n');
+    const prosa = readSkillDir(skill, dir).replace(/\r\n/gu, '\n');
     for (const seccion of secciones) {
       // El punto final del encabezado impide que «§7» resuelva contra «7.5».
-      const marca = seccion.includes('.') ? `\n### ${seccion}.` : `\n## ${seccion}.`;
-      if (!prosa.includes(marca)) rotas.push(`${r.id} -> ${skill} §${seccion}`);
+      const nivel = seccion.includes('.') ? '###' : '##';
+      const re = new RegExp(`^${nivel} ${seccion.replace(/\./gu, '\\.')}\\.`, 'mu');
+      if (!re.test(prosa)) rotas.push(`${r.id} -> ${skill} §${seccion}`);
     }
   }
   return rotas;
@@ -175,6 +178,32 @@ describe('cada regla cita una sección que existe', () => {
       'spanish-writing §5.5 y §5.6',
     ]) {
       assert.deepEqual(citasRotas([{ id: 'buena', source }]), [], source);
+    }
+  });
+
+  test('resuelve secciones y subsecciones movidas a references/*.md', () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'citas-dir-'));
+    try {
+      const escribir = (rel: string, texto: string) => {
+        const p = join(raiz, ...rel.split('/'));
+        mkdirSync(dirname(p), { recursive: true });
+        writeFileSync(p, texto, 'utf8');
+      };
+      escribir('demo-writing/SKILL.md', '# Demo\n\n## Contrato de uso\n\nResumen.\n');
+      escribir('demo-writing/references/estructura.md', '## 5. Estructura\n\n### 5.2. Oraciones\n\nDetalle.\n');
+      assert.deepEqual(
+        citasRotas(
+          [
+            { id: 'r1', source: 'demo-writing §5' },
+            { id: 'r2', source: 'demo-writing §5.2' },
+          ],
+          raiz,
+        ),
+        [],
+      );
+      assert.equal(citasRotas([{ id: 'r3', source: 'demo-writing §9.1' }], raiz).length, 1);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
     }
   });
 });
@@ -312,16 +341,18 @@ describe('el techo de cobertura está declarado', () => {
     // se probó, grep respondía «character value too large», el paso se lo
     // tragaba y el guardián pasaba sin comprobar nada.
     //
-    // Las tres excepciones son las que tienen que mostrar el carácter que
-    // prohíben: la base lo enuncia en su §6.6, la pasada de humanizar lo cita
-    // en su auditoría, y el perfil de APA muestra la semirraya de un rango de
-    // páginas, que es lo único que levanta de esa prohibición. El catálogo vive
-    // en `references/`, que este test no lee.
+    // Las tres excepciones de skill son las que tienen que mostrar el carácter
+    // que prohíben: la base en §6.6, humanizar en su auditoría y APA en rangos
+    // numéricos con semirraya. Además, el patrón 19 de
+    // `anti-slop-espanol/references/patrones-de-ia.md` cita la raya prohibida.
     const enuncian = new Set(['spanish-writing', 'humanizar-espanol', 'apa-espanol']);
+    const archivosPermitidos = new Set(['anti-slop-espanol/references/patrones-de-ia.md']);
     const conRaya = skillNames()
       .filter((n) => !enuncian.has(n))
-      .filter((n) =>
-        /[—–]/u.test(readFileSync(join(SKILLS_DIR, n, 'SKILL.md'), 'utf8')),
+      .flatMap((n) =>
+        readSkillFiles(n)
+          .filter((a) => !archivosPermitidos.has(`${n}/${a.file}`) && /[—–]/u.test(a.content))
+          .map((a) => `${n}/${a.file}`),
       );
     assert.deepEqual(conRaya, []);
   });

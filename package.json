@@ -12,6 +12,7 @@
     "check": "node src/cli.ts",
     "sesgo": "node scripts/sesgo.ts",
     "prueba-final": "node scripts/prueba-final.ts",
-    "linea-base": "node scripts/linea-base.ts"
+    "linea-base": "node scripts/linea-base.ts",
+    "reglas-de-skills": "node scripts/reglas-de-skills.ts"
   }
 }

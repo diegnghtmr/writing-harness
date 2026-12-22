@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { ENTRADA, REPO_ROOT, SKILLS_DIR } from '../src/skills.ts';
+import { ENTRADA, REPO_ROOT, SKILLS_DIR, readSkillFiles } from '../src/skills.ts';
 
 function archivos(dir: string, extension: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -221,8 +221,9 @@ describe('las skills y el verificador no se nombran', () => {
   const INVOCACION = [/--(?=[A-Za-z])/u, /(?<!\p{L})(?:node|python)\s/iu, /\.(?:ts|js|py)\b/iu];
 
   test('la entrada no invoca al verificador aunque lo nombre', () => {
-    const src = readFileSync(join(SKILLS_DIR, ENTRADA, 'SKILL.md'), 'utf8');
-    const hallazgos = INVOCACION.filter((d) => d.test(src)).map((d) => d.source);
+    const hallazgos = readSkillFiles(ENTRADA).flatMap((a) =>
+      INVOCACION.filter((d) => d.test(a.content)).map((d) => `${a.file} :: ${d.source}`),
+    );
     assert.deepEqual(hallazgos, []);
   });
 

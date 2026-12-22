@@ -27,7 +27,7 @@ import {
   assertPerfiles,
   assertRules,
 } from '../src/rules.ts';
-import { REPO_ROOT, readSkill } from '../src/skills.ts';
+import { REPO_ROOT, readSkillDir } from '../src/skills.ts';
 import { CASA, ERRORES_DECLARADOS, PROVISIONALES } from './severidad.ts';
 
 const APA = { pasadas: ['apa'] } as const;
@@ -1227,7 +1227,7 @@ describe('canario: romper el perfil tiene que hacer fallar una prueba', () => {
   });
 
   test('la skill declara los ítems que las reglas reclaman, y los declara una sola vez', () => {
-    const md = readSkill('apa-espanol');
+    const md = readSkillDir('apa-espanol');
     for (const r of PERFILES.apa!.rules) {
       for (const c of r.checklist) assert.equal(md.split(c.item).length - 1, 1, `${r.id}: ${c.item}`);
     }

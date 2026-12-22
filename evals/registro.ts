@@ -16,7 +16,7 @@
 // llano que no declara ninguno.
 
 import { EXPRESIONES } from '../src/mediciones.ts';
-import { readSkill, skillNames } from '../src/skills.ts';
+import { readSkillDir, skillNames } from '../src/skills.ts';
 import { claveDeCorpus } from './historico.ts';
 
 /**
@@ -129,7 +129,7 @@ export function pares(): Par[] {
     if (tabla.size === 0) continue;
     // Se aplanan los espacios: la prosa va a ochenta columnas y un par cae
     // partido entre dos líneas sin que eso cambie lo que dice.
-    const src = readSkill(skill).replace(/\s+/gu, ' ');
+    const src = readSkillDir(skill).replace(/\s+/gu, ' ');
 
     for (const m of src.matchAll(new RegExp(`${E}\\s+${N}(?![\\d.,%\\p{L}])`, 'gu'))) {
       const expresion = m[1] as string;

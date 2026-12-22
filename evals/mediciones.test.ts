@@ -18,7 +18,7 @@ import { describe, test } from 'node:test';
 import { CORPUS } from '../src/corpus.ts';
 import { EXPRESIONES, MEDICIONES, POR_ARCHIVO } from '../src/mediciones.ts';
 import { redaccionDe } from '../src/mediciones-redaccion.ts';
-import { REPO_ROOT, readSkill as leerCarpeta, skillNames } from '../src/skills.ts';
+import { REPO_ROOT, readSkillDir as leerCarpeta, skillNames } from '../src/skills.ts';
 import { carpetaDeClave } from './historico.ts';
 import { DECLARADO, MINUTOS } from './registro.ts';
 import { vive } from './retiradas.ts';

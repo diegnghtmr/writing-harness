@@ -26,9 +26,9 @@ import {
   sugerirTono,
 } from '../src/enrutamiento.ts';
 import { TONE_IDS, assertCategorias } from '../src/rules.ts';
-import { ENTRADA, REPO_ROOT, readSkill, skillNames } from '../src/skills.ts';
+import { ENTRADA, REPO_ROOT, readSkillDir, skillNames } from '../src/skills.ts';
 
-const TEXTO_ENTRADA = readSkill(ENTRADA);
+const TEXTO_ENTRADA = readSkillDir(ENTRADA);
 
 /** Una fila de la tabla de tonos (3 columnas, skill con backtick). */
 const FILA = /^\|\s*`([a-z-]+)`\s*\|([^|]+)\|([^|]+)\|\s*$/gmu;
@@ -115,8 +115,8 @@ describe('cada ruta cita la tabla que dice seguir', () => {
 describe('la tabla y la lista viven solo en la entrada', () => {
   test('ninguna otra skill tiene una fila de la tabla ni un paso de la lista', () => {
     const otras = skillNames().filter((n) => n !== ENTRADA);
-    const conFila = otras.filter((n) => [...readSkill(n).matchAll(FILA)].length > 0);
-    const conPaso = otras.filter((n) => [...readSkill(n).matchAll(PASO)].length > 0);
+    const conFila = otras.filter((n) => [...readSkillDir(n).matchAll(FILA)].length > 0);
+    const conPaso = otras.filter((n) => [...readSkillDir(n).matchAll(PASO)].length > 0);
     assert.deepEqual(conFila, [], 'estas skills tienen una fila con la forma de la tabla');
     assert.deepEqual(conPaso, [], 'estas skills tienen un paso con la forma de la lista');
   });

@@ -28,7 +28,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { readSkill, skillNames } from '../src/skills.ts';
+import { readSkillDir, skillNames } from '../src/skills.ts';
 
 /**
  * Las secciones que un documento tiene, por su número.
@@ -64,7 +64,7 @@ export function referenciasRotas(md: string): string[] {
 describe('las referencias internas de cada skill apuntan a algo', () => {
   test('ninguna skill se remite a una sección que no tiene', () => {
     const rotas = skillNames().flatMap((s) =>
-      referenciasRotas(readSkill(s)).map((r) => `${s}: sección ${r}`),
+      referenciasRotas(readSkillDir(s)).map((r) => `${s}: sección ${r}`),
     );
     assert.deepEqual(rotas, [], 'estas referencias apuntan a secciones que no existen');
   });
@@ -98,7 +98,7 @@ describe('las referencias internas de cada skill apuntan a algo', () => {
   test('el detector lee de verdad los encabezados', () => {
     // Si `seccionesDe` devolviera un conjunto vacío, el primer test fallaría
     // por todos lados; si devolviera todo, pasaría sin comprobar nada.
-    const tri = seccionesDe(readSkill('investigacion-con-evidencia-writing'));
+    const tri = seccionesDe(readSkillDir('investigacion-con-evidencia-writing'));
     assert.ok(tri.has('17'), 'no encontró la sección 17');
     assert.ok(tri.has('5.3'), 'no encontró la subsección 5.3');
     assert.ok(!tri.has('99'));
@@ -109,5 +109,15 @@ describe('las referencias internas de cada skill apuntan a algo', () => {
     // primera dejaba dos sin comprobar.
     const md = '## 5. A\n\n## 6. B\n\nCon los movimientos de las secciones 5, 6 y 9.\n';
     assert.deepEqual(referenciasRotas(md), ['9, en «secciones 5, 6 y 9»']);
+  });
+
+  test('cruza SKILL.md con secciones movidas a references/', () => {
+    const todo = [
+      '## Contrato de uso\n\nVer la sección 5 y la sección 17.',
+      '## 5. Estructura\n\nLa sección 17 documenta el origen.',
+      '## 17. Fuentes\n\nCorpus.',
+    ].join('\n\n');
+    assert.deepEqual(referenciasRotas(todo), []);
+    assert.deepEqual(referenciasRotas(`${todo}\n\nVer la sección 99.`), ['99, en «sección 99»']);
   });
 });
