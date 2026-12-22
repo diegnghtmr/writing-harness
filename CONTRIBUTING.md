@@ -523,7 +523,8 @@ Miran si detrás de la palabra hay un año.
 2. **Fecha segura: `mayusculas-de-calendario` (error).** Pegado delante va un
    artículo o «en», «de», «durante», «desde», «hasta», «entre», «para», «hacia» o
    «tras», y detrás no sigue otro nombre, solo o unido con «y» («el 15 de Abril
-   (2020)»). O hay dos palabras de calendario en una lista («Marzo y Abril (2020)»),
+   (2020)»). O hay dos palabras de calendario en una lista («Marzo y Abril (2020)»,
+   y también «marzo y Abril»),
    o un nombre con coma antes y un año después («(Bogotá, Abril, 2020)»). También
    cuando no sigue un año («Llueve cada Abril»).
 3. **Duda: `calendario-dudoso` (warning).** Sigue un año, tras una coma o al abrir un

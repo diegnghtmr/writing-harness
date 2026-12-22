@@ -39,6 +39,9 @@ test('T45 U8.4: una lista de meses o días es una fecha, no una lista de autores
     ['El horario semanal (Lunes y Martes, 2024) cambió.', 1],
     ['El primer trimestre (Enero, Febrero y Marzo, 2020) fue seco.', 2],
     ['La lluvia de Enero, Febrero y Marzo (2020) fue escasa.', 3],
+    ['El horario semanal (lunes y Martes, 2024) cambió.', 1],
+    ['El plazo (enero, febrero y Marzo, 2020) venció.', 1],
+    ['Cerró entre marzo y Abril (2020).', 1],
   ] as const) {
     assert.deepEqual(deCalendario(s), [n, n], s);
   }
@@ -58,6 +61,7 @@ test('T45 U8.4: la cita con un apellido de calendario sigue sin marcarse', () =>
     // Tras una coma de la prosa no se sabe si es autor o mes: no se bloquea.
     'En su estudio sobre Colombia, Abril (2020) midió la pobreza.',
     'Como Pérez, Abril (2020) halló diferencias.',
+    'En enero, Domingo (2020) publicó su libro.',
   ]) {
     assert.deepEqual(deCalendario(s), [0, 0], s);
   }

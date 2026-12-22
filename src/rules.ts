@@ -941,7 +941,8 @@ export const SENALES_DEL_RACIMO = [
 // Lo deciden dos reglas, `mayusculas-de-calendario` y `calendario-dudoso`, con
 // estas mismas piezas: la fecha segura es error, la duda avisa y el apellido seguro
 // no se marca. La duda no depende de cómo se cita: basta un año detrás.
-const CAL = String.raw`(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})`;
+const CAL_NOMBRES = 'Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno';
+const CAL = String.raw`(?:${CAL_NOMBRES})(?!\p{L})`;
 const CAL_PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le|dos|das|du|della|ten)`;
 const CAL_APELLIDO = String.raw`(?:${CAL_PARTICULA}\s+)*\p{Lu}[\p{L}'’-]*`;
 const CAL_ET_AL = String.raw`(?:,?\s+(?:\*\*|__|\*|_)?et\s+al\.(?:\*\*|__|\*|_)?)`;
@@ -954,11 +955,13 @@ const CAL_ADELANTE_REF = String.raw`${CAL}(?:\s+(?:(?:${CAL_PARTICULA}|y|e)\s+)*
 // Fecha segura: la preposición o el artículo pegado a la palabra, sin otro autor
 // detrás («el 15 de Abril (2020)»), dos palabras de calendario en una lista («Marzo
 // y Abril») o un nombre con coma antes del mes y el año («Bogotá, Abril, 2020»), que
-// APA no admite como lista de autores porque le falta la «y». «A», «por», «con» y
+// APA no admite como lista de autores porque le falta la «y». En la lista, la vecina
+// anterior vale también en minúscula si las une una «y» («lunes y Martes»); con solo
+// una coma puede ser de la prosa («En enero, Domingo (2020)»). «A», «por», «con» y
 // «según» no están: también presentan a un autor («propuesto por Abril (2020)»).
 const CAL_PREPOSICION = String.raw`(?<!\p{L})(?:(?<!(?<!\p{L})[Cc]it(?:ó|ad[oa]s?)\s+)[Ee]n|[Dd]el?|[Ee]l|[Aa]l|[Ll][ao]s?|[Uu]n(?:[ao]s?)?|[Dd]urante|[Dd]esde|[Hh]asta|[Ee]ntre|[Pp]ara|[Hh]acia|[Tt]ras)\s+`;
 const CAL_SEP = String.raw`(?:\s*,\s*(?:(?:y|e|&)\s+)?|\s+(?:y|e|&)\s+)`;
-const CAL_ES_FECHA = String.raw`(?<=${CAL_PREPOSICION})(?!${CAL}(?:\s+(?:y|e|&))?\s+${CAL_APELLIDO})|(?<=(?<!\p{L})${CAL}${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
+const CAL_ES_FECHA = String.raw`(?<=${CAL_PREPOSICION})(?!${CAL}(?:\s+(?:y|e|&))?\s+${CAL_APELLIDO})|(?<=(?<!\p{L})(?:${CAL}${CAL_SEP}|(?:${CAL_NOMBRES.toLowerCase()}),?\s+(?:y|e|&)\s+))|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
 
 // Duda: sigue un año, tras una coma o al abrir un paréntesis. La coma de «1250,50»
 // es decimal y no cierra un año, salvo en una lista de años pegados («2020,2021»).
