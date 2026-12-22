@@ -418,7 +418,10 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    invisible o un homoglifo, un artefacto de chatbot, una falta normativa y una
    pérdida de datos. Una regla nueva que bloquea tiene que caer en una de las
    cuatro, y se declara en `ERRORES_DECLARADOS` de `evals/severidad.ts` con su
-   motivo.
+   motivo. La pérdida de datos la ejerce `fidelidad-de-datos` (C30): una
+   excepción declarada que no es una regla de `src/rules.ts` sino una
+   comparación entre dos textos, y por eso se declara en `ERRORES_COMPARATIVOS`
+   (ver «Las reglas que comparan dos textos»).
 2. **La frecuencia de un rasgo de estilo es `warning` provisional.** Una sola
    aparición de un giro no prueba nada, y una cifra prestada o una que admite
    lectura literal no puede impedir una entrega. La regla lleva
@@ -431,6 +434,41 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    de la RAE ni una prueba de que un texto sea de IA. Una prohibición de casa
    nueva no se agrega como `error`: se discute primero, y si se acepta, se
    cambia esta política.
+
+### Las reglas que comparan dos textos
+
+`fidelidad-de-datos` y `parrafos-conservados` viven en `src/fidelidad.ts` y se
+activan con `--contra <original>`. No son una variante de `Rule`: una regla de
+texto mira un texto, reclama un ítem de checklist y pasa por `assertRules`, y
+estas miran dos y no reclaman ninguno. La política de severidad las alcanza igual
+por `ERRORES_COMPARATIVOS` y `PROVISIONALES_COMPARATIVAS` de `evals/severidad.ts`,
+que `violacionesComparativas` comprueba.
+
+`fidelidad-de-datos` no es una excepción a «solo es error una falta objetiva»:
+es una aplicación de ella, porque es pérdida de datos (D2). Bloquea porque
+cambiar «1.200» por «1.300» no es un asunto de estilo. Cuatro decisiones que no
+se ven en el código:
+
+- **Se extrae por patrones, no por semántica.** Sin embeddings ni GPU, porque lo
+  que se exige es identidad y no parecido. Cada categoría (cifras, fechas,
+  unidades, nombres propios, citas) está definida en el comentario del patrón y
+  en `AGENTS.md`, con lo que no ve.
+- **Una categoría nueva entra como una entrada de `Extraccion`, con su patrón, su
+  clave de comparación y su etiqueta.** Y con un caso en `CASOS` de
+  `evals/fidelidad.test.ts`: el canario relaja cada categoría y exige que ese
+  caso deje de detectarse. Una categoría sin caso no se sostiene.
+- **Un nombre se busca en el otro texto, no en su lista.** Un nombre solo al
+  abrir oración no se extrae (no se distingue de una palabra común), así que
+  comparar listas daría un falso «perdido» cada vez que el reescritor mueve el
+  nombre al inicio.
+- **`parrafos-conservados` es un aviso provisional** (D12): la propuesta no le
+  da severidad. Si una decisión lo vuelve error, se cambia en `REGLAS_COMPARATIVAS`
+  y la política lo vigilará.
+
+El tope de dos rondas de diagnóstico con el detector (D11) lo impone el texto de
+`humanizar-espanol`, no el verificador, que no cuenta rondas. Lo vigila
+`evals/humanizar-salvaguardas.test.ts`, que también exige una sola definición de
+la variabilidad de ráfaga.
 
 ### El anti-slop y la pasada de humanizar
 

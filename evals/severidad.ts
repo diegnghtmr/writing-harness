@@ -13,6 +13,7 @@
 //     nada.
 //   - La raya es la única excepción de casa y conserva `error`.
 
+import type { ReglaComparativa } from '../src/fidelidad.ts';
 import type { Rule } from '../src/rules.ts';
 
 export type Motivo = 'invisible' | 'artefacto' | 'normativa' | 'datos' | 'casa' | 'agregado';
@@ -168,6 +169,56 @@ export function violaciones(rules: readonly Rule[]): string[] {
     for (const id of r.senales) {
       if (!esperadas.includes(id)) out.push(`${r.id}: cuenta ${id}, que no es una señal de C2 a C9`);
     }
+  }
+  return out;
+}
+
+/**
+ * Las reglas que comparan una reescritura contra su original (`--contra`).
+ *
+ * No son de `allRules()`: una regla de texto mira un texto y estas miran dos, así
+ * que no declaran un ítem de checklist ni pasan por `assertRules`. Pero la
+ * política de severidad las alcanza igual, y sin esta lista `fidelidad-de-datos`
+ * sería un `error` fuera de todo registro.
+ */
+export const ERRORES_COMPARATIVOS: Record<string, Motivo> = {
+  // C30: cambiar, perder o inventar una cifra, una fecha, una unidad, un nombre
+  // propio a mitad de oración o el contenido de una cita es una pérdida de datos, y la política (D2) la cuenta
+  // entre las cuatro faltas objetivas.
+  'fidelidad-de-datos': 'datos',
+};
+
+/**
+ * D12 conserva el número de párrafos y la propuesta no le asigna severidad
+ * (C25 es «sin cambio»), así que entra como aviso provisional hasta que una
+ * decisión diga otra cosa. Un párrafo fundido puede ser un arreglo legítimo.
+ */
+export const PROVISIONALES_COMPARATIVAS: Record<string, string> = {
+  'parrafos-conservados': 'D12',
+  // D2: lo que depende de una heurística ambigua (un nombre que solo abre
+  // oración, la atribución de una cita) avisa; solo lo objetivo bloquea.
+  'fidelidad-dudosa': 'D2',
+};
+
+/** Lo que una colección de reglas comparativas incumple de la política. */
+export function violacionesComparativas(reglas: readonly ReglaComparativa[]): string[] {
+  const out: string[] = [];
+  const porId = new Map(reglas.map((r) => [r.id, r]));
+  for (const r of reglas) {
+    if (r.severity === 'error' && !(r.id in ERRORES_COMPARATIVOS)) {
+      out.push(`${r.id}: es error y no declara un motivo objetivo`);
+    }
+  }
+  for (const [id, motivo] of Object.entries(ERRORES_COMPARATIVOS)) {
+    const r = porId.get(id);
+    if (r === undefined) out.push(`${id}: está declarada como error y la regla no existe`);
+    else if (r.severity !== 'error') out.push(`${id}: es una falta de tipo ${motivo} y dejó de bloquear`);
+  }
+  for (const [id, decision] of Object.entries(PROVISIONALES_COMPARATIVAS)) {
+    const r = porId.get(id);
+    if (r === undefined) out.push(`${id}: ${decision} nombra una regla que no existe`);
+    else if (r.severity !== 'warning') out.push(`${id}: ${decision} la quiere en warning y es ${r.severity}`);
+    else if (r.calibracion !== 'provisional') out.push(`${id}: ${decision} la quiere provisional y no lo declara`);
   }
   return out;
 }

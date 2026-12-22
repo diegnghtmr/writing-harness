@@ -1,12 +1,14 @@
 // CLI del verificador.
 //
 //   node src/cli.ts <archivo...> [--tono <id>] [--pasada humanizar]
+//   node src/cli.ts <reescritura> --contra <original> [--pasada humanizar]
 //   cat texto.txt | node src/cli.ts --tono camus
 //   node src/cli.ts --enrutar comunidadAfectada
 //
 // Sale con 1 si hay errores, para poder encadenarlo en un hook o en CI. Sale
 // con 2 si no pudo usar la entrada: una opción mal escrita, un archivo que no
-// existe o uno que no está en UTF-8. En los tres casos no mide nada.
+// existe o uno que no está en UTF-8, y lo mismo vale para el original de
+// `--contra`. En todos esos casos no mide nada.
 //
 // `--enrutar` es la excepción: no mide nada y no lee ningún archivo. Responde
 // qué tono corresponde a una petición y por qué. Está acá porque el
@@ -16,6 +18,7 @@
 
 import { readFileSync } from 'node:fs';
 import { check, conteos, format, relevadas, type Finding } from './check.ts';
+import { compararConOriginal } from './fidelidad.ts';
 import {
   RASGOS,
   type Rasgos,
@@ -85,6 +88,7 @@ const PASADA = ejemplo(PASADAS);
 
 const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>]
                               [--pasada <${PASADA_IDS.join('|')}>] [--conteos]
+                              [--contra <original>]
      node src/cli.ts --enrutar <rasgo,rasgo,...>
 
 Sin --tono corren la capa base, que es la normativa, y el anti-slop, que son los
@@ -96,6 +100,26 @@ skill, humanizar se pide de forma explícita o no interviene, y solo trae ritmo.
 --conteos añade, tras cada texto, los recuentos de documento que informan sin
 juzgar (dos puntos, dispersión de la longitud de oración). No produce hallazgos
 ni cambia el código de salida.
+--contra <original> compara la reescritura (el archivo, o la entrada estándar)
+contra su texto original, y suma la regla fidelidad-de-datos, que bloquea.
+Del original extrae por patrones, sin modelo ni GPU, estas categorías, y exige
+que la reescritura las traiga idénticas y no traiga otras:
+  cifras           dígitos con separador de miles o decimal (1.200, 35,5) y
+                   cardinales escritos con letra, de «dos» en adelante; se
+                   compara el valor: 1.200, 1200 y 1 200 son el mismo dato
+  fechas           día y mes, mes y año, ISO, numérica y siglos en romanos
+  unidades         cifra con una medida o moneda de una lista cerrada (7 %,
+                   15 km, 20 USD); los sustantivos contables no cuentan
+  nombres propios  palabras en mayúscula, siglas e identificadores como NSR-10;
+                   sin mirar la mayúscula, y con las abreviaturas (Dr., EE. UU.)
+                   iguales a su expansión
+  citas            lo que va entre comillas latinas, inglesas o rectas, y quién
+                   las dice cuando un nombre las precede en la oración
+Cualquier cambio, pérdida o invención es un error y sale con 1. Una reescritura
+fiel sale con 0. Un original que falta, no es UTF-8 o está vacío sale con 2, sin
+medir nada. Con --contra solo se mide un texto. Además avisa, como parrafos-
+conservados (provisional), si la reescritura tiene otro número de párrafos.
+Sirve sola o junto a --pasada humanizar.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
 
@@ -150,16 +174,26 @@ function enrutar(lista: string): void {
   }
 }
 
-function parse(argv: string[]): { files: string[]; tone?: string; pasadas: string[]; contar: boolean } {
+function parse(argv: string[]): {
+  files: string[];
+  tone?: string;
+  pasadas: string[];
+  contar: boolean;
+  contra?: string;
+} {
   // --enrutar no mide ningún texto, así que unirlo a --conteos no tiene sentido.
   // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
   if (argv.includes('--enrutar') && argv.includes('--conteos')) {
     throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
   }
+  if (argv.includes('--enrutar') && argv.includes('--contra')) {
+    throw new Error('--contra compara un texto con su original y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
   let tone: string | undefined;
   let contar = false;
+  let contra: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
@@ -187,6 +221,11 @@ function parse(argv: string[]): { files: string[]; tone?: string; pasadas: strin
       if (!pasadas.includes(id)) pasadas.push(id);
     } else if (arg === '--conteos') {
       contar = true;
+    } else if (arg === '--contra') {
+      const valor = argv[++i];
+      if (valor === undefined || valor.startsWith('--')) throw new Error('--contra necesita la ruta del texto original');
+      if (contra !== undefined) throw new Error('--contra se da una sola vez: compara con un solo original');
+      contra = valor;
     } else if (arg === '--help' || arg === '-h') {
       console.log(USAGE);
       process.exit(0);
@@ -196,7 +235,12 @@ function parse(argv: string[]): { files: string[]; tone?: string; pasadas: strin
       files.push(arg);
     }
   }
-  return { files, tone, pasadas, contar };
+  // Una comparación tiene una reescritura y un original. Con varios archivos no
+  // se sabría contra cuál de ellos medir cada uno, y se rechaza en vez de elegir.
+  if (contra !== undefined && files.length > 1) {
+    throw new Error('--contra compara una sola reescritura con su original, y se pasaron varios archivos');
+  }
+  return { files, tone, pasadas, contar, contra };
 }
 
 function readStdin(): Uint8Array {
@@ -251,7 +295,7 @@ function decodificar(bytes: Uint8Array): { texto: string } | { motivo: string } 
 }
 
 function main(): void {
-  const { files, tone, pasadas, contar } = parse(process.argv.slice(2));
+  const { files, tone, pasadas, contar, contra } = parse(process.argv.slice(2));
   const crudas: { path: string; bytes: Uint8Array }[] =
     files.length > 0
       ? files.map((path) => ({ path, bytes: readFileSync(path) }))
@@ -274,6 +318,30 @@ function main(): void {
     process.exit(2);
   }
 
+  // El original se valida antes de medir nada, con la misma regla que la
+  // reescritura: comparar contra un texto que no se pudo leer daría «sin
+  // hallazgos» sobre lo que no se miró. Un original vacío no tiene nada que
+  // conservar, y aceptarlo marcaría como inventado todo dato de la reescritura.
+  let original: string | undefined;
+  if (contra !== undefined) {
+    let bytes: Uint8Array;
+    try {
+      bytes = readFileSync(contra);
+    } catch (e) {
+      throw new Error(`no se pudo leer el original ${contra}: ${(e as NodeJS.ErrnoException).code ?? (e as Error).message}`);
+    }
+    const r = decodificar(bytes);
+    if ('motivo' in r) {
+      console.error(`error: el original ${contra} ${r.motivo}. No se mide.\n${REMEDIO}`);
+      process.exit(2);
+    }
+    if (r.texto.trim() === '') {
+      console.error(`error: el original ${contra} está vacío: no hay nada que conservar. No se mide.`);
+      process.exit(2);
+    }
+    original = r.texto;
+  }
+
   // Una regla que se retira sin avisar deja un texto que pasó por permiso y no
   // por mérito, y desde fuera las dos cosas se ven igual.
   const cedidas = relevadas(tone, pasadas);
@@ -288,11 +356,14 @@ function main(): void {
   const reports: string[] = [];
 
   for (const { path, text } of inputs) {
-    if (text.trim() === '') {
+    // Una reescritura vacía contra un original con datos los perdió todos, así que
+    // con --contra se compara aunque no haya nada que medir.
+    if (text.trim() === '' && original === undefined) {
       reports.push(`${path}: vacío`);
       continue;
     }
-    const findings: Finding[] = check(text, { tone, pasadas });
+    const findings: Finding[] = text.trim() === '' ? [] : check(text, { tone, pasadas });
+    if (original !== undefined) findings.push(...compararConOriginal(original, text));
     errors += findings.filter((f) => f.severity === 'error').length;
     const informe = format(findings, path);
     reports.push(
