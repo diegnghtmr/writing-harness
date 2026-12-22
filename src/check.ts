@@ -1,6 +1,7 @@
 // El verificador. Toma un texto entregado y devuelve lo que incumple.
 
 import {
+  ANTI_SLOP,
   BASE_RULES,
   PASADAS,
   TONES,
@@ -32,12 +33,14 @@ export type CheckOptions = {
 };
 
 /**
- * Las tres capas, compuestas en el orden en que mandan.
+ * Las capas, compuestas en el orden en que mandan.
  *
- * La base corre siempre y no cede nada. Encima va el tono, si se pidió uno.
- * Encima van las pasadas, si se pidió alguna, y una pasada puede relevar al
- * tono en lo que declare: cuando el usuario pide humanizar de forma explícita,
- * la pasada decide el ritmo y las reglas de ritmo del tono se retiran.
+ * La base corre siempre y no cede nada. Con ella corre siempre el anti-slop
+ * (D4): sus reglas son avisos casi todas y nunca relevan nada. Encima va el
+ * tono, si se pidió uno. Encima van las pasadas, si se pidió alguna, y una
+ * pasada puede relevar al tono en lo que declare: cuando el usuario pide
+ * humanizar de forma explícita, la pasada decide el ritmo y las reglas de ritmo
+ * del tono se retiran.
  *
  * Esa precedencia estaba escrita en `camus-writing` §3.1 y no en el código,
  * así que humanizar un texto académico devolvía once errores de `oracion-maxima`
@@ -65,6 +68,10 @@ export function rulesFor(tone?: string, pasadas: readonly string[] = []): Rule[]
   const out = BASE_RULES.filter(
     (r) => r.registros === undefined || (registro !== undefined && r.registros.includes(registro)),
   );
+
+  // Siempre, sin tono y sin pasada. Va antes del tono para que el orden de los
+  // hallazgos empatados siga siendo el de las capas: base, anti-slop, tono.
+  out.push(...ANTI_SLOP.rules);
 
   if (tone !== undefined) {
     const t = TONES[tone];

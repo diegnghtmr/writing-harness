@@ -41,6 +41,7 @@ export const IMPACTO: readonly Fila[] = [
   // Todas las variantes: lo que lee o recibe el agente en cualquiera de ellas.
   { origen: 'arnes', patron: 'skills/spanish-writing/**', efecto: 'todas', motivo: 'la base normativa rige cada variante, con tono o sin él' },
   { origen: 'arnes', patron: 'skills/redactar-espanol/**', efecto: 'todas', motivo: 'la skill de entrada decide el modo, el tono y la entrega de cada variante' },
+  { origen: 'arnes', patron: 'skills/anti-slop-espanol/**', efecto: 'todas', motivo: 'la capa anti-slop corre siempre, con tono o sin él' },
   { origen: 'arnes', patron: 'src/**', efecto: 'todas', motivo: 'el verificador mide la salida de cada variante, y el agente lo corre' },
   { origen: 'arnes', patron: 'AGENTS.md', efecto: 'todas', motivo: 'son las instrucciones que lee el agente al entrar al arnés' },
   { origen: 'arnes', patron: 'CLAUDE.md', efecto: 'todas', motivo: 'apunta a las instrucciones que lee el agente al entrar al arnés' },

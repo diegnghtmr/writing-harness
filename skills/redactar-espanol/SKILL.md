@@ -36,8 +36,8 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 
 ### Reglas duras
 
-- Al corregir no se aplica ningún tono y rige solo la base; al redactar rigen
-  la base y exactamente un tono (secciones 1 y 2).
+- Al corregir no se aplica ningún tono y rigen la base y el anti-slop; al
+  redactar rigen esas dos y exactamente un tono (secciones 1 y 2).
 - Traducir al español sin pedir un registro para la traducción es corregir
   (sección 1).
 - La lista de tonos siempre termina en un tono (sección 2).
@@ -46,8 +46,8 @@ escritura: las de «spanish-writing» rigen todo texto en español.
   sin inventar ni atenuar ninguno (sección 3).
 - Un texto con errores no se entrega, y nunca se afirma una medición que no
   corrió (sección 3).
-- «humanizar-espanol» se carga además solo cuando el usuario pide humanizar
-  con esas palabras (sección 1).
+- «anti-slop-espanol» se carga siempre, junto a la base, y «humanizar-espanol»
+  solo cuando el usuario pide humanizar con esas palabras (sección 1).
 - La línea del tono va aparte, fuera del texto, y nunca describe el texto como
   algo que no es (sección 3).
 
@@ -58,7 +58,8 @@ escritura: las de «spanish-writing» rigen todo texto en español.
 | El modo no queda claro | Sin pedido de otra forma para el texto, se corrige (sección 1) |
 | El usuario nombró un tono | Se aplica el nombrado y la lista no se recorre (sección 2) |
 | No nombró ninguno | Se recorre la lista en orden y se toma el primer paso que corresponda (sección 2) |
-| Se pidió humanizar | «humanizar-espanol» y sus dos referencias se leen enteras antes de tocar el texto, y el resto del pedido decide el modo (sección 1) |
+| Se pidió humanizar | «humanizar-espanol» se lee entera, con su guía de qué preservar y el catálogo de «anti-slop-espanol», antes de tocar el texto, y el resto del pedido decide el modo (sección 1) |
+| No se pidió humanizar | «anti-slop-espanol» corre igual, con sus avisos, y «humanizar-espanol» no se carga (sección 1) |
 | El texto no cumple la precondición de forma del tono | La línea lo dice y nombra la condición que falla (sección 3) |
 | Se llegó al último paso de la lista | La línea dice si ningún paso anterior correspondía o si es el relato del propio usuario (sección 3) |
 | Modo corregir | La línea dice que no se aplicó tono porque la forma es de su autor (sección 3) |
@@ -87,8 +88,8 @@ original con sus dos versiones y cada agregado o pieza omitida de la forma
 
 | Pedido | Modo | Qué rige |
 |---|---|---|
-| Corregir, revisar, mejorar o pulir un texto que ya existe, o traducir uno al español, sin pedir otro estilo, registro ni tono | Corregir | Solo la base |
-| Reescribir un texto, darle un registro o un tono, o escribir uno nuevo | Redactar | La base y exactamente un tono |
+| Corregir, revisar, mejorar o pulir un texto que ya existe, o traducir uno al español, sin pedir otro estilo, registro ni tono | Corregir | La base y el anti-slop |
+| Reescribir un texto, darle un registro o un tono, o escribir uno nuevo | Redactar | La base, el anti-slop y exactamente un tono |
 
 Si el pedido no deja claro el modo, se decide por una sola cosa: si el usuario
 pidió otra forma para el texto. Si no la pidió, se corrige.
@@ -99,11 +100,18 @@ está mal escrito sin decidir cómo suena y sin tocar sus datos. Traducir un
 texto al español, sin pedir un registro para la traducción, es corregir: la
 forma es de quien lo escribió en el idioma original.
 
+`anti-slop-espanol` no es un modo ni una pasada: es una capa que se carga
+siempre, junto a la base, en los dos modos y con tono o sin él. Reúne los
+patrones de escritura automática que se evitan al redactar y se señalan al
+corregir, casi todos como advertencia. Se lee entera, con su catálogo, antes de
+escribir o de corregir.
+
 `humanizar-espanol` es una pasada, no un modo. Se carga además solo cuando el
 usuario pide humanizar con esas palabras, y el resto del pedido decide el modo.
-Cargada, se lee sola y entera, y después sus dos referencias, también enteras,
-antes de tocar el texto: su flujo empieza por identificar en él cada patrón de
-su catálogo.
+Cargada, se lee entera, y después su guía de qué preservar y el catálogo de
+«anti-slop-espanol», también enteros, antes de tocar el texto: su flujo empieza
+por identificar en él cada patrón de ese catálogo. Pedir humanizar no apaga el
+anti-slop: lo suma.
 
 
 ## 2. El tono, al redactar
@@ -183,8 +191,8 @@ lista no se recorre.
 
 ## 3. La entrega
 
-1. Se lee entera la skill del tono elegido, no su resumen; al corregir rige
-   solo la base. Se escribe solo con los hechos que el usuario dio o que su
+1. Se lee entera la skill del tono elegido, no su resumen; al corregir rigen
+   solo la base y el anti-slop. Se escribe solo con los hechos que el usuario dio o que su
    pedido implica, sin inventar ninguno y sin atenuar los que dio.
 2. Se relee el texto oración por oración contra el pedido. Se quita toda
    afirmación que el usuario no hizo y que su pedido no implica: el adjetivo
@@ -192,7 +200,8 @@ lista no se recorre.
    detalle que no dio. Cada hecho que dio conserva su fuerza: si escribió
    «me engañó», el texto no dice «me sentí engañado».
 3. Se mide el texto con el verificador: con el tono elegido, sin tono al
-   corregir, y con la pasada de humanizar solo si se pidió.
+   corregir, y con la pasada de humanizar solo si se pidió. El anti-slop se
+   mide siempre y sus advertencias no se piden aparte.
 4. Se corrige y se vuelve a medir hasta que no quede ningún error. Un texto con
    errores no se entrega.
 5. Si el usuario no pidió ponerlo en otro sitio, el texto medido va completo y

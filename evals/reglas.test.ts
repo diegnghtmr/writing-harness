@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { check, rulesFor } from '../src/check.ts';
-import { IMPERATIVOS_DEL_VOSEO, TONE_IDS, allRules } from '../src/rules.ts';
+import { ANTI_SLOP, BASE_RULES, IMPERATIVOS_DEL_VOSEO, TONE_IDS, allRules } from '../src/rules.ts';
 import { REPO_ROOT } from '../src/skills.ts';
 import { countWords, splitParagraphs, splitSentences } from '../src/text.ts';
 
@@ -284,7 +284,13 @@ describe('capa base', () => {
   });
 
   test('la capa base corre sin elegir tono', () => {
-    assert.equal(rulesFor().length, 37);
+    // La base sin las reglas que piden un registro, y el anti-slop, que corre
+    // siempre junto a ella. Los dos grupos se leen del sitio donde se declaran.
+    const sinTono = new Set(rulesFor().map((r) => r.id));
+    const esperadas = [...BASE_RULES.filter((r) => r.registros === undefined), ...ANTI_SLOP.rules].map((r) => r.id);
+    assert.deepEqual([...sinTono].sort(), [...new Set(esperadas)].sort());
+    assert.equal(rulesFor().length, esperadas.length, 'una regla entra dos veces');
+    assert.ok(ANTI_SLOP.rules.length > 0);
   });
 
   test('el español peninsular se marca sin elegir tono y en todos los tonos', () => {
@@ -863,19 +869,26 @@ describe('capa de tono', () => {
 describe('capa de pasada', () => {
   const conSenales = 'Los expertos señalan que sin más preámbulo hay que actuar.';
 
-  test('el catálogo no corre solo', () => {
-    // humanizar-espanol es una pasada, no un tono. La skill solo se activa si
-    // se pide con esas palabras, y el verificador hace lo mismo.
-    assert.deepEqual(check(conSenales), []);
-  });
+  const ESTAS = ['atribuciones-vagas', 'racimo-de-senales', 'senalizacion'];
 
-  test('corre cuando se lo pide', () => {
-    const f = check(conSenales, { pasadas: ['humanizar'] });
+  test('el catálogo corre sin pedirlo: es el anti-slop, no una pasada', () => {
+    // El catálogo era de la pasada y no corría solo. Lo movió D4: lo de
+    // anti-slop se usa siempre, y lo de humanizar solo cuando se pide.
+    const f = check(conSenales);
     assert.deepEqual(
       f.map((x) => x.rule).sort(),
       // Dos señales distintas coinciden: el racimo refuerza el aviso (C11).
-      ['atribuciones-vagas', 'racimo-de-senales', 'senalizacion'],
+      ESTAS,
     );
+  });
+
+  test('pedir humanizar no cambia lo que ya avisaba, solo suma el ritmo', () => {
+    const sin = check(conSenales).map((x) => x.rule).sort();
+    const con = check(conSenales, { pasadas: ['humanizar'] }).map((x) => x.rule).sort();
+    assert.deepEqual(con, sin);
+    const breves = 'Llegó tarde. Se fue pronto. Nadie habló. Todo siguió igual que ayer en la casa grande del pueblo.';
+    assert.deepEqual(check(breves).filter((x) => x.rule === 'staccato'), []);
+    assert.equal(check(breves, { pasadas: ['humanizar'] }).filter((x) => x.rule === 'staccato').length, 1);
   });
 
   test('una pasada inexistente falla en vez de pasar en silencio', () => {
@@ -883,19 +896,31 @@ describe('capa de pasada', () => {
   });
 
   test('los artefactos de chatbot se marcan', () => {
-    const f = check('Aquí tienes el resumen. Avísame si querés que amplíe.', {
-      pasadas: ['humanizar'],
-    });
+    const f = check('Aquí tienes el resumen. Avísame si querés que amplíe.');
     assert.equal(f.filter((x) => x.rule === 'artefactos-de-chatbot').length, 2);
   });
 
   test('el relleno especulativo se marca', () => {
-    const f = check('Se cree que mantiene un perfil bajo.', { pasadas: ['humanizar'] });
-    assert.equal(f.filter((x) => x.rule === 'avisos-de-corte').length, 2);
+    const f = check('Se cree que mantiene un perfil bajo.');
+    assert.equal(f.filter((x) => x.rule === 'relleno-especulativo').length, 2);
+    assert.equal(f.filter((x) => x.severity === 'error').length, 0);
+  });
+
+  test('una fuente identificada no es un aviso de corte', () => {
+    const f = check('Según la información disponible en el registro civil, la boda tuvo lugar en mayo.');
+    assert.equal(f.filter((x) => x.severity === 'error').length, 0);
+    assert.equal(f.filter((x) => x.rule === 'avisos-de-corte').length, 0);
+  });
+
+  test('un aviso de corte de conocimiento sí bloquea', () => {
+    const f = check('Hasta mi última actualización, el puente seguía en obras.');
+    const errores = f.filter((x) => x.severity === 'error');
+    assert.equal(errores.length, 1);
+    assert.equal(errores[0]!.rule, 'avisos-de-corte');
   });
 
   test('lo dudoso se marca como advertencia, no como error', () => {
-    const f = check('El museo se erige como referencia en el ámbito.', { pasadas: ['humanizar'] });
+    const f = check('El museo se erige como referencia en el ámbito.');
     const copula = f.find((x) => x.rule === 'evitacion-de-copula');
     assert.equal(copula?.severity, 'warning');
   });
@@ -904,6 +929,9 @@ describe('capa de pasada', () => {
     // El catálogo la lista, pero como palabra suelta es un verbo corriente y
     // marcaría media prosa legítima. Una regla que grita en falso deja de leerse.
     assert.deepEqual(check('Mira el gráfico de la página 4.', { pasadas: ['humanizar'] }), []);
+    assert.deepEqual(check('Mira el gráfico de la página 4.'), []);
+    // `aperturas-retoricas` es ritmo y es de la pasada: sin pedirla no corre.
+    assert.deepEqual(check('Seamos sinceros, el dato no cambia.'), []);
     assert.equal(
       check('Seamos sinceros, el dato no cambia.', { pasadas: ['humanizar'] }).length,
       1,

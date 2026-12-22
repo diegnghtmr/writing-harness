@@ -2,7 +2,7 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Dieciséis skills en tres capas y 106 reglas mecanizadas, con un gate que ata cada
+Diecisiete skills en cuatro capas y 107 reglas mecanizadas, con un gate que ata cada
 regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
@@ -60,10 +60,12 @@ flowchart TD
 
     W --> V["node src/cli.ts archivo [--tono ID]"]
     V --> C1["capa base<br/>siempre"]
+    V --> C1b["anti-slop-espanol<br/>siempre, casi todo como aviso"]
     V --> C2["capa de tono<br/>con --tono"]
     V --> C3["humanizar-espanol<br/>pasada sobre el texto ya redactado,<br/>solo con --pasada"]
 
     C1 --> Q1{"¿Hallazgos?"}
+    C1b --> Q1
     C2 --> Q1
     C3 --> Q1
 
@@ -90,8 +92,9 @@ bloqueando. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
 |---|---|---|
 | **Entrada** | Qué modo, qué tono y cómo se entrega el texto. No es una capa: no declara ninguna regla propia | 1 |
 | **Base normativa** | Qué es correcto en español: gramática, anglicismos, puntuación, mayúsculas, números, léxico prohibido, citas, tratamiento, variedad, formato de entrega | 1 |
+| **Anti-slop** | Qué patrones de escritura automática se evitan: andamiaje vacío, aperturas y cierres de molde, vocabulario comodín, relleno. Corre siempre y casi todo sale como aviso | 1 |
 | **Tono** | Cómo suena: longitud de oración y párrafo, persona gramatical, conectores favorecidos, arquitectura del argumento | 13 |
-| **Pasada** | Corre sobre un texto ya redactado, y solo si el usuario la pide con esas palabras | 1 |
+| **Pasada** | El ritmo, sobre un texto ya redactado, y solo si el usuario la pide con esas palabras | 1 |
 
 ### Regla de precedencia
 
@@ -106,9 +109,14 @@ Son tres combinaciones y el verificador las distingue:
 
 | Qué se pidió | Qué corre |
 |---|---|
-| Ninguna pasada | Base, y el tono entero si se pidió uno |
-| Pasada sin tono | Base y pasada. No hay a quién relevar |
-| Tono y después pasada | Base entera, la pasada entera, y del tono todo menos lo que la pasada gobierna |
+| Ninguna pasada | Base y anti-slop, y el tono entero si se pidió uno |
+| Pasada sin tono | Base, anti-slop y pasada. No hay a quién relevar |
+| Tono y después pasada | Base y anti-slop enteros, la pasada entera, y del tono todo menos lo que la pasada gobierna |
+
+El anti-slop no es una pasada: no se pide y no releva nada, así que está en las
+tres filas. Antes el catálogo de señales de IA era de la pasada y no corría
+mientras nadie pidiera humanizar; ahora corre siempre, y de la pasada solo queda
+el ritmo.
 
 Hoy hay una sola pasada y gobierna una sola cosa. `humanizar-espanol` gobierna el
 ritmo de oración, así que con `--pasada humanizar` se retiran las reglas del
@@ -193,7 +201,7 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 106 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 107 reglas como objetos planos y tipados, sin comportamiento |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
 | `src/cli.ts` | Sale con 1 si hay errores y con 2 si no pudo usar la entrada, para encadenarlo en un hook o en CI |
@@ -201,7 +209,7 @@ producto. En las skills no.
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
 | `evals/cobertura.ts` | El registro de qué declara la prosa y todavía no tiene regla |
 
-Las reglas se reparten en diecinueve tipos. `forbidden-pattern` cubre 54; los otros
+Las reglas se reparten en diecinueve tipos. `forbidden-pattern` cubre 55; los otros
 dieciocho existen porque hay cosas que una expresión regular no ve: contar palabras
 por párrafo, detectar rachas de oraciones breves o largas, comparar aperturas
 consecutivas, medir qué proporción del texto cae en una banda de longitud,

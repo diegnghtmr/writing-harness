@@ -150,11 +150,15 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
     return [...d.slice(desde).matchAll(/«([^»]+)»/gu)].map((m) => (m[1] as string).toLowerCase());
   };
 
-  // `spanish-writing` queda fuera y conviene decir por qué en vez de omitirla.
-  // Es la base: corre siempre, no se elige, y no declara ni una frase de
-  // invocación. Un disparador propio no le haría falta y exigírselo obligaría a
-  // inventarle uno.
-  const CON_DISPARADOR = () => skillNames().filter((s) => s !== 'spanish-writing');
+  // `spanish-writing` y `anti-slop-espanol` quedan fuera y conviene decir por
+  // qué en vez de omitirlas. La primera es la base: corre siempre, no se elige,
+  // y no declara ni una frase de invocación. La segunda es la capa que corre
+  // junto a ella, y por la misma razón: nadie la pide ni la desactiva (D4),
+  // así que una frase de invocación suya sería una invitación a cargarla solo
+  // cuando se nombra, que es lo contrario de lo que es. Un disparador propio no
+  // les haría falta y exigírselo obligaría a inventarlo.
+  const SIEMPRE_ACTIVAS = ['spanish-writing', 'anti-slop-espanol'];
+  const CON_DISPARADOR = () => skillNames().filter((s) => !SIEMPRE_ACTIVAS.includes(s));
 
   test('ninguna queda sin un disparador propio', () => {
     const todos = new Map<string, number>();
@@ -210,6 +214,15 @@ describe('cada skill sigue siendo alcanzable por su nombre', () => {
     // en folclore y el test de arriba en un verde que no comprueba nada.
     const vivas = new Set(skillNames());
     assert.deepEqual(Object.keys(POR_SU_NOMBRE).filter((s) => !vivas.has(s)), []);
+  });
+
+  test('las que no necesitan disparador son skills que existen, y siguen sin declarar ninguno', () => {
+    // La excepción se gana por no tener frase de invocación. Si una de las dos
+    // la adquiere, deja de ser excepción y entra al gate; si desaparece, la
+    // lista no puede seguir nombrándola.
+    const vivas = new Set(skillNames());
+    assert.deepEqual(SIEMPRE_ACTIVAS.filter((s) => !vivas.has(s)), []);
+    assert.deepEqual(SIEMPRE_ACTIVAS.filter((s) => disparadores(s).length > 0), []);
   });
 
   test('el extractor mira la parte de invocación y no la de descripción', () => {

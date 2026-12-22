@@ -87,10 +87,12 @@ const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>
                               [--pasada <${PASADA_IDS.join('|')}>] [--conteos]
      node src/cli.ts --enrutar <rasgo,rasgo,...>
 
-Sin --tono corre solo la capa base, que es la normativa y rige siempre.
+Sin --tono corren la capa base, que es la normativa, y el anti-slop, que son los
+patrones de escritura automática y casi todos salen como aviso. Las dos rigen
+siempre y no se piden.
 Con --tono añade las reglas de ese tono: longitudes, persona, ritmo.
-Con --pasada añade el catálogo de esa pasada, que no corre solo. Igual que la
-skill, humanizar se pide de forma explícita o no interviene.
+Con --pasada añade las reglas de esa pasada, que no corre sola. Igual que la
+skill, humanizar se pide de forma explícita o no interviene, y solo trae ritmo.
 --conteos añade, tras cada texto, los recuentos de documento que informan sin
 juzgar (dos puntos, dispersión de la longitud de oración). No produce hallazgos
 ni cambia el código de salida.

@@ -8,8 +8,10 @@ concretas, con ejemplos de antes y después.
 
 Regla general de uso: busca racimos de señales, no señales aisladas. Una sola
 raya no prueba nada; una raya junto a una tríada, junto a «vibrante» y una
-sección de «conclusión» es una confesión. Antes de reescribir, consulta
-`que-preservar.md` para no destruir prosa humana legítima.
+sección de «conclusión» es una confesión. Antes de reescribir, comprueba que
+la señal no sea prosa humana legítima: la corrección perfecta, el vocabulario
+culto o un conector formal aislado no prueban nada. La guía completa es
+`que-preservar.md`, de «humanizar-espanol».
 
 
 ## Índice
