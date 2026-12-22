@@ -24,3 +24,47 @@ test('U8.3: un apellido compuesto no equivale a su prefijo', () => {
     assert.equal(medir(s).filter(f => f.rule === 'apa-correspondencia').length, 2, s);
   }
 });
+
+const deCalendario = (s: string) => [check(s), medir(s)].map((r) => r.filter((f) => f.rule === 'mayusculas-de-calendario').length);
+
+test('T45 U8.4: una lista de meses o días es una fecha, no una lista de autores', () => {
+  for (const [s, n] of [
+    ['Marzo y Abril (2020) fueron los meses más lluviosos.', 1],
+    ['Se cancelaron las clases de dos meses (Marzo y Abril, 2020).', 1],
+    ['El horario semanal (Lunes y Martes, 2024) cambió.', 1],
+    ['El primer trimestre (Enero, Febrero y Marzo, 2020) fue seco.', 2],
+    ['La lluvia de Enero, Febrero y Marzo (2020) fue escasa.', 3],
+  ] as const) {
+    assert.deepEqual(deCalendario(s), [n, n], s);
+  }
+});
+
+test('T45 U8.4: un lugar y un mes separados por coma no son dos autores', () => {
+  for (const s of ['El encuentro (Bogotá, Abril, 2020) fue breve.', 'Bogotá, Abril (2020) fue lluvioso.']) {
+    assert.deepEqual(deCalendario(s), [1, 1], s);
+  }
+});
+
+test('T45 U8.4: la cita con un apellido de calendario sigue sin marcarse', () => {
+  for (const s of [
+    'El dato (García Márquez y Abril, 2020) cambió.\n\nReferencias\n\nGarcía Márquez, A., y Abril, B. (2020). Estudio. Editorial.',
+    '(Pérez, López y Abril, 2020)',
+    '(Pérez, Abril y López, 2020)',
+    '(por ejemplo, Abril, 2020)',
+    'Pérez y Abril (2020) lo midieron.',
+  ]) {
+    assert.deepEqual(deCalendario(s), [0, 0], s);
+  }
+});
+
+test('T45 U8.3: un apellido simple no equivale a uno compuesto', () => {
+  const avisos = (cita: string, ...refs: string[]) =>
+    medir([`El dato (${cita}, 2020) cambió.`, 'Referencias', ...refs].join('\n\n')).filter((f) => f.rule === 'apa-correspondencia').length;
+  const compuesto = 'García Márquez, A. (2020). *Estudio*. Editorial.';
+  const simple = 'García, B. (2020). *Libro*. Editorial.';
+  assert.equal(avisos('García', compuesto), 2);
+  assert.equal(avisos('García', simple, compuesto), 1);
+  assert.equal(avisos('García Márquez', simple), 2);
+  assert.equal(avisos('García', simple), 0);
+  assert.equal(avisos('García Márquez', compuesto), 0);
+});

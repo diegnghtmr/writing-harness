@@ -360,14 +360,11 @@ function aniosExtra(resto: string | undefined): string[] {
   return out;
 }
 
-const apellidoCoincide = (citado: string, ref: string) =>
-  citado === ref || (!citado.includes(' ') && ref.split(' ').includes(citado));
-
 function coincideAutores(lista: string[], r: Referencia, sufijo: boolean): boolean {
   if (r.n === 0 || lista.length === 0 || lista.length > r.apellidos.length) return false;
   const [p, refP] = [lista[0] as string, r.apellidos[0] as string];
-  const ok0 = sufijo ? p.endsWith(` ${refP}`) && !p.slice(0, -(refP.length + 1)).includes(' ') : apellidoCoincide(p, refP);
-  return ok0 && lista.slice(1).every((a, i) => apellidoCoincide(a, r.apellidos[i + 1] as string));
+  const ok0 = sufijo ? p.endsWith(` ${refP}`) && !p.slice(0, -(refP.length + 1)).includes(' ') : p === refP;
+  return ok0 && lista.slice(1).every((a, i) => a === r.apellidos[i + 1]);
 }
 
 function analizar(text: string, protegido: Protegido): Analisis {

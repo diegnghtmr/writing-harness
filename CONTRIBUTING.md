@@ -519,6 +519,10 @@ Abril (2020)»). Es un cambio del patrón de la base y no una exención del perf
 una exención es solo para prohibiciones de casa y esta es una norma, además de que
 `levanta` se documenta y se cuenta en el README. Por eso vale igual sin
 `--pasada apa`.
+Dos palabras de calendario seguidas («Marzo y Abril (2020)») se leen siempre como
+fechas, igual que un nombre con coma antes del mes («Bogotá, Abril, 2020»). El
+costo conocido es una cita de dos autores que se apelliden ambos como un mes o un
+día: se marca aunque sea correcta.
 
 ### Las reglas que comparan dos textos
 
