@@ -195,6 +195,6 @@ la pasada lleva a fondo lo que ese catálogo enuncia.
 
 `evals/cobertura.ts` los tiene listados uno por uno. Salir con 0 significa que
 el texto pasó las reglas mecanizables, no que esté bien escrito. Esa segunda
-parte sigue siendo lectura humana, y la lista de verificación del final de cada
-skill es la forma de hacerla.
+parte sigue siendo lectura humana, y la lista de verificación de las `references/`
+de cada skill es la forma de hacerla.
 

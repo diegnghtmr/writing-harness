@@ -3,11 +3,10 @@ name: argumentacion-con-adversario-writing
 description: >
   Skill de tono para la polémica razonada en español latinoamericano. Sostiene
   una tesis contra alguien con nombre y le da turno de palabra, medida sobre
-  treinta piezas: tesis en las primeras palabras, posición contraria dicha por
-  quien la defiende antes de refutarla, objeción anticipada con su nombre,
-  concesión que acota la crítica antes de sostenerla, definición del término
-  antes de discutirlo, y cierre que remata en la consecuencia sin recapitular.
-  Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
+  treinta piezas: tesis al inicio (tras recapitulación inicial, si la hay),
+  posición contraria en su voz antes de refutarla, objeción anticipada (por
+  nombre o tipo), concesión previa que acota la crítica, definición previa del
+  término, y cierre en la consecuencia sin recapitular. Primera persona del singular que firma cada juicio y trato de usted. Hereda toda la normativa de «spanish-writing». Úsese cuando el
   usuario pida redactar, reescribir o revisar un texto que sostenga una tesis
   discutible contra quien la niega: ensayo polémico, columna de opinión,
   alegato, réplica, crítica de una disciplina o práctica, o manifiesto
@@ -30,42 +29,55 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Hay un adversario con cuerpo y nombre al que se le puede dar turno de palabra, y quien lee puede estar de su lado (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
-- No se usa la primera persona del plural para emitir el juicio. La tesis nunca se presenta como propiedad de la realidad ni como consenso (secciones 7.1 y 6).
-- El agente escribe de usted en singular y de ustedes en plural, sin tuteo y sin ninguna forma peninsular (sección 7.2).
-- Se prohíbe el insulto a la persona, la atribución de mala fe, el diagnóstico psicológico del contrario y la burla a quien sostiene la posición criticada por ignorancia (sección 10.4).
-- El turno del adversario se escribe en su mejor versión, con sus razones y sin ridículo (sección 10.1).
-- Ninguna cita se inventa (sección 12).
-- La oración típica va de 12 a 29 palabras, con mediana alrededor de 18 (sección 7.4).
-- Toda pregunta se responde en el texto inmediatamente posterior (sección 14).
-- Tesis, definición, concesión y cierre: ver (secciones 8, 9, 11, 13 y 15)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Aparece otro asunto | En este tono, una digresión que se declara tiene que caber en una oración o desaparecer (sección 13) |
-| Adversario real | Cuando el adversario existe de verdad y es localizable, se cita lo que dijo en vez de inventarle un parlamento (sección 10.1) |
-
-### Pasos
-
-1. Comprobar el adversario (sección 1); abrir (sección 8); ordenar (sección 9).
-2. Ajustar voz, léxico, ritmo y conectores (sección 7).
-3. Pasar las listas (sección 19); entregar (sección 17).
-
-### Entrega
-
-Al redactar texto nuevo, entregar el texto solicitado. Al reescribir un texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite. La tesis del autor original se respeta (sección 17).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/voz-y-movimientos.md`, `references/recursos-y-cierre.md` y `references/ejemplos-y-verificacion.md` (con las prohibiciones): leer enteras antes de redactar.
-- `references/fuentes.md` (sección 20): solo para consultar el corpus y sus fuentes.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/ejemplos-y-verificacion.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 20).
+- `references/recursos-y-cierre.md`: léela entera antes de escribir.
+- `references/voz-y-movimientos.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | Base documental y depuración del corpus |
+| alcance-y-medicion.md | 4 | El descuento de lo que no es argumento |
+| alcance-y-medicion.md | 5 | Lo que la medición corrigió |
+| alcance-y-medicion.md | 6 | Filosofía del tono: la tesis se pone delante y se defiende contra alguien |
+| voz-y-movimientos.md | 7 | Voz y registro |
+| voz-y-movimientos.md | 8 | La apertura |
+| voz-y-movimientos.md | 9 | Los movimientos del texto |
+| recursos-y-cierre.md | 10 | El adversario con cuerpo y la objeción anticipada |
+| recursos-y-cierre.md | 11 | La concesión y su giro |
+| recursos-y-cierre.md | 12 | Con qué se apoya el argumento |
+| recursos-y-cierre.md | 13 | La delimitación declarada del alcance |
+| recursos-y-cierre.md | 14 | La pregunta |
+| recursos-y-cierre.md | 15 | El cierre |
+| ejemplos-y-verificacion.md | 16 | Lo que el original hace y aquí no se copia |
+| ejemplos-y-verificacion.md | 17 | Formato de entrega |
+| ejemplos-y-verificacion.md | 18 | Ejemplo de aplicación |
+| ejemplos-y-verificacion.md | 19 | Lista de verificación de tono |
+| fuentes.md | 20 | Fuentes |
+
+### Pasos
+
+1. Rol y alcance (sección 1).
+2. Voz y registro (sección 7).
+3. La apertura (sección 8).
+4. Los movimientos del texto (sección 9).
+5. Formato de entrega (sección 17).
+6. Lista de verificación de tono (sección 19).
+
+### Entrega
+
+Ver (sección 17).

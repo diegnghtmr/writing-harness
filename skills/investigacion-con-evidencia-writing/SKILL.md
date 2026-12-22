@@ -5,10 +5,10 @@ description: >
   dicen lo mismo. Aplica el registro medido sobre un informe de investigación de
   12.239 palabras: periodo largo sostenido por subordinación, con «cuyo» y
   «ello» como junturas; conector de rango alto al frente de una de cada tres
-  oraciones; reformulación que vuelve a decir en llano lo que se acaba de decir;
-  léxico culto deliberado; corrección por «no X, sino Y»; enumeración dentro de
-  la prosa y no en viñetas; voz impersonal; y el cierre que estipula con qué
-  alcance se usará un término. Úsese cuando el usuario pida redactar, reescribir
+  oraciones; reformulación en llano de lo ya dicho; léxico culto deliberado;
+  corrección por «no X, sino Y»; enumeración dentro de la prosa y no en
+  viñetas; voz impersonal; estipulación del término antes de usarlo; y cierre
+  que declara qué quedó respondido. Úsese cuando el usuario pida redactar, reescribir
   o revisar informes de investigación, marcos teóricos, apartados de
   metodología, análisis de resultados, monografías, tesis, trabajos de grado y
   estados del arte. También aplica cuando pida «investigación con evidencia»,
@@ -30,42 +30,55 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Hay más de una posición o más de un dato sobre un mismo asunto, y no dicen lo mismo, porque esta forma avanza por la relación entre ellos y con uno solo no tiene con qué encadenar (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base. Donde la base y este documento parezcan chocar, gana la base y el defecto está aquí (sección 2).
-- Ocho apariciones. La base las prohíbe y la prohibición se mantiene: donde el corpus abre un inciso con raya, aquí va entre comas o entre paréntesis (sección 13.3).
-- La regla es dura y no admite matiz: en este tono, quien escribe no aparece. No dice yo, no dice nosotros y no dice creo (sección 8.1).
-- La voz citada sí dice yo, y se la deja decirlo (sección 8.3).
-- La enumeración va dentro de la prosa, nunca en viñetas (sección 6.5).
-- Lo que no se hereda es el adjetivo que no cambia nada (sección 13.4).
-- Raya, comillas rectas, porcentaje pegado, adjetivo vacío y gerundio sin verbo principal: ver (secciones 2 y 13)
-- Reserva concesiva, andamiaje escolar y verbos de atribución: ver (secciones 7.3, 7.4 y 7.7)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Falta evidencia | Cuando falta una de las clases, no se rellena: se dice cuál falta y qué habría permitido decidir (sección 10) |
-| Texto corto | Si el texto es corto y no hay recorrido de posiciones que cerrar, sencillamente no hay estipulación que escribir, y forzarla es peor que omitirla (sección 9.2) |
-
-### Pasos
-
-1. Comprobar la precondición (sección 1); identificar apartado (sección 9).
-2. Armar el periodo con subordinación, «cuyo», «ello» y punto y coma (sección 5); encadenar (sección 6); ajustar léxico y voz (secciones 7 y 8).
-3. Pasar la lista (sección 16); entregar (sección 14).
-
-### Entrega
-
-Se entrega el texto solo, sin preámbulo (sección 14).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/ritmo-y-periodo.md`, `references/encadenamiento.md`, `references/lexico-y-voz.md`, `references/estructura-y-ejemplos.md`: léelas enteras antes de redactar.
-- `references/limites-y-verificacion.md`: léela entera antes de redactar.
-- `references/fuentes.md`: solo procedencia.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/encadenamiento.md`: léela entera antes de escribir.
+- `references/estructura-y-ejemplos.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 17).
+- `references/lexico-y-voz.md`: léela entera antes de escribir.
+- `references/limites-y-verificacion.md`: léela entera antes de escribir.
+- `references/ritmo-y-periodo.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | Qué se midió, sobre qué, y qué no vale |
+| ritmo-y-periodo.md | 4 | Ritmo: la oración que sostiene una subordinación |
+| ritmo-y-periodo.md | 5 | El periodo por dentro: con qué se arma la oración larga |
+| encadenamiento.md | 6 | El encadenamiento: cada paso declara qué relación tiene con el anterior |
+| lexico-y-voz.md | 7 | Léxico: el registro es alto, y es deliberado |
+| lexico-y-voz.md | 8 | Voz y persona |
+| estructura-y-ejemplos.md | 9 | Los movimientos de la exposición |
+| estructura-y-ejemplos.md | 10 | El recurso característico: la afirmación que se sostiene por discrepancia |
+| estructura-y-ejemplos.md | 11 | Ejemplo de aplicación |
+| limites-y-verificacion.md | 12 | Lo que este tono no es |
+| limites-y-verificacion.md | 13 | Lo que el corpus hace y aquí no se copia |
+| limites-y-verificacion.md | 14 | Formato de entrega |
+| limites-y-verificacion.md | 15 | Errores característicos de este tono |
+| limites-y-verificacion.md | 16 | Lista de verificación de tono |
+| fuentes.md | 17 | Fuentes |
+
+### Pasos
+
+1. Rol y alcance (sección 1).
+2. El periodo por dentro: con qué se arma la oración larga (sección 5).
+3. Léxico: el registro es alto, y es deliberado (sección 7).
+4. Voz y persona (sección 8).
+5. Los movimientos de la exposición (sección 9).
+6. Formato de entrega (sección 14).
+7. Lista de verificación de tono (sección 16).
+
+### Entrega
+
+Ver (sección 14).

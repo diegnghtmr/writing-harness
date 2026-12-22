@@ -10,6 +10,8 @@
 Si el pedido no deja claro el modo, se decide por una sola cosa: si el usuario
 pidió otra forma para el texto. Si no la pidió, se corrige.
 
+No se pidió humanizar: «anti-slop-espanol» corre igual, con sus avisos, y «humanizar-espanol» no se carga.
+
 Al corregir no se aplica ningún tono, y no es la ausencia de la que habla la
 sección 2: la forma del texto ya la decidió su autor, y la base corrige lo que
 está mal escrito sin decidir cómo suena y sin tocar sus datos. Traducir un
@@ -51,7 +53,7 @@ excepciones actúa.
 3. Se mide el texto con la herramienta de medición del proyecto: con el tono elegido, sin tono al
    corregir, con la pasada de humanizar solo si se pidió y con el perfil de APA
    solo si se pidió. El anti-slop se mide siempre y sus advertencias no se piden
-   aparte.
+   aparte. Medir, corregir y volver a medir. Las instrucciones del proyecto, en el `AGENTS.md` de la carpeta de trabajo, dicen cómo medir.
 4. Se corrige y se vuelve a medir hasta que no quede ningún error. Un texto con
    errores no se entrega. El bloqueo es el comportamiento por defecto. Ante un
    error en una prohibición de la casa (raya, markdown en la entrega, emojis y

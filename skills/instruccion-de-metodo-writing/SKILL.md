@@ -4,7 +4,7 @@ description: >
   Skill de tono para el texto que le entrega al lector un método que puede
   ejecutar sobre sí mismo. Aplica el registro medido sobre veinte
   transcripciones de monólogo instructivo: oración corta con la mitad del texto
-  por debajo de catorce palabras, interpelación constante en imperativo, el
+  de catorce palabras o menos, interpelación constante en imperativo, el
   autor entrando con lo que hizo y con lo que le salió mal, y el cuerpo
   ordenado en pasos numerados que terminan en una instrucción ejecutable.
   Úsese cuando el usuario pida redactar, reescribir o revisar guías, manuales
@@ -28,43 +28,46 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Existe un procedimiento que el lector puede ejecutar sobre sí mismo, con pasos que admiten un orden y con alguien que ya lo recorrió (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base, y este skill no introduce ninguna ampliación propia sobre ella (sección 2).
-- El imperativo se conserva. Lo que no se hace es diluirlo en un «se recomienda»: pasar el imperativo a impersonal es perder el tono entero (sección 5.1).
-- El tuteo. La base lo prohíbe en su sección 9.2 y este documento no lo levanta (sección 5.3).
-- Nombra qué hay que hacer. Explica por qué ese paso está ahí y qué se rompe si se salta (sección 6.2).
-- Un método que ordena hacer algo tiene que decir de dónde sale lo que ordena. Ninguna cifra se inventa (sección 8).
-- La promesa de transformación no se traslada. Se sustituyen por lo que el método produce de verdad, que siempre es más pequeño y siempre es verificable: qué va a poder hacer el lector, en cuánto tiempo, con qué trabajo (sección 9.2).
-- Tamaño de oración, intensificadores y enlaces: ver (secciones 4.1, 9.1 y 9.3)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Asunto conceptual, o nadie debe hacer nada | Otro tono (sección 1) |
-| Colectivo | Donde el modelo se dirige a un colectivo, va «ustedes» con verbo en tercera del plural (sección 5.3) |
-| Fracaso propio | Es la sección 5.2 aplicada dentro del cuerpo, y tiene una condición: el fracaso tiene que ser el que el paso corrige (sección 7.2) |
-| Hallazgo | Si el paso descansa en un hallazgo, el hallazgo va con su autor y su año (sección 8) |
-
-### Pasos
-
-1. Abrir (sección 6.1).
-2. Ordenar los pasos (secciones 6.2 y 7.4); mostrar el procedimiento (sección 7.1).
-3. Cerrar (sección 6.3).
-4. Pasar las listas (sección 11) y entregar (sección 10).
-
-### Entrega
-
-Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 10).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/rasgos.md` y `references/estructura.md`: leer enteras antes de escribir.
-- `references/fuentes.md`: solo procedencia.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/estructura.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 12).
+- `references/rasgos.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| rasgos.md | 1 | Rol y alcance |
+| rasgos.md | 2 | Relación con la base normativa |
+| rasgos.md | 3 | Qué se midió, sobre qué, y qué no vale |
+| rasgos.md | 4 | Ritmo: la oración corta que manda |
+| rasgos.md | 5 | Voz y persona |
+| estructura.md | 6 | Estructura del texto |
+| estructura.md | 7 | Recursos característicos |
+| estructura.md | 8 | Manejo de datos y de citas |
+| estructura.md | 9 | Registro y léxico |
+| estructura.md | 10 | Formato de entrega |
+| estructura.md | 11 | Lista de verificación de tono |
+| fuentes.md | 12 | Fuentes |
+
+### Pasos
+
+1. Apertura: una persona antes que el asunto (sección 6.1).
+2. Desarrollo: el método ordenado (sección 6.2).
+3. Cierre: la consecuencia, no la promesa (sección 6.3).
+4. El par mal dicho y bien dicho (sección 7.1).
+5. El ejercicio con instrucciones (sección 7.4).
+6. Formato de entrega (sección 10).
+7. Lista de verificación de tono (sección 11).
+
+### Entrega
+
+Ver (sección 10).

@@ -6,7 +6,7 @@ description: >
   veinte transcripciones medidas: cada pieza corrige una lectura corriente del
   personaje, la reorganiza alrededor de ese concepto y la prueba con hechos de
   la obra. Se dirige al público en «ustedes», con léxico político y moral, y
-  cierra en una generalización sobre lo humano. Hereda toda la normativa de
+  cierra en una generalización sobre lo humano, lo político o la vida. Hereda toda la normativa de
   «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o
   revisar análisis de personajes, reseñas de manga o anime, crítica de cine o
   de series, guiones de video ensayo sobre ficción, o comentarios de capítulo.
@@ -29,44 +29,46 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Hay una figura que el texto puede tratar como personaje y hay una lectura corriente de ella que el texto va a corregir (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
-- Al público se le habla en «ustedes», con verbo en tercera del plural. No se alterna entre «ustedes» y «usted» dentro de un mismo texto. La generalización va con «uno», nunca con «tú» (sección 5.1).
-- El modo enumerativo produce inventarios de rasgos y este tono no los admite (sección 4.1).
-- Las citas de la obra son literales o no son citas. No se atribuyen intenciones al autor de la obra que la obra no muestre (sección 7.3).
-- La interpretación se marca como interpretación (sección 5.2).
-- Un movimiento del argumento por párrafo (sección 6.5).
-- Concepto, apertura y cierre: ver (secciones 4.3, 6.1, 6.4 y 6.6)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Sin figura ni lectura corriente | Si no hay figura, o no hay lectura corriente que corregir, la forma se queda sin su primer movimiento y corresponde otro tono (sección 1) |
-| Tono pedido por su nombre | Si el usuario pidió este tono por su nombre, esta forma se aplica igual y la línea del tono declara qué condición no se cumple (sección 1) |
-| Escena contradice tesis | Cuando la obra ofrece una escena que contradice la tesis, se cita esa escena y se explica por qué no la derriba (sección 6.2) |
-
-### Pasos
-
-1. Comprobar la precondición (sección 1); formular el concepto (sección 4.3).
-2. Abrir (sección 6.1); desarrollar (sección 6.2); cerrar (sección 6.4).
-3. Revisar base y tono (sección 11) y entregar (sección 9).
-
-### Entrega
-
-Si el usuario pide explicaciones sobre decisiones de forma, estas van separadas del texto producido. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite. Cuando el texto va a leerse en voz alta, se entrega sin marcas de formato (sección 9).
+Ver (sección 1).
 
 ### Referencias
 
-Leer enteras `references/rasgos.md` y `references/estructura.md` antes de escribir.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
 
-- `references/rasgos.md`: antes de redactar; alcance, concepto, voz y léxico.
-- `references/estructura.md`: antes de redactar; estructura, ritmo, obra, entrega, ejemplo y verificación.
-- `references/fuentes.md`: solo corpus y cifras.
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/estructura.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 12).
+- `references/rasgos.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| rasgos.md | 1 | Rol y alcance |
+| rasgos.md | 2 | Relación con la base normativa |
+| rasgos.md | 3 | Qué es esta forma de análisis y qué no es |
+| rasgos.md | 4 | Filosofía estilística: el concepto como lente |
+| rasgos.md | 5 | Voz y registro |
+| estructura.md | 6 | Estructura del texto |
+| estructura.md | 7 | Manejo de la obra y de sus fuentes |
+| estructura.md | 8 | Lo que este skill no afirma |
+| estructura.md | 9 | Formato de entrega |
+| estructura.md | 10 | Ejemplo de aplicación |
+| estructura.md | 11 | Lista de verificación de tono |
+| fuentes.md | 12 | Fuentes |
+
+### Pasos
+
+1. Rol y alcance (sección 1).
+2. El concepto abstracto que da nombre al análisis (sección 4.3).
+3. Apertura (sección 6.1).
+4. Desarrollo (sección 6.2).
+5. Cierre (sección 6.4).
+6. Formato de entrega (sección 9).
+7. Lista de verificación de tono (sección 11).
+
+### Entrega
+
+Ver (sección 9).

@@ -4,9 +4,12 @@
 // investigación lo desaconsejan por el riesgo de Goodhart: perseguir el puntaje
 // de un detector produce justo el parafraseo uniforme que los detectores
 // marcan. D11 lo acota con un tope de rondas. Ese tope lo puede imponer el
-// texto de la skill y no el verificador, que no cuenta rondas, así que el
-// contrato se vigila acá: si la frase se borra, la salvaguarda desaparece y
-// nadie lo nota.
+// texto de la skill y no el verificador, que no cuenta rondas, así que la
+// salvaguarda se vigila acá: si la frase se borra en `references/` o se pierde
+// el puntero en `SKILL.md`, nadie lo nota.
+//
+// En S9 el contrato de uso en `SKILL.md` no repite reglas: solo apunta a la
+// sección donde vive cada regla completa con sus excepciones.
 //
 // Y la skill definía dos veces la variabilidad de ráfaga, con dos magnitudes
 // distintas (la longitud de las oraciones en §3, la perplejidad en §4), de modo
@@ -44,16 +47,17 @@ function seccion(n: number): string {
 
 const contrato = extraerContrato(SKILL_MD);
 
-/** ¿El texto declara el tope de rondas en el contrato y en la sección 6? */
+/** ¿El contrato apunta a la sección 6 sin repetir la regla, y la sección 6 declara el tope? */
 const declaraElTope = (skillMd: string, archivos: readonly ArchivoDeSkill[] = [{ file: 'SKILL.md', content: skillMd }]): boolean => {
   const c = extraerContrato(skillMd);
   const s6 = seccionEn(archivos, 6) ?? '';
-  return /como máximo dos rondas de diagnóstico/u.test(c) && /como máximo dos rondas/u.test(s6);
+  return /\(sección 6\)/u.test(c) && !/como máximo dos rondas/u.test(c) && /como máximo dos rondas/u.test(s6);
 };
 
 describe('D11: el diagnóstico con detector tiene un tope de dos rondas', () => {
-  test('el contrato de uso lo declara como regla dura y apunta a su sección', () => {
-    assert.match(contrato, /como máximo dos rondas de diagnóstico[^.]*\(sección 6\)/u);
+  test('el contrato de uso apunta a la sección 6 y no repite la regla', () => {
+    assert.match(contrato, /\(sección 6\)/u);
+    assert.doesNotMatch(contrato, /como máximo dos rondas/u);
   });
 
   test('la sección 6 dice que tras la segunda ronda se entrega sea cual sea el puntaje', () => {
@@ -68,22 +72,36 @@ describe('D11: el diagnóstico con detector tiene un tope de dos rondas', () => 
     assert.match(s6, /prueba de autoría/u);
   });
 
-  test('canario: una skill sin el tope, o con otro, no lo declara', () => {
+  test('canario: una skill sin el tope en la sección 6, sin puntero o con regla repetida falla', () => {
     assert.equal(declaraElTope(SKILL_MD, ARCHIVOS), true);
-    assert.equal(declaraElTope(SKILL_MD.replace(/como máximo dos rondas/gu, 'las rondas que haga falta')), false);
-    // Solo en el contrato, o solo en la sección: tampoco basta.
-    const dos = /como máximo dos rondas de diagnóstico y reescritura/u;
-    assert.equal(declaraElTope(SKILL_MD.replace(dos, 'las rondas que haga falta')), false);
-    assert.equal(declaraElTope(SKILL_MD.replace(/como máximo dos rondas de\s+diagnóstico,/u, 'las rondas que haga falta,')), false);
-    // También funciona cuando la sección 6 se mueve a `references/`.
-    const soloContrato = '## Contrato de uso\n\n- Se aplican como máximo dos rondas de diagnóstico (sección 6).\n';
+    // Sin puntero en el contrato.
+    assert.equal(declaraElTope(SKILL_MD.replace(/\(sección 6\)/gu, '(sección 9)')), false);
+    // Con regla repetida en el contrato (viola S9).
+    const conRegla = '## Contrato de uso\n\n- Se aplican como máximo dos rondas de diagnóstico (sección 6).\n';
     const refS6 = '## 6. Diagnóstico\n\nSe permiten como máximo dos rondas.\n';
     assert.equal(
-      declaraElTope(soloContrato, [
-        { file: 'SKILL.md', content: soloContrato },
+      declaraElTope(conRegla, [
+        { file: 'SKILL.md', content: conRegla },
+        { file: 'references/diagnostico.md', content: refS6 },
+      ]),
+      false,
+    );
+    // Solo puntero en el contrato y regla completa en references/.
+    const soloPuntero = '## Contrato de uso\n\n1. Auditar y cotejar (sección 6).\n';
+    assert.equal(
+      declaraElTope(soloPuntero, [
+        { file: 'SKILL.md', content: soloPuntero },
         { file: 'references/diagnostico.md', content: refS6 },
       ]),
       true,
+    );
+    // Sin el tope en la sección 6.
+    assert.equal(
+      declaraElTope(soloPuntero, [
+        { file: 'SKILL.md', content: soloPuntero },
+        { file: 'references/diagnostico.md', content: '## 6. Diagnóstico\n\nLas rondas que haga falta.\n' },
+      ]),
+      false,
     );
   });
 });
@@ -95,8 +113,9 @@ describe('D10: se mantiene el enfoque de perplejidad', () => {
 });
 
 describe('C30: el contenido se conserva y esos datos van idénticos', () => {
-  test('el contrato lo declara', () => {
-    assert.match(contrato, /cifras, fechas, unidades, nombres propios y citas/u);
+  test('el contrato apunta a la sección 6 y no repite la regla', () => {
+    assert.match(contrato, /Flujo de trabajo \(sección 6\)/u);
+    assert.doesNotMatch(contrato, /cifras, fechas, unidades, nombres propios y citas/u);
   });
 
   test('la sección 6 manda cotejar con el original y deshacer cualquier diferencia', () => {

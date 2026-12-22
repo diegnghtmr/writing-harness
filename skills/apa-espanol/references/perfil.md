@@ -18,6 +18,8 @@ El perfil es la séptima edición, que es la vigente. Si el usuario no dice la
 edición, se aplica esa. No sirve para Vancouver, Chicago, IEEE ni otro
 sistema: cada uno tendría su propio perfil, y este no los imita.
 
+Pidió APA sin decir la edición: se aplica la séptima.
+
 Es un perfil sobre el texto y no un tono. Se suma a la base y al anti-slop, y a
 un tono si lo hay: el tono decide cómo suena, y este perfil, cómo se cita.
 Pedir APA no cambia el ritmo ni releva ninguna regla de longitud.
@@ -45,6 +47,13 @@ que no depende de ese texto no es provisional.
 Cuando la guía de la institución de destino contradice uno de los puntos
 provisionales, manda la guía y se aplica igual en todo el texto. Lo que la
 guía no toca sigue el perfil.
+
+**Entrega.** El texto con sus citas y su lista de referencias, en el formato que
+APA exige (sección 8). Aparte, cada detalle provisional que se aplicó y cada
+aviso que quedó con su motivo.
+
+Pasar la lista de verificación (sección 9) y entregar con lo provisional dicho
+aparte.
 
 La coma decimal es la de la base. Si el texto lleva decimales con punto, es un
 descuido de coherencia y no una convención: el perfil usa una sola.

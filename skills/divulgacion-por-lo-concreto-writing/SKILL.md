@@ -2,14 +2,15 @@
 name: divulgacion-por-lo-concreto-writing
 description: >
   Skill de tono para divulgación filosófica, humanística y cultural en español
-  latinoamericano. Explica a un lector que no es del oficio entrando por una
-  pregunta o un objeto concreto que ya está sobre la mesa, sobre treinta
-  guiones medidos: bisagra explícita hacia el autor que se va a leer, glosa
-  constante de los términos, cita corta con comentario pegado, ejemplo material
-  sostenido hasta agotarlo y digresión marcada. Interpelación al lector de
-  usted, con paso a «ustedes» al dirigirse al público. Alternancia de oraciones
-  medianas y mínimas, no periodo largo. Hereda toda la normativa de
-  «spanish-writing». Úsese cuando el usuario pida redactar, reescribir o revisar
+  latinoamericano. Explica a quien no es del oficio entrando por algo
+  concreto y verificable, con o sin incidente propio, sobre treinta guiones
+  medidos: bisagra explícita hacia el autor que se va a leer, glosa constante
+  de los términos, cita corta con comentario pegado, ejemplo material sostenido
+  hasta agotarlo y digresión marcada. Interpelación de usted al lector y de
+  «ustedes» al público (opcional en exposición cerrada). Oraciones
+  medianas y mínimas, con alguna de más de 40 palabras si el argumento la
+  pide. Hereda toda la normativa de «spanish-writing». Úsese cuando el
+  usuario pida redactar, reescribir o revisar
   guiones de video, ensayos de divulgación, material de clase, textos de blog o
   de pódcast, o exposiciones filosóficas y humanísticas para lector no
   especialista. También con «divulgación por lo concreto», «tono de
@@ -30,41 +31,54 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Hay un lector que no es del oficio y hay algo concreto por donde entrar (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base. En particular siguen prohibidos la raya, la semirraya y el guion largo, el punto y coma se usa según el §6.7 de la base, y sigue vigente el inventario de léxico vedado (sección 2).
-- La ampliación no autoriza el anglicismo suelto, que la base prohíbe y aquí también se prohíbe (sección 2).
-- La interpelación va de usted, sostenida a lo largo del texto: «fíjese en», «piense en», «como usted sabe», «no sé si se ha dado cuenta». Cuando se habla al público como cuerpo, la forma es «ustedes» con verbo en tercera del plural (sección 6.1).
-- Se escribe en oraciones de 12 a 26 palabras. Se evita la subordinación de tres niveles (sección 7).
-- Toda pregunta planteada se responde, se declara sin respuesta o se devuelve al lector como tarea (sección 6.4).
-- El texto termina sin recapitular (sección 5.5).
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Exposición cerrada | Cuando el asunto es una exposición cerrada, la interpelación puede desaparecer sin que el tono se caiga (sección 6.1) |
-| Punto y coma | Se conserva donde separa miembros con comas internas o une dos oraciones de relación estrecha, y se pasa a punto y seguido donde solo marcaba una pausa, que además favorece la oración mediana que este tono pide (sección 12) |
-| «De hecho», «básicamente» | Ver (sección 6.3) |
-
-### Pasos
-
-1. Comprobar la precondición (sección 1).
-2. Abrir por algo concreto y tender la bisagra hacia el autor (secciones 5.1 y 5.2); desarrollar (sección 5.3).
-3. Marcar cada digresión y cerrar con anuncio de lo que viene, remate breve o renuncia declarada al cierre (secciones 5.4 y 5.5).
-4. Pasar la lista (sección 15) y entregar en el formato fijado (sección 13).
-
-### Entrega
-
-Al redactar texto nuevo, entregar el texto solicitado (sección 13).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/movimientos.md`, `references/voz-y-ritmo.md`, `references/recursos.md`, `references/entrega-y-verificacion.md`: leer enteras antes de escribir.
-- `references/fuentes.md` (sección 16): solo procedencia.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/entrega-y-verificacion.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 16).
+- `references/movimientos.md`: léela entera antes de escribir.
+- `references/recursos.md`: léela entera antes de escribir.
+- `references/voz-y-ritmo.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | De dónde sale este tono, y qué se midió |
+| alcance-y-medicion.md | 4 | Las cinco cifras que gobiernan el resto |
+| movimientos.md | 5 | Los movimientos del texto |
+| voz-y-ritmo.md | 6 | Voz y registro |
+| voz-y-ritmo.md | 7 | Oraciones y párrafos |
+| voz-y-ritmo.md | 8 | La glosa, y la etimología dentro de ella |
+| recursos.md | 9 | Citas y verificación de fuentes |
+| recursos.md | 10 | Ejemplos y analogías |
+| recursos.md | 11 | Primera persona, humor y honestidad |
+| recursos.md | 12 | Lo que el original hace y aquí no se copia |
+| entrega-y-verificacion.md | 13 | Formato de entrega |
+| entrega-y-verificacion.md | 14 | Ejemplo de aplicación |
+| entrega-y-verificacion.md | 15 | Lista de verificación de tono |
+| fuentes.md | 16 | Fuentes |
+
+### Pasos
+
+1. Rol y alcance (sección 1).
+2. Apertura: una entrada concreta, con o sin incidente (sección 5.1).
+3. La bisagra: del incidente al autor (sección 5.2).
+4. Desarrollo: pregunta, respuesta, ejemplo (sección 5.3).
+5. Digresión marcada (sección 5.4).
+6. Cierre: se anuncia lo que viene o se remata corto (sección 5.5).
+7. Formato de entrega (sección 13).
+8. Lista de verificación de tono (sección 15).
+
+### Entrega
+
+Ver (sección 13).

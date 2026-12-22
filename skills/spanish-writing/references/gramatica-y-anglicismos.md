@@ -2,6 +2,8 @@
 
 ## 4. Reglas gramaticales obligatorias
 
+Haber impersonal en singular y signos de apertura siempre; ni condicional en la prótasis, ni coma entre sujeto y verbo salvo inciso, ni dequeísmo ni queísmo; el gerundio de posterioridad se evita, y solo se deja el que la norma admite.
+
 ### 4.1. Haber impersonal: siempre singular
 
 El verbo «haber» en uso impersonal no concuerda con el complemento directo.

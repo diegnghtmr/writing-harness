@@ -64,3 +64,50 @@ test('S8: no quedan referencias obsoletas en los documentos', () => {
   assert.doesNotMatch(readFileSync('evals/codificacion.test.ts', 'utf8'), /AGENTS\.md, en «4\. Verificar»/u);
   assert.doesNotMatch(readFileSync('evals/documentacion.test.ts', 'utf8'), /parte I/iu);
 });
+
+test('S8: el permiso no remite a una prohibición ajena', () => {
+  const guia = readFileSync('AGENTS.md', 'utf8');
+  assert.doesNotMatch(guia, /`--permitir` rige la última prohibición/u);
+  assert.match(guia, /`--permitir` rige la viñeta sobre `--permitir`/u);
+});
+
+test('S8: ningún documento ubica las listas de verificación en el SKILL.md', () => {
+  for (const p of ['docs/usar.md', 'docs/verificar.md', 'README.md']) {
+    const t = readFileSync(p, 'utf8');
+    assert.doesNotMatch(t, /listas del SKILL\.md|lista de verificación del final de cada\s+skill/u, p);
+  }
+});
+
+test('S9/T22: CONTRIBUTING.md describe el contrato S9 y la tabla de entrada en references/', () => {
+  const contrib = lee('CONTRIBUTING.md');
+  assert.doesNotMatch(contrib, /### Reglas duras|### Decisiones|Activación, Reglas duras, Decisiones/u);
+  assert.match(contrib, /### Activación[^]*### Referencias[^]*### Mapa[^]*### Pasos[^]*### Entrega/u);
+  assert.doesNotMatch(contrib, /`skills\/redactar-espanol\/SKILL\.md`: la fila de la tabla/u);
+  assert.match(contrib, /`skills\/redactar-espanol\/references\/enrutamiento\.md`/u);
+});
+
+test('S9/T22: AGENTS.md paso 1 carga modo-y-entrega.md antes de decidir el modo', () => {
+  assert.match(plano, /1\. \*\*Carga la skill de entrada\.\*\*[^]*redactar-espanol\/references\/modo-y-entrega\.md[^]*Salida: sabes el modo/u);
+});
+
+test('S9/T22: docs/usar.md indica leer entera cada referencia que lista cada capa', () => {
+  const usar = lee('docs/usar.md');
+  assert.match(usar, /Se leen además siempre, enteras y antes de escribir, cada capa y todas las referencias que lista/u);
+});
+
+test('S9/T23: CONTRIBUTING.md separa SKILL.md de references/ y marca references/ como obligatorio', () => {
+  const contribRaw = readFileSync('CONTRIBUTING.md', 'utf8');
+  const contrib = lee('CONTRIBUTING.md');
+  const seccion1 = /### 1\. La skill([\s\S]*?)Siete cosas que un gate/u.exec(contrib)?.[1] ?? '';
+  assert.ok(seccion1.length > 0, 'no se encontró la sección 1 de CONTRIBUTING.md');
+  assert.doesNotMatch(
+    seccion1,
+    /`evals\/contrato-textual\.test\.ts`; la sección 1 con qué decide ese tono/u,
+  );
+  assert.match(
+    seccion1,
+    /En `references\/\*\.md` viven las secciones numeradas/u,
+  );
+  assert.doesNotMatch(contribRaw, /references\/\s+#\s+opcional:/u);
+  assert.match(contribRaw, /references\/\s+#\s+obligatorio:/u);
+});

@@ -71,28 +71,35 @@ aplica directamente y el enrutamiento no se recorre.
 
 ## 3. Escribir con la skill delante
 
-Se lee el `SKILL.md` completo del tono elegido, no su resumen. Están en
-`skills/<id>-writing/SKILL.md` y traen, en este orden: un contrato de uso que
-resume las reglas duras y los pasos y no reemplaza al resto, qué decide ese tono, qué
-se midió y qué no vale de esa medición, el ritmo en cifras, la voz, la
-estructura, los recursos, y una lista de verificación numerada, que está en sus `references/`.
+Se lee el `SKILL.md` del tono elegido y, enteras, las referencias que manda
+leer. El `SKILL.md` está en `skills/<id>-writing/SKILL.md` y es un contrato de
+uso que no enuncia reglas: lista las referencias, da el mapa de sus secciones
+y los pasos con su sección. Las reglas, con sus condiciones y excepciones,
+están en `skills/<id>-writing/references/`: qué decide ese tono, qué se midió
+y qué no vale de esa medición, el ritmo en cifras, la voz, la estructura, los
+recursos y una lista de verificación numerada, que está en sus
+`references/`.
 
-Se leen además siempre, en este orden:
+Se leen además siempre, enteras y antes de escribir, cada capa y todas las
+referencias que lista en su sección `### Referencias`, en este orden:
 
-- `skills/redactar-espanol/SKILL.md`, que ya decidió el modo, el tono y la
-  entrega en el paso 1.
-- `skills/spanish-writing/SKILL.md`, la base, que rige en todos los casos.
-- `skills/anti-slop-espanol/SKILL.md` y su catálogo
-  `references/patrones-de-ia.md`, que rigen siempre junto a la base: no se
-  piden ni se desactivan.
-- `skills/humanizar-espanol/SKILL.md`, solo si el usuario pidió humanizar con
-  esas palabras. Lleva a fondo el ritmo y se apoya en el catálogo de
-  `anti-slop-espanol`, que se lee entero igual.
-- `skills/apa-espanol/SKILL.md`, solo si el usuario pidió APA, con esa palabra o
-  con el nombre de sus normas (D14). Es el perfil de la edición oficial en
-  español: citas, referencias, bloques de cita, IA generativa y lenguaje sin
-  sesgos. No es un tono y se suma a los demás. Lo que depende del texto de El
-  Manual Moderno, que no se pudo leer, está marcado como provisional en la skill.
+- `skills/redactar-espanol/SKILL.md` y sus referencias (`modo-y-entrega.md` y
+  `enrutamiento.md`), que ya decidieron el modo, el tono y la entrega en el
+  paso 1.
+- `skills/spanish-writing/SKILL.md` y todas sus referencias, la base, que rige
+  en todos los casos.
+- `skills/anti-slop-espanol/SKILL.md` y todas sus referencias (`guia.md` y
+  `patrones-de-ia.md`), que rigen siempre junto a la base: no se piden ni se
+  desactivan.
+- `skills/humanizar-espanol/SKILL.md` y todas sus referencias, solo si el
+  usuario pidió humanizar con esas palabras. Lleva a fondo el ritmo y se apoya
+  en el catálogo de `anti-slop-espanol`, que se lee entero igual.
+- `skills/apa-espanol/SKILL.md` y todas sus referencias, solo si el usuario
+  pidió APA, con esa palabra o con el nombre de sus normas (D14). Es el perfil
+  de la edición oficial en español: citas, referencias, bloques de cita, IA
+  generativa y lenguaje sin sesgos. No es un tono y se suma a los demás. Lo que
+  depende del texto de El Manual Moderno, que no se pudo leer, está marcado como
+  provisional en la skill.
 
 ## 7. Lo que no se hace al usar
 

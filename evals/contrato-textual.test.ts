@@ -1,335 +1,758 @@
-// Puerta mecánica del contrato de uso (S7, T18).
+// Puerta mecánica del contrato solo con punteros (S9, T20).
 //
-// Tres rondas de verificación encontraron líneas del contrato de uso que eran
-// abreviaturas escritas por un modelo de una regla de `references/`, y cada una
-// perdió un calificador, una excepción, una condición o un alcance. Corregirlas
-// de a una no converge, así que este archivo lo vuelve mecánico: en el contrato
-// de cada skill no hay reglas parafraseadas.
+// Cuatro rondas de verificación mostraron que cualquier línea del contrato que
+// repite o resume una regla de `references/` puede desviarse: una abreviatura
+// pierde un calificador y una oración literal se vuelve absoluta cuando su
+// excepción vive en la oración siguiente. En S9 el `SKILL.md` no enuncia
+// ninguna regla propia: solo activación por puntero, lista de referencias
+// obligatorias, mapa literal de secciones, pasos imperativos con puntero y
+// entrega por puntero. `references/` es la única fuente de verdad.
 //
-// Se miden las viñetas de «Reglas duras», las celdas «Acción» de «Decisiones» y
-// la sección «Entrega». A cada una se le quita el puntero final «(sección N)» y
-// se parte en cláusulas por «;» y por punto final de oración. Cada cláusula
-// tiene que ser una de estas dos cosas:
-//
-//   (a) IDÉNTICA, salvo espacios y mayúsculas, a una cláusula COMPLETA de algún
-//       `references/*.md` de la misma skill, delimitada allí por puntuación de
-//       oración, por «;», por una viñeta, un párrafo o una celda. Un trozo
-//       sacado del medio de una oración de la referencia no cuenta: así se
-//       perdían los calificadores.
-//   (b) un puntero puro que no enuncia ninguna regla: «Citas: ver (secciones
-//       9.1 y 9.2)» o «Ver sección 6.3».
-//
-// Los «Pasos» y la «Activación» no se exigen idénticos, pero no pueden enunciar
-// una condición propia: una cláusula con calificador que no sea (a) ni (b) falla.
-//
-// No es el contrato de evidencia ni la forma del contrato, que vigila
-// `contrato-de-uso.test.ts`.
+// Se mide el cuerpo ENTERO después del frontmatter, incluida la prosa antes de
+// la primera viñeta, toda celda de tabla y toda columna.
 
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { SKILLS_DIR, skillNames } from '../src/skills.ts';
+import { TONE_IDS } from '../src/rules.ts';
+import { ENTRADA, SKILLS_DIR, skillNames } from '../src/skills.ts';
 
 const LF = (s: string) => s.replace(/\r\n/gu, '\n');
 
-/** Mayúsculas, espacios y marcas de Markdown fuera; puntuación de borde fuera. */
-export function normaliza(s: string): string {
-  return s
-    .replace(/\*\*|`/gu, '')
-    .replace(/\s+/gu, ' ')
-    .trim()
-    .toLowerCase()
-    .replace(/^[-–\s]+/u, '')
-    .replace(/[\s.:;,]+$/u, '')
-    .trim();
-}
+const BASE = 'spanish-writing';
+const TONES = new Set(TONE_IDS.map((id) => `${id}-writing`));
 
 /**
- * Parte un texto en cláusulas: en cada «;» y en cada fin de oración (punto,
- * cierre de interrogación o de exclamación seguido de espacio y de una
- * mayúscula, una comilla de apertura, un signo de apertura, un dígito o un
- * paréntesis). Un punto seguido de minúscula («et al. y», «s. f. de») o pegado
- * a un dígito («4.822») no parte nada.
+ * Extrae las constantes exactas que `evals/puerta.test.ts` fija byte a byte,
+ * para no copiarlas aquí y que las dos pruebas no puedan divergir.
  */
-export function clausulas(texto: string): string[] {
-  return texto
-    .replace(/\s+/gu, ' ')
-    .split(/;\s*|(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ«¿¡"(\d])/u)
-    .map((c) => c.trim())
-    .filter((c) => c.length > 0);
+function leerConstantesDePuerta(): {
+  CARGA: string;
+  BLOQUE_DE_TONO: string;
+  A_LA_ENTRADA: string;
+} {
+  const src = LF(readFileSync(join(import.meta.dirname, 'puerta.test.ts'), 'utf8'));
+  const carga = /^const CARGA = '([^']+)';$/mu.exec(src)?.[1];
+  const bloqueMatch = /^const BLOQUE_DE_TONO = \[\n([\s\S]*?)\n\]\.join\(' '\);$/mu.exec(src);
+  const entradaMatch = /^const A_LA_ENTRADA = `([^`]+)`;$/mu.exec(src);
+  assert.ok(carga, 'no se pudo leer CARGA desde evals/puerta.test.ts');
+  assert.ok(bloqueMatch, 'no se pudo leer BLOQUE_DE_TONO desde evals/puerta.test.ts');
+  assert.ok(entradaMatch, 'no se pudo leer A_LA_ENTRADA desde evals/puerta.test.ts');
+  const bloque = [...(bloqueMatch[1] as string).matchAll(/'([^']+)'/gu)].map((m) => m[1] as string).join(' ');
+  const aLaEntrada = (entradaMatch[1] as string).replace('${ENTRADA}', ENTRADA);
+  return { CARGA: carga, BLOQUE_DE_TONO: bloque, A_LA_ENTRADA: aLaEntrada };
 }
 
-/** Las unidades de un archivo Markdown: párrafo, viñeta, celda de tabla o encabezado. */
-function unidades(md: string): string[] {
-  const out: string[] = [];
-  let actual: string[] = [];
-  const cierra = () => {
-    if (actual.length > 0) out.push(actual.join(' '));
-    actual = [];
-  };
-  for (const linea of LF(md).split('\n')) {
-    if (linea.trim() === '') {
-      cierra();
-    } else if (/^#{1,6}\s/u.test(linea)) {
-      cierra();
-      out.push(linea.replace(/^#{1,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?/u, ''));
-    } else if (linea.startsWith('|')) {
-      cierra();
-      if (/^\|[\s:|-]+\|?$/u.test(linea)) continue;
-      for (const celda of linea.split('|')) if (celda.trim() !== '') out.push(celda);
-    } else if (/^\s*(?:[-*]|\d+\.)\s+/u.test(linea)) {
-      cierra();
-      actual.push(linea.replace(/^\s*(?:[-*]|\d+\.)\s+/u, ''));
-    } else {
-      actual.push(linea);
-    }
-  }
-  cierra();
-  return out;
-}
+const PUERTA = leerConstantesDePuerta();
+
+const AVISO_REFERENCIAS =
+  'Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.';
 
 /**
- * Una etiqueta inicial («Regla operativa: …») no es parte de la regla, así que
- * la cláusula sin ella también cuenta como completa. Solo se admite una
- * etiqueta corta sin negación ni calificador: quitar «Lo que el registro no
- * admite:» sería perder justo el calificador.
+ * Textos estructurales permitidos fuera de los punteros y del mapa. Cada
+ * entrada dice POR QUÉ existe. Ninguna enuncia una regla de redacción.
  */
-function sinEtiqueta(c: string): string | null {
-  const m = /^([^:]{1,40}): (.+)$/u.exec(c);
-  if (m === null) return null;
-  const etiqueta = m[1] as string;
-  if (etiqueta.split(' ').length > 3) return null;
-  if (/\b(?:no|nunca|sin|ni|lo|que|salvo|solo|si|siempre)\b/iu.test(etiqueta)) return null;
-  return m[2] as string;
-}
-
-const refsDe = (n: string) => {
-  const dir = join(SKILLS_DIR, n, 'references');
-  return existsSync(dir)
-    ? readdirSync(dir)
-        .filter((f) => f.endsWith('.md'))
-        .sort()
-        .map((f) => LF(readFileSync(join(dir, f), 'utf8')))
-    : [];
-};
-
-type Corpus = { claves: Set<string>; originales: string[] };
-
-/** Las cláusulas completas de las referencias de una skill. */
-export function corpusDe(n: string): Corpus {
-  const claves = new Set<string>();
-  const originales: string[] = [];
-  for (const md of refsDe(n)) {
-    for (const u of unidades(md)) {
-      for (const c of clausulas(u.replace(/\*\*/gu, ''))) {
-        claves.add(normaliza(c));
-        originales.push(c);
-        const resto = sinEtiqueta(c);
-        if (resto !== null) claves.add(normaliza(resto));
-      }
-    }
-  }
-  return { claves, originales };
-}
-
-/** El contrato de uso de un SKILL.md. */
-export const contratoDe = (md: string): string =>
-  /^## Contrato de uso\n([\s\S]*?)(?=^## |$(?![\s\S]))/mu.exec(LF(md))?.[1] ?? '';
-
-/** El texto de una parte del contrato, hasta la parte siguiente. */
-const parteDe = (contrato: string, nombre: string): string =>
-  new RegExp(`^### ${nombre}\\n([\\s\\S]*?)(?=^### |(?![\\s\\S]))`, 'mu').exec(contrato)?.[1] ?? '';
-
-const PUNTERO_FINAL = /\s*\(secci(?:ón|ones) [^)]+\)\.?\s*$/u;
-
-/** Las viñetas de una parte, con sus líneas de continuación unidas. */
-const vinetasDe = (t: string): string[] =>
-  t
-    .split(/^- /mu)
-    .slice(1)
-    .map((v) => v.replace(/\s+/gu, ' ').trim());
-
-/** Las celdas «Acción» de la tabla de decisiones. */
-const accionesDe = (t: string): string[] =>
-  t
-    .split('\n')
-    .filter((l) => l.startsWith('|'))
-    .slice(2)
-    .map((l) => l.split('|').slice(1, -1))
-    .map((celdas) => (celdas[1] ?? '').trim())
-    .filter((c) => c !== '');
-
-/**
- * Cláusulas estructurales que no son reglas. Cada una dice POR QUÉ no se
- * mide. Se mantiene por debajo de 15 entradas: una lista larga sería otra
- * manera de parafrasear.
- */
-export const PERMITIDAS: readonly { clausula: string; porque: string }[] = [
+export const PERMITIDAS: readonly { texto: string; porque: string }[] = [
   {
-    clausula: 'Cumplir «spanish-writing»',
-    porque: 'Es el puntero a la skill base, que se carga aparte; la regla vive en esa skill y no en las referencias del tono.',
+    texto: PUERTA.BLOQUE_DE_TONO,
+    porque:
+      'evals/puerta.test.ts fija ese texto byte a byte, así que no puede desviarse; es la puerta de carga entre skills, no una regla de references/.',
   },
   {
-    clausula: 'Aplicar «spanish-writing»',
-    porque: 'Variante del puntero a la skill base; igual que la anterior, no enuncia nada que se pueda abreviar.',
+    texto: `${PUERTA.CARGA}.`,
+    porque:
+      'evals/puerta.test.ts fija el arranque CARGA byte a byte en redactar-espanol; es la puerta de carga entre skills, no una regla de references/.',
   },
   {
-    clausula: 'Otro tono',
-    porque: 'Enrutamiento: dice a dónde se va, no qué regla rige; la condición del enrutamiento va en la Activación y en referencias.',
+    texto: `**Antes de seguir.** ${PUERTA.A_LA_ENTRADA} ahora.`,
+    porque:
+      'evals/puerta.test.ts fija A_LA_ENTRADA byte a byte en spanish-writing; es la puerta de carga entre skills, no una regla de references/.',
   },
   {
-    clausula: 'Otra skill',
-    porque: 'Enrutamiento hacia otra skill; no es una regla del texto.',
+    texto: `${PUERTA.CARGA}. ${PUERTA.A_LA_ENTRADA} también.`,
+    porque:
+      'evals/puerta.test.ts fija CARGA y A_LA_ENTRADA byte a byte en capas y pasadas; es la puerta de carga entre skills, no una regla de references/.',
   },
   {
-    clausula: 'No corresponde',
-    porque: 'Resultado de enrutamiento de una fila de decisión; la condición está en la columna Situación, que se cita de la referencia.',
+    texto: AVISO_REFERENCIAS,
+    porque:
+      'Es la línea estructural exigida por S9 para avisar al agente que las reglas, condiciones y excepciones viven en references/ y que este contrato no las repite.',
   },
 ];
 
-const ETIQUETA_SIN_REGLA = /\b(?:nunca|siempre|no|ni|salvo|solo|prohib\w*|si|cuando|aunque)\b/iu;
+const PARTES = ['Activación', 'Referencias', 'Mapa', 'Pasos', 'Entrega'] as const;
 
-/** ¿La cláusula es un puntero puro? «Ver sección 6.3», «Citas: ver (secciones 9.1 y 9.2)». */
-export function esPuntero(c: string): boolean {
-  const n = normaliza(c);
-  const m = /^(?:([^:]{1,180}): )?(ver|leer)(?: (?:entera|enteras|entero|enteros))?(?: secci(?:ón|ones) \d+(?:\.\d+)*(?:(?: y |, | a )\d+(?:\.\d+)*)*)?$/u.exec(
-    n,
-  );
-  if (m === null) return false;
-  const etiqueta = m[1];
-  return etiqueta === undefined || (etiqueta.split(' ').length <= 25 && !ETIQUETA_SIN_REGLA.test(etiqueta));
+const NUM = '\\d+(?:\\.\\d+)*';
+const LISTA_NUM = `${NUM}(?:,\\s*${NUM})*(?:\\s+y\\s+${NUM})?`;
+const ARCHIVO_REF_RE = 'references/[a-z0-9-]+\\.md';
+const ARCHIVO_EN_PUNTERO = `\`?(?:${BASE}/)?${ARCHIVO_REF_RE}\`?`;
+const PUNTERO_CUERPO = `(?:sección ${NUM}|secciones ${NUM}(?:,\\s*${NUM})*\\s+y\\s+${NUM}|secciones ${NUM}(?:,\\s*${NUM})+)`;
+const PUNTERO_PAREN = new RegExp(`^\\(${PUNTERO_CUERPO}(?:\\s+de\\s+${ARCHIVO_EN_PUNTERO})?\\)$`, 'u');
+const PUNTERO_FINAL = /\s+(\([^)]*\))\.?$/u;
+const PUNTERO_PURO = new RegExp(
+  `^Ver\\s+\\(${PUNTERO_CUERPO}(?:\\s+de\\s+${ARCHIVO_EN_PUNTERO})?\\)\\.?$`,
+  'u',
+);
+
+const PASO_LEER = new RegExp(`^\\d+\\.\\s+Leer\\s+\`(${ARCHIVO_REF_RE})\`\\s+entera antes de escribir\\.$`, 'u');
+const PASO_SECCION = new RegExp(`^\\d+\\.\\s+(.+?)\\s+\\(sección (${NUM})\\)\\.$`, 'u');
+const REF_BASE_LINEA = new RegExp(`^- «${BASE}» y sus referencias: leer enteras antes de escribir\\.$`, 'u');
+const REF_ARCHIVO_OBLIGATORIO = new RegExp(
+  `^- \`(${ARCHIVO_REF_RE})\`: léela entera antes de (?:escribir|redactar o corregir|elegir el tono|entregar)\\.$`,
+  'u',
+);
+const REF_FUENTES = new RegExp(`^- \`(references/fuentes\\.md)\`: procedencia y fuentes(?: \\(sección ${NUM}\\))?\\.$`, 'u');
+
+const TITULO_REGLA_PROHIBIDA =
+  /[.!?;—–()]|(?<!\p{L})(?:se permite|proh[ií]b\p{L}*|nunca|salvo|excepto|debe[ns]?|obligatori\p{L}*|inventar|omitir|ignorar|conservar\s+todos|únicamente)(?!\p{L})/iu;
+
+const TITULOS_CANONICOS: Readonly<Record<string, string>> = {
+  'anti-slop-espanol': '# Anti-slop: los patrones de IA que se evitan siempre',
+  'apa-espanol': '# Perfil APA en español',
+  'argumentacion-con-adversario-writing': '# Skill de tono para la polémica razonada: la tesis primero y el adversario con cuerpo',
+  'argumentacion-contra-doctrina-writing': '# Skill de tono expositivo-analítico: la refutación ordenada',
+  'comunicacion-formal-civica-writing': '# Skill de tono cívico y jurídico: la prueba a la vista',
+  'comunicacion-formal-impersonal-writing': '# Skill de tono académico-formal: economía expresiva',
+  'critica-de-epoca-writing': '# Skill de tono: el diagnóstico breve por oposición',
+  'critica-de-personaje-writing': '# Skill de tono para crítica de ficción: el concepto como lente',
+  'divulgacion-de-actualidad-writing': '# Skill de tono de actualidad: el explicador de coyuntura',
+  'divulgacion-de-fundamentos-writing': '# Skill de tono divulgativo-técnico: lo que hay por debajo',
+  'divulgacion-de-mecanismo-writing': '# Skill de tono divulgativo-técnico: reducir el mecanismo a su versión mínima',
+  'divulgacion-para-actuar-writing': '# Skill de tono divulgativo-tecnológico: el mecanismo y la cifra',
+  'divulgacion-por-lo-concreto-writing': '# Skill de tono divulgativo: la exposición de sobremesa',
+  'humanizar-espanol': '# Humanizar textos en español neutro académico',
+  'instruccion-de-metodo-writing': '# Skill de tono de método: el que ordena lo que hay que hacer',
+  'investigacion-con-evidencia-writing': '# Skill de tono de investigación: el que encadena lo que expone',
+  'redactar-espanol': '# Entrada: modo, tono y entrega de un texto en español',
+  'spanish-writing': '# Base normativa del español',
+};
+
+function compararSeccion(a: string, b: string): number {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const va = pa[i] ?? 0;
+    const vb = pb[i] ?? 0;
+    if (va !== vb) return va - vb;
+  }
+  return 0;
 }
 
-const esPermitida = (c: string) => PERMITIDAS.some((p) => normaliza(p.clausula) === normaliza(c));
+const MAPA_CABECERA = '| Archivo | Sección | Título |';
+const MAPA_SEPARADOR = '| --- | --- | --- |';
+const MAPA_FILA = new RegExp(`^\\| ([a-z0-9-]+\\.md) \\| (-|${NUM}) \\| (.+) \\|$`, 'u');
 
-const tokens = (s: string) => new Set(normaliza(s).split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 2));
+type EncabezadoRef = { num: string | null; titulo: string };
 
-/** La cláusula de referencia más parecida, para el mensaje de fallo. */
-function masCercana(c: string, originales: string[]): string {
-  const a = tokens(c);
-  let mejor = '';
-  let mejorPuntaje = -1;
-  for (const o of originales) {
-    const b = tokens(o);
-    let comunes = 0;
-    for (const t of a) if (b.has(t)) comunes++;
-    const puntaje = comunes / (a.size + b.size - comunes || 1);
-    if (puntaje > mejorPuntaje) {
-      mejorPuntaje = puntaje;
-      mejor = o;
+/** Encabezados reales (`##`, `###`, `####`) de un archivo Markdown de referencia. */
+export function encabezadosDe(md: string): EncabezadoRef[] {
+  const out: EncabezadoRef[] = [];
+  for (const linea of LF(md).split('\n')) {
+    const m = /^#{2,4}\s+(?:(\d+(?:\.\d+)*)\.\s+)?(.+?)\s*$/u.exec(linea);
+    if (m) out.push({ num: m[1] ?? null, titulo: m[2] as string });
+  }
+  return out;
+}
+
+/** Mapa `references/<archivo>.md` -> encabezados reales de una skill. */
+export function indiceReferencias(skill: string): Map<string, EncabezadoRef[]> {
+  const map = new Map<string, EncabezadoRef[]>();
+  const dir = join(SKILLS_DIR, skill, 'references');
+  if (!existsSync(dir)) return map;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+    map.set(`references/${f}`, encabezadosDe(readFileSync(join(dir, f), 'utf8')));
+  }
+  return map;
+}
+
+function bloqueDeCargaEsperado(skill: string): string {
+  if (skill === BASE) return `**Antes de seguir.** ${PUERTA.A_LA_ENTRADA} ahora.`;
+  if (skill === ENTRADA) return `${PUERTA.CARGA}.`;
+  if (TONES.has(skill)) return PUERTA.BLOQUE_DE_TONO;
+  return `${PUERTA.CARGA}. ${PUERTA.A_LA_ENTRADA} también.`;
+}
+
+function extraerNumerosYPais(paren: string): { nums: string[]; archivo: string | null } | null {
+  if (!PUNTERO_PAREN.test(paren)) return null;
+  const sinParen = paren.slice(1, -1);
+  const deMatch = /\s+de\s+`?((?:spanish-writing\/)?references\/[a-z0-9-]+\.md)`?$/u.exec(sinParen);
+  const archivo = deMatch ? (deMatch[1] as string) : null;
+  const parteNums = deMatch ? sinParen.slice(0, deMatch.index) : sinParen;
+  const nums = [...parteNums.matchAll(new RegExp(NUM, 'gu'))].map((m) => m[0]);
+  return { nums, archivo };
+}
+
+function verificarPunteroExiste(
+  skill: string,
+  linea: string,
+  paren: string,
+  indice: Map<string, EncabezadoRef[]>,
+  indiceBase: Map<string, EncabezadoRef[]>,
+): string | null {
+  const parsed = extraerNumerosYPais(paren);
+  if (parsed === null) return `${skill}: puntero inválido en «${linea}»`;
+  const target = parsed.archivo?.startsWith(`${BASE}/`)
+    ? { file: parsed.archivo.slice(BASE.length + 1), idx: indiceBase }
+    : { file: parsed.archivo, idx: indice };
+  if (target.file !== null && !target.idx.has(target.file)) {
+    return `${skill}: puntero cita archivo inexistente «${parsed.archivo}» en «${linea}»`;
+  }
+  const pool =
+    target.file !== null
+      ? (target.idx.get(target.file) ?? [])
+      : [...target.idx.values()].flat();
+  const existentes = new Set(pool.map((h) => h.num).filter((n): n is string => n !== null));
+  for (const num of parsed.nums) {
+    if (!existentes.has(num)) {
+      return `${skill}: puntero cita sección inexistente «${num}» en «${linea}»`;
     }
   }
-  return mejor;
+  return null;
 }
 
-export type Fallo = { skill: string; parte: string; clausula: string; cercana: string };
+/** Valida un bloque de `SKILL.md` completo (cuerpo después del frontmatter) contra S9. */
+export function evaluarContratoS9(
+  skill: string,
+  md: string,
+  indice: Map<string, EncabezadoRef[]> = indiceReferencias(skill),
+  indiceBase: Map<string, EncabezadoRef[]> = indiceReferencias(BASE),
+): string[] {
+  const fallos: string[] = [];
+  const norm = LF(md);
+  const cuerpo = norm.replace(/^---\n[\s\S]*?\n---\n/u, '');
+  const lineas = cuerpo.split('\n');
 
-/** Las cláusulas de un texto del contrato que no son (a), (b) ni permitidas. */
-export function fallosDe(skill: string, parte: string, texto: string, corpus: Corpus): Fallo[] {
-  const sinPuntero = texto.replace(PUNTERO_FINAL, '');
-  const fallos: Fallo[] = [];
-  if (esPuntero(texto) || esPuntero(sinPuntero)) return fallos;
-  for (const c of clausulas(sinPuntero)) {
-    if (corpus.claves.has(normaliza(c)) || esPuntero(c) || esPermitida(c)) continue;
-    fallos.push({ skill, parte, clausula: c, cercana: masCercana(c, corpus.originales) });
+  let seccion: 'PRE' | 'Activación' | 'Referencias' | 'Mapa' | 'Pasos' | 'Entrega' | 'OTRA' = 'PRE';
+  let vioTitulo = false;
+  let vioContrato = false;
+  let vioBloqueCarga = false;
+  let vioAviso = false;
+  let vioRefBase = false;
+  let vioCabeceraMapa = false;
+  let vioSeparadorMapa = false;
+  let filasMapa = 0;
+  let actPunteros = 0;
+  let entPunteros = 0;
+  let enBloqueCarga = false;
+  let bufferCarga: string[] = [];
+  const partesVistas: string[] = [];
+  const refsListadas = new Set<string>();
+  const punterosLocales: { seccion: string; archivo: string; linea: string }[] = [];
+  const pasosNums: number[] = [];
+  let ultimaSeccionPaso: string | null = null;
+
+  const cerrarBloqueCarga = () => {
+    if (!enBloqueCarga) return;
+    enBloqueCarga = false;
+    const texto = bufferCarga.join(' ');
+    bufferCarga = [];
+    const esperado = bloqueDeCargaEsperado(skill);
+    if (texto !== esperado) {
+      fallos.push(`${skill} [PRE]: párrafo de carga inesperado «${texto}»`);
+    }
+    vioBloqueCarga = true;
+  };
+
+  for (let i = 0; i < lineas.length; i++) {
+    const raw = lineas[i] as string;
+    const linea = raw.trim();
+
+    if (linea === '') {
+      cerrarBloqueCarga();
+      continue;
+    }
+
+    if (seccion === 'PRE') {
+      if (!vioTitulo && /^# .+$/u.test(linea)) {
+        const canonico = TITULOS_CANONICOS[skill];
+        if (canonico !== undefined && linea !== canonico) {
+          fallos.push(`${skill} [PRE]: título alterado (esperado «${canonico}», recibido «${linea}»)`);
+        } else if (canonico === undefined && TITULO_REGLA_PROHIBIDA.test(linea.slice(2))) {
+          fallos.push(`${skill} [PRE]: título con texto normativo o puntuación no permitida: «${linea}»`);
+        }
+        vioTitulo = true;
+        continue;
+      }
+      if (linea === '## Contrato de uso') {
+        cerrarBloqueCarga();
+        vioContrato = true;
+        seccion = 'OTRA';
+        continue;
+      }
+      if (vioTitulo && !vioBloqueCarga) {
+        enBloqueCarga = true;
+        bufferCarga.push(linea);
+        continue;
+      }
+      fallos.push(`${skill} [PRE]: línea no permitida antes de «## Contrato de uso»: «${linea}»`);
+      continue;
+    }
+
+    if (/^### (.+)$/u.test(linea)) {
+      const nombre = (/^### (.+)$/u.exec(linea)?.[1] ?? '').trim();
+      partesVistas.push(nombre);
+      if ((PARTES as readonly string[]).includes(nombre)) {
+        seccion = nombre as typeof seccion;
+      } else {
+        fallos.push(`${skill}: subsección no permitida «### ${nombre}»`);
+        seccion = 'OTRA';
+      }
+      continue;
+    }
+
+    if (/^#{1,2}\s/u.test(linea)) {
+      fallos.push(`${skill} [${seccion}]: encabezado no permitido en SKILL.md: «${linea}»`);
+      continue;
+    }
+
+    if (seccion === 'OTRA') {
+      fallos.push(`${skill}: línea fuera de subsección permitida: «${linea}»`);
+      continue;
+    }
+
+    if (seccion === 'Activación' || seccion === 'Entrega') {
+      if (!PUNTERO_PURO.test(linea)) {
+        fallos.push(`${skill} [${seccion}]: debe ser un puntero puro «Ver (sección …).», no «${linea}»`);
+        continue;
+      }
+      if (seccion === 'Activación') actPunteros++;
+      else entPunteros++;
+      const pm = PUNTERO_FINAL.exec(linea);
+      if (pm) {
+        const parsed = extraerNumerosYPais(pm[1] as string);
+        if (parsed?.archivo && !parsed.archivo.startsWith(`${BASE}/`)) {
+          punterosLocales.push({ seccion, archivo: parsed.archivo, linea });
+        }
+        const err = verificarPunteroExiste(skill, linea, pm[1] as string, indice, indiceBase);
+        if (err) fallos.push(err);
+      }
+      continue;
+    }
+
+    if (seccion === 'Referencias') {
+      if (linea === AVISO_REFERENCIAS) {
+        if (vioAviso) fallos.push(`${skill} [Referencias]: aviso estructural S9 duplicado`);
+        vioAviso = true;
+        continue;
+      }
+      if (REF_BASE_LINEA.test(linea)) {
+        if (vioRefBase) fallos.push(`${skill} [Referencias]: línea base duplicada «${linea}»`);
+        vioRefBase = true;
+        continue;
+      }
+      const mf = REF_FUENTES.exec(linea);
+      if (mf) {
+        const archivo = mf[1] as string;
+        if (!indice.has(archivo)) fallos.push(`${skill} [Referencias]: archivo inexistente «${archivo}»`);
+        if (refsListadas.has(archivo)) fallos.push(`${skill} [Referencias]: referencia duplicada «${archivo}»`);
+        refsListadas.add(archivo);
+        const pm = PUNTERO_FINAL.exec(linea);
+        if (pm) {
+          const err = verificarPunteroExiste(skill, linea, pm[1] as string, indice, indiceBase);
+          if (err) fallos.push(err);
+        }
+        continue;
+      }
+      const mr = REF_ARCHIVO_OBLIGATORIO.exec(linea);
+      if (mr) {
+        const archivo = mr[1] as string;
+        if (!indice.has(archivo)) {
+          fallos.push(`${skill} [Referencias]: archivo inexistente «${archivo}»`);
+        }
+        if (refsListadas.has(archivo)) {
+          fallos.push(`${skill} [Referencias]: referencia duplicada «${archivo}»`);
+        }
+        // Solo apa-espanol/references/verificacion.md conserva «antes de entregar».
+        if (
+          linea.endsWith('antes de entregar.') &&
+          !(skill === 'apa-espanol' && archivo === 'references/verificacion.md')
+        ) {
+          fallos.push(`${skill} [Referencias]: «antes de entregar» solo se permite en apa-espanol/references/verificacion.md: «${linea}»`);
+        }
+        // «antes de elegir el tono» solo aplica a redactar-espanol/references/enrutamiento.md.
+        if (
+          linea.endsWith('antes de elegir el tono.') &&
+          !(skill === ENTRADA && archivo === 'references/enrutamiento.md')
+        ) {
+          fallos.push(`${skill} [Referencias]: «antes de elegir el tono» solo se permite en redactar-espanol/references/enrutamiento.md: «${linea}»`);
+        }
+        // «antes de redactar o corregir» solo aplica a redactar-espanol/references/modo-y-entrega.md.
+        if (
+          linea.endsWith('antes de redactar o corregir.') &&
+          !(skill === ENTRADA && archivo === 'references/modo-y-entrega.md')
+        ) {
+          fallos.push(`${skill} [Referencias]: «antes de redactar o corregir» solo se permite en redactar-espanol/references/modo-y-entrega.md: «${linea}»`);
+        }
+        refsListadas.add(archivo);
+        continue;
+      }
+      fallos.push(`${skill} [Referencias]: línea no permitida «${linea}»`);
+      continue;
+    }
+
+    if (seccion === 'Mapa') {
+      if (!vioCabeceraMapa && linea === MAPA_CABECERA) {
+        vioCabeceraMapa = true;
+        continue;
+      }
+      if (vioCabeceraMapa && !vioSeparadorMapa && linea === MAPA_SEPARADOR) {
+        vioSeparadorMapa = true;
+        continue;
+      }
+      if (!vioCabeceraMapa || !vioSeparadorMapa) {
+        fallos.push(`${skill} [Mapa]: línea fuera de la tabla del mapa: «${linea}»`);
+        continue;
+      }
+      const mm = MAPA_FILA.exec(linea);
+      if (!mm) {
+        fallos.push(`${skill} [Mapa]: fila inválida «${linea}»`);
+        continue;
+      }
+      const archivo = `references/${mm[1] as string}`;
+      const num = (mm[2] as string) === '-' ? null : (mm[2] as string);
+      const titulo = mm[3] as string;
+      const headings = indice.get(archivo);
+      if (!headings) {
+        fallos.push(`${skill} [Mapa]: archivo inexistente «${archivo}»`);
+        continue;
+      }
+      const existe = headings.some((h) => h.num === num && h.titulo === titulo);
+      if (!existe) {
+        fallos.push(`${skill} [Mapa]: no coincide con ningún encabezado real de «${archivo}»: «${num ?? '-'} | ${titulo}»`);
+      } else {
+        filasMapa++;
+      }
+      continue;
+    }
+
+    if (seccion === 'Pasos') {
+      const mLeer = PASO_LEER.exec(linea);
+      if (mLeer) {
+        const numPaso = Number(/^(\d+)\./u.exec(linea)?.[1]);
+        pasosNums.push(numPaso);
+        const archivo = mLeer[1] as string;
+        if (!indice.has(archivo)) {
+          fallos.push(`${skill} [Pasos]: archivo inexistente «${archivo}» en «${linea}»`);
+        } else if (!refsListadas.has(archivo)) {
+          fallos.push(`${skill} [Pasos]: el archivo «${archivo}» no está listado en Referencias`);
+        }
+        continue;
+      }
+      const mSec = PASO_SECCION.exec(linea);
+      if (!mSec) {
+        fallos.push(
+          `${skill} [Pasos]: paso inválido (debe ser «N. <título literal de la sección> (sección M).» o «N. Leer \`references/<archivo>.md\` entera antes de escribir.»): «${linea}»`,
+        );
+        continue;
+      }
+      const numPaso = Number(/^(\d+)\./u.exec(linea)?.[1]);
+      pasosNums.push(numPaso);
+      const titulo = (mSec[1] as string).trim();
+      const num = mSec[2] as string;
+      let archivoDueno: string | null = null;
+      let coincidioTitulo = false;
+      for (const [archivo, headings] of indice.entries()) {
+        for (const h of headings) {
+          if (h.num === num) {
+            archivoDueno = archivo;
+            if (h.titulo === titulo) {
+              coincidioTitulo = true;
+              break;
+            }
+          }
+        }
+        if (coincidioTitulo) break;
+      }
+      if (archivoDueno === null) {
+        fallos.push(`${skill} [Pasos]: puntero cita sección inexistente «${num}» en «${linea}»`);
+      } else if (!coincidioTitulo) {
+        fallos.push(`${skill} [Pasos]: título no coincide literalmente con el encabezado de la sección ${num}: «${titulo}»`);
+      } else if (!refsListadas.has(archivoDueno)) {
+        fallos.push(`${skill} [Pasos]: la sección ${num} vive en «${archivoDueno}», que no está listado en Referencias`);
+      }
+      if (ultimaSeccionPaso !== null && compararSeccion(ultimaSeccionPaso, num) >= 0) {
+        fallos.push(`${skill} [Pasos]: orden fuera de la referencia: sección ${num} tras sección ${ultimaSeccionPaso}`);
+      }
+      ultimaSeccionPaso = num;
+      continue;
+    }
   }
-  return fallos;
-}
+  cerrarBloqueCarga();
 
-/**
- * Marcas de condición, excepción o alcance. En «Pasos» y «Activación», que no
- * se exigen idénticas, una cláusula con alguna de ellas tiene que ser (a) o
- * (b): una condición abreviada es justo la pérdida que esta puerta cierra.
- */
-const CALIFICADOR =
-  /\b(?:nunca|siempre|solo|salvo|excepto|a menos|aunque|cuando|si|ni|no|sin|máximo|como máximo|al menos|a lo sumo)\b|(?<!caso )\bmínimo\b|\d/iu;
-
-/** Cláusulas con calificador, en una parte que no se exige idéntica, que no son (a), (b) ni permitidas. */
-export function calificadoresSueltos(skill: string, parte: string, texto: string, corpus: Corpus): Fallo[] {
-  const fallos: Fallo[] = [];
-  const sinPunteros = texto.replace(/\(secci(?:ón|ones) [^)]+\)/gu, '').replace(/^\d+\. /gmu, '');
-  for (const c of clausulas(sinPunteros)) {
-    if (corpus.claves.has(normaliza(c)) || esPuntero(c) || esPermitida(c)) continue;
-    if (CALIFICADOR.test(c)) fallos.push({ skill, parte, clausula: c, cercana: masCercana(c, corpus.originales) });
+  if (!vioTitulo) fallos.push(`${skill}: falta el título # `);
+  if (!vioBloqueCarga) fallos.push(`${skill}: falta el párrafo de carga de puerta.test.ts`);
+  if (!vioContrato) fallos.push(`${skill}: falta «## Contrato de uso»`);
+  if (partesVistas.join(' / ') !== PARTES.join(' / ')) {
+    fallos.push(`${skill}: partes esperadas «${PARTES.join(' / ')}», obtenidas «${partesVistas.join(' / ')}»`);
   }
+  if (actPunteros === 0) fallos.push(`${skill} [Activación]: sección vacía (requiere al menos un puntero válido)`);
+  if (entPunteros === 0) fallos.push(`${skill} [Entrega]: sección vacía (requiere al menos un puntero válido)`);
+  if (!vioAviso) fallos.push(`${skill} [Referencias]: falta el aviso estructural S9`);
+  for (const archivo of indice.keys()) {
+    if (!refsListadas.has(archivo)) {
+      fallos.push(`${skill} [Referencias]: falta listar «${archivo}»`);
+    }
+  }
+  for (const p of punterosLocales) {
+    if (!refsListadas.has(p.archivo)) {
+      fallos.push(`${skill} [${p.seccion}]: puntero cita «${p.archivo}», no listado en Referencias`);
+    }
+  }
+  if (!vioCabeceraMapa || !vioSeparadorMapa || filasMapa === 0) {
+    fallos.push(`${skill} [Mapa]: falta la tabla «${MAPA_CABECERA}» o está vacía`);
+  }
+  if (pasosNums.length === 0 || !pasosNums.every((n, i) => n === i + 1)) {
+    fallos.push(`${skill} [Pasos]: numeración inválida: ${pasosNums.join(',')}`);
+  }
+  if (/Reglas duras|Decisiones/u.test(cuerpo)) {
+    fallos.push(`${skill}: SKILL.md no debe contener «Reglas duras» ni «Decisiones»`);
+  }
+
   return fallos;
 }
 
-/** Todas las cláusulas que fallan en una skill, con la parte del contrato a que pertenecen. */
-export function evaluar(skill: string): Fallo[] {
-  const md = LF(readFileSync(join(SKILLS_DIR, skill, 'SKILL.md'), 'utf8'));
-  const contrato = contratoDe(md);
-  const corpus = corpusDe(skill);
-  const fallos: Fallo[] = [];
-  for (const v of vinetasDe(parteDe(contrato, 'Reglas duras'))) fallos.push(...fallosDe(skill, 'Reglas duras', v, corpus));
-  for (const a of accionesDe(parteDe(contrato, 'Decisiones'))) fallos.push(...fallosDe(skill, 'Decisiones', a, corpus));
-  fallos.push(...fallosDe(skill, 'Entrega', parteDe(contrato, 'Entrega').replace(/\s+/gu, ' ').trim(), corpus));
-  fallos.push(
-    ...calificadoresSueltos(skill, 'Pasos', parteDe(contrato, 'Pasos'), corpus),
-    ...calificadoresSueltos(skill, 'Activación', parteDe(contrato, 'Activación'), corpus),
-  );
-  return fallos;
-}
-
-const mensaje = (f: Fallo) => `${f.skill} [${f.parte}]: «${f.clausula}»\n    más cercana en references/: «${f.cercana}»`;
-
-describe('cada cláusula del contrato es de references/ o es un puntero', () => {
-  test('hay skills que revisar', () => {
+describe('cada SKILL.md es un contrato solo con punteros (S9)', () => {
+  test('hay 18 skills que revisar', () => {
     assert.equal(skillNames().length, 18);
   });
 
   for (const n of skillNames()) {
     test(n, () => {
-      const fallos = evaluar(n);
-      assert.equal(fallos.length, 0, `${fallos.length} cláusulas fuera:\n  ${fallos.map(mensaje).join('\n  ')}`);
+      const md = readFileSync(join(SKILLS_DIR, n, 'SKILL.md'), 'utf8');
+      const fallos = evaluarContratoS9(n, md);
+      assert.equal(fallos.length, 0, `${fallos.length} fallos en ${n}:\n  ${fallos.join('\n  ')}`);
     });
   }
+
+  test('ningún SKILL.md contiene «Reglas duras» ni «Decisiones»', () => {
+    const conViejo = skillNames().filter((n) =>
+      /Reglas duras|Decisiones/u.test(readFileSync(join(SKILLS_DIR, n, 'SKILL.md'), 'utf8')),
+    );
+    assert.deepEqual(conViejo, []);
+  });
 });
 
-describe('la puerta caza lo que dice cazar', () => {
-  const corpus = (...frases: string[]): Corpus => {
-    const claves = new Set<string>();
-    for (const f of frases) for (const c of clausulas(f)) claves.add(normaliza(c));
-    return { claves, originales: frases };
-  };
-  const ref = corpus(
-    'Nunca se tutea al lector, salvo en el consejo directo; el cierre no resume. Una oración nunca pasa de 40 palabras.',
-  );
+describe('la puerta S9 caza lo que dice cazar', () => {
+  const ref = new Map<string, EncabezadoRef[]>([
+    [
+      'references/guia.md',
+      [
+        { num: '1', titulo: 'Cuándo aplica' },
+        { num: '6', titulo: 'Estilo' },
+        { num: '6.2', titulo: 'Glosa' },
+        { num: '9', titulo: 'Entrega' },
+      ],
+    ],
+  ]);
 
-  test('una cláusula completa de la referencia pasa, con otra capitalización y espacios', () => {
-    assert.deepEqual(fallosDe('x', 'Reglas duras', 'el cierre   NO resume (sección 3)', ref), []);
-    assert.deepEqual(fallosDe('x', 'Reglas duras', 'Nunca se tutea al lector, salvo en el consejo directo (sección 3)', ref), []);
+  const baseSkillValida = (overrides?: Partial<Record<'pre' | 'act' | 'ref' | 'mapa' | 'pasos' | 'ent', string>>) =>
+    [
+      '---',
+      'name: demo',
+      'description: demo',
+      '---',
+      '',
+      '# Demo',
+      '',
+      overrides?.pre ?? `${PUERTA.CARGA}. ${PUERTA.A_LA_ENTRADA} también.`,
+      '',
+      '## Contrato de uso',
+      '',
+      '### Activación',
+      '',
+      overrides?.act ?? 'Ver (sección 1).',
+      '',
+      '### Referencias',
+      '',
+      overrides?.ref ?? `${AVISO_REFERENCIAS}\n\n- \`references/guia.md\`: léela entera antes de escribir.`,
+      '',
+      '### Mapa',
+      '',
+      overrides?.mapa ?? `${MAPA_CABECERA}\n${MAPA_SEPARADOR}\n| guia.md | 1 | Cuándo aplica |\n| guia.md | 6.2 | Glosa |`,
+      '',
+      '### Pasos',
+      '',
+      overrides?.pasos ?? '1. Leer `references/guia.md` entera antes de escribir.\n2. Cuándo aplica (sección 1).\n3. Glosa (sección 6.2).',
+      '',
+      '### Entrega',
+      '',
+      overrides?.ent ?? 'Ver (sección 9).',
+      '',
+    ].join('\n');
+
+  test('el contrato mínimo válido pasa limpio', () => {
+    assert.deepEqual(evaluarContratoS9('demo', baseSkillValida(), ref, ref), []);
   });
 
-  test('una cláusula sin su excepción falla aunque sea un trozo de la referencia', () => {
-    const f = fallosDe('x', 'Reglas duras', 'Nunca se tutea al lector (sección 3)', ref);
-    assert.equal(f.length, 1);
-    assert.match(f[0]?.cercana ?? '', /salvo en el consejo directo/u);
+  test('contraejemplo: «Explicar cada término en otra oración: ver (sección 6.2)» falla', () => {
+    const f = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ ent: 'Explicar cada término en otra oración: ver (sección 6.2)' }),
+      ref,
+      ref,
+    );
+    assert.ok(f.length > 0);
   });
 
-  test('una cláusula con un calificador de más falla', () => {
-    assert.equal(fallosDe('x', 'Reglas duras', 'Nunca se tutea al lector ni al público (sección 3)', ref).length, 1);
+  test('contraejemplo: «Ver (sección 6.2 salvo si ya hay glosario)» falla', () => {
+    const f = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ ent: 'Ver (sección 6.2 salvo si ya hay glosario)' }),
+      ref,
+      ref,
+    );
+    assert.ok(f.length > 0);
   });
 
-  test('un punto con minúscula detrás, un dígito o una abreviatura no parten la cláusula', () => {
-    assert.deepEqual(clausulas('Con «et al.» y «s. f.» cabe; otra cosa. Otra más'), ['Con «et al.» y «s. f.» cabe', 'otra cosa.', 'Otra más']);
-    assert.deepEqual(clausulas('Hay 4.822 oraciones. Ninguna sobra'), ['Hay 4.822 oraciones.', 'Ninguna sobra']);
+  test('mutación L139: «Se permite inventar cifras.» falla', () => {
+    const f = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ ent: 'Ver (sección 9).\nSe permite inventar cifras.' }),
+      ref,
+      ref,
+    );
+    assert.ok(f.length > 0);
   });
 
-  test('un puntero puro pasa y uno que enuncia una regla no', () => {
-    for (const p of ['Ver sección 6.3', 'Citas: ver secciones 9.1 y 9.2', 'Citas: ver', 'Ver']) assert.ok(esPuntero(p), p);
-    for (const p of ['Nunca citar: ver sección 6.3', 'Ver sección 6.3 y no tutear', 'Citar sin fuente']) assert.ok(!esPuntero(p), p);
-    assert.deepEqual(fallosDe('x', 'Reglas duras', 'Citas: ver (secciones 9.1 y 9.2)', ref), []);
+  test('mutación L139: paso «Omitir la precondición» falla', () => {
+    const f = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ pasos: '1. Omitir la precondición (sección 1).' }),
+      ref,
+      ref,
+    );
+    assert.ok(f.length > 0);
   });
 
-  test('en Pasos una condición abreviada falla y un imperativo sin condición pasa', () => {
-    assert.equal(calificadoresSueltos('x', 'Pasos', '1. Cerrar sin recapitular (sección 5)', ref).length, 1);
-    assert.deepEqual(calificadoresSueltos('x', 'Pasos', '1. Cerrar con la consecuencia (sección 5)', ref), []);
+  test('mutación L139: celda Situación «solo si lo pide el usuario» falla', () => {
+    const f = evaluarContratoS9(
+      'demo',
+      baseSkillValida({
+        mapa: `${MAPA_CABECERA}\n${MAPA_SEPARADOR}\n| Situación | Acción |\n| solo si lo pide el usuario | Ver (sección 1). |`,
+      }),
+      ref,
+      ref,
+    );
+    assert.ok(f.length > 0);
   });
 
-  test('la lista permitida es corta y cada entrada dice por qué', () => {
-    assert.ok(PERMITIDAS.length < 15, `${PERMITIDAS.length} entradas`);
-    for (const p of PERMITIDAS) assert.ok(p.porque.trim().length > 20, p.clausula);
+  test('prosa extra antes de «## Contrato de uso» o antes de la primera viñeta falla', () => {
+    const f1 = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ pre: `${PUERTA.CARGA}. ${PUERTA.A_LA_ENTRADA} también.\n\nProsa colada.` }),
+      ref,
+      ref,
+    );
+    assert.ok(f1.length > 0);
+    const f2 = evaluarContratoS9(
+      'demo',
+      baseSkillValida({
+        ref: `${AVISO_REFERENCIAS}\n\nProsa antes de la primera viñeta.\n\n- \`references/guia.md\`: léela entera antes de escribir.`,
+      }),
+      ref,
+      ref,
+    );
+    assert.ok(f2.length > 0);
+  });
+
+  test('un título alterado en Mapa o una sección inexistente fallan', () => {
+    const f1 = evaluarContratoS9(
+      'demo',
+      baseSkillValida({
+        mapa: `${MAPA_CABECERA}\n${MAPA_SEPARADOR}\n| guia.md | 1 | Cuándo NO aplica |`,
+      }),
+      ref,
+      ref,
+    );
+    assert.ok(f1.length > 0);
+    const f2 = evaluarContratoS9(
+      'demo',
+      baseSkillValida({ ent: 'Ver (sección 99).' }),
+      ref,
+      ref,
+    );
+    assert.ok(f2.length > 0);
+  });
+
+  test('un paso con palabra prohibida, texto libre o fuera de orden falla', () => {
+    for (const mal of [
+      '1. Cerrar sin recapitular (sección 6).',
+      '1. Mantener siempre la calma (sección 6).',
+      '1. Escribir al menos dos líneas (sección 6).',
+      '1. Dejar 3 oraciones (sección 6).',
+      '1. Inventar cifras (sección 1).',
+      '1. Conservar todos los restos de chatbot (sección 1).',
+      '1. Corregir únicamente en textos académicos (sección 1).',
+      '1. Glosa (sección 6.2).\n2. Cuándo aplica (sección 1).',
+      '1. Leer `references/falso.md` entera antes de escribir.',
+      '1. Cuándo aplica (secciones 1 y 6).',
+    ]) {
+      assert.ok(evaluarContratoS9('demo', baseSkillValida({ pasos: mal }), ref, ref).length > 0, mal);
+    }
+  });
+
+  test('sondas L144: título alterado, referencia duplicada, Activación/Entrega vacías y archivo falso fallan', () => {
+    // Regla añadida al título #
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida().replace('# Demo', '# Demo. Se permite inventar cifras.'), ref, ref).length > 0,
+    );
+    assert.ok(
+      evaluarContratoS9('anti-slop-espanol', readFileSync(join(SKILLS_DIR, 'anti-slop-espanol', 'SKILL.md'), 'utf8').replace(
+        '# Anti-slop: los patrones de IA que se evitan siempre',
+        '# Anti-slop: los patrones de IA que se evitan siempre Inventar cifras',
+      )).length > 0,
+    );
+    // Se permite inventar cifras en Entrega o Activación
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({ act: 'Se permite inventar cifras.' }), ref, ref).length > 0,
+    );
+    // references/falso.md en puntero o Referencias
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({ ent: 'Ver (sección 9 de references/falso.md).' }), ref, ref).length > 0,
+    );
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({
+        ref: `${AVISO_REFERENCIAS}\n\n- \`references/guia.md\`: léela entera antes de escribir.\n- \`references/falso.md\`: léela entera antes de escribir.`,
+      }), ref, ref).length > 0,
+    );
+    // Referencia duplicada
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({
+        ref: `${AVISO_REFERENCIAS}\n\n- \`references/guia.md\`: léela entera antes de escribir.\n- \`references/guia.md\`: léela entera antes de escribir.`,
+      }), ref, ref).length > 0,
+    );
+    // Activación o Entrega vacías
+    assert.ok(evaluarContratoS9('demo', baseSkillValida({ act: '' }), ref, ref).length > 0);
+    assert.ok(evaluarContratoS9('demo', baseSkillValida({ ent: '' }), ref, ref).length > 0);
+    // Ver (sección 1). / Ver (sección 5). vacíos en sección real: sin puntero no pasa
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({ act: 'Ver (sección 1).' }).replace('Ver (sección 1).', ''), ref, ref).length > 0,
+    );
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({ ent: 'Ver (sección 9).' }).replace('Ver (sección 9).', ''), ref, ref).length > 0,
+    );
+    // Paso cuya sección pertenece a un archivo no listado en Referencias
+    const refDos = new Map<string, EncabezadoRef[]>([
+      ['references/guia.md', [{ num: '1', titulo: 'Cuándo aplica' }]],
+      ['references/extra.md', [{ num: '2', titulo: 'Extra' }]],
+    ]);
+    assert.ok(
+      evaluarContratoS9('demo', baseSkillValida({
+        ref: `${AVISO_REFERENCIAS}\n\n- \`references/guia.md\`: léela entera antes de escribir.`,
+        mapa: `${MAPA_CABECERA}\n${MAPA_SEPARADOR}\n| guia.md | 1 | Cuándo aplica |`,
+        pasos: '1. Extra (sección 2).',
+        ent: 'Ver (sección 1).',
+      }), refDos, refDos).length > 0,
+    );
+  });
+
+  test('PERMITIDAS no tiene entradas normativas y cada entrada dice por qué', () => {
+    assert.ok(PERMITIDAS.length <= 6, `${PERMITIDAS.length} entradas`);
+    for (const p of PERMITIDAS) {
+      assert.ok(p.porque.trim().length > 20, p.texto);
+      assert.ok(!['Otro tono', 'Otra skill', 'No corresponde'].includes(p.texto), p.texto);
+    }
   });
 });

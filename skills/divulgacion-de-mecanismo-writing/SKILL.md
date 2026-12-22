@@ -3,10 +3,11 @@ name: divulgacion-de-mecanismo-writing
 description: >
   Skill de tono para divulgación técnica y científica dirigida a público
   general, en especial de tecnología e inteligencia artificial. Reduce un
-  mecanismo difícil a su versión mínima antes de explicarlo: se abre mostrando
-  el resultado o anclando en un hecho reciente, se nombran los sistemas y las
-  cifras en lugar de calificarlos, y el entusiasmo recae sobre el mecanismo
-  mientras la reserva recae sobre lo que todavía no se ha probado. Hereda toda
+  mecanismo difícil a su versión mínima antes de explicarlo: se abre con un
+  hecho reciente, una demostración, una escena con el lector o un acertijo, se
+  nombran los sistemas y las cifras en lugar de calificarlos, y el entusiasmo
+  recae sobre el mecanismo mientras la reserva recae sobre lo que todavía no se
+  ha probado. Hereda toda
   la normativa de «spanish-writing». Úsese cuando el usuario pida redactar,
   reescribir o revisar guiones de video de divulgación técnica, hilos,
   boletines, artículos sobre tecnología, o explicaciones de un modelo, de una
@@ -29,43 +30,49 @@ tono, se dice cuál y por qué en una línea.
 
 ## Contrato de uso
 
-Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
-
 ### Activación
 
-Este skill decide la forma de los textos que explican un asunto técnico difícil a un lector que no es especialista (sección 1).
-
-### Reglas duras
-
-- Ninguna regla de este documento levanta una prohibición de la base. Si alguna pareciera hacerlo, gana la base y este documento tiene un defecto (sección 2).
-- El tratamiento al lector es «usted», y «ustedes» cuando se habla al público entero (sección 3).
-- Se describe un resultado terminado antes de explicar nada, y la pregunta por el mecanismo nace de haberlo visto (sección 6.1).
-- La regla es esta: el caso mínimo tiene que ser el mismo problema, no una imagen del problema (sección 4.3).
-- Dice qué mejoró, cuánto y desde cuándo. Cuando el dato no existe, se dice que no existe, y no se sustituye por un adjetivo (sección 4.4).
-- La regla operativa: un texto de este tono puede entusiasmarse todo lo que quiera describiendo cómo funciona algo, y no puede prometer nada sobre lo que hará (sección 4.5).
-- Dos oraciones largas seguidas exigen una corta después (sección 6.4).
-- Marcadores orales, comparación, deixis e interpelaciones: ver (secciones 5.2, 5.3, 5.4 y 7)
-
-### Decisiones
-
-| Situación | Acción |
-| --- | --- |
-| Niega algo dado por hecho | Si el texto entero existe para responder que no a algo que se da por hecho, esa negación es la columna del texto y el título la anuncia como pregunta (sección 4.6) |
-| Solo controlado o solo anunciado | Ver (sección 9) |
-
-### Pasos
-
-1. Abrir (sección 6.1).
-2. Desarrollar en el orden por defecto: resultado, pregunta, caso mínimo, mecanismo real y consecuencia (sección 6.2).
-3. Traducir cada término técnico al aparecer (sección 5.5).
-4. Cerrar hacia adelante (sección 6.3).
-5. Pasar la lista (sección 10) y entregar en el formato fijado (sección 11).
-
-### Entrega
-
-Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 11).
+Ver (sección 1).
 
 ### Referencias
 
-- `references/alcance-y-medicion.md`, `references/filosofia-estilistica.md`, `references/voz-y-estructura.md`, `references/recursos.md`, `references/verificacion-y-ejemplo.md`: leer enteras antes de redactar.
-- `references/fuentes.md` (sección 13): solo para consultar el corpus y sus fuentes.
+Las reglas, con sus condiciones y excepciones, viven en estos archivos; este contrato no las repite.
+
+- «spanish-writing» y sus referencias: leer enteras antes de escribir.
+- `references/alcance-y-medicion.md`: léela entera antes de escribir.
+- `references/filosofia-estilistica.md`: léela entera antes de escribir.
+- `references/fuentes.md`: procedencia y fuentes (sección 13).
+- `references/recursos.md`: léela entera antes de escribir.
+- `references/verificacion-y-ejemplo.md`: léela entera antes de escribir.
+- `references/voz-y-estructura.md`: léela entera antes de escribir.
+
+### Mapa
+
+| Archivo | Sección | Título |
+| --- | --- | --- |
+| alcance-y-medicion.md | 1 | Rol y alcance |
+| alcance-y-medicion.md | 2 | Relación con la base normativa |
+| alcance-y-medicion.md | 3 | Variedad dialectal: qué se toma y qué no |
+| filosofia-estilistica.md | 4 | Filosofía estilística: mostrar, reducir, explicar |
+| voz-y-estructura.md | 5 | Voz y registro |
+| voz-y-estructura.md | 6 | Estructura del texto |
+| recursos.md | 7 | Reglas para las comparaciones |
+| recursos.md | 8 | Presentación de un sistema, un modelo o un artículo científico |
+| recursos.md | 9 | Hype y escepticismo |
+| verificacion-y-ejemplo.md | 10 | Lista de verificación de tono |
+| verificacion-y-ejemplo.md | 11 | Formato de entrega |
+| verificacion-y-ejemplo.md | 12 | Ejemplo de aplicación |
+| fuentes.md | 13 | Fuentes |
+
+### Pasos
+
+1. Registro (sección 5.5).
+2. Apertura (sección 6.1).
+3. Desarrollo (sección 6.2).
+4. Cierre (sección 6.3).
+5. Lista de verificación de tono (sección 10).
+6. Formato de entrega (sección 11).
+
+### Entrega
+
+Ver (sección 11).

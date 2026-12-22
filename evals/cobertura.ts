@@ -123,7 +123,7 @@ export const SIN_REGLA: { skill: string; origen: Origen; item: string; estado: E
   { skill: 'divulgacion-de-fundamentos-writing', origen: 'checklist', item: "¿Los términos con equivalente español asentado van en español, y el inglés queda para lo que no lo tiene, en el orden del uno por ciento del texto?", estado: 'criterio' },
   { skill: 'divulgacion-de-fundamentos-writing', origen: 'checklist', item: "¿El cierre nombra el paso siguiente sin resumir y sin fórmula de despedida?", estado: 'criterio' },
   { skill: 'divulgacion-de-fundamentos-writing', origen: 'checklist', item: "¿No se atribuye al modelo ninguna muletilla, dato ni rasgo que no conste en las mediciones de la sección 14?", estado: 'criterio' },
-  { skill: 'divulgacion-de-mecanismo-writing', origen: 'checklist', item: "¿La apertura muestra un resultado o sitúa un hecho reciente en el tiempo, antes de definir nada?", estado: 'criterio' },
+  { skill: 'divulgacion-de-mecanismo-writing', origen: 'checklist', item: "¿La apertura arranca con un hecho reciente situado en el tiempo, una demostración, una escena con el lector dentro o un acertijo, antes de definir nada?", estado: 'criterio' },
   { skill: 'divulgacion-de-mecanismo-writing', origen: 'checklist', item: "¿El concepto difícil se resuelve primero en una versión mínima del problema y solo después a tamaño real?", estado: 'criterio' },
   { skill: 'divulgacion-de-mecanismo-writing', origen: 'checklist', item: "¿Cada concepto difícil llega con una comparación y solo una, y el texto entero se mantiene por debajo de una cada 600 palabras?", estado: 'criterio' },
   { skill: 'divulgacion-de-mecanismo-writing', origen: 'checklist', item: "¿La comparación transporta el mecanismo y no solo la sensación?", estado: 'criterio' },

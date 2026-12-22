@@ -190,6 +190,8 @@ restringen o dicen de qué modo, que es información y no énfasis.
 La sección 7.2 dice con qué verbo habla un dato. Este dice con cuál habla una
 persona, que no es lo mismo y se elige distinto.
 
+La reserva es concesiva y nunca probabilística, el andamiaje escolar no aparece y el verbo de atribución sitúa al autor y nunca es «señala».
+
 El cero que lo ordena todo: **«señala» y «señaló» no aparecen ni una vez en las
 12.239 palabras del corpus.** Tampoco aparecen, con una persona por sujeto,
 «explica», «sugiere», «concluye», «define», «destaca», «enfatiza» ni

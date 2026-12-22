@@ -36,8 +36,10 @@ repositorio salieron así.
 Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de salida.
 
 1. **Carga la skill de entrada.** Lee entera
-   [`skills/redactar-espanol/SKILL.md`](skills/redactar-espanol/SKILL.md): decide
-   si redactas o corriges, si va un tono y cómo se entrega. Salida: sabes el modo.
+   [`skills/redactar-espanol/SKILL.md`](skills/redactar-espanol/SKILL.md) y su
+   referencia
+   [`skills/redactar-espanol/references/modo-y-entrega.md`](skills/redactar-espanol/references/modo-y-entrega.md):
+   decide si redactas o corriges, si va un tono y cómo se entrega. Salida: sabes el modo.
 2. **Elige el tono, solo si redactas y no pidieron uno.** Si pidieron un tono por
    su nombre, úsalo. Si corriges, no enrutes: se mide sin `--tono`.
    ```bash
@@ -84,7 +86,8 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
    referencia de verificación de `skills/<id>-writing/references/`): la mayoría
    de las declaraciones de las skills exigen juicio y ningún programa las cubre.
    Al corregir no hay tono y se recorre solo la de la base. Entrega solo con el
-   paso 5 cumplido; para `--permitir` rige la última prohibición de abajo.
+   paso 5 cumplido; para `--permitir` rige la viñeta sobre `--permitir` de
+   «Lo que no se hace al usar».
    Salida: el texto entregado, sin errores bloqueantes, con las listas
    recorridas y cualquier regla omitida declarada en la entrega.
 

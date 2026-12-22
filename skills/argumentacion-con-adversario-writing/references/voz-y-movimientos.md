@@ -228,7 +228,7 @@ con un resumen de las conclusiones.
 
 ## 9. Los movimientos del texto
 
-El orden es constante y se respeta.
+El orden es constante y se respeta. Ordenar tesis, definición, posición contraria, concesión, refutación, caso, consecuencia y cierre.
 
 Tesis. Primera o segunda oración, contadas desde el final de la recapitulación
 cuando el texto abre con la cuarta realización de la sección 8. Afirmación
