@@ -4126,7 +4126,7 @@ export const PERFILES: Record<string, Perfil> = {
         // fuera de encabezados y la viñeta con rótulo en negrita siguen bloqueando.
         regla: 'markdown-en-entrega',
         tramos: new RegExp(
-          `^#{1,6}[ \\t]+[^\\n]*|(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))(?<!\\*)\\*[^*\\n]+\\*(?!\\*)`,
+          `^#{1,6}[ \\t]+[^\\n]*|(?<!\\*)(?=\\*[^*\\n]+\\*(?!\\*))(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))\\*[^*\\n]+\\*(?!\\*)`,
           'gmu',
         ),
         motivo: 'APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando',
