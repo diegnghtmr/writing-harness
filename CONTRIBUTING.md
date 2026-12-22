@@ -516,21 +516,23 @@ con las mismas formas en `src/rules.ts`, y nunca marcan la misma palabra. Las do
 valen con y sin `--pasada apa`: es una norma y no una exención del perfil.
 
 `mayusculas-de-calendario` (error) marca la palabra en mayúscula que sigue a una
-minúscula o a una coma. No la marca si tiene forma de cita: un año o «s. f.» que
-cierra un paréntesis de autor y año; «Según Abril (2020)» o una lista de autores
-antes del año; «et al.»; o una entrada «Abril, B.» dentro de «Referencias». Sí la
-marca, aunque tenga esa forma, cuando es una fecha segura: tras una preposición o
-un artículo de fecha («el 15 de Abril (2020)»), en dos palabras de calendario
-seguidas («Marzo y Abril (2020)») y, dentro del paréntesis, tras un nombre con
-coma y antes del año («(Bogotá, Abril, 2020)»).
+minúscula o a una coma, cuando es una fecha segura: la preposición o el artículo va
+pegado a ella («el 15 de Abril (2020)»), hay dos palabras de calendario seguidas en
+una lista («Marzo y Abril (2020)») o, dentro del paréntesis, va tras un nombre con
+coma y antes del año («(Bogotá, Abril, 2020)»). También la marca en cualquier
+otra frase que no tenga forma de cita («Llueve en Abril»).
 
-`calendario-dudoso` (warning) recoge las citas que el error deja pasar, porque
-pueden ser un apellido o una fecha: «(Pérez y Abril, 2019)», «(Carnaval y Agosto,
-2024)», «Semana Santa y Agosto (2024)», «Según Abril (2020)» o «Bogotá, Abril
-(2020)». También marca la palabra pegada a «(» o «;» en una cita entre
-paréntesis, como «(Abril, 2020)». No avisa cuando solo puede ser un apellido:
-antes de «et al.» y en una entrada de «Referencias». La mayúscula que abre
-oración no recibe aviso.
+`calendario-dudoso` (warning) recoge lo que tiene forma de cita, porque puede ser
+un apellido o una fecha: «(Pérez y Abril, 2019)», «(Carnaval y Agosto, 2024)»,
+«en Navidad y Enero (2024)», «Según Abril (2020)», «Bogotá, Abril (2020)» o «El
+pasado Lunes García et al. (2020)». También marca la palabra pegada a «(» o «;» en
+una cita entre paréntesis, como «(Abril, 2020)».
+
+Ninguna de las dos marca lo que solo puede ser un apellido: la palabra pegada a
+«et al.» («El estudio de Abril et al. (2021)») y la entrada de «Referencias»
+(«Abril, B. (2020).»). La mayúscula que abre oración tampoco se marca, ni la que
+va tras un paréntesis sin forma de cita («(Abril de 2020)»), que es un límite
+conocido.
 
 El costo conocido del error es una cita de dos autores que se apelliden ambos
 como un mes, un día o una estación: se marca aunque sea correcta.

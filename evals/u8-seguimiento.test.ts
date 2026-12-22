@@ -180,3 +180,27 @@ test('T46: el aviso no cambia el código de salida de la CLI', () => {
     rmSync(dir, { recursive: true });
   }
 });
+
+test('T46: una fecha delante de otro autor con «et al.» avisa', () => {
+  esperado([
+    'El pasado Lunes García et al. (2020) publicaron sus resultados.',
+    'Aquel Invierno Ruiz et al. (2021) recogieron las muestras.',
+  ], 0, 1);
+});
+
+test('T46: una preposición delante de la lista no la convierte en fecha segura', () => {
+  esperado([
+    'La tarifa subió en Navidad y Enero (2024).',
+    'El dato de Pérez y Abril (2020) cambió.',
+    'En Bogotá, Abril (2020) entrevistó a diez familias.',
+    'El dato (dos Santos y Abril, 2020) cambió.',
+    'El dato ( Pérez y Abril, 2020) cambió.',
+  ], 0, 1);
+});
+
+test('T46: pegado a «et al.» es un apellido aunque lo preceda una preposición', () => {
+  esperado([
+    'El estudio de Abril et al. (2021) confirma el dato.',
+    'En la revisión de Abril *et al.* (2020) se halló un error.',
+  ], 0, 0);
+});
