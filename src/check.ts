@@ -5,6 +5,7 @@ import {
   PASADAS,
   TONES,
   type Dominio,
+  type DocumentFrequencyRule,
   type Rule,
   type Severity,
   assertRules,
@@ -58,7 +59,12 @@ export function rulesFor(tone?: string, pasadas: readonly string[] = []): Rule[]
   });
 
   const relevados = new Set<Dominio>(activas.flatMap((p) => p.anula));
-  const out = [...BASE_RULES];
+  const registro = tone === undefined ? undefined : TONES[tone]?.registro;
+  // Una regla con `registros` solo corre si el tono pedido declara uno de ellos.
+  // Sin tono, no hay registro del que opinar.
+  const out = BASE_RULES.filter(
+    (r) => r.registros === undefined || (registro !== undefined && r.registros.includes(registro)),
+  );
 
   if (tone !== undefined) {
     const t = TONES[tone];
@@ -117,6 +123,15 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
   const protegido = (i: number) => protegidas.some(([a, b]) => i >= a && i < b);
 
 
+  // Dónde cae un cierre (D5): la primera oración del último párrafo, donde se
+  // anuncia, y la última oración del texto, donde se cierra. Lo demás es mitad
+  // de texto y la misma fórmula ahí es balance.
+  const ultimoParrafo = splitParagraphs(text).at(-1);
+  const zonasDeCierre = [ultimoParrafo?.sentences[0], ultimoParrafo?.sentences.at(-1)].flatMap((o) =>
+    o === undefined ? [] : [[o.offset, o.offset + o.text.length] as const],
+  );
+  const enCierre = (i: number) => zonasDeCierre.some(([a, b]) => i >= a && i < b);
+
   for (const rule of rules) {
     if (rule.kind === 'forbidden-pattern') {
       // La regex es compartida y lleva flag g, así que su lastIndex es estado.
@@ -126,7 +141,11 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       while ((m = re.exec(text)) !== null) {
         // Las excepciones se comparan respetando mayúsculas, que es lo único
         // que separa la sigla «TI» del pronombre «ti».
-        if (protegido(m.index) || rule.excepciones?.includes(m[0])) {
+        if (
+          protegido(m.index) ||
+          rule.excepciones?.includes(m[0]) ||
+          (rule.posicion === 'cierre' && !enCierre(m.index))
+        ) {
           if (m[0] === '') re.lastIndex++;
           continue;
         }
@@ -161,6 +180,10 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     openingRules.length > 0;
 
   if (necesitaParrafos) {
+    // El conector con que abrió oraciones el párrafo anterior, por regla, para
+    // la medición entre párrafos contiguos. Un párrafo sin ninguno la reinicia:
+    // contiguo quiere decir sin nada en medio.
+    const abiertosAntes = new Map<string, Set<string>>();
     for (const paragraph of splitParagraphs(text)) {
       for (const sentence of paragraph.sentences) {
         for (const rule of lengthRules) {
@@ -265,7 +288,10 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       for (const rule of startRules) {
         let racha = 0;
         let inicio = paragraph.offset;
+        const abiertos = new Map<string, number>();
         for (const s of paragraph.sentences) {
+          const conector = rule.pattern.exec(s.text)?.[0]?.toLowerCase();
+          if (conector !== undefined && !abiertos.has(conector)) abiertos.set(conector, s.offset);
           if (rule.pattern.test(s.text)) {
             if (racha === 0) inicio = s.offset;
             racha++;
@@ -282,6 +308,22 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
               source: rule.source,
             });
           }
+        }
+        if (rule.entreParrafos) {
+          const antes = abiertosAntes.get(rule.id);
+          for (const [conector, offset] of abiertos) {
+            if (antes?.has(conector)) {
+              findings.push({
+                rule: rule.id,
+                severity: rule.severity,
+                ...at(offset),
+                message: `${rule.message} «${conector}» abre oraciones en este párrafo y en el anterior.`,
+                fix: rule.fix,
+                source: rule.source,
+              });
+            }
+          }
+          abiertosAntes.set(rule.id, new Set(abiertos.keys()));
         }
       }
 
@@ -483,6 +525,20 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
       }
     }
 
+    if (rule.kind === 'document-frequency' && rule.max !== undefined) {
+      const m = medirDocumento(rule, text, protegido);
+      if (m !== undefined && m.valor > rule.max) {
+        findings.push({
+          rule: rule.id,
+          severity: rule.severity,
+          ...at(0),
+          message: `${rule.message} ${m.detalle}.`,
+          fix: rule.fix,
+          source: rule.source,
+        });
+      }
+    }
+
     if (rule.kind === 'quote-level') {
       for (const offset of comillasDePrimerNivel(text, protegido)) {
         findings.push({
@@ -497,7 +553,191 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
     }
   }
 
+  // El racimo se decide al final, porque agrega los hallazgos de las demás. El
+  // pasaje es una ventana deslizante de `ventana` párrafos (D3): tres señales
+  // lejanas no se combinan. Las señales que no corren (una pasada que no se
+  // pidió) no suman, y tampoco las que miden el documento entero: una estadística
+  // global no tiene pasaje, y contarla en el párrafo 1 completaba racimos falsos.
+  const racimos = rules.filter((r) => r.kind === 'signal-cluster');
+  if (racimos.length > 0) {
+    const parrafos = splitParagraphs(text);
+    const inicios = parrafos.map((p) => at(p.offset).line);
+    // Búsqueda binaria: el último párrafo que empieza en la línea o antes.
+    const parrafoDe = (linea: number) => {
+      let lo = 0;
+      let hi = inicios.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if ((inicios[mid] as number) <= linea) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    };
+    const porId = new Map(rules.map((r) => [r.id, r]));
+    const n = parrafos.length;
+    // Se reparten los hallazgos por párrafo una sola vez, y de ahí salen todas
+    // las ventanas de todos los racimos.
+    const cubetas: Finding[][] = Array.from({ length: n }, () => []);
+    if (n > 0) for (const f of findings) cubetas[parrafoDe(f.line)]!.push(f);
+
+    for (const rule of racimos) {
+      const cuenta = (f: Finding) =>
+        rule.senales.includes(f.rule) && !CLASES_DE_DOCUMENTO.has(porId.get(f.rule)?.kind ?? '');
+      const ancho = Math.min(rule.ventana, n);
+      if (ancho === 0) continue;
+      // Por párrafo: la primera aparición de cada señal que cuenta.
+      const porParrafo = cubetas.map((c) => {
+        const m = new Map<string, Finding>();
+        for (const f of c.filter(cuenta)) {
+          const antes = m.get(f.rule);
+          if (antes === undefined || f.line < antes.line || (f.line === antes.line && f.column < antes.column)) {
+            m.set(f.rule, f);
+          }
+        }
+        return m;
+      });
+      const enVentana = new Map<string, number>();
+      const mover = (m: Map<string, Finding>, d: 1 | -1) => {
+        for (const id of m.keys()) {
+          const k = (enVentana.get(id) ?? 0) + d;
+          if (k === 0) enVentana.delete(id);
+          else enVentana.set(id, k);
+        }
+      };
+      let mejor: { desde: number; distintas: string[] } | undefined;
+      for (let i = 0; i < n; i++) {
+        mover(porParrafo[i]!, 1);
+        if (i >= ancho) mover(porParrafo[i - ancho]!, -1);
+        if (i < ancho - 1) continue;
+        if (enVentana.size >= rule.reforzarEn && (mejor === undefined || enVentana.size > mejor.distintas.length)) {
+          mejor = { desde: i - ancho + 1, distintas: [...enVentana.keys()].sort() };
+        }
+      }
+      if (mejor === undefined) continue;
+      const dentro = porParrafo.slice(mejor.desde, mejor.desde + ancho).flatMap((m) => [...m.values()]);
+      const primera = dentro.reduce((x, y) => (y.line < x.line || (y.line === x.line && y.column < x.column) ? y : x));
+      const bloquea = mejor.distintas.length >= rule.bloquearEn;
+      const hasta = mejor.desde + ancho;
+      const rango = ancho === 1 ? `el párrafo ${mejor.desde + 1}` : `los párrafos ${mejor.desde + 1} a ${hasta}`;
+      findings.push({
+        rule: rule.id,
+        severity: bloquea ? 'error' : 'warning',
+        line: primera.line,
+        column: primera.column,
+        excerpt: primera.excerpt,
+        message:
+          `${rule.message} En ${rango} coinciden ${mejor.distintas.length} señales distintas: ${mejor.distintas.join(', ')}. ` +
+          (bloquea
+            ? `Bloquea desde ${rule.bloquearEn}. `
+            : `Aviso reforzado desde ${rule.reforzarEn}; bloquea desde ${rule.bloquearEn}. `) +
+          `Umbral y ventana de ${rule.ventana} párrafos provisionales, sin calibrar con un corpus humano: una persona debe revisarlo antes de dar el texto por malo.`,
+        fix: rule.fix,
+        source: rule.source,
+      });
+    }
+  }
+
   return findings.sort((a, b) => a.line - b.line || a.column - b.column);
+}
+
+/**
+ * Las clases de regla que miden el texto entero y no un lugar de él. Su hallazgo
+ * cae en la línea 1 por convención, no porque el defecto esté ahí, así que no
+ * pueden contar como señal de un pasaje.
+ */
+const CLASES_DE_DOCUMENTO: ReadonlySet<string> = new Set([
+  'sentence-length-spread',
+  'sentence-length-band',
+  'sentence-length-mean',
+  'pattern-ratio',
+  'pattern-ratio-floor',
+  'must-contain',
+  'paragraph-length-spread',
+  'paragraph-opening-ratio',
+  'document-frequency',
+]);
+
+/**
+ * El valor con la menor precisión que no lo confunda con su techo. Con un
+ * decimal, 25,03 se leía «25,0», el techo, y el aviso parecía un falso positivo.
+ */
+function cifra(valor: number, techo: number | undefined, decimales: number): string {
+  let d = decimales;
+  let s = valor.toFixed(d);
+  while (techo !== undefined && valor > techo && Number(s) <= techo && d < 6) s = valor.toFixed(++d);
+  return s.replace('.', ',');
+}
+
+/** Lo que mide una frecuencia de documento: el valor que se compara con el techo y cómo se lee. */
+type Medida = { valor: number; detalle: string };
+
+/**
+ * Mide una frecuencia de documento, o `undefined` si la muestra no alcanza el piso de cordura.
+ * La comparten el verificador, que la contrasta con el techo, y `conteos`, que la
+ * informa sola.
+ */
+function medirDocumento(
+  rule: DocumentFrequencyRule,
+  text: string,
+  protegido: (i: number) => boolean,
+): Medida | undefined {
+  const palabras = countWords(text);
+
+  if (rule.medida === 'dos-puntos' || rule.medida === 'conectores') {
+    if (palabras < rule.minimo) return undefined;
+    // Los dos puntos van seguidos de espacio, fin de línea o el cierre de una
+    // negrita: «10:30» y «https:» no son rótulos ni anunciadores.
+    const re =
+      rule.medida === 'dos-puntos'
+        ? /:(?=\s|\*\*|$)/gmu
+        : new RegExp((rule.inventario as RegExp).source, (rule.inventario as RegExp).flags);
+    const n = [...text.matchAll(re)].filter((m) => !protegido(m.index)).length;
+    const valor = (n * 1000) / palabras;
+    const que = rule.medida === 'dos-puntos' ? 'dos puntos' : 'conectores';
+    return { valor, detalle: `Hay ${n} ${que} en ${palabras} palabras, ${cifra(valor, rule.max, 1)} por cada mil` };
+  }
+
+  if (rule.medida === 'parrafos-con-conector') {
+    // Todos los párrafos cuentan: ninguna fila de la investigación excluye el
+    // primero ni los breves.
+    const todos = splitParagraphs(text);
+    if (todos.length < rule.minimo) return undefined;
+    const abre = new RegExp(`^(?:${(rule.inventario as RegExp).source})\\s*,`, 'iu');
+    const n = todos.filter((par) => abre.test(par.text)).length;
+    const valor = n / todos.length;
+    const pct = cifra(valor * 100, rule.max === undefined ? undefined : rule.max * 100, 0);
+    return { valor, detalle: `${n} de ${todos.length} párrafos abren con conector y coma, ${pct} %` };
+  }
+
+  // dispersion-de-oracion
+  const largos = splitParagraphs(text).flatMap((par) => par.sentences.map((o) => o.words));
+  if (largos.length < rule.minimo) return undefined;
+  const media = largos.reduce((a, b) => a + b, 0) / largos.length;
+  const de = Math.sqrt(largos.reduce((a, b) => a + (b - media) ** 2, 0) / largos.length);
+  const cv = media > 0 ? de / media : 0;
+  return {
+    valor: de,
+    detalle: `Desviación típica ${cifra(de, undefined, 1)} y coeficiente de variación ${cifra(cv, undefined, 2)} sobre ${largos.length} oraciones`,
+  };
+}
+
+/**
+ * Los recuentos de documento que informan sin juzgar.
+ *
+ * Existe porque la investigación dice «calibrar» sin dar cifra para los dos
+ * puntos y la dispersión de oración, y una cifra inventada no puede ni avisar.
+ * Se imprime con `--conteos` y no produce ningún hallazgo ni cambia el código de
+ * salida.
+ */
+export function conteos(original: string): { regla: string; texto: string }[] {
+  const { text } = enNfc(original);
+  const protegidas = zonasProtegidas(text);
+  const protegido = (i: number) => protegidas.some(([a, b]) => i >= a && i < b);
+  return BASE_RULES.flatMap((r) => {
+    if (r.kind !== 'document-frequency' || r.max !== undefined) return [];
+    const m = medirDocumento(r, text, protegido);
+    return [{ regla: r.id, texto: m === undefined ? 'muestra insuficiente' : m.detalle }];
+  });
 }
 
 /**

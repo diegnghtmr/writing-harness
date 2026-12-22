@@ -2,7 +2,7 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Dieciséis skills en tres capas y 93 reglas mecanizadas, con un gate que ata cada
+Dieciséis skills en tres capas y 106 reglas mecanizadas, con un gate que ata cada
 regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
@@ -78,6 +78,13 @@ flowchart TD
 Los dos rombos del final son la diferencia entre un linter y un gate. **Un error
 no se entrega.** Una advertencia sí, si quien escribe puede decir por qué el
 contexto la justifica; señalan lo que ninguna regla decide sola.
+
+**Solo bloquea una falta objetiva:** un carácter invisible, un artefacto de
+chatbot, una falta normativa o una pérdida de datos. La frecuencia de un rasgo
+de estilo avisa, y su regla lleva `calibracion: 'provisional'` hasta que sus
+umbrales salgan de P5 y P95 sobre un corpus humano del género: una sola
+aparición no prueba nada. La raya es la única excepción de casa y sigue
+bloqueando. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Capa | Qué decide | Cuántas |
 |---|---|---|
@@ -186,7 +193,7 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 93 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 106 reglas como objetos planos y tipados, sin comportamiento |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
 | `src/cli.ts` | Sale con 1 si hay errores y con 2 si no pudo usar la entrada, para encadenarlo en un hook o en CI |
@@ -194,12 +201,28 @@ producto. En las skills no.
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
 | `evals/cobertura.ts` | El registro de qué declara la prosa y todavía no tiene regla |
 
-Las reglas se reparten en diecisiete tipos. `forbidden-pattern` cubre 46; las otras
-trece existen porque hay cosas que una expresión regular no ve: contar palabras
+Las reglas se reparten en diecinueve tipos. `forbidden-pattern` cubre 54; los otros
+dieciocho existen porque hay cosas que una expresión regular no ve: contar palabras
 por párrafo, detectar rachas de oraciones breves o largas, comparar aperturas
 consecutivas, medir qué proporción del texto cae en una banda de longitud,
 comprobar que la media de oración no abandone la suya, recorrer el texto con
-estado para distinguir niveles de comilla.
+estado para distinguir niveles de comilla, medir una frecuencia sobre el
+documento entero (`document-frequency`) y contar cuántas señales distintas
+coinciden (`signal-cluster`).
+
+`signal-cluster` es la única regla que bloquea por coincidencia. Cada señal de
+estilo suelta es una advertencia, porque una sola aparición no prueba nada. Con
+dos señales distintas en el mismo pasaje el aviso se refuerza, y con tres el
+verificador sale con 1. El pasaje es una ventana deslizante de 3 párrafos
+consecutivos (tamaño provisional), no el documento entero: tres señales lejanas
+no se combinan. Las señales que miden el documento entero, como la falta de
+contraste de longitud, no tienen pasaje y no cuentan en ninguna ventana. Es la
+excepción declarada de la política de severidad y sus umbrales son provisionales:
+un bloqueo del racimo puede ser un falso positivo, y la salida lo dice y lista
+las señales para que una persona lo revise. Las frecuencias de documento
+(conectores, dos puntos, dispersión de oración) también son provisionales y no
+exigen una muestra mínima que la investigación no da; las que no acompaña con
+cifra solo cuentan, y `--conteos` las imprime sin producir hallazgos.
 
 `must-contain` es el reverso de todas las demás. Un tono no se define solo por lo
 que prohíbe: `fonda-writing` exige interpelación, preguntas retóricas y voz
@@ -243,11 +266,11 @@ resultado y no se parecen en nada más.** El gate distingue las dos cosas.
 
 | Estado | Declaraciones | Qué significa |
 |---|---|---|
-| cubierto | **110** | Tiene regla y test |
+| cubierto | **112** | Tiene regla y test |
 | mecanizable | **0** | Se puede medir, falta construirlo |
 | criterio | 192 | Exige juicio sobre el contenido. Ninguna regla lo va a cubrir |
 
-De las 302 declaraciones, 192 piden juicio: si se conservó toda la información
+De las 304 declaraciones, 192 piden juicio: si se conservó toda la información
 del original, si una analogía está desarrollada o solo mencionada, si una
 expresión es la colocación más previsible del tema. El número creció con los
 once tonos que reconstruyen a un autor, porque describir cómo argumenta una

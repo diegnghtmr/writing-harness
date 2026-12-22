@@ -39,13 +39,16 @@ gramatical y la cercanía con el lector las decide la skill de tono (sección 1)
   nunca el fondo (sección 2).
 - Ningún tono ni pasada levanta una prohibición de la base: ante un conflicto,
   gana la prohibición (sección 3.1).
-- La raya y el guion largo están prohibidos sin excepción, también espaciados
-  o como doble guion (sección 6.6).
+- La raya y el guion largo están prohibidos, también espaciados o como doble
+  guion. Es una regla de estilo de la casa y no una norma de la RAE
+  (sección 6.6).
 - Haber impersonal en singular y signos de apertura siempre; ni condicional en
-  la prótasis, ni coma entre sujeto y verbo salvo inciso, ni gerundio de
-  posterioridad, ni dequeísmo ni queísmo (sección 4).
+  la prótasis, ni coma entre sujeto y verbo salvo inciso, ni dequeísmo ni
+  queísmo; el gerundio de posterioridad se evita, y solo se deja el que la
+  norma admite (sección 4).
 - Sin calcos del inglés: voz activa o pasiva refleja antes que perifrástica,
-  y artículo, no posesivo, con las partes del cuerpo (sección 5).
+  y artículo, no posesivo, con las partes del cuerpo. «Aplicar para» no se
+  corrige si el diccionario académico lo recoge con ese sentido (sección 5).
 - Español americano: ninguna forma de «vosotros» ni léxico marcadamente
   peninsular que tenga forma panhispánica, sea cual sea el destinatario
   (sección 9.1).
@@ -57,7 +60,7 @@ gramatical y la cercanía con el lector las decide la skill de tono (sección 1)
   lector no especialista; el artefacto de canal nunca entra
   (secciones 11.9 y 11.10).
 - Sin palabras comodín, muletillas, andamiaje vacío, aperturas de molde ni
-  clichés de cierre (sección 11); el texto entregado no lleva markdown,
+  cierres que se anuncien como cierre (sección 11); el texto entregado no lleva markdown,
   negritas, emojis, hashtags ni caracteres invisibles (secciones 6.8 y 12.1).
 
 ### Decisiones
@@ -251,11 +254,19 @@ Referencia: Ortografía (RAE y ASALE, 2010), § 3.4.1.
 
 ### 4.5. Gerundio: uso restringido
 
-No usar gerundio de posterioridad. El gerundio expresa simultaneidad o
-anterioridad, nunca una acción posterior a la del verbo principal.
+Evitar el gerundio de posterioridad. El gerundio expresa simultaneidad o
+anterioridad al verbo principal, y la norma censura que cuente un hecho que
+llega después y por su cuenta.
 
 Incorrecto: Firmó el decreto, entrando en vigor al día siguiente.
 Correcto: Firmó el decreto, que entró en vigor al día siguiente.
+
+Matiz: no es un error todo gerundio que llega después. Se deja el que expresa
+una acción inmediata, casi simultánea, o una consecuencia directa de la
+principal, como en «Salió de la sala cerrando la puerta». Si el gerundio abre
+una acción con tiempo propio, como la entrada en vigor del ejemplo, se cambia
+por una oración de relativo o por otra oración. Ante la duda, se consulta el
+diccionario de dudas de la RAE y ASALE y se deja lo que este admite.
 
 No usar gerundio como adjetivo especificativo de sustantivos que no sean de
 percepción o representación.
@@ -353,8 +364,16 @@ Referencia: Nueva gramática (RAE y ASALE, 2009), § 7.14.
 
 ### 5.5. Calcos semánticos: sustituir
 
+Un calco se sustituye salvo que el diccionario académico o el diccionario de
+dudas lo recojan con ese sentido en la variedad del texto. Ante la duda se
+consulta y se deja lo que admiten.
+
 Incorrecto: Hacer sentido. → Correcto: Tener sentido.
-Incorrecto: Aplicar para un trabajo. → Correcto: Postularse a un trabajo.
+Preferible: Postularse a un trabajo, antes que «Aplicar para un trabajo». Este
+último es calco de «to apply for», pero no se corrige cuando el diccionario
+académico lo recoge con ese sentido en la variedad del texto. «Aplicar» con el
+sentido de «poner en práctica» o «emplear» no es calco: «Aplicar el
+procedimiento».
 Incorrecto: En orden de lograr. → Correcto: Para lograr. / Con el fin de lograr.
 Incorrecto: Evidencia (como prueba). → Preferible: Prueba, dato, indicio.
 Incorrecto: Asumir (como suponer). → Correcto: Suponer, presuponer, dar por sentado.
@@ -386,6 +405,14 @@ Prohibiciones:
 Nunca entre sujeto y verbo, salvo inciso delimitado por dos comas (sección 4.3).
 Nunca antes de «y» en enumeraciones simples de dos elementos.
 
+Incisos: la coma, la raya y el paréntesis aíslan el inciso en grados distintos.
+Según el diccionario de dudas de la RAE y ASALE, la coma lo deja más integrado
+en la oración, la raya lo separa más y el paréntesis es el que más lo aísla.
+Que sea la coma la que se prefiera es un gusto de la casa y no una norma. La
+coma sirve al inciso que se lee como parte de lo dicho. El paréntesis queda
+para lo que se puede quitar sin que la oración lo note. La raya no se usa
+(sección 6.6).
+
 Excepción con «y»:
 Cuando los elementos coordinados tienen distinto sujeto:
 Juan estudia, y María trabaja.
@@ -397,40 +424,81 @@ Antes de enumeraciones: Tres factores: clima, suelo y agua.
 Antes de citas textuales: El autor afirma: «...»
 Después de dos puntos, minúscula (salvo citas directas o nombres propios).
 
+Los dos puntos cierran una oración completa o un elemento que anuncia lo que
+viene («los siguientes», «lo siguiente», «tres factores»). No se escriben:
+
+Tras una preposición o «como», que parten el complemento.
+Incorrecto: El informe trata de: salud, empleo y vivienda.
+Correcto: El informe trata de salud, empleo y vivienda.
+Correcto: El informe trata de los temas siguientes: salud, empleo y vivienda.
+
+Entre el verbo y su complemento, si nada anuncia lo que sigue.
+Incorrecto: Los factores son: clima, suelo y agua.
+Correcto: Los factores son clima, suelo y agua.
+Correcto: Los factores son los siguientes: clima, suelo y agua.
+
+Uno solo por oración, el que anuncia o cita. Detrás va minúscula, con cuatro
+excepciones: una cita directa, un nombre propio, una fórmula fija y el saludo
+de una carta, que pasa a línea nueva y empieza con mayúscula:
+Estimado cliente:
+La entrega llegó hoy.
+
 ### 6.3. Comillas
 
-Orden de uso según la RAE:
+Orden de uso según la gramática: primero van las latinas y las demás solo
+dentro de ellas, cuando hacen falta.
 Primer nivel: comillas angulares (latinas) « »
-Segundo nivel: comillas inglesas " "
-Tercer nivel: comillas simples ' '
+Segundo nivel: comillas inglesas “ ”, anidadas dentro de las angulares
+Tercer nivel: comillas simples ‘ ’, anidadas dentro de las inglesas
 
-Ejemplo: Según el informe, «el autor señala que "la teoría 'X' es correcta"».
+Ejemplo: Según el informe, «el autor señala que “la teoría ‘X’ es correcta”».
 
-Los signos de puntuación van fuera de las comillas de cierre.
-Correcto: «Esto es un ejemplo».
-Incorrecto: «Esto es un ejemplo.»
+Las comillas inglesas no están prohibidas. Lo que no se hace es abrir con ellas
+el primer nivel ni usarlas sueltas, sin angulares que las contengan. Si un texto
+no necesita citar dentro de una cita, no hay inglesas ni simples.
+
+Los signos de puntuación (punto, coma, punto y coma y dos puntos) van fuera de
+las comillas de cierre, sean angulares, inglesas o rectas.
+Correcto: «Esto es un ejemplo»; luego, «otro».
+Incorrecto: «Esto es un ejemplo.» / «Esto es un ejemplo;»
+El punto de «etc.» es de la abreviatura y se queda dentro: «libros, revistas, etc.»
 
 Referencia: Ortografía (RAE y ASALE, 2010), § 3.4.8.
 
 ### 6.4. Puntos suspensivos
 
-Siempre tres puntos, nunca más ni menos.
+Siempre tres puntos, nunca más ni menos. El carácter único «…» vale por los
+tres; lo que no se hace es sumarle puntos.
 Indican interrupción, duda o enumeración incompleta.
+Van pegados a la palabra anterior y no llevan espacio antes.
+Correcto: Llegó tarde...
+Incorrecto: Llegó tarde.... / Llegó tarde.. / Llegó tarde ...
 Si preceden a una oración, esta comienza con mayúscula:
 Llegó tarde... No importó a nadie.
+
+«Etc.» ya deja abierta la enumeración y no se escribe con puntos suspensivos
+detrás. El punto de «etc.» es el de la abreviatura, y no se duplica.
+Correcto: libros, revistas, etc.
+Incorrecto: libros, revistas, etc...
 
 ### 6.5. Signos dobles (interrogación, exclamación)
 
 Se rigen por la sección 4.4, que también prohíbe el punto después del signo de
 cierre.
 
-### 6.6. La raya y el guion largo: prohibidos, sin excepción
+### 6.6. La raya y el guion largo: prohibidos por estilo de la casa
 
 No se usa la raya (—) ni el guion largo para incisos, en ningún tono y en
 ningún género. Tampoco se usan las variantes espaciadas ( — ) ni el doble
 guion ( -- ).
 
-Es un calco del inglés y una de las señales más fiables de texto generado.
+Esta es una regla de estilo de la casa, no una norma de la RAE: la ortografía
+académica admite la raya para incisos, y es el criterio de esta base el que la
+excluye. Se mantiene porque el uso abundante de la raya delata texto
+generado y porque una sola convención evita decidir caso por caso. No es la
+señal más fiable de que un texto sea generado, y no se debe presentar como tal
+ni como error de español.
+
 Sustituir, en este orden de preferencia: un punto y oración nueva, una coma
 para un inciso breve, dos puntos para una explicación, paréntesis para un
 inciso verdadero, o reestructurar la oración.
@@ -439,8 +507,8 @@ Incorrecto: La política —anunciada sin aviso— afecta a miles de trabajadore
 Correcto: La política, anunciada sin aviso, afecta a miles de trabajadores.
 
 Ninguna skill de tono puede levantar esta prohibición. La raya de diálogo en
-texto narrativo es el único uso que el español reserva para este signo, y no
-aparece en los géneros que estas skills cubren.
+texto narrativo es el uso propio de este signo en español, y no aparece en los
+géneros que estas skills cubren.
 
 ### 6.7. El punto y coma: permitido, con sus tres usos y su medida
 
@@ -665,6 +733,9 @@ que, así pues, de ahí que, por ende, entonces, consiguientemente.
 Explicativos: es decir, esto es, a saber, o sea (informal).
 Rectificativos: mejor dicho, más bien.
 Recapitulativos: en suma, en definitiva, a fin de cuentas, al fin y al cabo.
+«En suma» es válido y se deja donde recapitula de verdad. Estos conectores se
+regulan por su posición y su función, no por la palabra: lo que se evita es el
+cierre anunciado y redundante (sección 11.5), no el conector.
 De distanciamiento: en cualquier caso, de todos modos.
 
 ### 10.3. Estructuradores
@@ -675,8 +746,8 @@ De cierre: por último, finalmente, para terminar.
 
 ### 10.4. Reglas de uso
 
-Usar variedad dentro de cada categoría. No repetir el mismo conector en
-párrafos consecutivos.
+Usar variedad dentro de cada categoría. No repetir el mismo conector al abrir
+oraciones en párrafos consecutivos.
 
 Puntuación con conectores:
 Al inicio de oración: conector + coma. «Sin embargo, los resultados...»
@@ -690,6 +761,11 @@ No arrancar oraciones consecutivas con un conector formal. La cadena
 «Además, ... Asimismo, ... Por otro lado, ...» es una plantilla, no cohesión.
 Muchas transiciones pueden ser implícitas: la oración siguiente retoma un
 término de la anterior, y eso basta.
+
+«Por consiguiente» y «por ende» son consecutivos cultos. El registro lo fija el
+tono: en uno formal se usan con libertad, y en uno de divulgación o cercano
+suenan impostados, y ahí conviene preferir «por tanto» o una oración que
+muestre la consecuencia sin conector.
 
 Qué conectores favorece cada tono lo decide la skill de tono.
 
@@ -722,10 +798,18 @@ aprovechar, emocionante, innovador, notable, queda por ver, vistazo a,
 navegar, panorama, marcado, testimonio, impulsar, disparándose, abrir, potente,
 consultas, en constante evolución, imagina, reino.
 
-### 11.5. Clichés de cierre
+### 11.5. Cierres anunciados
 
-en conclusión, para concluir, para cerrar, resumiendo, en resumen, en síntesis,
-finalmente (como cierre genérico).
+Lo que se evita no es una palabra sino una posición: la fórmula que abre el
+último párrafo o la última sección para decir que ahí se cierra y que luego
+repite lo ya dicho. Las fórmulas típicas son «en conclusión», «para concluir»,
+«para cerrar», «resumiendo», «en resumen», «en síntesis», «en definitiva»,
+«para finalizar» y «finalmente» (como cierre genérico).
+
+Usadas a mitad de texto, o con función de balance dentro de un argumento, esas
+mismas fórmulas no son un cierre anunciado. «En suma» es válida en cualquier
+posición, incluso al cerrar, siempre que recapitule algo que el lector necesite
+y no repita lo anterior.
 
 Preferir: un cierre que retome la idea central sin anunciarse como cierre. El
 último párrafo debe funcionar como cierre natural, no como declaración de cierre.
@@ -806,7 +890,9 @@ prosa entregada.
 
 USAR lenguaje claro, directo y preciso.
 USAR voz activa o construcciones impersonales con SE.
-USAR conectores discursivos formales para cohesión.
+USAR conectores discursivos solo cuando explicitan una relación lógica que la
+oración no muestra por sí sola (ver 10.4). No se impone un conector formal ni se
+prohíben «además» o «sin embargo».
 USAR comillas latinas « » para citas textuales.
 USAR artículo definido con partes del cuerpo (no posesivo).
 USAR datos concretos en lugar de expresiones vagas.
@@ -815,7 +901,7 @@ USAR vocabulario preciso y específico.
 EVITAR la raya y los guiones largos en todo el texto (ver 6.6).
 EVITAR markdown, asteriscos, negritas o formato especial en el texto entregado.
 EVITAR introducciones o preámbulos innecesarios.
-EVITAR los cierres genéricos (ver 11.5).
+EVITAR los cierres que se anuncian como cierre (ver 11.5).
 EVITAR advertencias o notas sobre el contenido.
 EVITAR hashtags en cualquier contexto.
 EVITAR emojis en cualquier contexto.
@@ -878,20 +964,20 @@ añade las suyas.
  1. ¿«Haber» impersonal está en singular?
  2. ¿No hay coma entre sujeto y predicado (salvo inciso)?
  3. ¿Los signos ¿ y ¡ tienen apertura?
- 4. ¿No hay gerundios de posterioridad ni especificativos incorrectos?
+ 4. ¿Los gerundios son de simultaneidad o anterioridad, o de una posterioridad inmediata que la norma admite?
  5. ¿Se prefiere voz activa o pasiva refleja sobre la pasiva perifrástica?
  6. ¿No hay calcos del inglés?
  7. ¿No hay dequeísmo ni queísmo?
  8. ¿Las mayúsculas son correctas (meses, días, gentilicios en minúscula)?
  9. ¿No queda ninguna raya ni guion largo en el texto?
 10. ¿No hay markdown, asteriscos ni negritas?
-11. ¿No hay introducciones ni cierres genéricos?
+11. ¿No hay introducciones genéricas ni cierres que se anuncien como cierre?
 12. ¿Se conserva toda la información original (al reescribir)?
 13. ¿No se añadió información nueva (al reescribir)?
 14. ¿Los conectores son variados y no se repiten en párrafos contiguos?
 15. ¿El vocabulario evita las palabras y expresiones prohibidas?
 16. ¿Los números siguen las convenciones del español?
-17. ¿Las comillas son angulares « » como primer nivel?
+17. ¿Las comillas son angulares « » como primer nivel, con las inglesas solo anidadas dentro?
 18. ¿La puntuación va fuera de las comillas de cierre?
 19. ¿No hay emojis ni hashtags?
 20. ¿Los encabezados usan mayúscula solo en la primera palabra y en los
@@ -909,6 +995,8 @@ añade las suyas.
     fuera del texto (al reescribir)?
 29. ¿Lo que la forma del tono pidió y el original no traía se armó con material
     del original y quedó declarado (al reescribir)?
+30. ¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?
+31. ¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?
 
 
 ## 15. Fuentes normativas de referencia
@@ -923,7 +1011,11 @@ Real Academia Española y Asociación de Academias de la Lengua Española.
 Nueva gramática básica de la lengua española. Madrid: Espasa, 2011.
 
 Real Academia Española y Asociación de Academias de la Lengua Española.
-Diccionario panhispánico de dudas. Madrid: Santillana, 2005.
+Diccionario panhispánico de dudas. Madrid: Santillana, 2005. Para los usos
+discutidos se consulta además su segunda edición en línea.
+
+Real Academia Española. Diccionario de la lengua española, 23.ª ed. Edición en
+línea.
 
 Martín Vivaldi, Gonzalo. Curso de redacción: teoría y práctica de la
 composición y del estilo. Madrid: Paraninfo, 2000.

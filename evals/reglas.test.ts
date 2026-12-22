@@ -284,7 +284,7 @@ describe('capa base', () => {
   });
 
   test('la capa base corre sin elegir tono', () => {
-    assert.equal(rulesFor().length, 25);
+    assert.equal(rulesFor().length, 37);
   });
 
   test('el español peninsular se marca sin elegir tono y en todos los tonos', () => {
@@ -873,7 +873,8 @@ describe('capa de pasada', () => {
     const f = check(conSenales, { pasadas: ['humanizar'] });
     assert.deepEqual(
       f.map((x) => x.rule).sort(),
-      ['atribuciones-vagas', 'senalizacion'],
+      // Dos señales distintas coinciden: el racimo refuerza el aviso (C11).
+      ['atribuciones-vagas', 'racimo-de-senales', 'senalizacion'],
     );
   });
 
@@ -1042,6 +1043,8 @@ describe('fixtures', () => {
         'no-raya': 2,
         'punto-y-coma-espaciado': 1,
         'punto-y-coma-mayuscula': 1,
+        // `apertura-de-etiqueta` y `staccato` son dos señales distintas.
+        'racimo-de-senales': 1,
         staccato: 1,
       },
     );
@@ -1098,5 +1101,45 @@ describe('los mensajes del verificador', () => {
       }
     }
     assert.deepEqual(hallazgos, []);
+  });
+});
+
+describe('alineación de la prosa de la base con las decisiones D5, D7 y D9', () => {
+  test('«aplicar para» avisa, no bloquea, y el resto de los calcos avisa también (C22)', () => {
+    const f = check('Voy a aplicar para una beca.');
+    const r = f.filter((x) => x.rule === 'aplicar-para');
+    assert.equal(r.length, 1);
+    assert.equal(r[0]!.severity, 'warning');
+    assert.match(r[0]!.message, /diccionario académico/u);
+    assert.deepEqual(f.filter((x) => x.severity === 'error'), []);
+    assert.equal(
+      check('Eso hace sentido.').find((x) => x.rule === 'calcos-del-ingles')?.severity,
+      'warning',
+    );
+  });
+
+  test('«en suma» no se marca en ninguna posición', () => {
+    assert.deepEqual(check('Los datos coinciden. En suma, el método funciona.'), []);
+    assert.deepEqual(check('En suma, los datos coinciden.\n\nEl método funciona.'), []);
+  });
+
+  test('la raya sigue bloqueando, y su mensaje no la presenta como norma de la RAE', () => {
+    const f = check('La política — anunciada sin aviso — afecta a miles.').filter(
+      (x) => x.rule === 'no-raya',
+    );
+    assert.equal(f.length, 2);
+    assert.equal(f[0]!.severity, 'error');
+    assert.match(f[0]!.message, /estilo de la casa/u);
+    assert.match(f[0]!.message, /No es una norma de la RAE/u);
+  });
+
+  test('las comillas inglesas anidadas en angulares pasan y las de primer nivel se marcan', () => {
+    assert.deepEqual(check('Dijo «la teoría “X” funciona» en el informe.'), []);
+    assert.equal(
+      check('Dijo “la teoría X funciona” en el informe.').filter(
+        (x) => x.rule === 'comillas-de-primer-nivel',
+      ).length,
+      1,
+    );
   });
 });

@@ -136,6 +136,8 @@ describe('el README dice lo que el código mide', () => {
       15: 'quince',
       16: 'dieciséis',
       17: 'diecisiete',
+      18: 'dieciocho',
+      19: 'diecinueve',
     };
     const tipos = new Set(reglas.map((r) => r.kind)).size;
     const conProsa = Object.values(DECLARADO).filter((d) => d.prosa !== null);

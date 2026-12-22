@@ -15,7 +15,7 @@
 // darle la invocación.
 
 import { readFileSync } from 'node:fs';
-import { check, format, relevadas, type Finding } from './check.ts';
+import { check, conteos, format, relevadas, type Finding } from './check.ts';
 import {
   RASGOS,
   type Rasgos,
@@ -84,13 +84,16 @@ const TONO = ejemplo(TONES);
 const PASADA = ejemplo(PASADAS);
 
 const USAGE = `uso: node src/cli.ts <archivo...> [--tono <${TONE_IDS.join('|')}>]
-                              [--pasada <${PASADA_IDS.join('|')}>]
+                              [--pasada <${PASADA_IDS.join('|')}>] [--conteos]
      node src/cli.ts --enrutar <rasgo,rasgo,...>
 
 Sin --tono corre solo la capa base, que es la normativa y rige siempre.
 Con --tono añade las reglas de ese tono: longitudes, persona, ritmo.
 Con --pasada añade el catálogo de esa pasada, que no corre solo. Igual que la
 skill, humanizar se pide de forma explícita o no interviene.
+--conteos añade, tras cada texto, los recuentos de documento que informan sin
+juzgar (dos puntos, dispersión de la longitud de oración). No produce hallazgos
+ni cambia el código de salida.
 --tono y --pasada aceptan también el nombre de su skill:
 ${TONO.skill} vale por ${TONO.id}, y ${PASADA.skill} vale por ${PASADA.id}.
 
@@ -145,10 +148,16 @@ function enrutar(lista: string): void {
   }
 }
 
-function parse(argv: string[]): { files: string[]; tone?: string; pasadas: string[] } {
+function parse(argv: string[]): { files: string[]; tone?: string; pasadas: string[]; contar: boolean } {
+  // --enrutar no mide ningún texto, así que unirlo a --conteos no tiene sentido.
+  // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
+  if (argv.includes('--enrutar') && argv.includes('--conteos')) {
+    throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
+  }
   const files: string[] = [];
   const pasadas: string[] = [];
   let tone: string | undefined;
+  let contar = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
@@ -174,6 +183,8 @@ function parse(argv: string[]): { files: string[]; tone?: string; pasadas: strin
       // `assertRules` abortaba con «regla duplicada», que es un mensaje interno
       // sobre un error del usuario.
       if (!pasadas.includes(id)) pasadas.push(id);
+    } else if (arg === '--conteos') {
+      contar = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(USAGE);
       process.exit(0);
@@ -183,7 +194,7 @@ function parse(argv: string[]): { files: string[]; tone?: string; pasadas: strin
       files.push(arg);
     }
   }
-  return { files, tone, pasadas };
+  return { files, tone, pasadas, contar };
 }
 
 function readStdin(): Uint8Array {
@@ -238,7 +249,7 @@ function decodificar(bytes: Uint8Array): { texto: string } | { motivo: string } 
 }
 
 function main(): void {
-  const { files, tone, pasadas } = parse(process.argv.slice(2));
+  const { files, tone, pasadas, contar } = parse(process.argv.slice(2));
   const crudas: { path: string; bytes: Uint8Array }[] =
     files.length > 0
       ? files.map((path) => ({ path, bytes: readFileSync(path) }))
@@ -281,7 +292,12 @@ function main(): void {
     }
     const findings: Finding[] = check(text, { tone, pasadas });
     errors += findings.filter((f) => f.severity === 'error').length;
-    reports.push(format(findings, path));
+    const informe = format(findings, path);
+    reports.push(
+      contar
+        ? [informe, 'Conteos (informativos, sin umbral):', ...conteos(text).map((c) => `  ${c.regla}: ${c.texto}`)].join('\n')
+        : informe,
+    );
   }
 
   console.log(reports.join('\n\n'));

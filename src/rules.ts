@@ -11,6 +11,20 @@
 // las dos representaciones divergen, que es exactamente el bicho que ya nos
 // mordió con la raya y con el punto y coma.
 
+/**
+ * Qué tan firme es la cifra o la lista que sostiene una regla.
+ *
+ * La política de severidad es esta: solo es `error` una falta objetiva, es
+ * decir un carácter invisible, un artefacto de chatbot, una falta normativa o
+ * una pérdida de datos. La frecuencia de un rasgo de estilo es `warning`, y
+ * mientras sus umbrales no salgan de P5 y P95 sobre un corpus humano por género
+ * lleva `calibracion: 'provisional'`. Una sola aparición de un giro no prueba
+ * nada, y una cifra prestada no puede impedir una entrega. La raya es la única
+ * excepción de casa y conserva `error`. `evals/severidad.ts` hace cumplir la
+ * política y `CONTRIBUTING.md` la explica.
+ */
+export type Calibracion = 'provisional' | 'calibrada';
+
 export type Severity = 'error' | 'warning';
 
 /**
@@ -41,6 +55,19 @@ function frases(lista: readonly string[]): RegExp {
     .join('|');
   return new RegExp(`(?<!\\p{L})(?:${alternativas})(?!\\p{L})`, 'giu');
 }
+
+/**
+ * Para quién suena un tono, cuando eso decide si una palabra es legítima.
+ *
+ * `divulgacion` es lo que la categoría del mismo nombre explica a alguien que no
+ * es del oficio (fonda, dotcsv, bettatech, freddy y fonseca). `formal` es todo
+ * lo demás: lo que se escribe para un lector que espera el registro culto. Un
+ * consecutivo como «por ende» es léxico propio del segundo y voz impostada en el
+ * primero, y esa es la única decisión que hoy lee este campo.
+ */
+export type Registro = 'formal' | 'divulgacion';
+
+export const REGISTROS: readonly Registro[] = ['formal', 'divulgacion'];
 
 /**
  * Aspecto del texto que una regla gobierna, cuando otra capa puede relevarla.
@@ -86,6 +113,11 @@ export const DOMINIO_POR_CLASE = {
 type Common = {
   id: string;
   severity: Severity;
+  /**
+   * Si los umbrales de la regla ya salieron de un corpus humano por género.
+   * Sin marca, la regla no lo declara. `assertRules` rechaza otro valor.
+   */
+  calibracion?: Calibracion;
   message: string;
   /** Qué hacer en su lugar. Va en la salida, porque señalar sin arreglar no sirve. */
   fix: string;
@@ -101,6 +133,14 @@ type Common = {
    * volvería a pedir lo contrario que ella.
    */
   gobierna?: Dominio;
+  /**
+   * Solo corre cuando el tono pedido declara uno de estos registros.
+   *
+   * Sin tono no corre: corregir no aplica ningún tono y la forma ya es de su
+   * autor, así que no hay registro del que opinar. Se declara en la base y no en
+   * cada tono para que la regla viva una sola vez y `allRules` la vea.
+   */
+  registros?: readonly Registro[];
 };
 
 /** Un patrón que no debe aparecer en el texto entregado. */
@@ -119,6 +159,15 @@ export type PatternRule = Common & {
    * nombra las excepciones una por una y no toca nada más.
    */
   excepciones?: readonly string[];
+  /**
+   * Dónde del texto cuenta una coincidencia. Sin declararlo, en cualquier parte.
+   *
+   * `cierre` la acota a la primera oración del último párrafo, que es donde el
+   * cierre se anuncia, y a la última oración del texto, que es donde se cierra.
+   * La misma fórmula a mitad de un argumento es balance y no se marca. El
+   * defecto era regular por palabra algo que solo existe por posición.
+   */
+  posicion?: 'cierre';
 };
 
 /** Un techo de palabras por oración. Pertenece a la capa de tono. */
@@ -287,6 +336,12 @@ export type SentenceStartRunRule = Common & {
   /** Se prueba contra el inicio de cada oración. Sin flag `g`. */
   pattern: RegExp;
   maxRun: number;
+  /**
+   * Además de la racha dentro del párrafo, avisa cuando el mismo conector abre
+   * una oración en dos párrafos contiguos. `spanish-writing` §10.4 y el ítem 14
+   * de su lista lo prometían y la medición solo miraba oraciones consecutivas.
+   */
+  entreParrafos?: boolean;
 };
 
 /** Párrafos que abren con una etiqueta breve. Es el patrón 37. */
@@ -378,6 +433,89 @@ export type LengthSpreadRule = Common & {
   minSentences: number;
 };
 
+/**
+ * Varias señales de estilo distintas en el mismo texto. Es la primera regla que
+ * agrega a otras en vez de mirar el texto, y la única que bloquea por coincidencia.
+ *
+ * Existe por un principio de la investigación (R17): ninguna señal estilística
+ * sola atribuye autoría ni justifica un bloqueo, y sí lo hace su coincidencia.
+ * El catálogo de patrones de IA lo dice sobre el vocabulario: «No están prohibidas de
+ * forma absoluta, pero su acumulación es una firma. Cuando veas varias en un
+ * mismo pasaje, reescribe».
+ *
+ * **Pasaje.** Es una ventana deslizante de `ventana` párrafos consecutivos (3),
+ * no el documento entero: la decisión D3 habla de señales que coinciden «en el
+ * mismo pasaje». Se cuentan las reglas distintas de `senales` que dispararon
+ * dentro de cada ventana y se reporta la peor. Tres señales repartidas en los
+ * párrafos 1, 5 y 9 no se combinan. Si el texto tiene menos párrafos que la
+ * ventana, la ventana es el texto entero. Una misma regla repetida veinte veces
+ * cuenta una vez. Una señal que se mide sobre el documento y no tiene lugar
+ * propio (como `humanizar-varia-longitud`, que es una estadística global) no
+ * pertenece a ningún pasaje y no cuenta en ninguna ventana: su propio aviso
+ * sigue donde estaba, pero no completa un racimo local.
+ *
+ * Con `reforzarEn` señales el aviso sube a «reforzado» y sigue siendo
+ * `warning`. Con `bloquearEn` o más, el hallazgo es `error`, y por eso `severity`
+ * de esta clase es siempre `error`: es la excepción declarada a la política de
+ * severidad (L19). Cada señal suelta sigue siendo `warning`.
+ *
+ * Los dos umbrales son provisionales (D1) y la regla lo declara siempre.
+ */
+export type SignalClusterRule = Common & {
+  kind: 'signal-cluster';
+  /** Ids de las reglas que cuentan como señal. Cada una tiene que ser `warning`. */
+  senales: readonly string[];
+  /** Cuántas señales distintas refuerzan el aviso. */
+  reforzarEn: number;
+  /** Cuántas señales distintas bloquean. Mayor que `reforzarEn`. */
+  bloquearEn: number;
+  /** Párrafos consecutivos de la ventana deslizante. Provisional como los umbrales. */
+  ventana: number;
+};
+
+/** Qué se mide sobre el documento entero en una `DocumentFrequencyRule`. */
+export type MedidaDeDocumento =
+  | 'dos-puntos'
+  | 'conectores'
+  | 'parrafos-con-conector'
+  | 'dispersion-de-oracion';
+
+export const MEDIDAS_DE_DOCUMENTO: readonly MedidaDeDocumento[] = [
+  'dos-puntos',
+  'conectores',
+  'parrafos-con-conector',
+  'dispersion-de-oracion',
+];
+
+/**
+ * Una frecuencia medida sobre el documento entero, siempre provisional.
+ *
+ * Con `max` es un techo y avisa al superar su valor (el techo mismo no avisa).
+ * Sin `max` solo cuenta: la investigación dice «calibrar» y no da cifra, y una
+ * cifra inventada no puede ni avisar. Esas reglas informan el recuento y nunca
+ * producen un hallazgo. Las filas R de la investigación no dan ninguna muestra
+ * mínima, así que no hay pisos de palabras, párrafos ni oraciones sacados de
+ * ella.
+ *
+ * Unidades: `dos-puntos` y `conectores`, por cada mil palabras;
+ * `parrafos-con-conector`, fracción de párrafos de prosa de 0 a 1;
+ * `dispersion-de-oracion`, desviación típica y coeficiente de variación de
+ * las palabras por oración (no admite `max`: la señal es la dispersión baja).
+ */
+export type DocumentFrequencyRule = Common & {
+  kind: 'document-frequency';
+  medida: MedidaDeDocumento;
+  max?: number;
+  /**
+   * Piso de cordura, no de investigación: entero positivo que evita medir sobre
+   * una muestra degenerada (1 de 1 párrafo es el 100 %; una dispersión necesita
+   * 2 oraciones). Se cuenta en palabras, párrafos u oraciones según la medida.
+   */
+  minimo: number;
+  /** El inventario declarado de conectores. Solo las dos medidas de conectores. Flags `g` y `u`. */
+  inventario?: RegExp;
+};
+
 export type Rule =
   | PatternRule
   | SentenceLengthRule
@@ -395,13 +533,17 @@ export type Rule =
   | RatioRule
   | RatioFloorRule
   | QuoteLevelRule
-  | LengthSpreadRule;
+  | LengthSpreadRule
+  | SignalClusterRule
+  | DocumentFrequencyRule;
 
 /** Un tono es un conjunto de reglas propias más un nombre. Nada más. */
 export type Tone = {
   id: string;
   /** Carpeta de la skill que lo declara. */
   skill: string;
+  /** Para quién suena el tono. Lo leen las reglas con `registros`. */
+  registro: Registro;
   rules: Rule[];
 };
 
@@ -639,6 +781,52 @@ const MARCAS_PENINSULARES = [
 // Capa base: rige siempre, con cualquier tono.
 // ---------------------------------------------------------------------------
 
+/**
+ * El inventario declarado de conectores que miden las reglas de frecuencia (R50 y
+ * R52). Son los trece de `conectores-de-molde-seguidos`, que el catálogo ya
+ * declara como de molde. Es la única lista: el patrón de `conectores-de-molde-seguidos`
+ * y el inventario de las frecuencias salen de ella.
+ */
+export const CONECTORES_DE_MOLDE = [
+  'además',
+  'asimismo',
+  'por otro lado',
+  'por su parte',
+  'en este sentido',
+  'cabe destacar que',
+  'cabe señalar que',
+  'por consiguiente',
+  'de igual manera',
+  'de igual forma',
+  'en consecuencia',
+  'no obstante',
+  'sin embargo',
+] as const;
+
+/**
+ * Las reglas que cuentan como señal del racimo: las filas C2 a C9 de la propuesta.
+ * `evals/severidad.ts` comprueba que esta lista y esas filas coinciden.
+ */
+export const SENALES_DEL_RACIMO = [
+  'inflacion-de-significancia',
+  'atribuciones-vagas',
+  'secciones-de-molde',
+  'frases-de-relleno',
+  'senalizacion',
+  'notoriedad-y-cobertura',
+  'exceso-de-atenuacion',
+  'conclusiones-positivas',
+  'gerundios-apilados',
+  'staccato',
+  'humanizar-varia-longitud',
+  'apertura-de-etiqueta',
+  'aperturas-retoricas',
+  'andamiaje-vacio',
+  'aperturas-de-molde',
+  'vocabulario-de-ia',
+  'paralelismos-negativos',
+] as const;
+
 export const BASE_RULES: Rule[] = [
   {
     id: 'no-raya',
@@ -647,7 +835,7 @@ export const BASE_RULES: Rule[] = [
     // Raya, semirraya y el doble guion que la imita. El guion simple entre
     // palabras («teórico-práctico») es legítimo y queda fuera a propósito.
     pattern: /[—–]|(?<![\p{L}\d-])--(?![\p{L}\d-])/gu,
-    message: 'La raya y el guion largo están prohibidos en todo tono y todo género.',
+    message: 'La raya y el guion largo están prohibidos por estilo de la casa, en todo tono y todo género. No es una norma de la RAE.',
     fix: 'Sustituir por punto y oración nueva, coma para un inciso breve, dos puntos para una explicación, o paréntesis.',
     source: 'spanish-writing §6.6',
     checklist: [
@@ -777,6 +965,7 @@ export const BASE_RULES: Rule[] = [
     id: 'punto-y-coma-abusado',
     kind: 'pattern-ratio',
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: /;/u,
     // Se cuentan oraciones que lo llevan, no apariciones. La diferencia
     // importa: una enumeración de miembros con comas internas acumula quince
@@ -804,7 +993,8 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'andamiaje-vacio',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'es importante destacar que',
       'es importante señalar que',
@@ -828,7 +1018,8 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'aperturas-de-molde',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'en la actualidad',
       'hoy en día',
@@ -842,14 +1033,18 @@ export const BASE_RULES: Rule[] = [
     fix: 'Empezar por lo concreto. Si el dato es de 2019, decir 2019.',
     source: 'spanish-writing §11.8',
     checklist: [
-      { skill: 'spanish-writing', item: '¿No hay introducciones ni cierres genéricos?' },
+      { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'humanizar-espanol', item: 'Aperturas de molde' },
     ],
   },
   {
     id: 'cierres-anunciados',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Por posición y no por palabra (D5). «En suma» no está: es válida en
+    // cualquier posición, y la regla no la mide.
+    posicion: 'cierre',
     pattern: frases([
       'en conclusión',
       'para concluir',
@@ -860,11 +1055,11 @@ export const BASE_RULES: Rule[] = [
       'en definitiva',
       'resumiendo',
     ]),
-    message: 'Cierre anunciado: declara que cierra en vez de cerrar.',
+    message: 'Cierre anunciado: la fórmula abre el último párrafo o cierra el texto para declarar que cierra.',
     fix: 'El último párrafo cierra por su contenido. Retomar la idea central sin anunciarse.',
     source: 'spanish-writing §11.5',
     checklist: [
-      { skill: 'spanish-writing', item: '¿No hay introducciones ni cierres genéricos?' },
+      { skill: 'spanish-writing', item: '¿No hay introducciones genéricas ni cierres que se anuncien como cierre?' },
       { skill: 'humanizar-espanol', item: 'Cierres anunciados' },
       { skill: 'fonda-writing', item: '¿Se evitó recapitular lo dicho y anunciar el cierre como cierre?' },
       {
@@ -889,12 +1084,138 @@ export const BASE_RULES: Rule[] = [
     id: 'puntuacion-dentro-de-comillas',
     kind: 'forbidden-pattern',
     severity: 'error',
-    pattern: /[.,]»/gu,
+    // Cubre las tres clases de comilla de cierre y los cuatro signos que van
+    // fuera: punto, coma, punto y coma y dos puntos. Dos casos no se marcan. El
+    // punto de «etc.» es de la abreviatura y no de la oración (K15), y los tres
+    // puntos de una cita truncada son de la cita. La comilla recta solo cuenta
+    // como de cierre si lo que sigue es un espacio o un signo: pegada a una
+    // letra, abre, y marcarla sería un falso positivo.
+    pattern: /(?<!\.\.|\betc)[.,;:][»”]|(?<!\.\.|\betc)[.,;:]"(?=[\s).,;:]|$)/gmu,
     message: 'La puntuación va fuera de las comillas de cierre.',
-    fix: 'Correcto: «Esto es un ejemplo». Incorrecto: «Esto es un ejemplo.»',
+    fix: 'Correcto: «Esto es un ejemplo». Incorrecto: «Esto es un ejemplo.» El punto de «etc.» sí se queda dentro, porque es de la abreviatura.',
     source: 'spanish-writing §6.3',
     checklist: [
       { skill: 'spanish-writing', item: '¿La puntuación va fuera de las comillas de cierre?' },
+    ],
+  },
+  {
+    id: 'puntos-suspensivos',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Tres puntos, ni dos ni cuatro. El carácter «…» vale por los tres y se
+    // acepta; lo que no se acepta es sumarle puntos. Un rango entre cifras
+    // («1..10») y una ruta relativa («../») llevan dos puntos y no son esto.
+    pattern: /(?<![\d./])\.{2}(?![\d./])|\.{4,}|…[.…]|\.…/gu,
+    message: 'Los puntos suspensivos son exactamente tres, nunca dos ni cuatro o más.',
+    fix: 'Escribir «...» o «…», sin sumar un punto: «Llegó tarde...» y no «Llegó tarde....».',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'puntos-suspensivos-espaciados',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Mira hacia atrás por una palabra y un espacio. Tras una coma («uno, dos,
+    // ...»), tras un signo de apertura o al comienzo de la línea el espacio no
+    // sobra, y por eso no se marca.
+    pattern: /(?<=[\p{L}\p{N}][ \t]+)(?:\.{3}(?!\.)|…)/gu,
+    message: 'Los puntos suspensivos van pegados a la palabra anterior.',
+    fix: 'Quitar el espacio: «Llegó tarde...» y no «Llegó tarde ...».',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'etc-con-puntos-suspensivos',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // «Etc.» ya cierra la enumeración. Los puntos suspensivos dicen lo mismo, y
+    // escribir los dos repite la abreviatura.
+    pattern: /\betc\.{2,}|\betc\.?…/gu,
+    message: '«Etc.» no lleva puntos suspensivos: la abreviatura ya deja la enumeración abierta.',
+    fix: 'Dejar uno solo: «libros, revistas, etc.» o «libros, revistas...», sin sumar «etc.» a los puntos.',
+    source: 'spanish-writing §6.4',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los puntos suspensivos son exactamente tres, pegados a la palabra anterior, y sin «etc.» delante?',
+      },
+    ],
+  },
+  {
+    id: 'dos-puntos-tras-preposicion',
+    kind: 'forbidden-pattern',
+    severity: 'error',
+    // Una preposición o «como» pegada a los dos puntos no puede cerrar una
+    // oración: el complemento queda partido. La preposición solo cuenta si
+    // alguna palabra la precede en la línea, porque «De:» y «Para:» al
+    // comienzo de una línea son etiquetas de encabezado. Tampoco se marca la letra suelta
+    // de una opción cuando la precede el sustantivo que la rotula («opción a:»).
+    pattern:
+      /(?<=[\p{L},][ \t]+)(?<!\b(?:opción|caso|tipo|grupo|plan|clase|punto|parte|versión|figura|tabla|anexo|apartado|inciso|sección)[ \t]+)\b(?:a|ante|bajo|con|contra|de|del|desde|durante|en|entre|hacia|hasta|mediante|para|por|según|sin|sobre|tras|al|como)(?=:)/gu,
+    message: 'Dos puntos tras una preposición o «como»: parten el complemento del resto de la oración.',
+    fix: 'Quitar los dos puntos («trata de salud, empleo y vivienda»), o completar la oración con un anunciador antes de ellos («trata de los temas siguientes: salud, empleo y vivienda»).',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+    ],
+  },
+  {
+    id: 'dos-puntos-tras-verbo',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia y no error. Que un verbo copulativo o de contenido cierre la
+    // oración con dos puntos es lo que la Ortografía desaconseja, pero no se
+    // puede decir con una lista de formas si ahí hay una pausa discursiva que
+    // el texto quiere. Los verbos de habla («dijo:», «afirma:») no están en la
+    // lista, porque ante una cita los dos puntos son lo correcto.
+    pattern:
+      /(?<=\p{L}[ \t]+)\b(?:es|son|era|eran|fue|fueron|será|serán|sería|serían|está|están|estaba|estaban|estuvo|incluye|incluyen|incluía|incluían|contiene|contienen|consta|constan|compone|componen|comprende|comprenden|forman|tiene|tienen|hay|hubo|había|existe|existen|requiere|requieren|necesita|necesitan)(?=:)/gu,
+    message:
+      'Dos puntos entre el verbo y su complemento. Sin un elemento que anuncie («los siguientes», «lo siguiente», «tres factores»), el verbo queda separado de lo que completa.',
+    fix: 'Quitar los dos puntos («los factores son clima, suelo y agua»), o anunciar la enumeración antes de ellos («los factores son los siguientes: clima, suelo y agua»).',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+    ],
+  },
+  {
+    id: 'mayuscula-tras-dos-puntos',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia: tras dos puntos va minúscula salvo cita, nombre propio,
+    // fórmula o saludo epistolar, y ninguna regla distingue un nombre propio de
+    // una palabra común. Por eso solo se marcan las palabras gramaticales, que
+    // no son nombre propio. Los dos puntos al final de la línea (el saludo de
+    // una carta) y los que abren una cita angular quedan fuera por cómo está
+    // escrito el patrón.
+    pattern:
+      /(?<=\p{Ll}:[ \t]+)(?:El|La|Los|Las|Un|Una|Unos|Unas|Lo|Se|Es|Son|Y|O|Que|Si|No|En|De|Del|Al|Con|Por|Para|Sin|Su|Sus|Mi|Tu|Este|Esta|Estos|Estas|Ese|Esa|Eso|Esto|Cuando|Como|Hay|Ya|Pero)(?![\p{L}\p{N}])/gu,
+    message: 'Mayúscula tras dos puntos. Detrás va minúscula, salvo una cita, un nombre propio, una fórmula o el saludo de una carta.',
+    fix: 'Pasar a minúscula la palabra que sigue a los dos puntos: «hay una razón: la lluvia no paró».',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
     ],
   },
   {
@@ -914,16 +1235,17 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'calcos-del-ingles',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Advertencia y no error (C22). Son calcos reconocidos, pero un diccionario
+    // o la variedad del texto pueden recoger alguno con el sentido de que se
+    // trate, y entonces es correcto. La lista decide por la forma, no por el
+    // sentido, así que avisa.
     pattern: frases([
       'hacer sentido',
       'hace sentido',
       'hacen sentido',
       'hizo sentido',
-      'aplicar para',
-      'aplicó para',
-      'aplicaron para',
-      'aplicaré para',
       'en orden de',
       'bajo circunstancias',
       'bajo estas circunstancias',
@@ -932,9 +1254,24 @@ export const BASE_RULES: Rule[] = [
       'juegan un papel',
       'jugó un papel',
     ]),
-    message: 'Calco del inglés.',
-    fix: '«Tener sentido», «postularse a», «para lograr», «en estas circunstancias», «desempeñar un papel».',
+    message:
+      'Calco del inglés. Se deja si el diccionario académico o el diccionario de dudas lo recoge con ese sentido en la variedad del texto; si no, se sustituye.',
+    fix: 'Salvo que lo recoja el diccionario con ese sentido: «tener sentido», «para lograr», «en estas circunstancias», «desempeñar un papel».',
     source: 'spanish-writing §5.5 y §5.6',
+    checklist: [{ skill: 'spanish-writing', item: '¿No hay calcos del inglés?' }],
+  },
+  {
+    id: 'aplicar-para',
+    kind: 'forbidden-pattern',
+    // Advertencia y no error: «aplicar para» es calco de «to apply for», pero
+    // el diccionario académico puede recogerlo con ese sentido, y entonces es
+    // correcto. Decidirlo depende de la variedad y del sentido, no de la forma.
+    severity: 'warning',
+    pattern: frases(['aplicar para', 'aplicó para', 'aplicaron para', 'aplicaré para']),
+    message:
+      '«Aplicar para» es calco de «to apply for» cuando significa «solicitar»; es correcto si el diccionario académico lo recoge con ese sentido en la variedad del texto, y no lo es si solo quiere decir «emplear».',
+    fix: 'Si el sentido es «solicitar un puesto o una beca», valorar «postularse a». Si lo recoge el diccionario, dejarlo.',
+    source: 'spanish-writing §5.5',
     checklist: [{ skill: 'spanish-writing', item: '¿No hay calcos del inglés?' }],
   },
   {
@@ -1048,7 +1385,7 @@ export const BASE_RULES: Rule[] = [
     fix: 'El primer nivel son las angulares « ». Las inglesas quedan para el segundo, anidadas dentro de aquellas.',
     source: 'spanish-writing §6.3',
     checklist: [
-      { skill: 'spanish-writing', item: '¿Las comillas son angulares « » como primer nivel?' },
+      { skill: 'spanish-writing', item: '¿Las comillas son angulares « » como primer nivel, con las inglesas solo anidadas dentro?' },
     ],
   },
   {
@@ -1074,14 +1411,17 @@ export const BASE_RULES: Rule[] = [
   {
     id: 'conectores-de-molde-seguidos',
     kind: 'sentence-start-run',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
+    entreParrafos: true,
     // El catálogo lo dice de las «oraciones consecutivas», y la base repite que
     // no se arranca dos veces seguidas con un conector formal. Por eso el techo
     // de racha es 1: se marca a partir de la segunda.
     maxRun: 1,
-    pattern:
-      /^(?:además|asimismo|por otro lado|por su parte|en este sentido|cabe destacar que|cabe señalar que|por consiguiente|de igual manera|de igual forma|en consecuencia|no obstante|sin embargo)\b/iu,
-    message: 'Conectores de molde al inicio de oraciones consecutivas.',
+    // Sale de la misma lista que el inventario de las reglas de frecuencia, para
+    // que las dos no se separen.
+    pattern: new RegExp(`^(?:${CONECTORES_DE_MOLDE.join('|')})\\b`, 'iu'),
+    message: 'Conectores de molde al inicio de oraciones consecutivas, o el mismo conector abriendo oraciones en párrafos contiguos.',
     fix: 'Variar el conector, moverlo dentro de la oración o suprimirlo. Muchas transiciones son implícitas: la oración siguiente retoma un término de la anterior.',
     source: 'spanish-writing §10.4',
     checklist: [
@@ -1095,6 +1435,22 @@ export const BASE_RULES: Rule[] = [
         skill: 'triangulacion-writing',
         item: '¿Los conectores son muchos y variados, sin que ninguno se repita al abrir dos oraciones seguidas?',
       },
+    ],
+  },
+  {
+    id: 'consecutivos-cultos-por-registro',
+    kind: 'forbidden-pattern',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Solo en divulgación (D6). En un registro formal «por consiguiente» y «por
+    // ende» son léxico propio y se usan con libertad.
+    registros: ['divulgacion'],
+    pattern: frases(['por consiguiente', 'por ende']),
+    message: 'Consecutivo culto en un registro de divulgación: suena impostado.',
+    fix: 'Usar «por tanto», «así que», o una oración que muestre la consecuencia sin conector.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
     ],
   },
   {
@@ -1314,6 +1670,103 @@ export const BASE_RULES: Rule[] = [
       },
     ],
   },
+  {
+    // C11. Lo que bloquea es la coincidencia y no cada señal, que sigue en
+    // `warning`. El 2, el 3 y la ventana de 3 párrafos son provisionales: los dos
+    // primeros vienen de R17 y de L19, y la ventana es la lectura de «en el mismo
+    // pasaje» de D3. Todos son provisionales hasta calibrar P5 y P95 por género: un bloqueo de esta regla
+    // puede ser un falso positivo y una persona tiene que mirarlo antes de dar el
+    // texto por malo.
+    id: 'racimo-de-senales',
+    kind: 'signal-cluster',
+    severity: 'error',
+    calibracion: 'provisional',
+    senales: SENALES_DEL_RACIMO,
+    reforzarEn: 2,
+    bloquearEn: 3,
+    ventana: 3,
+    message: 'Coinciden varias señales de estilo distintas en el mismo texto.',
+    fix: 'Reescribir donde coinciden, empezando por la señal más fuerte, sin sustituir una por otra. Ninguna por sí sola prueba nada: lo que pesa es la coincidencia.',
+    source: 'humanizar-espanol, patrón 7',
+    checklist: [{ skill: 'humanizar-espanol', item: 'Vocabulario de IA en español' }],
+  },
+  {
+    // C27. R34 dice «calibrar» y no da cifra: solo cuenta, y no produce hallazgo.
+    id: 'dos-puntos-frecuentes',
+    kind: 'document-frequency',
+    medida: 'dos-puntos',
+    severity: 'warning',
+    calibracion: 'provisional',
+    minimo: 1,
+    message: 'Frecuencia de dos puntos y de rótulos en negrita con dos puntos, por cada mil palabras.',
+    fix: 'Informativo: sin umbral hasta calibrar P95 sobre un corpus humano del género.',
+    source: 'spanish-writing §6.2',
+    checklist: [
+      {
+        skill: 'spanish-writing',
+        item: '¿Los dos puntos van tras una oración completa o un anunciador, sin preposición ni verbo pegados, y con minúscula detrás?',
+      },
+      { skill: 'humanizar-espanol', item: 'Listas con encabezado en negrita y dos puntos' },
+    ],
+  },
+  {
+    // C28 (R52). La densidad de conectores del inventario declarado. La cifra es
+    // la provisional del consolidado: 25 por cada mil palabras, pendiente de P95.
+    // R52 no da muestra mínima y no se inventa una: el piso de 1 palabra solo
+    // evita dividir por cero.
+    id: 'densidad-de-conectores',
+    kind: 'document-frequency',
+    medida: 'conectores',
+    severity: 'warning',
+    calibracion: 'provisional',
+    max: 25,
+    minimo: 1,
+    inventario: frases(CONECTORES_DE_MOLDE),
+    message: 'Densidad de conectores de molde por encima de la provisional de 25 por cada mil palabras.',
+    fix: 'Quitar los conectores que no dicen nada nuevo: muchas transiciones son implícitas porque la oración siguiente retoma un término de la anterior.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
+      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+    ],
+  },
+  {
+    // C28 (R50). El 30 % es el provisional del consolidado. No choca con el piso
+    // de 16 % de `triangulacion-parrafo-encadenado`: la banda de trabajo de ese
+    // tono queda por debajo de este techo. R50 no da muestra mínima: el piso de 2
+    // párrafos no sale de la investigación y solo evita que 1 de 1 sea el 100 %.
+    id: 'parrafos-que-abren-con-conector',
+    kind: 'document-frequency',
+    medida: 'parrafos-con-conector',
+    severity: 'warning',
+    calibracion: 'provisional',
+    max: 0.3,
+    minimo: 2,
+    inventario: frases(CONECTORES_DE_MOLDE),
+    message: 'Más del 30 % de los párrafos abre con un conector de molde y coma.',
+    fix: 'Dejar el conector solo en los párrafos que de verdad cambian de rumbo y abrir los demás con el asunto.',
+    source: 'spanish-writing §10.4',
+    checklist: [
+      { skill: 'spanish-writing', item: '¿Los conectores son variados y no se repiten en párrafos contiguos?' },
+      { skill: 'humanizar-espanol', item: 'Conectores de molde al inicio de oración' },
+    ],
+  },
+  {
+    // C29. R12 dice «calibrar (P5)» y la cifra de Moyano-Moreno no es un punto de
+    // corte, así que solo informa la desviación típica y el coeficiente de
+    // variación. No es un objetivo de escritura.
+    id: 'dispersion-de-oracion',
+    kind: 'document-frequency',
+    medida: 'dispersion-de-oracion',
+    severity: 'warning',
+    calibracion: 'provisional',
+    // Una desviación necesita al menos 2 oraciones. No es un piso de investigación.
+    minimo: 2,
+    message: 'Dispersión de la longitud de oración del documento.',
+    fix: 'Informativo: se compara contra la banda del género cuando haya P5. No es un objetivo de escritura.',
+    source: 'humanizar-espanol, patrón 32',
+    checklist: [{ skill: 'humanizar-espanol', item: 'Efectismo manufacturado, staccato y aforismos' }],
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1364,6 +1817,7 @@ export const TONES: Record<string, Tone> = {
   camus: {
     id: 'camus',
     skill: 'camus-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'oracion-maxima',
@@ -1421,6 +1875,7 @@ export const TONES: Record<string, Tone> = {
   fonda: {
     id: 'fonda',
     skill: 'fonda-writing',
+    registro: 'divulgacion',
     rules: [
       // Fonda es el único tono que se define por lo que exige y no por lo que
       // prohíbe. Sin `must-contain` sus tres ítems eran incomprobables.
@@ -1505,6 +1960,7 @@ export const TONES: Record<string, Tone> = {
   catedra: {
     id: 'catedra',
     skill: 'catedra-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'coloquialismos',
@@ -1575,6 +2031,7 @@ export const TONES: Record<string, Tone> = {
   freddy: {
     id: 'freddy',
     skill: 'freddy-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §6.4: «Una de cada tres oraciones debe caer entre tres y diez
@@ -1608,6 +2065,7 @@ export const TONES: Record<string, Tone> = {
   fonseca: {
     id: 'fonseca',
     skill: 'fonseca-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §4.1: «El 52,6 % de las oraciones queda por debajo de 15 palabras».
@@ -1655,6 +2113,7 @@ export const TONES: Record<string, Tone> = {
   dotcsv: {
     id: 'dotcsv',
     skill: 'dotcsv-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §6.4: «La oración breve, de menos de 10 palabras, cierra el tramo y
@@ -1705,6 +2164,7 @@ export const TONES: Record<string, Tone> = {
   han: {
     id: 'han',
     skill: 'han-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'han-oracion-maxima',
@@ -1876,6 +2336,7 @@ export const TONES: Record<string, Tone> = {
   bettatech: {
     id: 'bettatech',
     skill: 'bettatech-writing',
+    registro: 'divulgacion',
     rules: [
       {
         // §10: «Las medias por archivo van de 20,4 a 26,3, una banda muy
@@ -1940,6 +2401,7 @@ export const TONES: Record<string, Tone> = {
   schiavenato: {
     id: 'schiavenato',
     skill: 'schiavenato-writing',
+    registro: 'formal',
     rules: [
       {
         id: 'schiavenato-relleno-oral',
@@ -2008,6 +2470,7 @@ export const TONES: Record<string, Tone> = {
   atenas: {
     id: 'atenas',
     skill: 'atenas-writing',
+    registro: 'formal',
     rules: [
       variaLongitud(
         'atenas-varia-longitud',
@@ -2020,6 +2483,7 @@ export const TONES: Record<string, Tone> = {
   solitario: {
     id: 'solitario',
     skill: 'solitario-writing',
+    registro: 'formal',
     rules: [
       {
         // §7.4 mide dos veces y las dos coinciden en esto: el 30,2 % de las
@@ -2059,6 +2523,7 @@ export const TONES: Record<string, Tone> = {
   'adria-sola': {
     id: 'adria-sola',
     skill: 'adria-sola-writing',
+    registro: 'formal',
     rules: [
       {
         // §4.1: «El 57,5 % queda en 14 o menos», y la proporción por archivo va
@@ -2294,6 +2759,7 @@ export const TONES: Record<string, Tone> = {
   triangulacion: {
     id: 'triangulacion',
     skill: 'triangulacion-writing',
+    registro: 'formal',
     rules: [
       {
         // §4.1: «El 34,3 % de las oraciones del corpus supera las treinta
@@ -2683,7 +3149,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'inflacion-de-significancia',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'juega un papel crucial',
       'juega un papel fundamental',
@@ -2707,6 +3174,7 @@ const SENALES_IA: Rule[] = [
     // exacta en un texto concreto. El catálogo los llama «palabras a vigilar»,
     // no prohibidas.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'rico patrimonio cultural',
       'vibrante',
@@ -2727,7 +3195,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'atribuciones-vagas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'los expertos señalan',
       'los expertos creen',
@@ -2745,7 +3214,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'secciones-de-molde',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'a pesar de sus logros',
       'pese a estos desafíos',
@@ -2761,6 +3231,7 @@ const SENALES_IA: Rule[] = [
     id: 'vocabulario-de-ia',
     kind: 'pattern-density',
     severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo es explícito: «No están prohibidas de forma absoluta, pero su
     // acumulación es una firma. Cuando veas varias en un mismo pasaje». Por eso
     // se mide por párrafo y por términos distintos, no por aparición suelta.
@@ -2805,6 +3276,7 @@ const SENALES_IA: Rule[] = [
     // Advertencia: «constituye» y «representa» tienen usos legítimos que solo
     // el contexto distingue. La regla señala, no sentencia.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases(['se erige como', 'se posiciona como', 'funge como', 'se alza como']),
     message: 'Evitación de la cópula: rodea un «es» simple con una construcción recargada.',
     fix: 'Usar «es» o «tiene». La galería es el espacio del colectivo y tiene cuatro salas.',
@@ -2815,6 +3287,7 @@ const SENALES_IA: Rule[] = [
     id: 'abstraccion-comodin',
     kind: 'forbidden-pattern',
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'diversos aspectos',
       'múltiples factores',
@@ -2877,7 +3350,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'frases-de-relleno',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'con el fin de lograr esto',
       'debido al hecho de que',
@@ -2896,6 +3370,7 @@ const SENALES_IA: Rule[] = [
     // Advertencia: «en realidad» y «en el fondo» aparecen sueltos en prosa
     // legítima. El delator es el racimo, no la aparición.
     severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'la verdadera pregunta es',
       'en el fondo',
@@ -2911,7 +3386,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'senalizacion',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'vamos a explorar',
       'desglosemos esto',
@@ -2927,7 +3403,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'notoriedad-y-cobertura',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'ha sido reseñado en numerosos medios',
       'cuenta con una amplia presencia en redes',
@@ -2944,7 +3421,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'exceso-de-atenuacion',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'podría posiblemente',
       'posiblemente podría',
@@ -2963,7 +3441,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'conclusiones-positivas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     pattern: frases([
       'el futuro es prometedor',
       'vienen tiempos emocionantes',
@@ -2981,6 +3460,7 @@ const SENALES_IA: Rule[] = [
     id: 'pasiva-mecanica',
     kind: 'pattern-ratio',
     severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo no prohíbe la pasiva refleja: dice que el español académico
     // la usa con naturalidad y que el defecto es «su uso mecánico y repetido en
     // cada oración». El umbral traduce ese «en cada oración» a dos tercios, y
@@ -2996,7 +3476,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'gerundios-apilados',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El delator es la posición: el gerundio colgado tras una coma, al final de
     // la oración, para añadir hondura falsa. Uno de estos verbos al inicio de
     // una oración es prosa normal y queda fuera.
@@ -3011,6 +3492,7 @@ const SENALES_IA: Rule[] = [
     id: 'paralelismos-negativos',
     kind: 'forbidden-pattern',
     severity: 'warning',
+    calibracion: 'provisional',
     // «no solo… sino también» tiene usos legítimos. El catálogo habla de abuso,
     // así que la regla señala y no sentencia.
     pattern: /\bno\s+solo\b[^.?!]{0,80}\bsino\b|\bno\s+se\s+trata\s+de\b[^.?!]{0,80}\bsino\b/giu,
@@ -3022,7 +3504,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'staccato',
     kind: 'short-sentence-run',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El SKILL.md fija los dos números: «no encadenar más de dos oraciones
     // cortas» y «oraciones breves de seis a diez palabras».
     shortWords: 10,
@@ -3039,7 +3522,8 @@ const SENALES_IA: Rule[] = [
     // la cadena de breves y esta impide la cadena de largas.
     id: 'humanizar-varia-longitud',
     kind: 'sentence-length-spread',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     shortWords: 10,
     longWords: 25,
     minSentences: 6,
@@ -3065,6 +3549,7 @@ const SENALES_IA: Rule[] = [
     id: 'humanizar-uniformidad-larga',
     kind: 'long-sentence-run',
     severity: 'warning',
+    calibracion: 'provisional',
     longWords: 25,
     maxRun: 3,
     message: 'Cadena de oraciones largas: fundir no es alargarlo todo.',
@@ -3075,7 +3560,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'apertura-de-etiqueta',
     kind: 'paragraph-opening',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     maxWords: 10,
     // La cópula con sustantivo abstracto es la continuación más previsible que
     // existe. El catálogo lo llama «perplejidad mínima».
@@ -3088,7 +3574,8 @@ const SENALES_IA: Rule[] = [
   {
     id: 'aperturas-retoricas',
     kind: 'forbidden-pattern',
-    severity: 'error',
+    severity: 'warning',
+    calibracion: 'provisional',
     // El catálogo incluye «Mira» en la lista. Queda fuera a propósito: como
     // palabra suelta es un verbo corriente y marcaría media prosa legítima.
     // Una regla que grita en falso deja de leerse.
@@ -3154,6 +3641,17 @@ export function assertRules(rules: Rule[] = allRules()): void {
   for (const r of rules) {
     if (seen.has(r.id)) throw new Error(`regla duplicada: ${r.id}`);
     seen.add(r.id);
+    if (r.calibracion !== undefined && r.calibracion !== 'provisional' && r.calibracion !== 'calibrada') {
+      throw new Error(`la regla ${r.id} declara una calibracion que no existe: ${String(r.calibracion)}`);
+    }
+    for (const reg of r.registros ?? []) {
+      if (!REGISTROS.includes(reg)) {
+        throw new Error(`la regla ${r.id} declara el registro ${String(reg)}, que no existe`);
+      }
+    }
+    if (r.kind === 'forbidden-pattern' && r.posicion !== undefined && r.posicion !== 'cierre') {
+      throw new Error(`la regla ${r.id} declara una posicion que no existe: ${String(r.posicion)}`);
+    }
     if (r.checklist.length === 0) {
       throw new Error(`la regla ${r.id} no reclama ningún ítem de checklist`);
     }
@@ -3233,6 +3731,97 @@ export function assertRules(rules: Rule[] = allRules()): void {
     }
     if (r.kind === 'long-sentence-run' && r.maxRun < 1) {
       throw new Error(`la regla ${r.id} tiene que tolerar al menos una oración larga`);
+    }
+    if (r.kind === 'signal-cluster') assertRacimo(r);
+    if (r.kind === 'document-frequency') assertFrecuencia(r);
+  }
+}
+
+/**
+ * La forma de un racimo. Una regla que agrega a otras falla en silencio si lo que
+ * agrega no existe, así que se comprueba contra todas las reglas declaradas y no
+ * contra las que el llamador pasó.
+ */
+function assertRacimo(r: SignalClusterRule): void {
+  if (r.severity !== 'error') {
+    throw new Error(`la regla ${r.id} es un racimo y bloquea: su severidad es error`);
+  }
+  if (r.calibracion !== 'provisional') {
+    throw new Error(`la regla ${r.id} es un racimo y sus umbrales son provisionales hasta calibrar P5 y P95`);
+  }
+  if (!Number.isInteger(r.reforzarEn) || r.reforzarEn < 2) {
+    throw new Error(`la regla ${r.id} necesita reforzar desde 2 señales: con una no hay coincidencia`);
+  }
+  if (!Number.isInteger(r.bloquearEn) || r.bloquearEn <= r.reforzarEn) {
+    throw new Error(`la regla ${r.id} tiene que bloquear con más señales de las que bastan para reforzar`);
+  }
+  if (!Number.isInteger(r.ventana) || r.ventana < 1) {
+    throw new Error(`la regla ${r.id} necesita una ventana de al menos 1 párrafo`);
+  }
+  if (new Set(r.senales).size !== r.senales.length) {
+    throw new Error(`la regla ${r.id} repite una señal: contaría dos veces la misma`);
+  }
+  if (r.senales.length < r.bloquearEn) {
+    throw new Error(`la regla ${r.id} nunca bloquearía: tiene menos señales que el umbral`);
+  }
+  const declaradas = new Map(allRules().map((x) => [x.id, x]));
+  for (const id of r.senales) {
+    const s = declaradas.get(id);
+    if (s === undefined) throw new Error(`la regla ${r.id} cuenta la señal ${id}, que no existe`);
+    if (s.severity !== 'warning') {
+      throw new Error(`la regla ${r.id} cuenta la señal ${id}, que no es warning: una señal suelta no bloquea`);
+    }
+  }
+}
+
+/** La forma de una frecuencia de documento. */
+function assertFrecuencia(r: DocumentFrequencyRule): void {
+  if (!MEDIDAS_DE_DOCUMENTO.includes(r.medida)) {
+    throw new Error(`la regla ${r.id} declara una medida que no existe: ${String(r.medida)}`);
+  }
+  if (r.severity !== 'warning' || r.calibracion !== 'provisional') {
+    throw new Error(`la regla ${r.id} es una frecuencia de documento: warning y provisional hasta calibrar`);
+  }
+  if (!Number.isInteger(r.minimo) || r.minimo < 1) {
+    throw new Error(`la regla ${r.id} necesita un piso de muestra que sea un entero positivo`);
+  }
+  if (r.max !== undefined) {
+    if (!Number.isFinite(r.max) || r.max <= 0) {
+      throw new Error(`la regla ${r.id} necesita un techo finito y mayor que cero`);
+    }
+    if (r.medida === 'parrafos-con-conector' && r.max > 1) {
+      throw new Error(`la regla ${r.id} mide una fracción: el techo va entre 0 y 1`);
+    }
+    if (r.medida === 'dispersion-de-oracion') {
+      throw new Error(`la regla ${r.id} no admite techo: la señal de la dispersión es la baja, y solo informa`);
+    }
+  }
+  const usaInventario = r.medida === 'conectores' || r.medida === 'parrafos-con-conector';
+  if (usaInventario && r.inventario === undefined) {
+    throw new Error(`la regla ${r.id} mide conectores y no declara su inventario`);
+  }
+  if (!usaInventario && r.inventario !== undefined) {
+    throw new Error(`la regla ${r.id} declara un inventario y su medida no lo usa`);
+  }
+  if (r.inventario !== undefined && (!r.inventario.flags.includes('g') || !r.inventario.flags.includes('u'))) {
+    throw new Error(`la regla ${r.id} necesita el inventario con los flags g y u`);
+  }
+}
+
+/**
+ * Todo tono declara su registro, y el que declara existe.
+ *
+ * Una regla con `registros` se decide por ese campo, y un tono sin él quedaría
+ * fuera de todas sin que nada lo dijera: «por ende» pasaría en silencio en un
+ * tono de divulgación. Falla con el nombre del tono, que es lo que hay que
+ * corregir.
+ */
+export function assertRegistros(): void {
+  for (const tono of Object.values(TONES)) {
+    if (!REGISTROS.includes(tono.registro)) {
+      throw new Error(
+        `el tono ${tono.id} declara el registro ${String(tono.registro)}, que no existe. Disponibles: ${REGISTROS.join(', ')}`,
+      );
     }
   }
 }

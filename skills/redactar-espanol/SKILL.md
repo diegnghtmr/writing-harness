@@ -127,6 +127,13 @@ decide la forma y la manera de presentar la información.
 | `triangulacion-writing` | Texto que sostiene cada afirmación con evidencia de más de una clase: informes de investigación, marcos teóricos, metodologías, análisis de resultados, monografías, tesis, trabajos de grado, estados del arte. | Impersonal sin primera persona, oración larga que sostiene dato y consecuencia, la cita conserva la voz de quien habló |
 | `camus-writing` | Texto de voz impersonal, o que se dirige a alguien sin tuteo ni complicidad: tesis, artículos, ensayos, marcos teóricos, informes, documentación, manuales, comunicaciones institucionales, propuestas, memorandos, cartas y correos formales. Relato de lo que le pasó al propio usuario, en primera persona del singular. Es el último paso de la lista. | Impersonal, económica, oraciones breves. Sin tuteo ni complicidad con quien lee. En el relato propio, primera persona del singular |
 
+Cada tono tiene además un registro, y el registro decide algunas palabras. Los
+cinco de la categoría Divulgación, `fonda-writing`, `dotcsv-writing`,
+`bettatech-writing`, `freddy-writing` y `fonseca-writing`, le hablan a quien no
+es del oficio: ahí «por consiguiente» y «por ende» suenan impostados y conviene
+«por tanto», «así que» o una oración que muestre la consecuencia. Los demás son
+de registro formal, y en ellos esos consecutivos se usan con libertad.
+
 Si el usuario no indica el tono, se recorre la lista siguiente en orden y se
 toma la primera que corresponda. Va de lo más estrecho a lo más amplio, porque
 un análisis de un personaje es algo más concreto que una divulgación y, al

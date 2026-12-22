@@ -156,7 +156,8 @@ describe('caso 1: sin pasada, el tono manda entero', () => {
 describe('caso 2: pasada sin tono, no hay a quién relevar', () => {
   test('corren la base y la pasada, y nada más', () => {
     const puestas = ids(rulesFor(undefined, ['humanizar']));
-    const esperadas = [...ids(BASE_RULES), ...ids(PASADAS.humanizar?.rules ?? [])];
+    // Sin tono no hay registro, así que las reglas que lo exigen no corren.
+    const esperadas = [...ids(BASE_RULES.filter((r) => r.registros === undefined)), ...ids(PASADAS.humanizar?.rules ?? [])];
     assert.deepEqual([...puestas].sort(), [...esperadas].sort());
   });
 
@@ -198,7 +199,10 @@ describe('caso 3: tono y pasada, la pasada gana en su dominio', () => {
   test('ninguna regla de la base se retira jamás', () => {
     for (const id of [...TONE_IDS, undefined]) {
       const puestas = new Set(ids(rulesFor(id, ['humanizar'])));
+      const registro = id === undefined ? undefined : TONES[id]?.registro;
       for (const r of BASE_RULES) {
+        // Una regla con `registros` no corre fuera de ellos, con o sin pasada.
+        if (r.registros !== undefined && (registro === undefined || !r.registros.includes(registro))) continue;
         assert.ok(puestas.has(r.id), `se retiró ${r.id}, que es de la base`);
       }
     }

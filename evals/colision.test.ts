@@ -191,14 +191,18 @@ describe('ningún tono premia lo que la base prohíbe', () => {
   test('el censo encuentra la colisión cuando la hay', () => {
     // El canario, y hace falta: un test que solo diga «no hay colisiones» pasa
     // igual de verde si el detector dejó de detectar. Se planta la que había.
-    assert.deepEqual(erroresDeLaBase(enFrase('en síntesis')), ['cierres-anunciados']);
-    assert.deepEqual(erroresDeLaBase(enFrase('en definitiva')), ['cierres-anunciados']);
+    //
+    // Antes lo plantaban «en síntesis» y «en definitiva», que la base rechazaba
+    // como error. U3 las deja en advertencia según su posición, así que ya no
+    // bloquean y el canario pasa a una falta que sí bloquea.
+    assert.deepEqual(erroresDeLaBase(enFrase('tú')), ['tratamiento-de-usted']);
+    assert.deepEqual(erroresDeLaBase(enFrase('vosotros')), ['espanol-peninsular']);
   });
 
   test('el censo no marca un enlace que la base sí acepta', () => {
     // La otra dirección. Si `erroresDeLaBase` empezara a marcar cualquier cosa,
     // el primer test fallaría por todos lados y nadie sabría por qué.
-    for (const a of ['no obstante', 'de manera que', 'en suma', 'por consiguiente']) {
+    for (const a of ['no obstante', 'de manera que', 'en suma', 'por consiguiente', 'en síntesis', 'en definitiva']) {
       assert.deepEqual(erroresDeLaBase(enFrase(a)), [], a);
     }
   });
