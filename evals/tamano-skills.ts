@@ -24,26 +24,7 @@ export const BYTES_POR_TOKEN = 4;
  * 1000 tokens, si aparece una skill mayor a 1000 tokens sin listar, o si sobra
  * un nombre. Cuando queda vacía, el techo se exige sin excepciones.
  */
-export const PENDIENTES_DE_ACHICAR: readonly string[] = [
-  'anti-slop-espanol',
-  'apa-espanol',
-  'argumentacion-con-adversario-writing',
-  'argumentacion-contra-doctrina-writing',
-  'comunicacion-formal-civica-writing',
-  'comunicacion-formal-impersonal-writing',
-  'critica-de-epoca-writing',
-  'critica-de-personaje-writing',
-  'divulgacion-de-actualidad-writing',
-  'divulgacion-de-fundamentos-writing',
-  'divulgacion-de-mecanismo-writing',
-  'divulgacion-para-actuar-writing',
-  'divulgacion-por-lo-concreto-writing',
-  'humanizar-espanol',
-  'instruccion-de-metodo-writing',
-  'investigacion-con-evidencia-writing',
-  'redactar-espanol',
-  'spanish-writing',
-];
+export const PENDIENTES_DE_ACHICAR: readonly string[] = [];
 
 export type MedicionTamano = {
   skill: string;

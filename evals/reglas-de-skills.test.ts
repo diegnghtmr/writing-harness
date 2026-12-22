@@ -170,6 +170,14 @@ describe('CLI de scripts/reglas-de-skills.ts con fixture de Git', () => {
     despues: Record<string, string>,
     fn: (dir: string, shaAntes: string) => void,
   ): void {
+    // PORQUE: el hook de pre-commit corre esta suite y exporta GIT_DIR,
+    // GIT_INDEX_FILE y otras variables locales de git; heredadas, el fixture y
+    // el script escribirían en el repo real. Se quitan mientras dura el fixture.
+    const locales = (spawnSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' }).stdout ?? '')
+      .split(/\r?\n/)
+      .filter(Boolean);
+    const guardadas = new Map(locales.map((n) => [n, process.env[n]] as const));
+    for (const n of locales) delete process.env[n];
     const dir = mkdtempSync(join(tmpdir(), 'reglas-git-'));
     const escribir = (mapa: Record<string, string>) => {
       for (const [rel, contenido] of Object.entries(mapa)) {
@@ -189,9 +197,32 @@ describe('CLI de scripts/reglas-de-skills.ts con fixture de Git', () => {
       escribir(despues);
       fn(dir, shaAntes);
     } finally {
+      for (const [n, v] of guardadas) {
+        if (v === undefined) delete process.env[n];
+        else process.env[n] = v;
+      }
       rmSync(dir, { recursive: true, force: true });
     }
   }
+
+  test('el repo temporal no toca el repo que apunta GIT_DIR heredado del hook', () => {
+    // El hook de pre-commit exporta GIT_DIR y GIT_INDEX_FILE; si el fixture los
+    // hereda, «git init» y «git config» escriben en el repo real (core.bare = true).
+    const victima = mkdtempSync(join(tmpdir(), 'reglas-victima-'));
+    execFileSync('git', ['init', '-q'], { cwd: victima, env: { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined } as NodeJS.ProcessEnv });
+    const configAntes = readFileSync(join(victima, '.git', 'config'), 'utf8');
+    const previo = process.env.GIT_DIR;
+    process.env.GIT_DIR = join(victima, '.git');
+    try {
+      conRepoGit({ 'skills/demo-writing/SKILL.md': SKILL_ANTES }, { 'skills/demo-writing/SKILL.md': SKILL_ANTES }, () => {});
+      assert.equal(process.env.GIT_DIR, join(victima, '.git'));
+    } finally {
+      if (previo === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = previo;
+    }
+    assert.equal(readFileSync(join(victima, '.git', 'config'), 'utf8'), configAntes);
+    rmSync(victima, { recursive: true, force: true });
+  });
 
   test('sale con 0 cuando una regla se mueve a references/, con 0 cuando se reformula y con 1 cuando se borra', () => {
     const base = { 'skills/demo-writing/SKILL.md': SKILL_ANTES };
