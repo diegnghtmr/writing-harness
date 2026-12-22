@@ -26,43 +26,37 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Rige todo texto en español (sección 1). Antes de escribir, lee enteras las referencias; el tono lo decide «redactar-espanol» (sección 3).
+Este skill define las reglas que se aplican a todo texto en español que el agente produzca o reescriba, sin importar el género ni el tono (sección 1).
 
 ### Reglas duras
 
-- Al reescribir no se añade, inventa ni elimina información: solo cambia la forma (sección 2).
-- Ningún tono ni pasada levanta una prohibición de la base, salvo «apa-espanol» con APA (sección 3.1).
-- La raya y el guion largo están prohibidos, también espaciados o doble (sección 6.6).
-- Haber impersonal en singular y signos de apertura siempre; ni condicional en la prótasis, ni coma entre sujeto y verbo salvo inciso, ni dequeísmo ni queísmo; sin gerundio de posterioridad, salvo el de acción inmediata o consecuencia directa (sección 4).
-- Sin calcos del inglés (sección 5).
-- Español americano, sin «vosotros»; trato de usted o ustedes, sin tuteo ni voseo (secciones 9.1 y 9.2).
-- El punto y coma se usa en sus tres empleos y en no más de una de cada cinco oraciones (sección 6.7).
-- El tecnicismo se conserva, glosado; el artefacto de canal nunca entra (secciones 11.9 y 11.10).
-- Sin comodines, muletillas, andamiaje ni cierres anunciados; sin markdown, emojis, hashtags ni caracteres invisibles (secciones 6.8, 11 y 12.1).
-- Las cinco prohibiciones de la casa bloquean: primero se corrige el texto; solo se omiten con permiso explícito, declarado aparte; ninguna falta objetiva se omite (sección 3.1).
+- El objetivo al reescribir es mejorar la gramática, la cohesión y el estilo SIN añadir, inventar ni eliminar información (sección 2).
+- Si una skill de tono parece autorizar algo que las secciones 2 y 4 a 13 prohíben, gana la prohibición, y esa skill de tono tiene un defecto que hay que corregir (sección 3.1).
+- EVITAR la raya y los guiones largos en todo el texto (ver 6.6) (sección 12.1).
+- EVITAR markdown, asteriscos, negritas o formato especial en el texto entregado (sección 12.1).
+- Evitar el gerundio de posterioridad. Matiz: no es un error todo gerundio que llega después. Se deja el que expresa una acción inmediata, casi simultánea, o una consecuencia directa de la principal, como en «Salió de la sala cerrando la puerta» (sección 4.5).
+- Todo texto se escribe en español americano. Queda prohibida la segunda persona del plural peninsular en cualquiera de sus formas, sin excepción y sin importar el destinatario (sección 9.1).
+- Cuando el texto se dirige al lector, el tratamiento es «usted» en singular y «ustedes» en plural, con el verbo en tercera persona (sección 9.2).
+- La medida: no más de una de cada cinco oraciones lo lleva (sección 6.7).
+- Las cinco prohibiciones de estilo de la casa (la raya y el guion largo, el markdown en la entrega, los emojis y hashtags, el español peninsular y el tratamiento de usted) bloquean por defecto (sección 3.1).
+- Haber impersonal, signos de apertura, condicional en la prótasis, coma entre sujeto y verbo, dequeísmo, queísmo y gerundio de posterioridad: ver (sección 4)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| El original se contradice | Se conservan ambas y se avisa aparte (sección 2) |
-| El tono pide lo que el original no trae | Se arma con su material y se declara; si no alcanza, se dice (sección 2) |
-| El tono pide quitar algo del original | Se conserva (sección 2) |
-| «humanizar-espanol» tras un tono | La pasada gobierna el ritmo de la oración; el tono conserva el techo del párrafo (sección 3.1) |
-| Pidió archivo | Va ahí; una línea dice dónde (secciones 12.2 y 12.3) |
-| Citas sin sistema | Se pregunta (sección 13.4) |
+| El original se contradice | Si el original se contradice, con dos cifras para un mismo hecho o dos nombres para una misma cosa, las dos versiones se conservan como vienen, cada una en su sitio, y la contradicción se avisa aparte, fuera del texto (sección 2) |
 
 ### Pasos
 
-1. Fijar el contenido del original, que no cambia (sección 2).
+1. Fijar el contenido del original (sección 2).
 2. Aplicar gramática, anglicismos y puntuación (secciones 4 a 6).
-3. Ajustar mayúsculas, números y variedad (secciones 7 a 9).
-4. Revisar conectores, vocabulario y citas (secciones 10 a 13).
-5. Pasar la lista de verificación (sección 14) y entregar (sección 12).
+3. Ajustar mayúsculas, números, variedad, conectores, vocabulario y citas (secciones 7 a 13).
+4. Pasar la lista de verificación (sección 14) y entregar (sección 12).
 
 ### Entrega
 
-Solo el texto y las líneas aparte que pide «redactar-espanol» (secciones 12.2 y 12.3).
+Entregar únicamente el texto reescrito. Entregar el texto solicitado (secciones 12.2 y 12.3).
 
 ### Referencias
 

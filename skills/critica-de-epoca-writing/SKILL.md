@@ -32,45 +32,36 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Ensayo breve de diagnóstico; no se usa en informes, manuales, textos legales ni empíricos (sección 1).
+La afirmación central se sostiene sin dato empírico y el texto es corto. No se usa en informes, documentación, manuales, comunicaciones institucionales, textos legales ni trabajos empíricos (sección 1).
 
 ### Reglas duras
 
-- Las reglas de «spanish-writing» se aplican enteras; la raya sigue prohibida, también en citas (sección 2).
-- Prohibida la cuantificación sin cifra («cada vez más»): la afirmación se acota o se cae (secciones 9 y 16).
-- Ninguna oración pasa de 40 palabras; la mitad central, de 11 a 22 (sección 4).
-- Nunca tres cortas seguidas: la tercera se funde (secciones 4 y 15).
-- Una oposición matriz en dos de cada cinco oraciones, miembros desiguales (secciones 5 y 15).
-- Ninguna oración niega tres veces (sección 6).
-- Mayoría de oraciones con verbo pleno, no cópula (sección 7).
-- Tecnicismo entero y glosado al aparecer, nunca aproximado (sección 10).
-- Tercero nombrado y sin presentación; sin señalar dónde lo dijo, no se cita (sección 8).
-- Sin pregunta retórica ni exclamaciones; sin verbo apocalíptico (secciones 11 y 16).
+- Ninguna regla de este documento levanta una prohibición de la base. La raya y el guion largo siguen prohibidos, incluso dentro de una cita (sección 2).
+- Queda prohibida la cuantificación sin cuantificar (sección 9).
+- Se escribe alrededor de 16 palabras por oración, con la mitad central del texto entre 11 y 22 (sección 4).
+- Prohibición del staccato. Nunca hay tres seguidas (sección 15).
+- Regla de medida: alrededor de una de cada tres oraciones lleva negación, y ninguna la lleva tres veces (sección 6).
+- Todo tecnicismo se conserva y se glosa en su primera aparición (sección 2).
+- Si no se puede señalar dónde dijo eso el autor, no se lo cita (sección 8).
+- Prohibido anunciar el tema, encuadrar la época o preguntar para arrancar (sección 13).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Afirmación que necesita dato | Poner el dato y cambiar de tono; si el tono se pidió por su nombre, se aplica igual y la línea del tono lo dice (secciones 1 y 9) |
-| Sentencia de remate | Queda si borrarla quita un paso (sección 15) |
-| Sección de tránsito | Se borra (sección 13) |
-| Etimología ajena | Dato ajeno o no usar (sección 12) |
-| Reescritura con citas | Conservar autor y año (sección 8) |
-| Cita del autor | Nombrar la traducción (sección 14) |
-| Humanizar | Esa pasada fija el ritmo (sección 15) |
+| Afirmación que necesita dato | Y si la afirmación central necesita un dato, el texto pone el dato y cambia de tono (sección 9) |
+| Tono pedido por su nombre | Si el usuario pidió este tono por su nombre, esta forma se aplica igual, el dato se queda y la línea que anuncia el tono dice que la precondición no se cumple (sección 1) |
+| Sección de tránsito | No hay sección de transición: si una sección existe solo para llevar de la anterior a la siguiente, se borra (sección 13) |
+| Reescritura con citas | Al reescribir un texto ajeno, cada cita suya conserva su autor y su año donde la puso el original (sección 8) |
 
 ### Pasos
 
-1. Leer; fijar la oposición matriz (sección 5).
-2. Tres a siete secciones de 300 a 700 palabras; párrafos de 40 a 90 (sección 13).
-3. Abrir con afirmación en presente, cerrar con la consecuencia (sección 13).
-4. Una sentencia de remate por sección, a lo sumo (sección 15).
-5. Pasar la lista de verificación (sección 19).
-6. Entregar en el formato fijado (sección 17).
+1. Fijar la oposición matriz (sección 5); estructurar (sección 13).
+2. Pasar la lista (sección 19) y entregar en el formato fijado (sección 17).
 
 ### Entrega
 
-Solo el texto (sección 17).
+Al redactar texto nuevo, se entrega el texto solicitado. Al reescribir, se entrega el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las pida (sección 17).
 
 ### Referencias
 

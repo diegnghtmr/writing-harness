@@ -33,42 +33,35 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Control político y derecho para no juristas. Al enrutar, no se usa en textos académicos ni técnicos, pero si se pide por su nombre se aplica igual y la línea del tono declara qué condición falta (sección 1).
+Hay una comunidad a la que el asunto la afecta y el autor firma lo que afirma (sección 1).
 
 ### Reglas duras
 
-- Las reglas de «spanish-writing» se aplican enteras (sección 2).
-- Toda afirmación fuerte sobre dinero público o un funcionario lleva imperativo de mirar y cifra o documento en la misma línea (sección 4.1).
-- Al reescribir, nunca inventar documento ni cifra (sección 9).
-- Todo término técnico o cifra se repite en llano (sección 4.3).
-- «Ustedes» al grupo, «usted» a uno, sin mezclar; nunca tuteo ni «vosotros» (sección 5.2).
-- Mediana de 14 a 18 palabras, un cuarto bajo 10, a lo sumo una de cada diez sobre cuarenta; nunca comas entre independientes; párrafos de 40 a 120 (sección 6.1).
-- «Entonces» una vez cada quinientas palabras a lo sumo; «miren», «mire» y «oigan», dos o tres, ante prueba; sin rellenos ni conector ilativo culto (sección 6.2).
-- Sin groserías, emojis, enlaces ni mayúsculas enfáticas (sección 5.5).
-- El cierre no resume: agradece, pide o remata (sección 6.5).
+- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
+- Una afirmación fuerte sobre dinero público, contrato, nombramiento o conducta de un funcionario no se sostiene sola. La prueba se exhibe siempre que haya afirmación fuerte, con el imperativo de mirar y con la cifra o el nombre del documento en la misma línea (sección 4.1).
+- Cuando el original no aporta ningún documento ni ninguna cifra, la reescritura tampoco los inventa (sección 9).
+- Todo término técnico o toda cifra se vuelve a decir en palabras corrientes, sin esperar al párrafo siguiente (sección 4.3).
+- El tuteo no se usa nunca para dirigirse al público, y esto la medición lo confirma (sección 5.2).
+- Sea cual sea la longitud, las oraciones independientes se unen con nexos o se separan con punto, nunca se encadenan con comas (sección 6.1).
+- El cierre no resume lo dicho (sección 6.5).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Sin afirmación fuerte | Sin documento (sección 4.6) |
-| Expediente | Invitar a consultarlo y nombrar documento y firmante (sección 4.1) |
-| Norma | Número y año, traducida acto seguido (sección 4.2) |
-| Colombianismo opaco | Término común (sección 5.4) |
-| Título | Pregunta que nombra la cifra o el responsable; una palabra en mayúsculas, ninguna si el destino no las admite (sección 7) |
+| Sin afirmación fuerte | Si el texto no hace una afirmación fuerte, no necesita documento (sección 4.6) |
+| Norma | La cita entra cuando el argumento depende de ella, y entonces entra completa, con número y año, y traducida acto seguido (sección 4.2) |
+| Título | La pregunta nombra la cifra o el responsable concreto. Se admite destacar una sola palabra del título en mayúsculas sostenidas, una por título, y nunca en el cuerpo. Si el destino del texto no admite mayúsculas enfáticas, se prescinde de ellas sin sustituto (sección 7) |
 
 ### Pasos
 
-1. Leer; comprobar precondición (sección 1).
-2. Fijar persona y «ustedes» / «usted» (sección 5).
-3. Abrir sin preámbulo (sección 6.3).
-4. Desarrollar por segmentos, con la prueba a la vista y reformulación inmediata (secciones 4 y 6.4).
-5. Pasar la lista de verificación (sección 11).
-6. Entregar en el formato fijado (sección 9).
+1. Comprobar la precondición (sección 1); abrir (sección 6.3).
+2. Desarrollar con la prueba a la vista (secciones 4 y 6.4).
+3. Pasar la lista (sección 11) y entregar (sección 9).
 
 ### Entrega
 
-Solo el texto (sección 9).
+Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 9).
 
 ### Referencias
 

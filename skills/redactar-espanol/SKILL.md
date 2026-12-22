@@ -32,37 +32,37 @@ Todo pedido de escribir, corregir o traducir un texto en español (sección 1).
 
 ### Reglas duras
 
-- Al corregir no se aplica tono; al redactar, exactamente uno. Traducir sin pedir registro es corregir (sección 1).
-- Nunca hay respaldo: fuera de catálogo o tono por decidir se preguntan al usuario (sección 2).
-- Si el usuario nombra un tono, se aplica aunque su precondición falle: la línea del tono declara la condición que no se cumple, y nunca se rechaza el pedido ni se responde con una pregunta (sección 2).
-- La skill del tono se lee entera, y solo se escribe con los hechos dados, sin inventar ni atenuar ninguno (sección 3).
-- Un texto con errores no se entrega, y nunca se afirma una medición que no corrió; las prohibiciones de la casa solo se omiten por pedido explícito del usuario, y se declara aparte (sección 3).
-- La línea del tono lleva el nombre exacto de la skill, la categoría y el porqué; va aparte y nunca describe el texto como algo que no es (sección 3).
-- «anti-slop-espanol» se carga siempre; «humanizar-espanol» y «apa-espanol» solo si el usuario los pide (sección 1).
+- Traducir un texto al español, sin pedir un registro para la traducción, es corregir: la forma es de quien lo escribió en el idioma original (sección 1).
+- Si quedó fuera de catálogo, no se inventa ningún tono: se pregunta al usuario qué categoría o tono quiere usar antes de redactar (sección 3).
+- Aunque su precondición falle, el texto se escribe con ese tono y la línea del tono declara la condición que no se cumple; nunca se rechaza el pedido ni se responde con una pregunta (sección 2.3).
+- Se escribe solo con los hechos que el usuario dio o que su pedido implica, sin inventar ninguno y sin atenuar los que dio (sección 3).
+- Un texto con errores no se entrega. Nunca se afirma una medición que no corrió (sección 3).
+- Sin ese permiso expreso, las prohibiciones de la casa siguen bloqueando (sección 3).
+- La línea nunca describe el texto como algo que no es. Esa línea va aparte, fuera del texto (sección 3).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| El modo no queda claro | Se corrige (sección 1) |
-| El usuario nombró un tono | Se aplica ese y no se recorre el enrutamiento (sección 2) |
-| No nombró ninguno | Lee `references/enrutamiento.md` antes de elegir el tono (sección 2) |
-| Modo corregir | La línea dice que no se aplicó tono (sección 3) |
-| Archivo o documento dado | El texto va ahí; la respuesta dice dónde (sección 3) |
-| Falta la herramienta de medición | Se siguen las instrucciones del proyecto; si falta, se dice (sección 3) |
+| El modo no queda claro | Si no la pidió, se corrige (sección 1) |
+| El usuario nombró un tono | Si el usuario pide un tono, ese tono se aplica y el enrutamiento no se recorre (sección 2.3) |
+| No se pidió humanizar | `anti-slop-espanol` no es un modo ni una pasada: es una capa que se carga siempre, junto a la base, en los dos modos y con tono o sin él (sección 1) |
+| Modo corregir | Al corregir, dice que no se aplicó ningún tono y por qué: la forma es de su autor (sección 3) |
+| Archivo o documento dado | Ver (sección 3) |
+| Falta la herramienta de medición | Ver (sección 3) |
 
 ### Pasos
 
 1. Fijar el modo (sección 1).
-2. Al redactar, leer `references/enrutamiento.md` antes de elegir el tono, y elegir categoría y exactamente un tono (sección 2).
-3. Leer entera la skill del tono y escribir con los hechos dados (sección 3).
-4. Releer y quitar lo que el usuario no afirmó ni su pedido implica (sección 3).
-5. Medir, corregir y volver a medir. Las instrucciones del proyecto, en el `AGENTS.md` de la carpeta de trabajo, dicen cómo medir (sección 3).
-6. Entregar con la línea del tono y las advertencias aparte. La línea del tono lleva el nombre exacto de la skill, la categoría y el porqué (sección 3).
+2. Al redactar, leer `references/enrutamiento.md` entera antes de elegir el tono (sección 2).
+3. Leer entera la skill del tono (sección 3).
+4. Releer contra el pedido (sección 3).
+5. Medir y corregir; las instrucciones del proyecto, en el `AGENTS.md` de la carpeta de trabajo, dicen cómo (sección 3).
+6. Entregar con la línea del tono (sección 3).
 
 ### Entrega
 
-Sin otro destino pedido, el texto medido va completo en la respuesta; guardarlo o medirlo no es entregarlo. Aparte, la línea del tono y cada advertencia (sección 3).
+Si el usuario no pidió ponerlo en otro sitio, el texto medido va completo y tal cual en la respuesta al usuario, en prosa llana y con el formato de entrega de la base. Cada advertencia que quede se nombra aparte, con el motivo por el que el contexto la justifica (sección 3).
 
 ### Referencias
 

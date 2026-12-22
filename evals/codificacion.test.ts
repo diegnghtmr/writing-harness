@@ -15,7 +15,7 @@
 //
 // Lo que no se puede detectar queda fuera. La tubería de PowerShell 5.1 cambia
 // cada acento por un `?` antes de que node vea nada, y un `?` es UTF-8 válido.
-// Eso lo resuelve AGENTS.md, en «4. Verificar», pidiendo el texto como archivo.
+// Eso lo resuelve docs/verificar.md, en «4. Verificar», pidiendo el texto como archivo.
 //
 // Los archivos se escriben byte a byte en un directorio temporal fuera del
 // repositorio: el defecto vive en los bytes, y cualquier normalización de git o

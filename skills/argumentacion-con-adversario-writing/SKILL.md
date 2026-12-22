@@ -34,40 +34,36 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Tesis discutible contra adversario con nombre (sección 1).
+Hay un adversario con cuerpo y nombre al que se le puede dar turno de palabra, y quien lee puede estar de su lado (sección 1).
 
 ### Reglas duras
 
-- Aplicar «spanish-writing» sin levantar prohibiciones (sección 2).
-- Firmar juicios en primera del singular, nunca plural ni consenso; tratar de usted o ustedes, sin tuteo ni voseo (secciones 6, 7.1, 7.2 y 19).
-- Adversario en su mejor versión; nunca insultar ni diagnosticar (secciones 10.1 y 10.4).
-- Tesis en primera o segunda oración, sin saludo ni resumen; definir antes de discutir (secciones 8 y 9).
-- Conceder de verdad una vez antes de refutar; nunca inventar citas ni cifras (secciones 11 y 12).
-- Oración de 12 a 29 palabras (sobre 30 una de cada cinco; bajo 12 una de cada cuatro); nunca tres largas seguidas (sección 7.4).
-- Responder toda pregunta; cerrar en consecuencia sin recapitular (secciones 14 y 15).
+- Ninguna regla de este documento levanta una prohibición de la base (sección 2).
+- No se usa la primera persona del plural para emitir el juicio. La tesis nunca se presenta como propiedad de la realidad ni como consenso (secciones 7.1 y 6).
+- El agente escribe de usted en singular y de ustedes en plural, sin tuteo y sin ninguna forma peninsular (sección 7.2).
+- Se prohíbe el insulto a la persona, la atribución de mala fe, el diagnóstico psicológico del contrario y la burla a quien sostiene la posición criticada por ignorancia (sección 10.4).
+- El turno del adversario se escribe en su mejor versión, con sus razones y sin ridículo (sección 10.1).
+- Ninguna cita se inventa (sección 12).
+- La oración típica va de 12 a 29 palabras, con mediana alrededor de 18 (sección 7.4).
+- Toda pregunta se responde en el texto inmediatamente posterior (sección 14).
+- Tesis, definición, concesión y cierre: ver (secciones 8, 9, 11, 13 y 15)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Mecanismo / juicio | Impersonal / primera singular (sección 7.1) |
-| Decoración / tecnicismo | Omitir / glosar (sección 7.3) |
-| Adversario real / difuso | Citar / prosopopeya (sección 10.1) |
-| Sin prueba | Exigir prueba, nunca sin argumento (sección 10.3) |
-| Dato / serie | Fuente y contraste (sección 12) / recapitula (sección 8) |
-| Otro asunto | Declarar que queda fuera, nombrándolo; digresión en una oración o fuera (sección 13) |
+| Aparece otro asunto | En este tono, una digresión que se declara tiene que caber en una oración o desaparecer (sección 13) |
+| Adversario real | Cuando el adversario existe de verdad y es localizable, se cita lo que dijo en vez de inventarle un parlamento (sección 10.1) |
 
 ### Pasos
 
-1. Leer las referencias y verificar adversario con turno (sección 1).
-2. Abrir con el asunto en cuarenta palabras (sección 8).
-3. Ordenar tesis, definición, contraria, concesión, refutación, caso, consecuencia, cierre (sección 9).
-4. Apoyar en definición y deducción (sección 12); ajustar voz y ritmo (sección 7).
-5. Pasar listas de verificación (sección 19); entregar (sección 17).
+1. Comprobar el adversario (sección 1); abrir (sección 8); ordenar (sección 9).
+2. Ajustar voz, léxico, ritmo y conectores (sección 7).
+3. Pasar las listas (sección 19); entregar (sección 17).
 
 ### Entrega
 
-Solo texto; al reescribir, respetar la tesis (sección 17).
+Al redactar texto nuevo, entregar el texto solicitado. Al reescribir un texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite. La tesis del autor original se respeta (sección 17).
 
 ### Referencias
 

@@ -45,6 +45,7 @@ export const IMPACTO: readonly Fila[] = [
   { origen: 'arnes', patron: 'src/**', efecto: 'todas', motivo: 'el verificador mide la salida de cada variante, y el agente lo corre' },
   { origen: 'arnes', patron: 'AGENTS.md', efecto: 'todas', motivo: 'son las instrucciones que lee el agente al entrar al arnés' },
   { origen: 'arnes', patron: 'CLAUDE.md', efecto: 'todas', motivo: 'apunta a las instrucciones que lee el agente al entrar al arnés' },
+  { origen: 'arnes', patron: 'docs/**', efecto: 'todas', motivo: 'es el detalle que AGENTS.md enlaza, y la copia de cada corrida lo lleva junto con las instrucciones' },
   { origen: 'mix', patron: 'AGENTS.md', efecto: 'todas', motivo: 'se copia a la carpeta de trabajo de cada corrida, y es lo primero que lee el agente' },
   { origen: 'mix', patron: 'CLAUDE.md', efecto: 'todas', motivo: 'se copia a la carpeta de trabajo de cada corrida, y es lo primero que lee el agente' },
   { origen: 'carpeta', patron: 'base.docx', efecto: 'todas', motivo: 'de ahí sale el texto que recibe cada corrida' },

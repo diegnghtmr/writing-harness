@@ -32,38 +32,31 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Solo si el usuario lo pide de forma explícita (sección 1); es una pasada, no un tono (sección 5).
+Es una pasada que se ejecuta sobre un texto ya redactado, y solo cuando el usuario la pide de forma explícita (sección 5).
 
 ### Reglas duras
 
-- «spanish-writing» se hereda íntegra y nunca se sacrifica; del tono solo se sobrescribe el ritmo (sección 5).
-- Las cifras, fechas, unidades, nombres propios y citas quedan idénticas, y no se inventan datos (secciones 4, 6 y 8).
-- El detector es un diagnóstico y no una meta: como máximo dos rondas de diagnóstico, y tras la segunda se entrega sea cual sea el puntaje (sección 6).
-- No se encadenan más de dos oraciones cortas, y ningún párrafo abre con una frase corta de etiqueta (secciones 4 y 6).
-- Se alterna el ritmo y se borran las firmas del generador (sección 4).
-- En texto académico, ni tuteo ni opiniones ni primera persona inyectadas (sección 4).
+- Esta skill hereda íntegras las reglas de «spanish-writing» y no las repite. Son obligatorias y nunca se sacrifican en nombre de la «naturalidad» (sección 5).
+- Aquí hay un choque con la regla de no añadir información, y se resuelve así: el humanizador no inventa datos ni citas, porque una cita falsa es a la vez un tell (ver el patrón de relleno especulativo) y una falta académica (sección 4).
+- El ciclo admite como máximo dos rondas de diagnóstico y reescritura (sección 6).
+- Dicho de otro modo, tras la segunda se entrega el texto aunque el puntaje no haya bajado, y nunca se sigue hasta que el número baje: perseguir la métrica produce el parafraseo uniforme que los propios detectores marcan (sección 6).
+- Cotejar cifras, fechas, unidades, nombres propios y citas: ver (sección 6).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Texto de «comunicacion-formal-impersonal-writing» con cortas seguidas | Pueden fundirse, porque se pidió humanizar (sección 5) |
-| Muestra propia | Se analiza y la voz se ajusta a ella (sección 6) |
-| Falta un dato | Se pide al autor, no se inventa (sección 4) |
-| Divulgación u opinión | Cabe más personalidad (sección 4) |
-| Pide el detalle de cambios | Va después del texto, separado (sección 9) |
+| Cortas seguidas de «comunicacion-formal-impersonal-writing» | Lo único que le está permitido sobrescribir es el ritmo: si el texto viene de «comunicacion-formal-impersonal-writing» y trae cadenas de oraciones cortas, esta pasada puede fundirlas, porque la petición explícita de humanizar es lo que autoriza ese cambio de criterio (sección 5) |
 
 ### Pasos
 
-1. Leer enteras las referencias y el catálogo de «anti-slop-espanol» e identificar cada patrón (sección 6).
-2. Escribir un borrador con ritmo variado, concreción y registro adecuado (sección 6).
-3. Auditar: arranques, puntos por línea, raya, pares simétricos y colocaciones previsibles (sección 6).
-4. Reescribir la versión final, definitiva solo cuando pasa esas comprobaciones (sección 6).
-5. Pasar la lista de verificación (sección 8) y entregar (sección 9).
+1. Leer enteras las referencias y el catálogo de «anti-slop-espanol»; escribir un borrador (sección 6).
+2. Auditar el borrador con cinco comprobaciones, en este orden: arranques de párrafo, puntos por línea, raya, pares simétricos y colocaciones previsibles (sección 6).
+3. Reescribir la versión final (sección 6); pasar la lista de verificación (sección 8); entregar (sección 9).
 
 ### Entrega
 
-Solo la versión final humanizada; el detalle de cambios, si se pide, va después y separado (sección 9).
+Al humanizar, entrega únicamente la versión final humanizada, sin preámbulos ni explicaciones, salvo que el usuario pida el detalle de los cambios (sección 9).
 
 ### Referencias
 

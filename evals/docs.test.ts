@@ -18,7 +18,7 @@
 // menciones que se contradigan también fallan.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { CORPUS } from '../src/corpus.ts';
@@ -42,9 +42,16 @@ import { vive } from './retiradas.ts';
 const lee = (nombre: string) => readFileSync(join(REPO_ROOT, nombre), 'utf8');
 const llano = (texto: string) => texto.replace(/\s+/gu, ' ');
 const README = llano(lee('README.md'));
-const AGENTS = llano(lee('AGENTS.md'));
+// AGENTS.md es la guía corta y el detalle vive en `docs/`, movido sin reescribir.
+// Las cifras y los diagramas que antes estaban en AGENTS.md siguen vigilados:
+// se leen sobre la guía junto con todo `docs/*.md`.
+const DOCS = readdirSync(join(REPO_ROOT, 'docs'))
+  .filter((f) => f.endsWith('.md'))
+  .sort()
+  .map((f) => lee(`docs/${f}`));
+const AGENTS_CRUDO = [lee('AGENTS.md'), ...DOCS].join('\n\n');
+const AGENTS = llano(AGENTS_CRUDO);
 const README_CRUDO = lee('README.md');
-const AGENTS_CRUDO = lee('AGENTS.md');
 
 /**
  * Los tonos que no reconstruyen la forma de exponer de un autor concreto.
@@ -293,7 +300,7 @@ describe('AGENTS.md dice lo que el código mide', () => {
     // casos, así que es el único que se admite.
     for (const [nombre, texto] of [
       ['README.md', README_CRUDO],
-      ['AGENTS.md', AGENTS_CRUDO],
+      ['AGENTS.md y docs/', AGENTS_CRUDO],
     ] as const) {
       const bloques = [...texto.matchAll(/```mermaid\n([\s\S]*?)```/gu)].map((m) => m[1] as string);
       const aperturas = (texto.match(/```mermaid/gu) ?? []).length;
@@ -310,7 +317,7 @@ describe('AGENTS.md dice lo que el código mide', () => {
     const CONTRIBUTING = llano(lee('CONTRIBUTING.md'));
     for (const [nombre, texto] of [
       ['README.md', README],
-      ['AGENTS.md', AGENTS],
+      ['AGENTS.md', llano(lee('AGENTS.md'))],
       ['CONTRIBUTING.md', CONTRIBUTING],
     ] as const) {
       assert.match(texto, /--permitir/u, `${nombre} no documenta --permitir`);

@@ -34,43 +34,38 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Informes, marcos teóricos, metodología, resultados y tesis con datos discrepantes (sección 1).
+Hay más de una posición o más de un dato sobre un mismo asunto, y no dicen lo mismo, porque esta forma avanza por la relación entre ellos y con uno solo no tiene con qué encadenar (sección 1).
 
 ### Reglas duras
 
-- Aplicar «spanish-writing»; nunca copiar raya, comillas rectas, porcentaje pegado, adjetivo vacío ni gerundio sin verbo (secciones 2 y 13).
-- Nunca usar yo, nosotros ni creo; respetar voz citada (secciones 8.1 y 8.3).
-- Media de veintiuna a treinta y dos; párrafos desde cuarenta; subordinar sin comas sueltas; punto y coma en una de cada doce a cinco (secciones 4 y 5).
-- Enlace inicial en una de cada cuatro; contradecir con un párrafo; enumerar en prosa con ordinales, nunca viñetas (secciones 6, 6.2 y 6.5).
-- Reserva concesiva; sin andamiaje escolar; nunca «señala»; léxico culto exacto (secciones 5.6, 6.1 y 7).
-- Estipular en futuro al iniciar uso, nunca al final; nunca cerrar con cita larga; fracción por cifra (secciones 9.2, 9.6 y 10).
+- Ninguna regla de este documento levanta una prohibición de la base. Donde la base y este documento parezcan chocar, gana la base y el defecto está aquí (sección 2).
+- Ocho apariciones. La base las prohíbe y la prohibición se mantiene: donde el corpus abre un inciso con raya, aquí va entre comas o entre paréntesis (sección 13.3).
+- La regla es dura y no admite matiz: en este tono, quien escribe no aparece. No dice yo, no dice nosotros y no dice creo (sección 8.1).
+- La voz citada sí dice yo, y se la deja decirlo (sección 8.3).
+- La enumeración va dentro de la prosa, nunca en viñetas (sección 6.5).
+- Lo que no se hereda es el adjetivo que no cambia nada (sección 13.4).
+- Raya, comillas rectas, porcentaje pegado, adjetivo vacío y gerundio sin verbo principal: ver (secciones 2 y 13)
+- Reserva concesiva, andamiaje escolar y verbos de atribución: ver (secciones 7.3, 7.4 y 7.7)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Tesis rival, mecanismo o método | Otra skill (sección 1) |
-| Conceptual o analítico | Encadenar o confrontar (secciones 9.1, 9.4 y 10) |
-| Primer autor | Oficio y nombre; luego apellido (sección 9.1) |
-| Término a mitad o corto | Subir u omitir estipulación (sección 9.2) |
-| Cita larga suelta | Parafrasear (sección 9.6) |
-| Falta evidencia | Nombrar falta; no rellenar (sección 10) |
+| Falta evidencia | Cuando falta una de las clases, no se rellena: se dice cuál falta y qué habría permitido decidir (sección 10) |
+| Texto corto | Si el texto es corto y no hay recorrido de posiciones que cerrar, sencillamente no hay estipulación que escribir, y forzarla es peor que omitirla (sección 9.2) |
 
 ### Pasos
 
-1. Leer enteras las referencias de redacción y comprobar precondición (sección 1).
-2. Identificar apartado y maquinaria (sección 9).
-3. Armar periodo con subordinación, «cuyo», «ello» y punto y coma (sección 5).
-4. Encadenar, reformular y corregir por sustitución (sección 6).
-5. Ajustar léxico, voz y persona (secciones 7 y 8).
-6. Pasar lista de verificación (sección 16) y entregar (sección 14).
+1. Comprobar la precondición (sección 1); identificar apartado (sección 9).
+2. Armar el periodo con subordinación, «cuyo», «ello» y punto y coma (sección 5); encadenar (sección 6); ajustar léxico y voz (secciones 7 y 8).
+3. Pasar la lista (sección 16); entregar (sección 14).
 
 ### Entrega
 
-Solo texto, sin preámbulo; nombrar evidencia faltante (sección 14).
+Se entrega el texto solo, sin preámbulo (sección 14).
 
 ### Referencias
 
 - `references/alcance-y-medicion.md`, `references/ritmo-y-periodo.md`, `references/encadenamiento.md`, `references/lexico-y-voz.md`, `references/estructura-y-ejemplos.md`: léelas enteras antes de redactar.
-- `references/limites-y-verificacion.md`: léela entera antes de redactar (restricciones y errores).
+- `references/limites-y-verificacion.md`: léela entera antes de redactar.
 - `references/fuentes.md`: solo procedencia.

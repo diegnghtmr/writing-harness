@@ -59,6 +59,8 @@ Un texto de este tono no dice que algo mejoró mucho. Dice qué mejoró, cuánto
 desde cuándo. Cuando el dato no existe, se dice que no existe, y no se sustituye
 por un adjetivo.
 
+Se dice qué mejoró, cuánto y desde cuándo, con fecha absoluta si el campo se mueve rápido; el dato que no existe se declara ausente y no se cambia por un adjetivo.
+
 ### 4.5. Principio de entusiasmo repartido
 
 El entusiasmo recae sobre el mecanismo. Que algo funcione, y sobre todo que

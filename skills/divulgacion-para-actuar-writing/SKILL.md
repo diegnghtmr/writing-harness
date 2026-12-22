@@ -33,40 +33,37 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Explicar un asunto complejo a un público para que cambie de opinión o de conducta, dicho en voz alta (guiones, charlas, clases, boletines). Precondición: un mecanismo que explicar (sección 1).
+El texto va a sonar en voz alta ante un público y hay un mecanismo que explicar antes de pedirle a alguien que cambie de conducta (sección 1).
 
 ### Reglas duras
 
-- Cumplir «spanish-writing»; ninguna regla levanta la base; sin raya (sección 2).
-- Nunca tutear: «ustedes» por defecto, «usted» en el consejo directo, «uno» en el paso intermedio (sección 5.1).
-- Explicar cómo funciona antes de calificar (sección 4.1).
-- Toda cifra con magnitud, unidad y período; nunca inventar cifras, estudios ni frases de terceros (secciones 3, 4.2 y 8).
-- Desmontar la creencia, no a quien la sostiene; nunca culpar al lector ni presentar el esfuerzo como virtud (secciones 4.3, 4.5 y 7.2).
-- Oraciones de 8 a 25 palabras en el tramo explicativo, con picos de hasta 40 si enumeran o acumulan datos; una de cada tres de tres a diez; párrafos de dos a cinco oraciones, o una si es el veredicto (sección 6.4).
-- Nunca abrir con anécdota propia ni cerrar recapitulando o con llamada comercial; sin muletillas escritas (secciones 5.4, 6.1 y 6.3).
+- Ninguna regla de este documento levanta una prohibición de la base. En particular, la raya y el guion largo siguen prohibidos (sección 2).
+- El plural «ustedes» es el tratamiento por defecto, porque ya lo era en el corpus y porque está en los veinte textos (sección 5.1).
+- Antes de calificar algo, el texto explica cómo funciona (sección 4.1).
+- Cada término técnico se nombra, se etiqueta y se explica en la misma oración, sin remitir a ningún glosario (sección 6.2).
+- Toda cifra lleva magnitud, unidad y período. No se inventan cifras, estudios ni frases de terceros (sección 8).
+- Prohibido en este skill: presentar el esfuerzo como virtud moral, culpar al lector por su origen o insinuar que todo depende de la actitud (sección 4.5).
+- Prohibido abrir con anécdota propia, con generalidad de calendario o con resumen de lo que se va a decir (sección 6.1).
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
 | Género académico, técnico o institucional | Otro tono (sección 1) |
-| Sin cifra que sostenga | Caso con nombre propio, admitido como caso (sección 4.2) |
-| Dato no verificable | Sustituirlo por observación propia o suprimirlo (sección 8) |
-| Dato de estudio o propio | Del estudio, nombrar la institución o el autor en la misma oración; marcar el propio (secciones 7.5 y 8) |
-| Guion hablado | «yo creo que» y «por ejemplo» si marcan opinión o abren un caso, máximo una vez por página (sección 5.4) |
+| Sin cifra que sostenga | Cuando no hay cifra, no se finge que la hay: se cuenta un caso con nombre propio y se admite que es un caso (sección 4.2) |
+| Dato no verificable | Si el agente no puede verificar un dato, lo sustituye por una observación propia o lo suprime (sección 8) |
+| Dato de estudio | Si el dato proviene de un estudio, se nombra la institución o el autor en la misma oración (sección 8) |
+| Dato propio | Si proviene de la operación del propio autor, se marca como tal (sección 8) |
 
 ### Pasos
 
-1. Comprobar la precondición; elegir la creencia a desarmar (secciones 1 y 4.3).
-2. Abrir con afirmación discutible, cifra sola o pregunta respondida (sección 6.1).
-3. Alternar cifra, mecanismo e instrucción; definir cada término (sección 6.2).
-4. Cerrar con consecuencia u orden breve (sección 6.3).
-5. Pasar las listas de base y tono (sección 11).
-6. Entregar (sección 9).
+1. Comprobar la precondición (sección 1).
+2. Abrir (sección 6.1); desarrollar (secciones 4.3 y 6.2); cerrar (sección 6.3).
+3. Pasar las listas (sección 11) y entregar en el formato fijado (sección 9).
 
 ### Entrega
 
-Lo pedido; explicaciones aparte si se piden. Reescritura: sin preámbulos ni explicaciones no pedidas, contenido intacto (sección 9).
+Si el usuario pide explicaciones sobre decisiones estilísticas, estas van separadas del texto producido. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las pida (sección 9).
 
 ### Referencias
 

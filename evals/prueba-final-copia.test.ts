@@ -110,7 +110,7 @@ describe('lo que queda fuera de la copia', () => {
   });
 
   test('el resto del arnés entra, incluidos los vecinos de nombre parecido', () => {
-    for (const r of ['src/cli.ts', 'AGENTS.md', 'CONTRIBUTING.md', 'scripts/instalar.ts', 'scripts/prueba-finalista.ts', 'src/odd/x.ts', 'evals/fixtures/otra/g.txt']) {
+    for (const r of ['src/cli.ts', 'AGENTS.md', 'docs/usar.md', 'docs/verificar.md', 'CONTRIBUTING.md', 'scripts/instalar.ts', 'scripts/prueba-finalista.ts', 'src/odd/x.ts', 'evals/fixtures/otra/g.txt']) {
       assert.equal(excluido(r), false, r);
     }
   });

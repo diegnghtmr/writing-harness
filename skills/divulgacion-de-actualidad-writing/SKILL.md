@@ -33,41 +33,38 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Explicar un hecho de actualidad a un público amplio (guiones, explicadores, boletines, hilos). Precondición: un acontecimiento concreto motiva el texto y lo caduca (sección 1).
+Un acontecimiento concreto motiva el texto y le pone fecha de caducidad, porque esta forma entra por el hecho y sin hecho no tiene de dónde arrancar (sección 1).
 
 ### Reglas duras
 
-- Cumplir «spanish-writing»; ninguna regla levanta la base (sección 2).
-- Interpelar al público en «ustedes», sin tuteo ni «vosotros» (secciones 5.1 y 5.2).
-- Mediana de oración cerca de 14 palabras; nunca cuatro largas seguidas; diez cortas seguidas, solo como remate deliberado; la larga enumera o coordina, no subordina (secciones 4.1, 4.2 y 12).
-- Párrafos de 40 a 120 palabras, un movimiento por párrafo (sección 7.4).
-- Toda cifra que importe lleva comparación que la vuelva imaginable (secciones 6.2 y 8.1).
-- En texto, toda cifra y afirmación fuerte llevan fuente con medio o cargo, salvo reescritura cuyo original no la traía (secciones 8.2 y 11).
-- Consecuencia con «así que» o «pues», nunca encadenar «por tanto» (sección 6.3).
-- Humor por contraste, rebaja propia o apodo (tabla); nunca sarcasmo contra personas ni chiste que interrumpa; sin vulgarismos, jerga de redes ni solemnidad institucional (secciones 9 y 10).
-- Nunca presentación ni despedida de canal (secciones 7.1 y 7.3).
+- Ninguna regla de este documento levanta una prohibición de la base, y este skill no introduce ninguna ampliación propia sobre ella (sección 2).
+- La interpelación es constante, y su forma es «ustedes». El tuteo tampoco entra, y no solo por la base (secciones 5.1 y 5.2).
+- Nunca cuatro largas seguidas. Nunca diez cortas seguidas fuera de un remate deliberado (sección 4.2).
+- En texto, toda cifra y toda afirmación fuerte llevan su fuente (sección 8.2).
+- La consecuencia lógica no se marca con el conector de la prosa expositiva, se marca con «así que» y con «pues» (sección 6.3).
+- No se admiten vulgarismos, jerga de redes, ni la solemnidad del informe institucional (sección 10).
+- El bloque de despedida del canal pertenece al formato de vídeo y no se traslada, igual que la fórmula de presentación (sección 7.3).
+- Cifras, párrafos y humor: ver (secciones 6.2, 7.4 y 9)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
 | Asunto atemporal, conceptual o académico | Otro tono (sección 1) |
-| Lector solo | «usted» (sección 5.1) |
-| Opinión propia | Primera del singular, con parquedad (sección 5.3) |
-| Apodo burlón en texto | Uno por pieza, a una conducta o cargo, nunca a un rasgo personal (sección 9) |
-| Reescritura sin el dato | No añadir cifras, fuentes ni atribuciones (sección 11) |
+| Lector solo | Cuando el pasaje se dirige a un lector solo, el tratamiento es «usted» (sección 5.1) |
+| Apodo burlón | En texto se admite un apodo por pieza, aplicado a una conducta o a un cargo, nunca a un rasgo personal (sección 9) |
+| Reescritura sin el dato | En particular, no se añaden cifras, fuentes ni atribuciones que el original no tuviera: si el texto de partida no traía el dato, la reescritura tampoco lo inventa (sección 11) |
 
 ### Pasos
 
-1. Comprobar el acontecimiento (sección 1); abrir con el actor y algo comprobable, la pregunta o una cita (sección 7.1).
-2. Desarrollar por afirmación, prueba y consecuencia, objeción primero (sección 7.2).
-3. Cerrar los datos con «Vamos, que»; terminar con veredicto o pregunta abierta (secciones 6.1, 7.3 y 12).
-4. Pasar las listas de base y tono (sección 12).
-5. Entregar (sección 11).
+1. Comprobar el acontecimiento y abrir (secciones 1 y 7.1).
+2. Desarrollar (sección 7.2).
+3. Cerrar (secciones 6.1 y 7.3).
+4. Pasar las listas de base y tono (sección 12) y entregar en el formato fijado (sección 11).
 
 ### Entrega
 
-Lo pedido; comentarios aparte si se piden. Reescritura: sin preámbulos ni explicaciones no pedidas, contenido intacto (sección 11).
+Al redactar texto nuevo, entregar el texto solicitado. Al reescribir texto existente, entregar el texto reescrito sin preámbulos ni explicaciones, salvo que el usuario las solicite (sección 11).
 
 ### Referencias
 

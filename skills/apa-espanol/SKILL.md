@@ -31,51 +31,38 @@ Este contrato resume las secciones numeradas: ellas mandan y se leen enteras.
 
 ### Activación
 
-Solo si el usuario pide APA de forma explícita; sin ese pedido no se carga ni
-actúa ninguna regla ni excepción (sección 1).
+Solo cuando el usuario pide APA de forma explícita: con la palabra, con el nombre de sus normas o con la edición (sección 1).
 
 ### Reglas duras
 
-- Sin pedido de APA no actúa ninguna regla ni excepción (sección 1).
-- Perfil en español: «y», «et al.» en cursiva, comillas latinas, «s. f.» y coma
-  decimal; lo no verificado en la edición oficial queda provisional (sección 2).
-- Tres o más autores usan «et al.» desde la primera cita; uno o dos nombran a
-  todos; cita y lista coinciden uno a uno (sección 3).
-- Toda cita textual lleva localizador; cuarenta palabras o más van en bloque
-  sin comillas, menos en párrafo entre comillas (sección 4).
-- La lista nunca usa «et al.»; el DOI es enlace sin punto final (sección 5).
-- Descriptores de IA generativa en inglés (sección 6).
-- Solo levanta lo que APA exige de las prohibiciones de la casa, nunca una
-  norma de la RAE y la ASALE (sección 8).
+- Las excepciones son estas y ninguna más. Valen mientras el usuario pida APA, y solo para lo que APA exige (sección 8).
+- Con tres o más autores, la cita usa «et al.» desde la primera vez, y no solo desde la segunda. Con uno o dos autores se nombran todos en cada cita (sección 3).
+- Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto (sección 3).
+- Las de cuarenta palabras o más van en un bloque aparte, sin comillas, con sangría (sección 4).
+- La lista nunca usa «et al.»: esa abreviatura es de las citas del texto (sección 5).
+- El DOI se escribe como enlace, https://doi.org/10.xxxx/yyyy, sin el prefijo «doi:» delante y sin punto final (sección 5).
+- La empresa que desarrolla la herramienta es la autora de la referencia, nunca el modelo ni quien lo usó (sección 6).
+- Nunca se levanta una norma de la RAE y la ASALE, ni las comillas, ni los signos de apertura, ni el trato de usted, ni el español americano (sección 8).
+- Perfil y localizador: ver (secciones 2 y 4)
 
 ### Decisiones
 
 | Situación | Acción |
 | --- | --- |
-| Sin pedido de APA | No se carga; manda la base (sección 1) |
-| APA sin edición | Aplica la séptima (sección 1) |
-| Vancouver, Chicago o IEEE | No corresponde (sección 1) |
-| Guía institucional contradice lo provisional | Manda la guía en todo el texto (sección 2) |
-| Paráfrasis | Sin comillas ni bloque; se cita igual (sección 4) |
-| Fuente sin páginas | Localizador: párrafo, sección o tiempo (sección 4) |
-| Obra citada no listada | Añadir entrada, salvo comunicación personal (sección 3) |
-| Herramienta de IA generativa | Empresa como autora y descriptor en inglés (sección 6) |
-| Semirraya, cursiva o encabezado | Solo en lo que APA exige (sección 8) |
+| Sin edición | Si el usuario no dice la edición, se aplica esa (sección 1) |
+| Otro sistema | No sirve para Vancouver, Chicago, IEEE ni otro sistema: cada uno tendría su propio perfil, y este no los imita (sección 1) |
+| Guía institucional | Cuando la guía de la institución de destino contradice uno de los puntos provisionales, manda la guía y se aplica igual en todo el texto (sección 2) |
+| Paráfrasis | Una paráfrasis no lleva comillas, y la fuente se cita igual (sección 4) |
 
 ### Pasos
 
-1. Confirmar que el usuario pidió APA y la edición; leer enteras las
-   referencias antes de escribir (secciones 1 y 2).
-2. Fijar el perfil y lo provisional (sección 2).
-3. Escribir citas y lista de referencias a la vez (secciones 3 y 5).
-4. Revisar citas textuales, localizador y forma (sección 4).
-5. Pasar la lista de verificación (sección 9) y entregar con lo provisional
-   aparte (sección 2).
+1. Confirmar que el usuario pidió APA y la edición; leer enteras las referencias antes de escribir (secciones 1 y 2).
+2. Fijar el perfil y lo que queda provisional (sección 2); escribir citas y lista (secciones 3 y 5).
+3. Revisar citas textuales (sección 4); pasar la lista (sección 9); entregar (sección 2).
 
 ### Entrega
 
-Texto con citas y referencias en APA (sección 8). Aparte, cada detalle
-provisional y cada aviso con su motivo (sección 2).
+Su texto no se pudo leer, y por eso todo lo que depende de él va marcado como provisional: se aplica, se avisa, y quien tenga su edición o la guía de su institución lo confirma o lo cambia (sección 2).
 
 ### Referencias
 

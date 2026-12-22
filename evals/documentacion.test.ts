@@ -16,12 +16,18 @@
 // venía a escribir un texto termina ablandando la regla que le molesta.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { REPO_ROOT } from '../src/skills.ts';
 
-const DOCUMENTOS = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'CLAUDE.md'] as const;
+// `docs/*.md` es el detalle que AGENTS.md enlaza: sus comandos y sus enlaces se
+// comprueban igual que los del resto.
+const DE_DOCS = readdirSync(join(REPO_ROOT, 'docs'))
+  .filter((f) => f.endsWith('.md'))
+  .sort()
+  .map((f) => `docs/${f}`);
+const DOCUMENTOS = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'CLAUDE.md', ...DE_DOCS] as const;
 
 const lee = (nombre: string) => readFileSync(join(REPO_ROOT, nombre), 'utf8');
 
@@ -115,7 +121,8 @@ describe('los enlaces entre documentos no apuntan a la nada', () => {
     const rotos: string[] = [];
     for (const doc of DOCUMENTOS) {
       for (const destino of enlacesDe(lee(doc))) {
-        if (!existsSync(join(REPO_ROOT, destino))) rotos.push(`${doc} -> ${destino}`);
+        // Un enlace relativo se resuelve desde la carpeta del documento que lo trae.
+        if (!existsSync(join(REPO_ROOT, dirname(doc), destino))) rotos.push(`${doc} -> ${destino}`);
       }
     }
     assert.deepEqual(rotos, []);
@@ -128,9 +135,25 @@ describe('los enlaces entre documentos no apuntan a la nada', () => {
     ]);
   });
 
+  test('AGENTS.md enlaza cada archivo de docs/, y cada uno dice cuándo leerlo', () => {
+    // La guía es corta porque el detalle vive en docs/. Un archivo de docs/ que
+    // la guía no enlaza queda huérfano: ningún agente llega a él.
+    const enlaces = enlacesDe(lee('AGENTS.md'));
+    for (const d of DE_DOCS) assert.ok(enlaces.includes(d), `AGENTS.md no enlaza ${d}`);
+    assert.ok(DE_DOCS.length >= 5, 'docs/ perdió archivos');
+    assert.match(lee('AGENTS.md'), /Léelo si/u, 'AGENTS.md dejó de decir cuándo leer el detalle');
+  });
+
+  test('AGENTS.md sigue siendo una guía corta: tope de 12 KB', () => {
+    // Un agente lo lee entero y algunos lo truncan. Si crece, el detalle va a
+    // docs/ y la guía enlaza, no se estira.
+    const bytes = Buffer.byteLength(lee('AGENTS.md'), 'utf8');
+    assert.ok(bytes <= 12 * 1024, `AGENTS.md pesa ${bytes} bytes, el tope es 12288`);
+  });
+
   test('AGENTS.md enlaza la skill de entrada, no solo la nombra', () => {
-    // El procedimiento de la parte I delega en «redactar-espanol»: un agente
-    // que llega a la parte I tiene que poder abrir esa skill con un clic, no
+    // El flujo de «Usar» delega en «redactar-espanol»: un agente que llega
+    // al flujo tiene que poder abrir esa skill con un clic, no
     // solo leer su nombre entre backticks.
     assert.ok(
       enlacesDe(lee('AGENTS.md')).includes('skills/redactar-espanol/SKILL.md'),
