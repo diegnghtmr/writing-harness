@@ -119,7 +119,7 @@ en este repositorio no es una excepción, es el caso más común, y es justo el
 que un agente se saltó razonando que fuera de acá el verificador no hacía falta.
 
 ```bash
-node src/cli.ts <archivo> --tono <id> [--pasada humanizar|apa] [--contra <original>]
+node src/cli.ts <archivo> --tono <id> [--pasada humanizar|apa] [--contra <original>] [--permitir <regla,...>]
 ```
 
 Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
@@ -161,6 +161,23 @@ largas, la apertura de etiqueta, las aperturas retóricas y el contraste de
 longitud. No corre solo, igual que la skill: `humanizar-espanol` se activa
 únicamente cuando se pide con esas palabras. Correrlo siempre impondría un ritmo
 a quien no lo pidió, y relevaría el que su tono declara.
+
+`--permitir <regla,...>` rebaja a advertencia una o más de las cinco
+prohibiciones de casa (`CASA` en `src/rules.ts`: `no-raya`,
+`markdown-en-entrega`, `emojis-y-hashtags`, `espanol-peninsular`,
+`tratamiento-de-usted`). Acepta listas separadas por comas, puede repetirse y
+los duplicados cuentan una sola vez. El bloqueo es el valor por defecto: primero
+se corrige el texto, y `--permitir` solo se usa como último recurso cuando es
+realmente necesario y el usuario lo autorizó de forma explícita en su pedido.
+La regla permitida sigue corriendo: sus hallazgos salen como `warning` marcados
+con `(permitida por --permitir)` y el informe declara al principio qué reglas se
+permitieron, para que conste en la entrega. Cualquier otra regla (faltas
+objetivas, normas de la RAE, anti-slop, tono, APA o comparativas), un
+identificador desconocido o un valor vacío sale con 2 sin medir nada ni aplicar
+cambios parciales. Compone con `--tono`, `--pasada humanizar`, `--pasada apa`
+(donde las exenciones de APA siguen suprimiendo sus tramos y `--permitir` solo
+rebaja lo restante), `--contra` y `--conteos`, y aplica a todos los archivos
+pasados y a la entrada estándar.
 
 `--contra <original>` compara una reescritura con su original y se usa sola o
 junto a `--pasada humanizar`. Es la salvaguarda de fidelidad (C30): del original
@@ -299,6 +316,11 @@ skill es la forma de hacerla.
 - **No se corre `--pasada apa` porque el texto sea académico.** Solo cuando el
   usuario pidió APA. Levanta prohibiciones de casa, y nadie las levanta por
   suponer lo que una universidad quiere.
+- **No se corre `--permitir` como atajo.** El bloqueo es el valor por defecto:
+  primero se corrige el texto, y solo se usa como último recurso si es realmente
+  necesario y el usuario permitió de forma explícita omitir esa prohibición de
+  casa, declarando siempre en la entrega qué regla se omitió y por qué. Las
+  faltas objetivas no se omiten nunca.
 - **No se mide el formato de los números ni la mayúscula de título como si
   hubiera una regla.** Los decide el contexto del pedido, y el verificador no
   los mide: la base los deja a quien escribe, y el perfil de APA fija los suyos.
@@ -362,9 +384,10 @@ marca. Sin pedir el perfil, la regla llega tal cual.
 Tres decisiones que no se ven en el código:
 
 - **Solo se levanta lo que es de casa.** Una exención nombra una regla que
-  `evals/severidad.ts` declara en `CASA`: una prohibición que el usuario decidió y
-  que ninguna norma de la RAE respalda. Levantar una norma no es una excepción de
-  APA sino un defecto de la skill, y `evals/apa.test.ts` lo vigila.
+  `src/rules.ts` declara en `CASA` (y `evals/severidad.ts` importa y vigila):
+  una prohibición que el usuario decidió y que ninguna norma de la RAE respalda.
+  Levantar una norma no es una excepción de APA sino un defecto de la skill, y
+  `evals/apa.test.ts` lo vigila.
 - **Se levanta el tramo, no la regla.** La semirraya solo en rangos numéricos
   sin espacios (páginas o años), y de Markdown los encabezados de nivel y la
   cursiva (con `apa-cursiva-en-prosa` avisando la cursiva decorativa en prosa),

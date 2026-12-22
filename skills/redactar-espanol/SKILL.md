@@ -46,6 +46,11 @@ escritura: las de «spanish-writing» rigen todo texto en español.
   sin inventar ni atenuar ninguno (sección 3).
 - Un texto con errores no se entrega, y nunca se afirma una medición que no
   corrió (sección 3).
+- El bloqueo es el comportamiento por defecto: primero se corrige el texto;
+  omitir una prohibición de la casa es último recurso solo si es realmente
+  necesario y el usuario lo permitió de forma explícita, cada uso se declara
+  aparte en la entrega con qué regla se omitió y por qué, y ninguna falta
+  objetiva puede omitirse (sección 3).
 - «anti-slop-espanol» se carga siempre, junto a la base, y «humanizar-espanol»
   solo cuando el usuario pide humanizar con esas palabras (sección 1).
 - «apa-espanol» se carga solo cuando el usuario pide APA, y solo entonces rigen
@@ -216,7 +221,16 @@ lista no se recorre.
    solo si se pidió. El anti-slop se mide siempre y sus advertencias no se piden
    aparte.
 4. Se corrige y se vuelve a medir hasta que no quede ningún error. Un texto con
-   errores no se entrega.
+   errores no se entrega. El bloqueo es el comportamiento por defecto. Ante un
+   error en una prohibición de la casa (raya, markdown en la entrega, emojis y
+   hashtags, español peninsular o tratamiento de usted), el agente primero
+   corrige el texto y nunca busca omitir la regla como atajo. Solo como último
+   recurso, cuando es realmente necesario y únicamente si el usuario permitió de
+   forma explícita omitir esa regla en su pedido, puede autorizarse en el
+   verificador; sin ese permiso expreso, las prohibiciones de la casa siguen
+   bloqueando. Las faltas objetivas (normas de la RAE y la ASALE, caracteres
+   invisibles, artefactos de chatbot y pérdida o cambio de datos) no se omiten
+   nunca.
 5. Si el usuario no pidió ponerlo en otro sitio, el texto medido va completo y
    tal cual en la respuesta al usuario, en prosa llana y con el formato de
    entrega de la base. En ese caso, guardarlo en un archivo, aunque sea para
@@ -242,7 +256,9 @@ lista no se recorre.
    contexto la justifica. También va en una línea aparte cada contradicción
    que traiga el original, con las dos versiones que se conservaron. Y lo mismo
    cada agregado que la forma del tono pidió y el original no decía, y cada
-   pieza de esa forma que no se escribió porque el original no daba con qué.
+   pieza de esa forma que no se escribió porque el original no daba con qué. Si
+   se omitió alguna prohibición de la casa con permiso explícito del usuario,
+   también se declara aparte qué regla se omitió y por qué.
 
 Que el verificador no aparezca en la primera búsqueda no quiere decir que
 falte. Buscarlo solo entre las skills no alcanza: antes de darlo por ausente,

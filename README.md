@@ -89,7 +89,10 @@ de estilo avisa, y su regla lleva `calibracion: 'provisional'` hasta que sus
 umbrales salgan de P5 y P95 sobre un corpus humano del género: una sola
 aparición no prueba nada. Cinco prohibiciones de casa bloquean por decisión del
 usuario, y no por ser normas de la RAE: la raya, el markdown, los emojis y los
-hashtags, el español peninsular y el tuteo. El formato de los números y la
+hashtags, el español peninsular y el tuteo. El bloqueo es el valor por defecto;
+solo si es realmente necesario y el usuario lo autoriza de forma explícita,
+`--permitir <regla,...>` rebaja alguna de esas cinco a advertencia (sin dejar de
+correr ni de marcar) y la declara al principio del informe. El formato de los números y la
 mayúscula de los títulos no las mide el verificador: los decide el contexto del
 pedido. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -219,7 +222,17 @@ conjunto de reglas, y vive una sola vez, en `src/rules.ts`.
 ```bash
 node src/cli.ts documento.txt --tono camus
 node src/cli.ts reescritura.txt --pasada humanizar --contra original.txt
+node src/cli.ts documento.txt --permitir no-raya
 ```
+
+`--permitir <regla,...>` acepta una lista separada por comas (y puede repetirse)
+solo de las cinco prohibiciones de casa (`no-raya`, `markdown-en-entrega`,
+`emojis-y-hashtags`, `espanol-peninsular`, `tratamiento-de-usted`). La regla
+sigue corriendo y sus hallazgos bajan de `error` a `warning` con la marca
+`(permitida por --permitir)`, declarando arriba qué reglas se permitieron.
+Cualquier falta objetiva, norma de la RAE, señal anti-slop, regla de tono o de
+APA, un identificador desconocido o un valor vacío sale con 2 sin medir nada.
+Compone con `--tono`, `--pasada`, `--contra` y `--conteos`.
 
 `--contra <original>` compara una reescritura con su texto de origen y bloquea si
 cambió, perdió o inventó una cifra, una fecha, una cantidad con su unidad, un

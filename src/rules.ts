@@ -29,6 +29,24 @@ export type Calibracion = 'provisional' | 'calibrada';
 export type Severity = 'error' | 'warning';
 
 /**
+ * Las prohibiciones de casa que bloquean, y por qué. Una regla de esta lista es
+ * una decisión del usuario y no una norma de la RAE ni una prueba de que un texto
+ * sea de IA: se puede discutir y se puede levantar (o rebajar a advertencia con
+ * `--permitir`, solo cuando el usuario lo autoriza de forma explícita), pero
+ * nunca sin decirlo. `no-raya` es la primera (L19) y las otras cuatro son de L44.
+ *
+ * `numeros-en-espanol` y `mayusculas-de-titulo` no están: el usuario decidió que
+ * no bloquean ni corren, porque el contexto del pedido decide el formato.
+ */
+export const CASA: Record<string, string> = {
+  'no-raya': 'decisión del usuario L19',
+  'markdown-en-entrega': 'decisión del usuario L44',
+  'emojis-y-hashtags': 'decisión del usuario L44',
+  'espanol-peninsular': 'decisión del usuario L44',
+  'tratamiento-de-usted': 'decisión del usuario L44',
+};
+
+/**
  * Referencia a lo que una skill declara y esta regla hace cumplir.
  *
  * Puede ser un ítem de checklist del SKILL.md o un patrón numerado de un

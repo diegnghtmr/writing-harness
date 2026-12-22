@@ -434,10 +434,15 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    (L19), `markdown-en-entrega`, `emojis-y-hashtags`, `espanol-peninsular` y
    `tratamiento-de-usted` (L44) conservan `error` porque son prohibiciones
    declaradas y deterministas de este repositorio, no normas de la RAE ni una
-   prueba de que un texto sea de IA. Cada una está en `CASA` de
-   `evals/severidad.ts` con la decisión que la sostiene. Una prohibición de casa
-   nueva no se agrega como `error`: se discute primero, y si se acepta, se
-   cambia esta política.
+   prueba de que un texto sea de IA. Cada una está en `CASA` de `src/rules.ts`
+   (la fuente única de verdad que `evals/severidad.ts` importa y vigila) con la
+   decisión que la sostiene. El bloqueo es el valor por defecto; `--permitir`
+   lee esa misma lista `CASA` para rebajar a `warning` (marcada y declarada en
+   la cabecera del informe) únicamente las que el usuario autorice de forma
+   explícita, y rechaza con código 2 cualquier falta objetiva, norma, regla de
+   otra capa o identificador desconocido. Una prohibición de casa nueva no se
+   agrega como `error`: se discute primero, y si se acepta, se cambia esta
+   política.
 4. **Las faltas de APA que bloquean no dependen de El Manual Moderno.** Las
    reglas del perfil de APA solo corren con `--pasada apa`. Bloquean las que el
    programa afirma con certeza, como una forma mal escrita de «et al.» o un DOI

@@ -20,7 +20,9 @@
 //     es `warning` provisional.
 
 import type { ReglaComparativa } from '../src/fidelidad.ts';
-import type { Rule } from '../src/rules.ts';
+import { CASA, type Rule } from '../src/rules.ts';
+
+export { CASA };
 
 export type Motivo = 'invisible' | 'artefacto' | 'normativa' | 'datos' | 'casa' | 'agregado';
 
@@ -67,23 +69,6 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
   'apa-bloque-punto-final': 'normativa',
   'apa-doi-formato': 'normativa',
   'apa-autores-en-referencia': 'normativa',
-};
-
-/**
- * Las prohibiciones de casa que bloquean, y por qué. Una regla de esta lista es
- * una decisión del usuario y no una norma de la RAE ni una prueba de que un texto
- * sea de IA: se puede discutir y se puede levantar, pero solo con una decisión
- * escrita. `no-raya` es la primera (L19) y las otras cuatro son de L44.
- *
- * `numeros-en-espanol` y `mayusculas-de-titulo` no están: el usuario decidió que
- * no bloquean ni corren, porque el contexto del pedido decide el formato.
- */
-export const CASA: Record<string, string> = {
-  'no-raya': 'decisión del usuario L19',
-  'markdown-en-entrega': 'decisión del usuario L44',
-  'emojis-y-hashtags': 'decisión del usuario L44',
-  'espanol-peninsular': 'decisión del usuario L44',
-  'tratamiento-de-usted': 'decisión del usuario L44',
 };
 
 /**

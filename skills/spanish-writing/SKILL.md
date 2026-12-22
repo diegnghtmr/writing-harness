@@ -63,6 +63,12 @@ gramatical y la cercanía con el lector las decide la skill de tono (sección 1)
 - Sin palabras comodín, muletillas, andamiaje vacío, aperturas de molde ni
   cierres que se anuncien como cierre (sección 11); el texto entregado no lleva markdown,
   negritas, emojis, hashtags ni caracteres invisibles (secciones 6.8 y 12.1).
+- Las cinco prohibiciones de estilo de la casa (raya, markdown, emojis y
+  hashtags, español peninsular y tratamiento de usted) bloquean por defecto:
+  primero se corrige el texto, solo se omiten como último recurso si es
+  realmente necesario y el usuario lo autorizó de forma explícita, cada uso se
+  declara aparte en la entrega, y ninguna falta objetiva puede omitirse
+  (sección 3.1).
 
 ### Decisiones
 
@@ -197,6 +203,18 @@ Hay una sola excepción, y está declarada: cuando el usuario pide APA,
 estilo de la casa: la semirraya entre las cifras de un rango de páginas (6.6) y
 la cursiva, los encabezados y el DOI o la URL (12.1). Sin ese pedido no se
 levanta nada, y ninguna norma de la RAE y la ASALE se levanta nunca.
+
+Las cinco prohibiciones de estilo de la casa (la raya y el guion largo, el
+markdown en la entrega, los emojis y hashtags, el español peninsular y el
+tratamiento de usted) bloquean por defecto. Ante cualquiera de ellas, el agente
+primero corrige el texto y nunca busca omitir una regla como atajo. Solo como
+último recurso, cuando es realmente necesario y únicamente si el usuario
+autorizó de forma explícita en su pedido omitir esa regla concreta, puede
+dejarse pasar; sin ese permiso expreso, las cinco siguen bloqueando. Cada vez
+que se recurre a esa excepción se declara aparte en la entrega qué regla se
+omitió y por qué. Ninguna falta objetiva (normas de la RAE y la ASALE,
+caracteres invisibles, artefactos de canal o de chatbot, ni pérdida o cambio de
+datos) puede omitirse nunca.
 
 ### 3.2. Claridad absoluta (principio RAE)
 
