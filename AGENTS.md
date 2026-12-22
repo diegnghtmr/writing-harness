@@ -65,7 +65,7 @@ Sigue los pasos en orden. Cada uno termina cuando se cumple su condición de sal
    ```bash
    node src/cli.ts <archivo> [--tono <id>] [--categoria <id>] [--pasada humanizar|apa] [--contra <original>] [--permitir <regla,...>]
    ```
-   Al reescribir un original, pasa `--contra <original>`: un `fidelidad-de-datos`
+   Al reescribir un original, salvo para resumirlo, pasa `--contra <original>`: un `fidelidad-de-datos`
    es un error. Salida: el comando termina; el código decide el paso siguiente
    (0 limpio, 1 errores, 2 entrada rechazada o argumento inválido).
 5. **Lee el resultado, corrige y mide de nuevo.** Cada hallazgo trae línea,

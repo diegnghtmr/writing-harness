@@ -4,7 +4,7 @@
 
 | Pedido | Modo | Qué rige |
 |---|---|---|
-| Corregir, revisar, mejorar o pulir un texto que ya existe, o traducir uno al español, sin pedir otro estilo, registro ni tono | Corregir | La base y el anti-slop |
+| Corregir, revisar, mejorar o pulir un texto que ya existe, resumir uno que el pedido trae pegado, o traducir uno al español, sin pedir otro estilo, registro ni tono | Corregir | La base y el anti-slop |
 | Reescribir un texto, darle un registro o un tono, o escribir uno nuevo | Redactar | La base, el anti-slop y exactamente un tono |
 
 Si el pedido no deja claro el modo, se decide por una sola cosa: si el usuario
@@ -16,7 +16,9 @@ Al corregir no se aplica ningún tono, y no es la ausencia de la que habla la
 sección 2: la forma del texto ya la decidió su autor, y la base corrige lo que
 está mal escrito sin decidir cómo suena y sin tocar sus datos. Traducir un
 texto al español, sin pedir un registro para la traducción, es corregir: la
-forma es de quien lo escribió en el idioma original.
+forma es de quien lo escribió en el idioma original. Resumir un texto pegado
+también lo es. Un resumen puede dejar datos fuera, pero los que conserva no
+cambian.
 
 `anti-slop-espanol` no es un modo ni una pasada: es una capa que se carga
 siempre, junto a la base, en los dos modos y con tono o sin él. Reúne los

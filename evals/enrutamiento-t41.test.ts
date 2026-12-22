@@ -46,9 +46,9 @@ describe('T41 (a): cuándo vale fundamentos=si', () => {
   });
 });
 
-describe('T41 (b): el propósito de un resumen', () => {
-  test('la sección 2.2 define resumir como explicar y deja otro lo demás', () => {
-    assert.match(seccion22(), /Resumir un texto expositivo cuenta como propósito «explicar»\./u);
+describe('T41 (b), corregida por T43: el propósito de un resumen', () => {
+  test('la sección 2.2 define resumir un tema como explicar y deja otro lo demás', () => {
+    assert.match(seccion22(), /Resumir un tema cuenta como propósito «explicar»\./u);
     assert.match(
       seccion22(),
       /Acortar o retocar un texto propio del usuario, o un texto que no está a la vista, sigue siendo «otro»\./u,

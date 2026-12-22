@@ -64,9 +64,10 @@ cualquier campo. No se marca en noticias, biografías, descripciones de lugares 
 costumbres, guías de compra ni en textos con bibliografía o con datos propios
 del autor.
 
-Resumir un texto expositivo cuenta como propósito «explicar». Acortar o retocar
-un texto propio del usuario, o un texto que no está a la vista, sigue siendo
-«otro».
+Resumir un tema cuenta como propósito «explicar». Resumir un texto que el pedido
+trae pegado es «otro», sin rasgos de forma, y se hace en el modo corregir, sin
+tono. Acortar o retocar un texto propio del usuario, o un texto que no está a la
+vista, sigue siendo «otro».
 
 Queda fuera de catálogo, con propósito «otro» y sin rasgos de forma, el pedido
 que solo corrige, traduce o retoca un texto sin pedir otro tono; el que no pide
