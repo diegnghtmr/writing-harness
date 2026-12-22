@@ -1,6 +1,6 @@
 // El verificador. Toma un texto entregado y devuelve lo que incumple.
 
-import { comprobarApa } from './apa.ts';
+import { bloquesCercados, comprobarApa } from './apa.ts';
 import { REGLAS_COMPARATIVAS } from './fidelidad.ts';
 import {
   ANTI_SLOP,
@@ -879,11 +879,17 @@ export function conteos(original: string): { regla: string; texto: string }[] {
  * sin medir el resto del documento por un descuido de quien lo escribió.
  */
 function zonasProtegidas(text: string): [number, number][] {
-  const out: [number, number][] = [];
-  const re = /^ {0,3}(`{3,}|~{3,})[^`\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$|(?:https?:\/\/|www\.)\S+|`[^`\n]+`/gmu;
+  const rangosBloque = bloquesCercados(text);
+  const out: [number, number][] = [...rangosBloque];
+  let bIdx = 0;
+  const re = /(?:https?:\/\/|www\.)\S+|`[^`\n]+`/gu;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    out.push([m.index, m.index + m[0].length]);
+    const i = m.index;
+    while (bIdx < rangosBloque.length && (rangosBloque[bIdx] as [number, number])[1] <= i) bIdx++;
+    const b = rangosBloque[bIdx];
+    if (b !== undefined && i >= b[0] && i < b[1]) continue;
+    out.push([i, i + m[0].length]);
   }
   return out;
 }

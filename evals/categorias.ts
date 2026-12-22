@@ -5,7 +5,7 @@
 // conjunto de pedidos reales de U10b mañana.
 
 import { CATEGORIAS, CATEGORIA_IDS, type CategoriaId } from '../src/categorias.ts';
-import { RASGOS, RUTA_IDS, type RasgoId, type Rasgos, type Sugerencia } from '../src/enrutamiento.ts';
+import { RASGOS, RUTAS, RUTA_IDS, type RasgoId, type Rasgos, type Ruta, type Sugerencia } from '../src/enrutamiento.ts';
 
 export type CasoDeEvaluacion = {
   pedido: string;
@@ -52,25 +52,71 @@ function reclamoCorrespondeAEntrada(clave: string, rasgos: Rasgos): boolean {
   return false;
 }
 
+/** Comprueba que un reclamo de paso 1 pertenezca realmente a la categoría declarada. */
+function reclamoPerteneceACategoria(clave: string, catId: CategoriaId): boolean {
+  const cat = CATEGORIAS[catId];
+  if (!cat) return false;
+  if (clave.startsWith('proposito:')) {
+    const valor = clave.slice('proposito:'.length);
+    return (cat.propositos as readonly string[]).includes(valor);
+  }
+  if (clave.startsWith('registro:')) {
+    const valor = clave.slice('registro:'.length);
+    return cat.registro === valor;
+  }
+  return cat.rasgos.includes(clave);
+}
+
+/** Comprueba que un reclamo de paso 2 pertenezca realmente a las cláusulas de la ruta declarada. */
+function reclamoPerteneceARuta(clave: string, ruta: Ruta): boolean {
+  const clausulas = [...ruta.exige, ...ruta.suma];
+  if (clave.startsWith('proposito:')) {
+    const valor = clave.slice('proposito:'.length);
+    return clausulas.some(
+      (c) =>
+        ('propositos' in c && (c.propositos as readonly string[]).includes(valor)) ||
+        ('oPropositos' in c && c.oPropositos !== undefined && (c.oPropositos as readonly string[]).includes(valor)),
+    );
+  }
+  if (clave.startsWith('registro:')) {
+    const valor = clave.slice('registro:'.length);
+    return clausulas.some((c) => 'registro' in c && c.registro === valor);
+  }
+  return clausulas.some(
+    (c) => ('rasgo' in c && c.rasgo === clave) || ('alguno' in c && (c.alguno as readonly string[]).includes(clave)),
+  );
+}
+
 /**
- * Comprueba que cada reclamo del paso corresponda a la entrada y que haya al
- * menos un reclamo sustantivo (propósito o rasgo de forma) respaldado por ella.
+ * Comprueba que cada reclamo del paso corresponda a la entrada y a la opción
+ * ganadora, y que haya al menos un reclamo sustantivo (propósito o rasgo de
+ * forma) respaldado por ambas.
  */
 function verificarReclamosPaso(
   pedido: string,
   paso: 1 | 2,
   reclamadoPor: readonly string[],
   rasgos: Rasgos,
+  perteneceAOpcion: (clave: string) => boolean,
   respaldoSilencioso: string[],
   soloPorDefecto: string[],
 ): boolean {
-  const invalidos = reclamadoPor.filter((clave) => !reclamoCorrespondeAEntrada(clave, rasgos));
-  const validos = reclamadoPor.filter((clave) => reclamoCorrespondeAEntrada(clave, rasgos));
+  const ausentes = reclamadoPor.filter((clave) => !reclamoCorrespondeAEntrada(clave, rasgos));
+  const ajenos = reclamadoPor.filter(
+    (clave) => reclamoCorrespondeAEntrada(clave, rasgos) && !perteneceAOpcion(clave),
+  );
+  const validos = reclamadoPor.filter(
+    (clave) => reclamoCorrespondeAEntrada(clave, rasgos) && perteneceAOpcion(clave),
+  );
   const sustantivos = validos.filter((clave) => !clave.startsWith('registro:'));
 
   let ok = true;
-  if (invalidos.length > 0) {
-    respaldoSilencioso.push(`${pedido}: paso ${paso} declara reclamos ausentes en la entrada (${invalidos.join(', ')})`);
+  if (ausentes.length > 0) {
+    respaldoSilencioso.push(`${pedido}: paso ${paso} declara reclamos ausentes en la entrada (${ausentes.join(', ')})`);
+    ok = false;
+  }
+  if (ajenos.length > 0) {
+    respaldoSilencioso.push(`${pedido}: paso ${paso} declara reclamos ajenos a la opción elegida (${ajenos.join(', ')})`);
     ok = false;
   }
   if (sustantivos.length === 0) {
@@ -99,11 +145,22 @@ export function evaluarCobertura(
   const tonosVistos = new Set<string>();
 
   for (const c of casos) {
-    const s = enrutar(c.rasgos);
+    const entradaOriginal: Rasgos = { ...c.rasgos };
+    const s = enrutar({ ...entradaOriginal });
 
     if (s.destino === 'fuera-de-catalogo') {
-      if (s.categoria !== null || s.tono !== null) {
-        respaldoSilencioso.push(`${c.pedido}: fuera-de-catalogo con categoria=${String(s.categoria)} tono=${String(s.tono)}`);
+      if (
+        s.categoria !== null ||
+        s.tono !== null ||
+        s.skill !== null ||
+        s.paso1.categoria !== null ||
+        s.paso1.puntuacion !== 0 ||
+        s.paso1.reclamadoPor.length !== 0 ||
+        s.paso2 !== null
+      ) {
+        respaldoSilencioso.push(
+          `${c.pedido}: fuera-de-catalogo inconsistente (categoria=${String(s.categoria)}, tono=${String(s.tono)}, skill=${String(s.skill)}, paso1.puntuacion=${s.paso1.puntuacion})`,
+        );
       } else {
         fueraDeCatalogo.push(c.pedido);
       }
@@ -116,7 +173,7 @@ export function evaluarCobertura(
         continue;
       }
       let valido = true;
-      if (s.tono !== null || s.paso2 !== null) {
+      if (s.tono !== null || s.skill !== null || s.paso2 !== null) {
         respaldoSilencioso.push(`${c.pedido}: tono-por-decidir devolvió tono=${String(s.tono)}`);
         valido = false;
       }
@@ -124,7 +181,15 @@ export function evaluarCobertura(
         respaldoSilencioso.push(`${c.pedido}: categoría ${s.categoria} en tono-por-decidir sin puntuación ni reclamo`);
         valido = false;
       }
-      const paso1Ok = verificarReclamosPaso(c.pedido, 1, s.paso1.reclamadoPor, c.rasgos, respaldoSilencioso, soloPorDefecto);
+      const paso1Ok = verificarReclamosPaso(
+        c.pedido,
+        1,
+        s.paso1.reclamadoPor,
+        entradaOriginal,
+        (clave) => reclamoPerteneceACategoria(clave, s.categoria),
+        respaldoSilencioso,
+        soloPorDefecto,
+      );
       const esperados = CATEGORIAS[s.categoria]?.tonos ?? [];
       if (
         !Array.isArray(s.tonosDeCategoria) ||
@@ -148,22 +213,53 @@ export function evaluarCobertura(
     }
 
     let valido = true;
+    if (s.paso1.categoria !== s.categoria) {
+      respaldoSilencioso.push(
+        `${c.pedido}: paso 1 declara categoría ${String(s.paso1.categoria)}, distinta de ${s.categoria}`,
+      );
+      valido = false;
+    }
     if (s.paso1.puntuacion <= 0 || s.paso1.reclamadoPor.length === 0) {
       respaldoSilencioso.push(`${c.pedido}: categoría ${s.categoria} sin puntuación ni reclamo`);
       valido = false;
     }
-    const paso1Ok = verificarReclamosPaso(c.pedido, 1, s.paso1.reclamadoPor, c.rasgos, respaldoSilencioso, soloPorDefecto);
+    const paso1Ok = verificarReclamosPaso(
+      c.pedido,
+      1,
+      s.paso1.reclamadoPor,
+      entradaOriginal,
+      (clave) => reclamoPerteneceACategoria(clave, s.categoria),
+      respaldoSilencioso,
+      soloPorDefecto,
+    );
 
     if (s.tono === null || s.paso2 === null) {
       sinTono.push(`${c.pedido}: categoría ${s.categoria} sin tono`);
       continue;
     }
 
+    if (s.paso2.tono !== s.tono) {
+      respaldoSilencioso.push(`${c.pedido}: paso 2 declara tono ${s.paso2.tono}, distinto de ${s.tono}`);
+      valido = false;
+    }
+    if (!CATEGORIAS[s.categoria]?.tonos.includes(s.tono)) {
+      respaldoSilencioso.push(`${c.pedido}: el tono ${s.tono} no pertenece a la categoría ${s.categoria}`);
+      valido = false;
+    }
     if (s.paso2.puntuacion <= 0 || s.paso2.reclamadoPor.length === 0) {
       respaldoSilencioso.push(`${c.pedido}: tono ${s.tono} con puntuación ${s.paso2.puntuacion}`);
       valido = false;
     }
-    const paso2Ok = verificarReclamosPaso(c.pedido, 2, s.paso2.reclamadoPor, c.rasgos, respaldoSilencioso, soloPorDefecto);
+    const ruta = RUTAS.find((r) => r.tono === s.tono);
+    const paso2Ok = verificarReclamosPaso(
+      c.pedido,
+      2,
+      s.paso2.reclamadoPor,
+      entradaOriginal,
+      (clave) => (ruta ? reclamoPerteneceARuta(clave, ruta) : false),
+      respaldoSilencioso,
+      soloPorDefecto,
+    );
 
     if (valido && paso1Ok && paso2Ok) {
       categoriasVistas.add(s.categoria);

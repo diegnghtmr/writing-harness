@@ -55,9 +55,12 @@ const sinArticulo = (s: string) => s.replace(/^(?:el|la|los|las) /u, '');
 
 const mostrarAnio = (anio: string, sufijo: string) => (anio === 'sf' ? 's. f.' : `${anio}${sufijo}`);
 
-/** Tramos de código en Markdown (bloques cercados y código en línea), sin URLs. */
-function zonasDeCodigo(text: string): [number, number][] {
-  const out: [number, number][] = [];
+/**
+ * Bloques de código cercados en Markdown (con acentos graves o virgulillas),
+ * analizados línea a línea en tiempo lineal. Una cerca sin cerrar no protege
+ * nada, para que un descuido no deje el resto del documento sin medir.
+ */
+export function bloquesCercados(text: string): [number, number][] {
   const lineas = text.split('\n');
   let pos = 0;
   let apertura: { inicio: number; marca: '`' | '~'; largo: number } | null = null;
@@ -85,7 +88,13 @@ function zonasDeCodigo(text: string): [number, number][] {
     }
     pos = fin + 1;
   }
-  out.push(...rangosBloque);
+  return rangosBloque;
+}
+
+/** Tramos de código en Markdown (bloques cercados y código en línea), sin URLs. */
+function zonasDeCodigo(text: string): [number, number][] {
+  const rangosBloque = bloquesCercados(text);
+  const out: [number, number][] = [...rangosBloque];
 
   let bIdx = 0;
   const enLinea = /`[^`\n]+`/gu;

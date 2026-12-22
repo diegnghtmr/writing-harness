@@ -2050,9 +2050,10 @@ export const TONES: Record<string, Tone> = {
         id: 'coloquialismos',
         kind: 'forbidden-pattern',
         severity: 'error',
-        // «fíjate» y «¿te das cuenta?», que el §11.2 también nombra, ya los
-        // marca `catedra-sin-tuteo`. Acá quedan los que no son de segunda
-        // persona. «O sea» entra porque la propia base lo declara informal.
+        // «fíjate», que el §11.2 también nombra, ya lo marca la regla de base
+        // `tratamiento-de-usted`; «¿te das cuenta?» no lo marca todavía ninguna
+        // regla. Acá quedan los que no son de segunda persona. «O sea» entra porque la propia base lo
+        // declara informal.
         // «De una» quedó fuera después de que marcara «dentro de una sociedad
         // mercantil». Como coloquialismo rioplatense existe, pero como
         // preposición más artículo aparece en cualquier párrafo, y una regla
@@ -4125,7 +4126,7 @@ export const PERFILES: Record<string, Perfil> = {
         // fuera de encabezados y la viñeta con rótulo en negrita siguen bloqueando.
         regla: 'markdown-en-entrega',
         tramos: new RegExp(
-          `^#{1,6}[ \\t]+[^\\n]*|(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))(?<!\\*)\\*[^*\\n]+\\*(?!\\*)`,
+          `^#{1,6}[ \\t]+[^\\n]*|(?<!\\*)(?=\\*[^*\\n]+\\*(?!\\*))(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))\\*[^*\\n]+\\*(?!\\*)`,
           'gmu',
         ),
         motivo: 'APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando',

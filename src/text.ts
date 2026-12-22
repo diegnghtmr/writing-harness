@@ -109,10 +109,39 @@ const ABBREVIATIONS = [
   'ej',
 ];
 
-function endsWithAbbreviation(text: string): boolean {
-  const m = /([\p{L}]+)\.$/u.exec(text.trimEnd());
-  if (!m) return false;
-  const word = (m[1] as string).toLowerCase();
+const ES_LETRA = /^\p{L}$/u;
+const MAX_ABREV = Math.max(...ABBREVIATIONS.map((a) => a.length));
+
+/**
+ * Comprueba si el tramo termina en una abreviatura conocida o en una inicial.
+ * Recorre hacia atrás desde el punto final en vez de aplicar `/([\p{L}]+)\.$/u`
+ * sobre la cadena entera, porque ese patrón retrocede en O(n^2) cuando una
+ * palabra larga precede a un punto sin letra delante (como una referencia de un
+ * solo token de 85 000 caracteres).
+ */
+export function endsWithAbbreviation(text: string): boolean {
+  const trimmed = text.trimEnd();
+  if (!trimmed.endsWith('.')) return false;
+  let i = trimmed.length - 1;
+  let letras = 0;
+  while (i > 0) {
+    const lo = trimmed.charCodeAt(i - 1);
+    const paso =
+      lo >= 0xdc00 &&
+      lo <= 0xdfff &&
+      i >= 2 &&
+      trimmed.charCodeAt(i - 2) >= 0xd800 &&
+      trimmed.charCodeAt(i - 2) <= 0xdbff
+        ? 2
+        : 1;
+    const ch = trimmed.slice(i - paso, i);
+    if (!ES_LETRA.test(ch)) break;
+    i -= paso;
+    letras++;
+    if (letras > MAX_ABREV) return false;
+  }
+  if (letras === 0) return false;
+  const word = trimmed.slice(i, trimmed.length - 1).toLowerCase();
   // Una inicial suelta («J. Á. Valente») tampoco cierra oración.
   if (word.length === 1) return true;
   return ABBREVIATIONS.includes(word);

@@ -398,7 +398,7 @@ function validarEntrada(rasgos: Rasgos): Proposito {
  * 3. Desempate (b): opción más estrecha según su campo `ancho`.
  * 4. Desempate (c): orden alfabético del id.
  */
-function compararCandidatos(a: CandidatoEvaluado, b: CandidatoEvaluado): number {
+export function compararCandidatos(a: CandidatoEvaluado, b: CandidatoEvaluado): number {
   if (a.puntuacion !== b.puntuacion) return b.puntuacion - a.puntuacion;
   if (a.exigenciasCumplidas !== b.exigenciasCumplidas) return b.exigenciasCumplidas - a.exigenciasCumplidas;
   if (a.ancho !== b.ancho) return a.ancho - b.ancho;
@@ -616,7 +616,7 @@ export function sugerirTono(rasgos: Rasgos): Sugerencia {
   if (!ganadorTono) {
     const cat = CATEGORIAS[catId];
     const tonosDeCategoria = [...cat.tonos];
-    const listaTonos = tonosDeCategoria.map((t) => `${t}-writing`).join(', ');
+    const listaTonos = tonosDeCategoria.map((t) => TONES[t]?.skill ?? `${t}-writing`).join(', ');
     return {
       destino: 'tono-por-decidir',
       categoria: catId,
@@ -704,29 +704,58 @@ export type Lectura = {
   categoria: CategoriaId;
   paso: number;
   cuando: string;
-  /** Otros rasgos que la misma ruta exige junto a este, si los hay. */
-  con: RasgoId[];
+  /**
+   * Otros rasgos que la misma ruta exige junto a este, agrupados por cláusula:
+   * cada grupo interno es una alternativa («a o b»), y los grupos entre sí se
+   * exigen juntos («a y (b o c)»).
+   */
+  con: RasgoId[][];
 };
+
+/** Formatea los grupos de rasgos coexigidos para la ayuda del CLI. */
+export function formatearCon(con: readonly (readonly RasgoId[])[]): string {
+  if (con.length === 0) return '';
+  return con
+    .map((grupo) => {
+      const texto = grupo.join(' o ');
+      return con.length > 1 && grupo.length > 1 ? `(${texto})` : texto;
+    })
+    .join(' y ');
+}
 
 /**
  * Las rutas que leen un rasgo de forma, en el orden de `RUTAS`.
  *
  * Sirve para generar la ayuda de `--enrutar` directamente desde el dato, sin
- * prosa duplicada que pueda desincronizarse.
+ * prosa duplicada que pueda desincronizarse. Es unaria a propósito: se usa como
+ * callback de `map`, que pasa el índice como segundo argumento.
  */
 export function rutasQueLeen(rasgo: string): Lectura[] {
+  return rutasQueLeenEn(rasgo, RUTAS);
+}
+
+/** `rutasQueLeen` sobre unas rutas dadas, para probarla con datos sintéticos. */
+export function rutasQueLeenEn(rasgo: string, rutas: readonly Ruta[]): Lectura[] {
   const out: Lectura[] = [];
-  for (let i = 0; i < RUTAS.length; i++) {
-    const ruta = RUTAS[i] as Ruta;
+  for (let i = 0; i < rutas.length; i++) {
+    const ruta = rutas[i] as Ruta;
     if (!rasgosDeRuta(ruta).includes(rasgo as RasgoId)) continue;
     const motivo = ruta.motivos?.find((m) => m.rasgo === rasgo);
-    const con = ruta.exige
-      .flatMap((c) => {
-        if ('rasgo' in c && c.rasgo !== rasgo) return [c.rasgo];
-        if ('alguno' in c && !c.alguno.includes(rasgo as RasgoId)) return [...c.alguno];
-        return [];
-      })
-      .filter((r, idx, arr) => arr.indexOf(r) === idx);
+    const vistos = new Set<string>();
+    const con: RasgoId[][] = [];
+    for (const c of ruta.exige) {
+      let grupo: RasgoId[] = [];
+      if ('rasgo' in c && c.rasgo !== rasgo) {
+        grupo = [c.rasgo];
+      } else if ('alguno' in c && !c.alguno.includes(rasgo as RasgoId)) {
+        grupo = [...new Set(c.alguno)];
+      }
+      if (grupo.length === 0) continue;
+      const clave = grupo.join('|');
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      con.push(grupo);
+    }
     out.push({
       tono: ruta.tono,
       skill: ruta.skill,

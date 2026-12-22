@@ -34,6 +34,7 @@ import {
   RUTAS,
   VALORES_RASGO,
   type ValorRasgo,
+  formatearCon,
   rutasQueLeen,
   sugerirTono,
 } from './enrutamiento.ts';
@@ -55,7 +56,7 @@ const SIGNIFICADOS = RASGOS.map((rasgo) =>
     `  ${rasgo}`,
     ...rutasQueLeen(rasgo).map(
       (l) =>
-        `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${l.con.join(' o ')}` : ''}: ${l.cuando}.`,
+        `    paso ${l.paso} (${l.categoria}), ${l.skill}${l.con.length > 0 ? `, con ${formatearCon(l.con)}` : ''}: ${l.cuando}.`,
     ),
   ].join('\n'),
 ).join('\n');
@@ -277,7 +278,7 @@ function enrutar(lista: string): void {
   if (s.destino === 'tono-por-decidir') {
     const cat = CATEGORIAS[s.categoria];
     const seg1 = s.paso1.segundo ? `${s.paso1.segundo.id} (${s.paso1.segundo.puntuacion})` : 'ninguna (0)';
-    const tonos = s.tonosDeCategoria.map((t) => `${t} (${t}-writing)`).join(', ');
+    const tonos = s.tonosDeCategoria.map((t) => `${t} (${TONES[t]?.skill ?? `${t}-writing`})`).join(', ');
     console.log(`tono por decidir (categoría ${s.categoria})`);
     console.log(`  ${s.porque}`);
     console.log(
@@ -318,7 +319,7 @@ function parse(argv: string[]): {
   contra?: string;
 } {
   // --enrutar no mide ningún texto, así que unirlo a opciones de medición no tiene sentido.
-  // Se rechaza antes de recorrer nada, porque --enrutar sale en cuanto se lee.
+  // Se rechaza antes de recorrer nada, para que el error no dependa del orden.
   if (argv.includes('--enrutar') && argv.includes('--conteos')) {
     throw new Error('--conteos mide un texto y --enrutar no mide ninguno: no se combinan');
   }
@@ -338,6 +339,7 @@ function parse(argv: string[]): {
   let categoria: CategoriaId | undefined;
   let contar = false;
   let contra: string | undefined;
+  let enrutarCon: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
@@ -346,18 +348,28 @@ function parse(argv: string[]): {
       if (valor === undefined) {
         throw new Error(`--enrutar necesita al menos \`proposito=<valor>\`. Disponibles: ${PROPOSITOS.join(', ')}`);
       }
-      enrutar(valor);
-      throw new Salida(0);
+      // El valor se valida acá, al leerlo: un `--help` posterior no puede borrar
+      // su error. Lo que se imprime espera al final, después de validar el resto
+      // de los argumentos: un `--tono` contradictorio detrás tampoco pasa.
+      sugerirTono(parsearRasgosCli(valor));
+      if (enrutarCon !== undefined && enrutarCon !== valor) {
+        throw new Error(`--enrutar repetido con valores contradictorios: ${enrutarCon} y ${valor}`);
+      }
+      enrutarCon = valor;
     } else if (arg === '--tono' || arg === '-t') {
       const valor = argv[++i];
       if (valor === undefined) throw new Error('--tono necesita un valor');
       // Desde acá corre el identificador: el aviso de lo relevado y la medición
       // dicen `comunicacion-formal-impersonal` aunque se haya pedido `comunicacion-formal-impersonal-writing`.
-      tone = identificador(valor, TONES);
-      if (tone === undefined) throw desconocido('tono desconocido', valor, TONES);
+      const resuelto = identificador(valor, TONES);
+      if (resuelto === undefined) throw desconocido('tono desconocido', valor, TONES);
+      if (tone !== undefined && tone !== resuelto) {
+        throw new Error(`--tono repetido con valores contradictorios: ${tone} y ${resuelto}`);
+      }
+      tone = resuelto;
     } else if (arg === '--categoria') {
       const valor = argv[++i];
-      if (valor === undefined || valor.startsWith('-')) {
+      if (valor === undefined || valor.trim() === '' || valor.startsWith('-')) {
         throw new Error(`--categoria necesita un valor. Disponibles: ${CATEGORIA_IDS.join(', ')}`);
       }
       if (!CATEGORIA_IDS.includes(valor as CategoriaId)) {
@@ -406,6 +418,13 @@ function parse(argv: string[]): {
     } else {
       files.push(arg);
     }
+  }
+  // `--enrutar` no mide ningún texto: enruta y sale, pero solo después de que
+  // el bucle validó cada argumento (tonos contradictorios, opciones
+  // desconocidas, pasadas inexistentes).
+  if (enrutarCon !== undefined) {
+    enrutar(enrutarCon);
+    throw new Salida(0);
   }
   const permitir = validarPermitidas(permitirRaw);
   if (categoria !== undefined && tone !== undefined && TONES[tone]?.categoria !== categoria) {

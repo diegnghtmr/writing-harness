@@ -924,6 +924,29 @@ describe('U8 seguimiento', () => {
       [4, 25],
     );
   });
+
+  test('29. una referencia con un solo token de 85000 caracteres corre en menos de 2 s con --pasada apa', () => {
+    const token = `A${'a'.repeat(84_999)}`;
+    const refLarga = `Referencias\n\n${token}, A. (2020). Título. Editorial.`;
+    const inicio = performance.now();
+    const hallazgos = check(refLarga, APA);
+    const ms = performance.now() - inicio;
+    assert.ok(ms < 2000, `tardó ${ms.toFixed(1)} ms (techo: 2000 ms)`);
+    assert.ok(hallazgos.some((h) => h.rule === 'apa-correspondencia'));
+
+    // Equivalencia sobre una muestra APA normal: sin hallazgos en citas y referencias válidas.
+    const normal = [
+      'Pérez (2020) resumió los resultados y López y Gil (2021) los ampliaron (pp. 10–12).',
+      '',
+      'Referencias',
+      '',
+      'López, B., y Gil, C. (2021). *Estudio ampliado*. Editorial.',
+      '',
+      'Pérez, A. (2020). *Resultados iniciales*. Editorial.',
+    ].join('\n');
+    assert.deepEqual(check(normal, APA), []);
+  });
+
 });
 
 // ---------------------------------------------------------------------------
