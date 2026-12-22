@@ -1,6 +1,6 @@
 # writing-harness
 
-Diecisiete skills de redacción en español y un verificador que mide si un texto las
+Dieciocho skills de redacción en español y un verificador que mide si un texto las
 cumple. Trece de esas skills son tonos. Las skills son prosa que se lee; el
 verificador es un programa que cuenta. Lo que hace útil al conjunto es que las
 dos mitades declaran las mismas reglas y un gate las obliga a no contradecirse.
@@ -46,8 +46,8 @@ node src/cli.ts <archivo> [--tono <id>]          # medir; sin --tono al corregir
 ```
 
 El paso que más se salta es leer entera la skill del tono elegido, y es el
-que hace la diferencia: el verificador cubre 112 de las 304 declaraciones que
-hacen las skills. Las otras 192 solo las pone quien leyó la skill.
+que hace la diferencia: el verificador cubre 125 de las 325 declaraciones que
+hacen las skills. Las otras 200 solo las pone quien leyó la skill.
 
 ## 2. Elegir el tono, si corresponde
 
@@ -105,6 +105,11 @@ Se leen además siempre, en este orden:
 - `skills/humanizar-espanol/SKILL.md`, solo si el usuario pidió humanizar con
   esas palabras. Lleva a fondo el ritmo y se apoya en el catálogo de
   `anti-slop-espanol`, que se lee entero igual.
+- `skills/apa-espanol/SKILL.md`, solo si el usuario pidió APA, con esa palabra o
+  con el nombre de sus normas (D14). Es el perfil de la edición oficial en
+  español: citas, referencias, bloques de cita, IA generativa y lenguaje sin
+  sesgos. No es un tono y se suma a los demás. Lo que depende del texto de El
+  Manual Moderno, que no se pudo leer, está marcado como provisional en la skill.
 
 ## 4. Verificar
 
@@ -114,7 +119,7 @@ en este repositorio no es una excepción, es el caso más común, y es justo el
 que un agente se saltó razonando que fuera de acá el verificador no hacía falta.
 
 ```bash
-node src/cli.ts <archivo> --tono <id> [--pasada humanizar] [--contra <original>]
+node src/cli.ts <archivo> --tono <id> [--pasada humanizar|apa] [--contra <original>]
 ```
 
 Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
@@ -122,6 +127,27 @@ Sin `--tono` corren la capa normativa y el anti-slop, que rigen siempre. Con
 enrutamiento de `redactar-espanol`, que termina en `camus` cuando ningún paso
 anterior corresponde. Las dos opciones aceptan también el nombre de la skill:
 `camus-writing` vale por `camus`, y `humanizar-espanol` por `humanizar`.
+
+`--pasada apa` pide el perfil de APA, y solo así corre: sin pedirlo no actúa
+ninguna regla de APA ni ninguna excepción a la base (D14). Con él corren las
+reglas de APA y se levantan algunas prohibiciones de casa, solo en lo que APA
+exige. La salida lo dice al principio:
+
+```
+El perfil apa levanta de la base, solo mientras corre:
+  no-raya: APA escribe con semirraya los rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020)
+  markdown-en-entrega: APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando
+```
+
+Lo que levanta es la semirraya en rangos numéricos sin espacios (páginas o años),
+y de Markdown los encabezados de nivel y la cursiva (en títulos, «et al.» y
+referencias; la cursiva decorativa en prosa avisa como `apa-cursiva-en-prosa`).
+Nada más: la negrita decorativa fuera de encabezados, la raya, el doble guion, la
+viñeta con rótulo en negrita, los emojis, los hashtags, el español peninsular, el
+tuteo y todas las normas de la RAE siguen bloqueando. Las reglas de APA son
+errores o avisos, y el README dice cuántas de cada una. Un error es una falta que el programa afirma con
+certeza y no depende de El Manual Moderno. Cada aviso depende de ese texto o de
+una decisión de quien escribe, y se justifica o se corrige como cualquier otro.
 
 El catálogo de señales de IA corre siempre, como avisos: es el anti-slop
 (`anti-slop-espanol`). Una señal suelta no bloquea, y un artefacto de chatbot, un
@@ -241,7 +267,7 @@ cambia. Lo que se pierde es la medición, no la entrega.
 
 ## 6. Lo que el verificador no ve
 
-De las 304 declaraciones que hacen las skills, **192 exigen juicio sobre el
+De las 325 declaraciones que hacen las skills, **200 exigen juicio sobre el
 contenido** y ninguna regla las va a cubrir. Cosas como si se conservó toda la
 información del original, si una analogía está desarrollada o solo mencionada,
 o si una expresión es la colocación más previsible del tema.
@@ -270,6 +296,12 @@ skill es la forma de hacerla.
   va a pegar en otro lado se mide igual, desde donde esté.
 - **No se corre `--pasada humanizar` por rutina.** Marca como defecto giros que
   en un texto concreto son la palabra exacta.
+- **No se corre `--pasada apa` porque el texto sea académico.** Solo cuando el
+  usuario pidió APA. Levanta prohibiciones de casa, y nadie las levanta por
+  suponer lo que una universidad quiere.
+- **No se mide el formato de los números ni la mayúscula de título como si
+  hubiera una regla.** Los decide el contexto del pedido, y el verificador no
+  los mide: la base los deja a quien escribe, y el perfil de APA fija los suyos.
 - **No se copia el `SKILL.md` al texto.** La skill decide la forma; no aparece
   en el entregable.
 
@@ -289,12 +321,14 @@ partes de arriba tengan sentido, y lo que hay que respetar en el modo mejorar.
 | Anti-slop | Qué patrones de escritura automática se evitan | Siempre, casi todo como aviso |
 | Tono | Cómo suena | Una al redactar, ninguna al corregir |
 | Pasada | Qué se le hace a un texto ya escrito: el ritmo | Solo si el usuario la pide |
+| Perfil | Cómo se cita y se listan las fuentes: APA en español | Solo si el usuario pide APA |
 
 `redactar-espanol` no es una capa: no declara ninguna regla propia; decide si
 corre un tono y cuál.
 
 Se componen en `rulesFor`. La base nunca cede nada: `spanish-writing` §3.1 dice
-que ninguna capa de encima puede contradecirla, y eso incluye a las pasadas.
+que ninguna capa de encima puede contradecirla, y eso incluye a las pasadas. Hay
+una sola excepción declarada, y es el perfil de APA, que se explica más abajo.
 
 **El anti-slop no es una pasada.** Corre siempre (D4) y por eso vive en
 `ANTI_SLOP`, no en `PASADAS`: no se pide, no releva nada y `--pasada anti-slop`
@@ -309,6 +343,53 @@ significancia.
 `BASE_RULES`, y cuenta las señales que corren: las del anti-slop siempre, las de
 ritmo solo con la pasada. Con tres señales distintas de anti-slop en un pasaje
 bloquea sin pedir nada.
+
+## El perfil de APA levanta de la base, y es la única capa que lo hace
+
+`apa-espanol` se pide como una pasada (`--pasada apa`) pero no lo es: vive en
+`PERFILES` y no en `PASADAS`. Una pasada es una capa de ritmo que releva al tono
+y tiene su variante en la prueba final con agentes reales. El perfil no releva
+nada ni tiene variante. `CAPAS_PEDIBLES` junta las dos listas, y es lo que
+`--pasada` acepta.
+
+Hace dos cosas. Trae sus reglas, que son de la clase `apa-check`: cada una es una
+función de `src/apa.ts`, porque cruzan el cuerpo con la lista de referencias o
+cuentan palabras dentro de una cita. Y levanta tramos de reglas de la base con
+`levanta`, una lista de `Exencion`. `rulesFor` no cambia la regla declarada:
+copia la de la base y le agrega `exenciones`, los patrones de los tramos donde no
+marca. Sin pedir el perfil, la regla llega tal cual.
+
+Tres decisiones que no se ven en el código:
+
+- **Solo se levanta lo que es de casa.** Una exención nombra una regla que
+  `evals/severidad.ts` declara en `CASA`: una prohibición que el usuario decidió y
+  que ninguna norma de la RAE respalda. Levantar una norma no es una excepción de
+  APA sino un defecto de la skill, y `evals/apa.test.ts` lo vigila.
+- **Se levanta el tramo, no la regla.** La semirraya solo en rangos numéricos
+  sin espacios (páginas o años), y de Markdown los encabezados de nivel y la
+  cursiva (con `apa-cursiva-en-prosa` avisando la cursiva decorativa en prosa),
+  no la negrita fuera de encabezados ni la viñeta con rótulo en negrita. Una
+  exención más ancha que su motivo deja pasar lo que APA no pide, y el canario
+  de ese archivo lo prueba.
+- **Un error de APA no depende del texto de El Manual Moderno.** La edición en
+  español no se pudo leer, y todo lo que depende de ella (el conector «y», la
+  cursiva de «et al.», «s. f.», la coma decimal) es un aviso provisional. Solo
+  bloquean las faltas que el programa afirma con certeza: «et al.» mal escrita,
+  una cita de cuarenta palabras en línea, un DOI sin su forma, un límite de
+  autores, el punto tras la cita de un bloque, y el número de autores de una cita
+  contra el de su entrada en la lista.
+
+La limitación está dicha en la skill y vale repetirla: las comprobaciones leen
+texto plano y Markdown. Una cita secundaria, una comunicación personal o un
+apellido compuesto raro pueden dar un aviso que una persona descarta. Los
+márgenes, la sangría y los niveles de encabezado de un `.docx` o un `.tex` no se
+miden todavía.
+
+El formato de los números y la mayúscula de título ya no los mide la base.
+`numeros-en-espanol` y `mayusculas-de-titulo` se retiraron por decisión del
+usuario (L44, corrección): el contexto del pedido decide ese formato, y el
+verificador no lo impone. Solo el perfil de APA mide uno, el separador decimal,
+como aviso provisional.
 
 ## Una pasada releva al tono en lo que gobierna
 
@@ -668,7 +749,9 @@ al lado. Ese destino es lo que hay que leer, no el nombre. Se arregla con
 | `skills/<id>-writing/` | Un tono |
 | `skills/anti-slop-espanol/` | El catálogo de patrones de IA. Rige siempre junto a la base |
 | `skills/humanizar-espanol/` | La pasada de ritmo. Solo si el usuario la pide |
-| `src/rules.ts` | Las 107 reglas como datos, sin comportamiento y sin build |
+| `skills/apa-espanol/` | El perfil de APA en español. Solo si el usuario pide APA |
+| `src/rules.ts` | Las 122 reglas como datos, sin comportamiento y sin build |
+| `src/apa.ts` | Las comprobaciones de APA que cruzan citas y referencias. Solo corren con `--pasada apa` |
 | `src/check.ts` | Compone las capas y mide |
 | `src/fidelidad.ts` | Compara una reescritura con su original (`--contra`): cifras, fechas, unidades, nombres propios y citas. No es una regla de `src/rules.ts` |
 | `src/enrutamiento.ts` | La tabla de `redactar-espanol` como dato, y el procedimiento que decide |

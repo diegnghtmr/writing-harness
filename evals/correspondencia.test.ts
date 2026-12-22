@@ -204,7 +204,7 @@ describe('el techo de cobertura está declarado', () => {
   // que ir a buscarlos leyendo la prosa.
   const cuenta = (estado: string) => SIN_REGLA.filter((e) => e.estado === estado).length;
 
-  test('304 declaraciones, repartidas como está registrado', () => {
+  test('325 declaraciones, repartidas como está registrado', () => {
     // Eran 282 con las catorce skills de tono. Retirar kenway, medicendai y
     // sekkyoku se llevó 48 declaraciones, y este gate es el que lo dijo. La 235
     // la agregó `solitario-writing` §19: su §7.4 medía la longitud de oración y
@@ -231,32 +231,49 @@ describe('el techo de cobertura está declarado', () => {
     // La 303 y la 304 las agregó U4 a `spanish-writing` §14: los puntos
     // suspensivos y los dos puntos. Entraron con regla, así que suben las
     // cubiertas y no las de `criterio`.
-    assert.equal(items.length, 304, 'cambió la cantidad de declaraciones en la prosa');
-    assert.equal(claimed.size, 112, 'cambió la cantidad de declaraciones cubiertas por reglas');
+    //
+    // Las 21 siguientes las agregó `apa-espanol` (U8 y seguimiento L49): dieciséis
+    // con regla, una por cada comprobación de APA que el verificador hace, y cinco
+    // de criterio, las que exigen juicio sobre las fuentes, la fidelidad, la lista
+    // y el lenguaje.
+    //
+    // Tres ítems dejaron de tener regla en el mismo cambio. El usuario retiró
+    // `numeros-en-espanol` y `mayusculas-de-titulo` (L44, corrección): el formato
+    // de los números y la mayúscula de los títulos los decide el contexto del
+    // pedido, y ninguna regla automática lo impone. Sus dos ítems de la base y el
+    // patrón 22 del catálogo pasaron a `criterio`, con la prosa reescrita para
+    // decirlo.
+    assert.equal(items.length, 325, 'cambió la cantidad de declaraciones en la prosa');
+    assert.equal(claimed.size, 125, 'cambió la cantidad de declaraciones cubiertas por reglas');
     assert.equal(cuenta('mecanizable'), 0);
-    assert.equal(cuenta('criterio'), 192);
+    assert.equal(cuenta('criterio'), 200);
     assert.equal(cuenta('delegado'), 0);
   });
 
-  test('anti-slop tiene 32 de sus 39 patrones cubiertos', () => {
+  test('anti-slop tiene 31 de sus 39 patrones cubiertos', () => {
     // El catálogo se movió de `humanizar-espanol` a `anti-slop-espanol` y se
-    // movió entero: las cifras son las mismas.
+    // movió entero. Eran 32 cubiertos: el patrón 22, las mayúsculas de título, se
+    // quedó sin regla al retirarse `mayusculas-de-titulo`.
     const suyos = declarations('anti-slop-espanol');
     const cubiertos = suyos.filter((d) => claimed.has(itemKey(d.skill, d.item)));
     assert.equal(suyos.length, 39);
-    assert.equal(cubiertos.length, 32);
+    assert.equal(cubiertos.length, 31);
   });
 
   test('todas las skills aportan al recuento', () => {
-    assert.equal(skillNames().length, 17);
-    // La base, el anti-slop, la pasada y la entrada no son tonos. Los demás sí,
-    // y el verificador tiene que aceptarlos todos o la tabla de enrutamiento
-    // miente.
+    assert.equal(skillNames().length, 18);
+    // La base, el anti-slop, la pasada, el perfil de APA y la entrada no son
+    // tonos. Los demás sí, y el verificador tiene que aceptarlos todos o la tabla
+    // de enrutamiento miente.
     assert.deepEqual(
       skillNames()
         .filter(
           (n) =>
-            n !== 'spanish-writing' && n !== 'anti-slop-espanol' && n !== 'humanizar-espanol' && n !== ENTRADA,
+            n !== 'spanish-writing' &&
+            n !== 'anti-slop-espanol' &&
+            n !== 'humanizar-espanol' &&
+            n !== 'apa-espanol' &&
+            n !== ENTRADA,
         )
         .sort(),
       TONE_IDS.map((t) => TONES[t]!.skill).sort(),
@@ -281,16 +298,18 @@ describe('el techo de cobertura está declarado', () => {
     assert.deepEqual(declarations('humanizar-espanol'), []);
   });
 
-  test('ninguna skill trae raya ni guion largo, salvo las dos que la enuncian', () => {
+  test('ninguna skill trae raya ni guion largo, salvo las tres que la enuncian', () => {
     // Vive acá y no en el CI a propósito. Se escribió primero como un paso de
     // `grep -P '[\x{2014}]'` y ese escape no es portable: en la máquina donde
     // se probó, grep respondía «character value too large», el paso se lo
     // tragaba y el guardián pasaba sin comprobar nada.
     //
-    // Las dos excepciones son las que tienen que mostrar el carácter que
-    // prohíben: la base lo enuncia en su §6.6 y la pasada de humanizar lo cita
-    // en su auditoría. El catálogo vive en `references/`, que este test no lee.
-    const enuncian = new Set(['spanish-writing', 'humanizar-espanol']);
+    // Las tres excepciones son las que tienen que mostrar el carácter que
+    // prohíben: la base lo enuncia en su §6.6, la pasada de humanizar lo cita
+    // en su auditoría, y el perfil de APA muestra la semirraya de un rango de
+    // páginas, que es lo único que levanta de esa prohibición. El catálogo vive
+    // en `references/`, que este test no lee.
+    const enuncian = new Set(['spanish-writing', 'humanizar-espanol', 'apa-espanol']);
     const conRaya = skillNames()
       .filter((n) => !enuncian.has(n))
       .filter((n) =>

@@ -2,8 +2,8 @@
 
 Skills de redacción en español y el verificador que mide si un texto las cumple.
 
-Diecisiete skills en cuatro capas y 107 reglas mecanizadas, con un gate que ata cada
-regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
+Dieciocho skills en cuatro capas y un perfil opcional, y 122 reglas mecanizadas, con un
+gate que ata cada regla a la prosa que la enuncia. Cero dependencias: Node 22.6 o superior lo corre
 entero sin instalar nada, sin build y sin conexión.
 
 > **Si usted es un agente, no lea este archivo.** Está escrito para una persona
@@ -63,11 +63,13 @@ flowchart TD
     V --> C1b["anti-slop-espanol<br/>siempre, casi todo como aviso"]
     V --> C2["capa de tono<br/>con --tono"]
     V --> C3["humanizar-espanol<br/>pasada sobre el texto ya redactado,<br/>solo con --pasada"]
+    V --> C4["apa-espanol<br/>perfil de APA, levanta de la base<br/>solo lo que APA exige,<br/>solo con --pasada apa"]
 
     C1 --> Q1{"¿Hallazgos?"}
     C1b --> Q1
     C2 --> Q1
     C3 --> Q1
+    C4 --> Q1
 
     Q1 -->|"ninguno"| E(["Entregable"])
     Q1 -->|"error"| X["No se entrega"]
@@ -85,8 +87,11 @@ contexto la justifica; señalan lo que ninguna regla decide sola.
 chatbot, una falta normativa o una pérdida de datos. La frecuencia de un rasgo
 de estilo avisa, y su regla lleva `calibracion: 'provisional'` hasta que sus
 umbrales salgan de P5 y P95 sobre un corpus humano del género: una sola
-aparición no prueba nada. La raya es la única excepción de casa y sigue
-bloqueando. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
+aparición no prueba nada. Cinco prohibiciones de casa bloquean por decisión del
+usuario, y no por ser normas de la RAE: la raya, el markdown, los emojis y los
+hashtags, el español peninsular y el tuteo. El formato de los números y la
+mayúscula de los títulos no las mide el verificador: los decide el contexto del
+pedido. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Capa | Qué decide | Cuántas |
 |---|---|---|
@@ -95,6 +100,7 @@ bloqueando. La política completa está en [CONTRIBUTING.md](CONTRIBUTING.md).
 | **Anti-slop** | Qué patrones de escritura automática se evitan: andamiaje vacío, aperturas y cierres de molde, vocabulario comodín, relleno. Corre siempre y casi todo sale como aviso | 1 |
 | **Tono** | Cómo suena: longitud de oración y párrafo, persona gramatical, conectores favorecidos, arquitectura del argumento | 13 |
 | **Pasada** | El ritmo, sobre un texto ya redactado, y solo si el usuario la pide con esas palabras | 1 |
+| **Perfil** | APA en español: citas, referencias, bloques y lo poco que levanta de la base. Solo si el usuario pide APA | 1 |
 
 ### Regla de precedencia
 
@@ -128,6 +134,28 @@ nunca nada.
 
 Relevar no es indultar. La pasada que se lleva el ritmo trae el suyo, y el
 verificador dice en la salida qué reglas se retiraron y quién lo hizo.
+
+### El perfil de APA, la única excepción a la base
+
+`apa-espanol` no es una pasada de ritmo ni un tono: no decide cómo suena el texto
+sino cómo se cita. Se carga solo cuando el usuario pide APA, y es la única capa
+que levanta algo de la base. Lo hace en dos prohibiciones de casa y nada más: la
+semirraya en rangos numéricos sin espacios (páginas o años), y de Markdown los
+encabezados de nivel y la cursiva (en títulos, «et al.» y referencias; la
+cursiva decorativa en prosa avisa y la negrita fuera de encabezados sigue
+bloqueando). Una norma de la RAE no se levanta nunca.
+
+| Qué se pidió | Qué corre |
+|---|---|
+| Sin APA | La base entera. Ninguna regla de APA ni ninguna excepción actúa |
+| Con `--pasada apa` | La base, menos esos dos tramos que APA exige, y las reglas de APA |
+
+Las reglas de APA son seis errores y once avisos. Un error es una falta que el
+programa afirma con certeza y no depende del texto de El Manual Moderno, que no
+se pudo leer: «et al.» mal escrita, una cita de cuarenta palabras en línea, un
+DOI sin su forma. Todo lo que depende de ese texto o de una decisión de quien
+escribe, como «y» contra «&» o «s. f.», avisa. El verificador dice en la salida
+qué levantó.
 
 ```
 La pasada humanizar releva al tono camus en el ritmo. Se retiran:
@@ -204,7 +232,7 @@ abreviaturas como su expansión y quién dice cada cita. Una reescritura vacía
 contra un original con contenido también sale con 1. La extracción es por
 patrones en CPU, sin modelo, y cada categoría está definida en
 [AGENTS.md](AGENTS.md). Un original que falta o no es UTF-8 sale con 2. Esta
-regla compara dos textos, así que no está entre las 107 de `src/rules.ts`; vive
+regla compara dos textos, así que no está entre las 122 de `src/rules.ts`; vive
 en `src/fidelidad.ts`.
 
 ```bash
@@ -216,7 +244,8 @@ producto. En las skills no.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/rules.ts` | Las 107 reglas como objetos planos y tipados, sin comportamiento |
+| `src/rules.ts` | Las 122 reglas como objetos planos y tipados, sin comportamiento |
+| `src/apa.ts` | Las comprobaciones de APA que cruzan el cuerpo con la lista de referencias o cuentan palabras de una cita. Solo corren con `--pasada apa` |
 | `src/text.ts` | Segmentador de texto plano. Sin AST, porque el entregable no lleva markdown |
 | `src/check.ts` | Aplica las reglas y devuelve hallazgos con línea, columna y arreglo propuesto |
 | `src/fidelidad.ts` | Compara una reescritura con su original: las reglas `fidelidad-de-datos`, `fidelidad-dudosa` y `parrafos-conservados` |
@@ -225,14 +254,15 @@ producto. En las skills no.
 | `src/mediciones.ts` | Qué contenía ese corpus, con las cuatro casillas del contrato |
 | `evals/cobertura.ts` | El registro de qué declara la prosa y todavía no tiene regla |
 
-Las reglas se reparten en diecinueve tipos. `forbidden-pattern` cubre 55; los otros
-dieciocho existen porque hay cosas que una expresión regular no ve: contar palabras
+Las reglas se reparten en veinte tipos. `forbidden-pattern` cubre 53; los otros
+diecinueve existen porque hay cosas que una expresión regular no ve: contar palabras
 por párrafo, detectar rachas de oraciones breves o largas, comparar aperturas
 consecutivas, medir qué proporción del texto cae en una banda de longitud,
 comprobar que la media de oración no abandone la suya, recorrer el texto con
 estado para distinguir niveles de comilla, medir una frecuencia sobre el
-documento entero (`document-frequency`) y contar cuántas señales distintas
-coinciden (`signal-cluster`).
+documento entero (`document-frequency`), contar cuántas señales distintas
+coinciden (`signal-cluster`) y cruzar las citas con la lista de referencias
+(`apa-check`).
 
 `signal-cluster` es la única regla que bloquea por coincidencia. Cada señal de
 estilo suelta es una advertencia, porque una sola aparición no prueba nada. Con
@@ -290,11 +320,11 @@ resultado y no se parecen en nada más.** El gate distingue las dos cosas.
 
 | Estado | Declaraciones | Qué significa |
 |---|---|---|
-| cubierto | **112** | Tiene regla y test |
+| cubierto | **125** | Tiene regla y test |
 | mecanizable | **0** | Se puede medir, falta construirlo |
-| criterio | 192 | Exige juicio sobre el contenido. Ninguna regla lo va a cubrir |
+| criterio | 200 | Exige juicio sobre el contenido. Ninguna regla lo va a cubrir |
 
-De las 304 declaraciones, 192 piden juicio: si se conservó toda la información
+De las 325 declaraciones, 200 piden juicio: si se conservó toda la información
 del original, si una analogía está desarrollada o solo mencionada, si una
 expresión es la colocación más previsible del tema. El número creció con los
 once tonos que reconstruyen a un autor, porque describir cómo argumenta una

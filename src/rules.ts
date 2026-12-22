@@ -19,9 +19,10 @@
  * una pérdida de datos. La frecuencia de un rasgo de estilo es `warning`, y
  * mientras sus umbrales no salgan de P5 y P95 sobre un corpus humano por género
  * lleva `calibracion: 'provisional'`. Una sola aparición de un giro no prueba
- * nada, y una cifra prestada no puede impedir una entrega. La raya es la única
- * excepción de casa y conserva `error`. `evals/severidad.ts` hace cumplir la
- * política y `CONTRIBUTING.md` la explica.
+ * nada, y una cifra prestada no puede impedir una entrega. Cinco prohibiciones
+ * de casa conservan `error` por decisión del usuario: la raya, el markdown, los
+ * emojis y hashtags, el español peninsular y el tuteo. `evals/severidad.ts` hace
+ * cumplir la política y `CONTRIBUTING.md` la explica.
  */
 export type Calibracion = 'provisional' | 'calibrada';
 
@@ -168,6 +169,14 @@ export type PatternRule = Common & {
    * defecto era regular por palabra algo que solo existe por posición.
    */
   posicion?: 'cierre';
+  /**
+   * Tramos del texto donde esta regla no marca. Solo los pone un perfil, al
+   * componerse la capa: `rulesFor` copia la regla de la base y le agrega los
+   * tramos que el perfil levanta, y la base declarada nunca los trae. Una
+   * coincidencia que cae dentro de cualquiera de ellos no es hallazgo.
+   * Cada patrón lleva los flags `g` y `u`, y `assertRules` lo verifica.
+   */
+  exenciones?: readonly RegExp[];
 };
 
 /** Un techo de palabras por oración. Pertenece a la capa de tono. */
@@ -516,6 +525,56 @@ export type DocumentFrequencyRule = Common & {
   inventario?: RegExp;
 };
 
+/**
+ * Las comprobaciones de APA que miran el texto como cita, referencia o bloque.
+ * Cada una es una función de `src/apa.ts`: no se pueden expresar con un patrón
+ * porque cruzan el cuerpo con la lista de referencias o cuentan palabras dentro
+ * de una cita.
+ */
+export type ComprobacionApa =
+  | 'et-al-escritura'
+  | 'citas-numero-de-autores'
+  | 'cita-larga-en-linea'
+  | 'bloque-punto-final'
+  | 'doi-formato'
+  | 'autores-en-referencia'
+  | 'et-al-tipografia'
+  | 'conector-de-autores'
+  | 'sin-fecha'
+  | 'correspondencia'
+  | 'sigla-corporativa'
+  | 'localizador-ausente'
+  | 'bloque-de-cita'
+  | 'desambiguacion'
+  | 'cita-sin-coma'
+  | 'separador-decimal'
+  | 'cursiva-en-prosa';
+
+export const COMPROBACIONES_APA: readonly ComprobacionApa[] = [
+  'et-al-escritura',
+  'citas-numero-de-autores',
+  'cita-larga-en-linea',
+  'bloque-punto-final',
+  'doi-formato',
+  'autores-en-referencia',
+  'et-al-tipografia',
+  'conector-de-autores',
+  'sin-fecha',
+  'correspondencia',
+  'sigla-corporativa',
+  'localizador-ausente',
+  'bloque-de-cita',
+  'desambiguacion',
+  'cita-sin-coma',
+  'separador-decimal',
+  'cursiva-en-prosa',
+];
+
+export type ApaRule = Common & {
+  kind: 'apa-check';
+  comprobacion: ComprobacionApa;
+};
+
 export type Rule =
   | PatternRule
   | SentenceLengthRule
@@ -535,7 +594,8 @@ export type Rule =
   | QuoteLevelRule
   | LengthSpreadRule
   | SignalClusterRule
-  | DocumentFrequencyRule;
+  | DocumentFrequencyRule
+  | ApaRule;
 
 /** Un tono es un conjunto de reglas propias más un nombre. Nada más. */
 export type Tone = {
@@ -1344,40 +1404,11 @@ export const BASE_RULES: Rule[] = [
     source: 'spanish-writing §4.6',
     checklist: [{ skill: 'spanish-writing', item: '¿No hay dequeísmo ni queísmo?' }],
   },
-  {
-    id: 'numeros-en-espanol',
-    kind: 'forbidden-pattern',
-    severity: 'error',
-    // El punto decimal, no el de millar. En Colombia «1.000» es correcto y
-    // «3.14» no, así que se distinguen por la cantidad de dígitos: un grupo de
-    // millar tiene exactamente tres.
-    pattern: /\d+\.\d{1,2}(?!\d)|\d%/gu,
-    message: 'Convención de números ajena al español.',
-    fix: 'Separador decimal, coma: 3,14. Millares con punto: 1.000. Porcentaje con espacio: 25 %.',
-    source: 'spanish-writing §8',
-    checklist: [
-      { skill: 'spanish-writing', item: '¿Los números siguen las convenciones del español?' },
-    ],
-  },
-  {
-    id: 'mayusculas-de-titulo',
-    kind: 'forbidden-pattern',
-    severity: 'error',
-    // El delator del calco inglés es la palabra funcional en mayúscula entre
-    // dos palabras plenas también en mayúscula.
-    pattern:
-      /\p{Lu}\p{Ll}+\s+(?:Y|O|De|Del|La|El|Los|Las|En|Con|Para|Por|Un|Una|Sobre|Entre|Al)\s+\p{Lu}\p{Ll}/gu,
-    message: 'Mayúscula de título calcada del inglés.',
-    fix: 'En español solo van en mayúscula la primera palabra y los nombres propios: «Negociaciones estratégicas y alianzas globales».',
-    source: 'spanish-writing §7',
-    checklist: [
-      {
-        skill: 'spanish-writing',
-        item: '¿Los encabezados usan mayúscula solo en la primera palabra y en los nombres propios?',
-      },
-      { skill: 'anti-slop-espanol', item: 'Mayúsculas de título en encabezados' },
-    ],
-  },
+  // `numeros-en-espanol` y `mayusculas-de-titulo` se retiraron por decisión del
+  // usuario (L44, corrección): el formato de los números y la mayúscula de los
+  // títulos los decide el contexto del pedido, como APA o una guía institucional,
+  // y no el verificador. Ninguna corre en la capa base. El separador decimal de
+  // APA lo mide `apa-separador-decimal`, solo con esa capa.
   {
     id: 'comillas-de-primer-nivel',
     kind: 'quote-level',
@@ -3707,6 +3738,292 @@ export const PASADAS: Record<string, Pasada> = {
 
 export const PASADA_IDS = Object.keys(PASADAS);
 
+// ---------------------------------------------------------------------------
+// Perfil de APA: la única capa que levanta algo de la base.
+//
+// Se pide como una pasada (`--pasada apa`) y nunca corre sin pedirse (D14).
+// Hace dos cosas que ninguna otra capa hace. Trae las reglas de APA, que miran
+// citas, referencias y bloques. Y levanta, solo mientras corre, tramos de las
+// prohibiciones de estilo de la casa que APA exige romper: la semirraya de los
+// rangos numéricos sin espacios (páginas o años), y de Markdown los encabezados
+// de nivel y la cursiva (la cursiva decorativa en prosa avisa como
+// `apa-cursiva-en-prosa` y la negrita fuera de encabezados sigue bloqueando).
+//
+// Lo que levanta es siempre de casa y nunca una norma de la RAE y la ASALE. Esa
+// frontera la hace cumplir `evals/apa.test.ts`: cada exención nombra una regla
+// que `evals/severidad.ts` declara de casa. La base declarada no cambia: la
+// exención se agrega a una copia, al componer la capa en `rulesFor`.
+//
+// No es una `Pasada` ni vive en `PASADAS`: una pasada es una capa de ritmo que
+// releva al tono, y la prueba final con agentes corre una variante por cada una.
+// Este perfil no releva nada ni tiene variante de esa prueba.
+
+/** Un tramo del texto donde una regla de la base no marca, mientras corre el perfil. */
+export type Exencion = {
+  /** Id de una regla `forbidden-pattern` de la base. */
+  regla: string;
+  /** Los tramos que quedan fuera de la regla. Flags `g` y `u`. */
+  tramos: RegExp;
+  /** Por qué APA lo exige. Sale en el aviso de lo que el perfil levanta. */
+  motivo: string;
+};
+
+export type Perfil = {
+  id: string;
+  skill: string;
+  rules: Rule[];
+  levanta: readonly Exencion[];
+};
+
+const ITEM_APA = {
+  autores: '¿Toda cita con tres o más autores usa «et al.» desde la primera, y la de uno o dos nombra a todos?',
+  escritura: '¿«et al.» lleva siempre su punto, sin «et. al.» ni «et al» a secas?',
+  tipografia: '¿«et al.» va siempre en cursiva, y no se sustituye por «y otros»?',
+  conector: '¿Los autores se unen con «y», y nunca con «&», en las citas y en la lista?',
+  sinFecha: '¿Toda obra sin fecha lleva «s. f.», y nunca «n.d.», «s/f» ni «s.f.»?',
+  coma: '¿Autor y año van separados por coma en toda cita entre paréntesis?',
+  correspondencia: '¿Cada cita del texto tiene su entrada en la lista, y cada entrada de la lista se cita en el texto?',
+  desambiguacion: '¿Dos obras que se abreviarían igual con «et al.» se distinguen añadiendo apellidos?',
+  sigla: '¿El autor corporativo define su sigla en la primera cita, y la lista lleva su nombre completo?',
+  localizador: '¿Toda cita textual lleva su localizador: «p.», «pp.», «párr.», sección o marca de tiempo?',
+  larga: '¿Toda cita de 40 palabras o más va en bloque aparte, sin comillas, y la de menos va en el párrafo, entre comillas?',
+  bloque: '¿El bloque de cita cierra con su punto antes del paréntesis y sin punto después?',
+  autoresLista: '¿La lista trae hasta 20 autores completos y, con 21 o más, los 19 primeros, puntos suspensivos y el último, sin «et al.»?',
+  doi: '¿El DOI es un enlace https://doi.org/..., sin «doi:» delante ni punto final?',
+  decimal: '¿El separador decimal es la coma en todo el documento?',
+  cursivaProsa: '¿La cursiva se reserva para títulos, «et al.» y referencias, sin énfasis decorativo en prosa ni negrita fuera de encabezados?',
+} as const;
+
+const apa = (item: string) => [{ skill: 'apa-espanol', item }];
+
+/**
+ * Los errores de APA son faltas que el programa afirma con certeza y que no
+ * dependen del texto de El Manual Moderno, que no se verificó (D13): una forma
+ * de abreviatura, una cita de 40 palabras en línea, un DOI mal escrito. Todo lo
+ * que depende de ese texto o de una decisión de quien escribe es `warning`
+ * provisional.
+ */
+const REGLAS_APA: Rule[] = [
+  {
+    id: 'apa-et-al-escritura',
+    kind: 'apa-check',
+    comprobacion: 'et-al-escritura',
+    severity: 'error',
+    message: 'Mala escritura de «et al.», o «et al.» donde hay menos de tres autores.',
+    fix: 'Escribir «et al.» con punto tras «al» y sin punto tras «et», solo desde tres autores. Con dos autores, los dos apellidos.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.escritura),
+  },
+  {
+    id: 'apa-citas-numero-de-autores',
+    kind: 'apa-check',
+    comprobacion: 'citas-numero-de-autores',
+    severity: 'error',
+    message: 'La cita no escribe los autores como corresponde al número que da la lista de referencias.',
+    fix: 'Con un autor, su apellido. Con dos, los dos. Con tres o más, el primer apellido y «et al.» desde la primera cita.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.autores),
+  },
+  {
+    id: 'apa-cita-larga-en-linea',
+    kind: 'apa-check',
+    comprobacion: 'cita-larga-en-linea',
+    severity: 'error',
+    message: 'Una cita de 40 palabras o más va entre comillas dentro del párrafo.',
+    fix: 'Pasarla a un bloque aparte, sin comillas, con sangría, y cerrarla con el punto antes de la cita.',
+    source: 'apa-espanol §4',
+    checklist: apa(ITEM_APA.larga),
+  },
+  {
+    id: 'apa-bloque-punto-final',
+    kind: 'apa-check',
+    comprobacion: 'bloque-punto-final',
+    severity: 'error',
+    message: 'El bloque de cita debe cerrar con punto antes del paréntesis de la cita y sin punto después.',
+    fix: 'Cerrar la oración con su punto, y luego el paréntesis de la cita, sin punto detrás.',
+    source: 'apa-espanol §4',
+    checklist: apa(ITEM_APA.bloque),
+  },
+  {
+    id: 'apa-doi-formato',
+    kind: 'apa-check',
+    comprobacion: 'doi-formato',
+    severity: 'error',
+    message: 'DOI mal escrito: sin enlace https://doi.org/, con prefijo «doi:» o con punto final.',
+    fix: 'Escribirlo como https://doi.org/10.xxxx/yyyy, sin prefijo y sin punto al final de la entrada.',
+    source: 'apa-espanol §5',
+    checklist: apa(ITEM_APA.doi),
+  },
+  {
+    id: 'apa-autores-en-referencia',
+    kind: 'apa-check',
+    comprobacion: 'autores-en-referencia',
+    severity: 'error',
+    message: 'La lista de referencias usa «et al.» o escribe mal el límite de autores.',
+    fix: 'Hasta 20 autores completos. Con 21 o más: los 19 primeros, puntos suspensivos y el último. Nunca «et al.» en la lista.',
+    source: 'apa-espanol §5',
+    checklist: apa(ITEM_APA.autoresLista),
+  },
+  {
+    id: 'apa-et-al-tipografia',
+    kind: 'apa-check',
+    comprobacion: 'et-al-tipografia',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'El perfil escribe «et al.» en cursiva y no lo sustituye por «y otros». Depende de El Manual Moderno, que no se verificó.',
+    fix: 'Escribir *et al.* en cursiva, siempre igual en todo el documento. Si la guía de destino pide otra tipografía, se mantiene en todas.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.tipografia),
+  },
+  {
+    id: 'apa-conector-de-autores',
+    kind: 'apa-check',
+    comprobacion: 'conector-de-autores',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'El perfil une los autores con «y», no con «&». Depende de El Manual Moderno, que no se verificó.',
+    fix: 'Sustituir «&» por «y» en las citas y en la lista. Si la guía de destino pide «&», se usa en todas partes.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.conector),
+  },
+  {
+    id: 'apa-sin-fecha',
+    kind: 'apa-check',
+    comprobacion: 'sin-fecha',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Una obra sin fecha lleva «s. f.». Depende de El Manual Moderno, que no se verificó.',
+    fix: 'Escribir «s. f.», con espacio, en la cita y en la lista, y no «n.d.», «s/f» ni «s.f.».',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.sinFecha),
+  },
+  {
+    id: 'apa-cita-sin-coma',
+    kind: 'apa-check',
+    comprobacion: 'cita-sin-coma',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Autor y año sin coma entre ellos. Puede no ser una cita.',
+    fix: 'Escribir la cita como «(Pérez, 2020)». Si el paréntesis no es una cita, ignora el aviso.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.coma),
+  },
+  {
+    id: 'apa-correspondencia',
+    kind: 'apa-check',
+    comprobacion: 'correspondencia',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Una cita sin entrada en la lista, o una entrada que el texto no cita. Una cita secundaria o una comunicación personal puede justificarlo.',
+    fix: 'Añadir la entrada que falta, quitar la que sobra, o dejarlo y decir por qué: una comunicación personal no va en la lista.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.correspondencia),
+  },
+  {
+    id: 'apa-desambiguacion',
+    kind: 'apa-check',
+    comprobacion: 'desambiguacion',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Dos obras de la lista se abrevian igual con «et al.», y la cita no las distingue.',
+    fix: 'Añadir apellidos a la cita, tantos como hagan falta para que cada obra tenga su forma.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.desambiguacion),
+  },
+  {
+    id: 'apa-sigla-corporativa',
+    kind: 'apa-check',
+    comprobacion: 'sigla-corporativa',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Una sigla de autor corporativo sin definir, o una sigla como autor de la lista.',
+    fix: 'La primera cita escribe el nombre completo y la sigla entre corchetes, y la lista lleva el nombre completo. Si la sigla es el nombre oficial, ignora el aviso.',
+    source: 'apa-espanol §3',
+    checklist: apa(ITEM_APA.sigla),
+  },
+  {
+    id: 'apa-localizador-ausente',
+    kind: 'apa-check',
+    comprobacion: 'localizador-ausente',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Una cita textual con su cita al lado y sin localizador. Si lo entrecomillado es un término y no una cita, puede estar bien.',
+    fix: 'Añadir el localizador a la cita: «(Pérez, 2020, p. 45)», o «párr.» o una marca de tiempo si no hay páginas.',
+    source: 'apa-espanol §4',
+    checklist: apa(ITEM_APA.localizador),
+  },
+  {
+    id: 'apa-bloque-de-cita',
+    kind: 'apa-check',
+    comprobacion: 'bloque-de-cita',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Un bloque de cita de menos de 40 palabras, o un bloque entre comillas. Puede no ser una cita de APA.',
+    fix: 'Integrar la cita corta en el párrafo, entre comillas, y quitar las comillas a la que va en bloque.',
+    source: 'apa-espanol §4',
+    checklist: apa(ITEM_APA.larga),
+  },
+  {
+    id: 'apa-separador-decimal',
+    kind: 'apa-check',
+    comprobacion: 'separador-decimal',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'El perfil usa coma decimal. Depende de El Manual Moderno, que no se verificó.',
+    fix: 'Escribir la coma, «3,14», en todo el documento. Un número de sección, de versión o de tabla no es un decimal: ignora el aviso.',
+    source: 'apa-espanol §2',
+    checklist: apa(ITEM_APA.decimal),
+  },
+  {
+    id: 'apa-cursiva-en-prosa',
+    kind: 'apa-check',
+    comprobacion: 'cursiva-en-prosa',
+    severity: 'warning',
+    calibracion: 'provisional',
+    message: 'Cursiva en prosa fuera de un título, de «et al.» o de la lista de referencias.',
+    fix: 'Quitar la cursiva si es énfasis decorativo; dejarla solo en títulos de obras, «et al.», referencias o términos técnicos en su primera mención.',
+    source: 'apa-espanol §8',
+    checklist: apa(ITEM_APA.cursivaProsa),
+  },
+];
+
+const SIN_NEGRITA = String.raw`(?:[^*\n]|\*(?!\*))*`;
+
+export const PERFILES: Record<string, Perfil> = {
+  apa: {
+    id: 'apa',
+    skill: 'apa-espanol',
+    rules: REGLAS_APA,
+    levanta: [
+      {
+        // Un rango numérico sin espacios escrito con semirraya (páginas o años).
+        // Fuera de ese tramo, la semirraya, la raya y el doble guion siguen marcándose.
+        regla: 'no-raya',
+        tramos: /\d+–\d+/gu,
+        motivo: 'APA escribe con semirraya los rangos numéricos sin espacios, como páginas (pp. 10–20) o años (2019–2020)',
+      },
+      {
+        // Encabezados de nivel (incluido su contenido) y cursiva con asteriscos
+        // fuera de un tramo en negrita; la cursiva en prosa que no es título,
+        // «et al.» ni referencia avisa como `apa-cursiva-en-prosa`. La negrita
+        // fuera de encabezados y la viñeta con rótulo en negrita siguen bloqueando.
+        regla: 'markdown-en-entrega',
+        tramos: new RegExp(
+          `^#{1,6}[ \\t]+[^\\n]*|(?:(?<=^(?:${SIN_NEGRITA}\\*\\*${SIN_NEGRITA}\\*\\*)*${SIN_NEGRITA})|(?![^\\n]*\\*\\*))(?<!\\*)\\*[^*\\n]+\\*(?!\\*)`,
+          'gmu',
+        ),
+        motivo: 'APA exige encabezados de nivel (#) y cursiva en *et al.*, títulos y referencias; la cursiva decorativa en prosa avisa como apa-cursiva-en-prosa y la negrita fuera de encabezados sigue bloqueando',
+      },
+    ],
+  },
+};
+
+export const PERFIL_IDS = Object.keys(PERFILES);
+
+/** Todo lo que `--pasada` acepta: las pasadas de ritmo y los perfiles. */
+export const CAPAS_PEDIBLES: Record<string, { id: string; skill: string }> = { ...PASADAS, ...PERFILES };
+export const CAPA_IDS = Object.keys(CAPAS_PEDIBLES);
+
 /** Todas las reglas declaradas, de cualquier capa. */
 export function allRules(): Rule[] {
   return [
@@ -3714,6 +4031,7 @@ export function allRules(): Rule[] {
     ...ANTI_SLOP.rules,
     ...Object.values(TONES).flatMap((t) => t.rules),
     ...Object.values(PASADAS).flatMap((p2) => p2.rules),
+    ...Object.values(PERFILES).flatMap((p3) => p3.rules),
   ];
 }
 
@@ -3816,6 +4134,16 @@ export function assertRules(rules: Rule[] = allRules()): void {
     }
     if (r.kind === 'long-sentence-run' && r.maxRun < 1) {
       throw new Error(`la regla ${r.id} tiene que tolerar al menos una oración larga`);
+    }
+    if (r.kind === 'forbidden-pattern') {
+      for (const e of r.exenciones ?? []) {
+        if (!e.flags.includes('g') || !e.flags.includes('u')) {
+          throw new Error(`la regla ${r.id} declara una exención sin los flags g y u`);
+        }
+      }
+    }
+    if (r.kind === 'apa-check' && !COMPROBACIONES_APA.includes(r.comprobacion)) {
+      throw new Error(`la regla ${r.id} declara una comprobación de APA que no existe: ${String(r.comprobacion)}`);
     }
     if (r.kind === 'signal-cluster') assertRacimo(r);
     if (r.kind === 'document-frequency') assertFrecuencia(r);
@@ -3995,5 +4323,34 @@ export function assertDominios(): void {
     if (r.gobierna !== undefined) {
       throw new Error(`la regla ${r.id} es de la base y la base no cede nada`);
     }
+  }
+}
+
+/**
+ * La forma de un perfil, y que lo que levanta existe.
+ *
+ * Una exención que nombra una regla inexistente se apaga en silencio: el perfil
+ * parecería levantar algo y no levantaría nada. Una que nombra una regla que no
+ * es un patrón no tendría dónde aplicarse. Y un perfil no puede relevar un
+ * dominio, porque eso es de las pasadas.
+ */
+export function assertPerfiles(): void {
+  for (const p of Object.values(PERFILES)) {
+    if (p.rules.length === 0) throw new Error(`el perfil ${p.id} no trae ninguna regla`);
+    for (const e of p.levanta) {
+      const r = BASE_RULES.find((x) => x.id === e.regla);
+      if (r === undefined) throw new Error(`el perfil ${p.id} levanta ${e.regla}, que no es una regla de la base`);
+      if (r.kind !== 'forbidden-pattern') throw new Error(`el perfil ${p.id} levanta ${e.regla}, que no es un patrón prohibido`);
+      if (!e.tramos.flags.includes('g') || !e.tramos.flags.includes('u')) {
+        throw new Error(`el perfil ${p.id} declara una exención de ${e.regla} sin los flags g y u`);
+      }
+      if (e.motivo.trim() === '') throw new Error(`el perfil ${p.id} levanta ${e.regla} sin decir por qué`);
+    }
+    for (const r of p.rules) {
+      if (r.gobierna !== undefined) throw new Error(`la regla ${r.id} del perfil ${p.id} no puede declarar dominio`);
+    }
+  }
+  for (const id of PERFIL_IDS) {
+    if (id in PASADAS) throw new Error(`el perfil ${id} repite el nombre de una pasada`);
   }
 }

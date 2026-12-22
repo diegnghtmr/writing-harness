@@ -1,14 +1,18 @@
 // El verificador. Toma un texto entregado y devuelve lo que incumple.
 
+import { comprobarApa } from './apa.ts';
 import {
   ANTI_SLOP,
   BASE_RULES,
+  CAPA_IDS,
   PASADAS,
+  PERFILES,
   TONES,
   type Dominio,
   type DocumentFrequencyRule,
   type Rule,
   type Severity,
+  assertPerfiles,
   assertRules,
 } from './rules.ts';
 import { countWords, enNfc, lineAt, positionAt, splitParagraphs } from './text.ts';
@@ -28,7 +32,10 @@ export type Finding = {
 export type CheckOptions = {
   /** Identificador del tono. Si se omite, solo corre la capa base. */
   tone?: string;
-  /** Pasadas opcionales, que solo corren si se piden. */
+  /**
+   * Pasadas y perfiles opcionales, que solo corren si se piden. El perfil `apa`
+   * es el único que levanta tramos de la base, y solo mientras corre.
+   */
   pasadas?: readonly string[];
 };
 
@@ -47,27 +54,40 @@ export type CheckOptions = {
  * y el arreglo propuesto deshacía la humanización. Las tres combinaciones
  * posibles quedan cubiertas: sin pasada no cambia nada, con pasada y sin tono no
  * hay a quién relevar, y con tono y pasada gana la pasada en su dominio.
+ *
+ * El perfil de APA, si se pidió, va al final y es la única capa que toca la base:
+ * suma sus reglas y copia las de la base que levanta con las exenciones puestas.
+ * La base declarada no cambia, y sin pedir el perfil llega tal cual (D14).
  */
 export function rulesFor(tone?: string, pasadas: readonly string[] = []): Rule[] {
   // Se quitan las repetidas acá y no solo en el CLI. Pedir dos veces la misma
   // pasada no la aplica dos veces, y sin esto sus reglas entraban duplicadas y
   // `assertRules` abortaba con «regla duplicada», un mensaje interno sobre un
   // error del que llama. El CLI se protegía solo a sí mismo.
-  const activas = [...new Set(pasadas)].map((id) => {
-    const pasada = PASADAS[id];
-    if (pasada === undefined) {
-      throw new Error(`pasada desconocida: ${id}. Disponibles: ${Object.keys(PASADAS).join(', ')}`);
+  const pedidas = [...new Set(pasadas)];
+  for (const id of pedidas) {
+    if (!Object.hasOwn(PASADAS, id) && !Object.hasOwn(PERFILES, id)) {
+      throw new Error(`pasada desconocida: ${id}. Disponibles: ${CAPA_IDS.join(', ')}`);
     }
-    return pasada;
-  });
+  }
+  const activas = pedidas.flatMap((id) => (Object.hasOwn(PASADAS, id) ? [PASADAS[id]!] : []));
+  const perfiles = pedidas.flatMap((id) => (Object.hasOwn(PERFILES, id) ? [PERFILES[id]!] : []));
+  assertPerfiles();
 
   const relevados = new Set<Dominio>(activas.flatMap((p) => p.anula));
   const registro = tone === undefined ? undefined : TONES[tone]?.registro;
   // Una regla con `registros` solo corre si el tono pedido declara uno de ellos.
   // Sin tono, no hay registro del que opinar.
-  const out = BASE_RULES.filter(
+  const exenciones = new Map<string, RegExp[]>();
+  for (const e of perfiles.flatMap((p) => p.levanta)) exenciones.set(e.regla, [...(exenciones.get(e.regla) ?? []), e.tramos]);
+  const out: Rule[] = BASE_RULES.filter(
     (r) => r.registros === undefined || (registro !== undefined && r.registros.includes(registro)),
-  );
+  ).map((r) => {
+    const tramos = exenciones.get(r.id);
+    // Una copia: la base declarada nunca trae exenciones, y quien no pide el
+    // perfil recibe la regla tal cual está.
+    return tramos !== undefined && r.kind === 'forbidden-pattern' ? { ...r, exenciones: tramos } : r;
+  });
 
   // Siempre, sin tono y sin pasada. Va antes del tono para que el orden de los
   // hallazgos empatados siga siendo el de las capas: base, anti-slop, tono.
@@ -82,8 +102,21 @@ export function rulesFor(tone?: string, pasadas: readonly string[] = []): Rule[]
   }
 
   for (const pasada of activas) out.push(...pasada.rules);
+  for (const perfil of perfiles) out.push(...perfil.rules);
 
   return out;
+}
+
+/**
+ * Qué reglas de la base levantó un perfil pedido, y por qué lo hizo.
+ *
+ * Existe por lo mismo que `relevadas`: un tramo que se deja de medir sin decirlo
+ * se parece a un texto que pasó porque nadie lo miró.
+ */
+export function levantadas(pasadas: readonly string[] = []): { regla: string; por: string; motivo: string }[] {
+  return [...new Set(pasadas)].flatMap((id) =>
+    (Object.hasOwn(PERFILES, id) ? PERFILES[id]!.levanta : []).map((e) => ({ regla: e.regla, por: id, motivo: e.motivo })),
+  );
 }
 
 /**
@@ -140,16 +173,33 @@ export function check(original: string, options: CheckOptions = {}): Finding[] {
   const enCierre = (i: number) => zonasDeCierre.some(([a, b]) => i >= a && i < b);
 
   for (const rule of rules) {
+    if (rule.kind === 'apa-check') {
+      for (const h of comprobarApa(rule.comprobacion, text, protegido)) {
+        findings.push({
+          rule: rule.id,
+          severity: rule.severity,
+          ...at(h.offset),
+          message: h.detalle === undefined ? rule.message : `${rule.message} ${h.detalle}`,
+          fix: rule.fix,
+          source: rule.source,
+        });
+      }
+    }
     if (rule.kind === 'forbidden-pattern') {
       // La regex es compartida y lleva flag g, así que su lastIndex es estado.
       // Se clona para que dos textos seguidos no se pisen.
       const re = new RegExp(rule.pattern.source, rule.pattern.flags);
+      // Los tramos que un perfil pedido levanta de esta regla.
+      const exentos: [number, number][] = (rule.exenciones ?? []).flatMap((e) =>
+        [...text.matchAll(new RegExp(e.source, e.flags))].map((x) => [x.index as number, (x.index as number) + x[0].length] as [number, number]),
+      );
       let m: RegExpExecArray | null;
       while ((m = re.exec(text)) !== null) {
         // Las excepciones se comparan respetando mayúsculas, que es lo único
         // que separa la sigla «TI» del pronombre «ti».
         if (
           protegido(m.index) ||
+          exentos.some(([a, b]) => m!.index >= a && m!.index < b) ||
           rule.excepciones?.includes(m[0]) ||
           (rule.posicion === 'cierre' && !enCierre(m.index))
         ) {

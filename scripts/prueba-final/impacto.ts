@@ -63,6 +63,8 @@ export const IMPACTO: readonly Fila[] = [
   // Una variante: la skill que solo carga esa variante.
   { origen: 'arnes', patron: 'skills/humanizar-espanol/**', efecto: 'una', motivo: 'la pasada solo la carga la variante humanizar' },
   { origen: 'arnes', patron: 'skills/*-writing/**', efecto: 'una', motivo: 'la skill de un tono solo la carga la variante de ese tono' },
+  // Nada: el perfil de APA solo se carga cuando el usuario pide APA, y ninguna de las variantes de la serie lo pide.
+  { origen: 'arnes', patron: 'skills/apa-espanol/**', efecto: 'nada', motivo: 'el perfil de APA solo lo carga quien pide APA, y ninguna variante de la serie lo pide' },
   // Solo reevaluar: lo que juzga una corrida ya hecha, sin cambiar lo que hizo el agente.
   { origen: 'arnes', patron: 'scripts/prueba-final/comprobaciones.ts', efecto: 'reevaluar', motivo: 'juzga la corrida y no cambia lo que hizo el agente' },
   { origen: 'arnes', patron: 'scripts/prueba-final/anclas.ts', efecto: 'reevaluar', motivo: 'compara los datos de la entrada con los de la salida, después de la corrida' },

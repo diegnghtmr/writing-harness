@@ -12,7 +12,7 @@ import { describe, test } from 'node:test';
 import { check } from '../src/check.ts';
 import { BASE_RULES, PASADAS, allRules, assertRules } from '../src/rules.ts';
 import { REPO_ROOT } from '../src/skills.ts';
-import { ERRORES_DECLARADOS, PROVISIONALES, violaciones } from './severidad.ts';
+import { CASA, ERRORES_DECLARADOS, ERRORES_PENDIENTES, PROVISIONALES, violaciones } from './severidad.ts';
 
 const humanizar = { pasadas: ['humanizar'] } as const;
 const bloquea = (t: string, o: Parameters<typeof check>[1] = {}) =>
@@ -134,15 +134,53 @@ describe('D2: lo objetivo sigue bloqueando', () => {
   });
 });
 
-describe('L19: la raya es la única excepción de casa', () => {
+describe('L19 y L44: las prohibiciones de casa son cinco y cada una dice quién la decidió', () => {
   test('no-raya sigue siendo error', () => {
     assert.ok(bloquea('Uno — dos.').includes('no-raya'));
     assert.equal(allRules().find((r) => r.id === 'no-raya')?.severity, 'error');
   });
 
-  test('es la única regla declarada de casa', () => {
-    const casa = Object.entries(ERRORES_DECLARADOS).filter(([, m]) => m === 'casa');
-    assert.deepEqual(casa, [['no-raya', 'casa']]);
+  test('las cinco bloquean y son las únicas declaradas de casa', () => {
+    const casa = Object.entries(ERRORES_DECLARADOS)
+      .filter(([, m]) => m === 'casa')
+      .map(([id]) => id)
+      .sort();
+    assert.deepEqual(casa, [
+      'emojis-y-hashtags',
+      'espanol-peninsular',
+      'markdown-en-entrega',
+      'no-raya',
+      'tratamiento-de-usted',
+    ]);
+    assert.deepEqual(Object.keys(CASA).sort(), casa);
+    for (const id of casa) assert.equal(allRules().find((r) => r.id === id)?.severity, 'error', id);
+  });
+
+  test('cada una trae el motivo de la decisión del usuario', () => {
+    assert.equal(CASA['no-raya'], 'decisión del usuario L19');
+    for (const id of ['markdown-en-entrega', 'emojis-y-hashtags', 'espanol-peninsular', 'tratamiento-de-usted']) {
+      assert.equal(CASA[id], 'decisión del usuario L44', id);
+    }
+  });
+
+  test('ya no hay seis pendientes de U8: no quedan en la lista de errores pendientes', () => {
+    for (const id of [
+      'markdown-en-entrega',
+      'emojis-y-hashtags',
+      'espanol-peninsular',
+      'tratamiento-de-usted',
+      'numeros-en-espanol',
+      'mayusculas-de-titulo',
+    ]) {
+      assert.ok(!(id in ERRORES_PENDIENTES), `${id} sigue pendiente`);
+    }
+  });
+
+  test('numeros-en-espanol y mayusculas-de-titulo no bloquean ni corren: no están declaradas', () => {
+    const ids = allRules().map((r) => r.id);
+    assert.ok(!ids.includes('numeros-en-espanol'));
+    assert.ok(!ids.includes('mayusculas-de-titulo'));
+    assert.ok(!('numeros-en-espanol' in CASA) && !('mayusculas-de-titulo' in CASA));
   });
 });
 
@@ -184,8 +222,29 @@ describe('canario: romper la política tiene que fallar', () => {
   });
 
   test('un pendiente que ya no es error obliga a sacarlo de la lista', () => {
-    const v = violaciones(cambia('numeros-en-espanol', { severity: 'warning' }));
-    assert.ok(v.some((m) => m.startsWith('numeros-en-espanol:')), v.join('\n'));
+    const v = violaciones(cambia('han-staccato', { severity: 'warning' }));
+    assert.ok(v.some((m) => m.startsWith('han-staccato:')), v.join('\n'));
+  });
+
+  test('una prohibición de casa rebajada a warning', () => {
+    for (const id of Object.keys(CASA)) {
+      const v = violaciones(cambia(id, { severity: 'warning' }));
+      assert.ok(v.some((m) => m.startsWith(`${id}:`)), `${id}: ${v.join('\n')}`);
+    }
+  });
+
+  test('una prohibición de casa sin la decisión del usuario que la sostiene', () => {
+    // Se quita su entrada de `CASA` y se restaura: la política tiene que quejarse
+    // de una regla declarada de casa que nadie decidió.
+    const motivo = CASA['emojis-y-hashtags'] as string;
+    delete CASA['emojis-y-hashtags'];
+    try {
+      const v = violaciones(allRules());
+      assert.ok(v.some((m) => m.startsWith('emojis-y-hashtags:')), v.join('\n'));
+    } finally {
+      CASA['emojis-y-hashtags'] = motivo;
+    }
+    assert.deepEqual(violaciones(allRules()), []);
   });
 });
 

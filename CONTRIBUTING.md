@@ -78,7 +78,8 @@ antes de correr los generadores.
 ### 1. La skill
 
 `skills/<id>-writing/SKILL.md`. El identificador del tono más `-writing`, y sin
-acentos: varios gates lo buscan con `[a-z-]+`.
+acentos ni dígitos: varios gates lo buscan con `[a-z-]+`, que no acepta el «7» de
+`apa7-espanol`. Por eso el perfil de APA se llama `apa-espanol`.
 
 Lleva, en este orden: frontmatter con `name` y `description`; **el bloque
 «Antes de seguir»** entre el título y la sección 1, tal cual está en
@@ -429,11 +430,67 @@ La política tiene tres piezas y las tres las hace cumplir `evals/severidad.test
    un corpus humano del género. Entonces pasa a `calibrada`. El campo es
    opcional y `assertRules` rechaza cualquier otro valor. Las reglas de estilo
    que hoy son provisionales están en `PROVISIONALES`.
-3. **La raya es la única excepción de casa.** `no-raya` conserva `error` porque
-   es una prohibición declarada y determinista de este repositorio, no una norma
-   de la RAE ni una prueba de que un texto sea de IA. Una prohibición de casa
+3. **Las prohibiciones de casa son cinco y las decidió el usuario.** `no-raya`
+   (L19), `markdown-en-entrega`, `emojis-y-hashtags`, `espanol-peninsular` y
+   `tratamiento-de-usted` (L44) conservan `error` porque son prohibiciones
+   declaradas y deterministas de este repositorio, no normas de la RAE ni una
+   prueba de que un texto sea de IA. Cada una está en `CASA` de
+   `evals/severidad.ts` con la decisión que la sostiene. Una prohibición de casa
    nueva no se agrega como `error`: se discute primero, y si se acepta, se
    cambia esta política.
+4. **Las faltas de APA que bloquean no dependen de El Manual Moderno.** Las
+   reglas del perfil de APA solo corren con `--pasada apa`. Bloquean las que el
+   programa afirma con certeza, como una forma mal escrita de «et al.» o un DOI
+   sin su forma, y se declaran de tipo `normativa`. Las que dependen del texto de
+   esa edición, que no se pudo leer, o de una decisión de quien escribe, son
+   `warning` provisional.
+
+`numeros-en-espanol` y `mayusculas-de-titulo` no están en la lista. El usuario
+decidió que ni bloquean ni corren: el formato de los números y la mayúscula de
+título los decide el contexto del pedido, como APA o una guía institucional, y el
+verificador no lo impone. Se retiraron de la base, y los ítems de la prosa que
+las reclamaban pasaron a `criterio` con el texto reescrito para decirlo. El único
+formato numérico que se mide es el separador decimal de APA, solo con ese perfil.
+
+### Retirar una regla
+
+El camino de agregar una regla, al revés. Se borra de `src/rules.ts`, y de
+`evals/severidad.ts` en el sitio que la nombraba. Se reescribe la prosa que la
+enunciaba para que diga lo que se decidió, y no se deja un ítem que prometa lo
+que ya nadie mide. Se regenera `evals/cobertura.ts`: sus ítems entran a
+`criterio`, y esa es la señal de que la prosa sigue declarando algo que ninguna
+regla cubre. Se actualizan los recuentos de `correspondencia`, del README y de
+`AGENTS.md`. Y se agrega una prueba de que ya no marca, con el texto que antes
+marcaba.
+
+### El perfil de APA y las excepciones a la base
+
+`apa-espanol` se pide como una pasada y no lo es. Vive en `PERFILES` de
+`src/rules.ts`, no en `PASADAS`, porque una pasada es una capa de ritmo con su
+variante en la prueba final con agentes reales, y el perfil no releva nada ni
+tiene variante. `--pasada` acepta los dos (`CAPAS_PEDIBLES`).
+
+Un perfil trae reglas propias, de la clase `apa-check` si cruzan el cuerpo con la
+lista de referencias o miran una cita (cada una es una función de `src/apa.ts`),
+y puede levantar tramos de reglas de la base con `levanta`. Es la única forma de
+excepción a la base, y tiene cuatro condiciones que `evals/apa.test.ts` hace
+cumplir:
+
+1. **Solo se levanta una prohibición de casa.** La regla de la exención tiene
+   que estar en `CASA`. Una norma de la RAE no se levanta, ni por APA.
+2. **Se levanta el tramo, no la regla.** La exención es un patrón con los flags
+   `g` y `u` que cubre solo lo que el sistema exige, como `\d+–\d+` para un
+   rango numérico sin espacios, de páginas o de años. Un patrón más ancho que su motivo deja pasar lo que el
+   sistema no pide, y el canario de la prueba lo cubre.
+3. **Sin pedir el perfil no actúa nada.** `rulesFor` copia la regla de la base y
+   le agrega `exenciones` solo si el perfil se pidió. La base declarada nunca las
+   trae, y una prueba lo comprueba.
+4. **Lo que se levanta se dice.** La salida lo imprime al principio, con el
+   motivo, para que un texto que pasó por una exención no se confunda con uno que
+   pasó porque nadie lo miró.
+
+Una exención nueva es una decisión del usuario. Se agrega con su motivo, con una
+muestra que antes marcaba y ahora no, y con otra que sigue marcando.
 
 ### Las reglas que comparan dos textos
 

@@ -11,7 +11,13 @@
 //   - La frecuencia de un rasgo de estilo es `warning` provisional hasta tener
 //     P5 y P95 sobre un corpus humano por género. Una sola aparición no prueba
 //     nada.
-//   - La raya es la única excepción de casa y conserva `error`.
+//   - Las prohibiciones de casa que el usuario decidió mantener bloqueantes están
+//     declaradas en `CASA`, cada una con su motivo: la raya (L19) y cuatro más
+//     (L44). Una prohibición de casa nueva no se agrega sin discutirla.
+//   - Los errores de APA solo corren con el perfil `apa` (D14) y son faltas
+//     normativas que el programa afirma con certeza. Lo que depende del texto de
+//     El Manual Moderno, que no se verificó, o de una decisión de quien escribe,
+//     es `warning` provisional.
 
 import type { ReglaComparativa } from '../src/fidelidad.ts';
 import type { Rule } from '../src/rules.ts';
@@ -41,12 +47,43 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
   'haber-impersonal': 'normativa',
   'mayusculas-de-calendario': 'normativa',
   'dequeismo-y-queismo': 'normativa',
-  // La única excepción declarada a la política (L19).
+  // Las prohibiciones de casa declaradas a la política: `no-raya` por L19 y las
+  // otras cuatro por L44. Cada una con su motivo en `CASA`.
   'no-raya': 'casa',
+  'markdown-en-entrega': 'casa',
+  'emojis-y-hashtags': 'casa',
+  'espanol-peninsular': 'casa',
+  'tratamiento-de-usted': 'casa',
   // C11, decisión del usuario en L19: «el racimo bloquea a las 3 señales». Lo que
   // bloquea es la coincidencia de señales que sueltas son `warning`, no una de
   // ellas. Sus umbrales son provisionales y la regla lo declara.
   'racimo-de-senales': 'agregado',
+  // U8: errores del perfil APA. Una abreviatura mal escrita, una cita de cuarenta
+  // palabras en línea, un DOI sin su forma, un límite de autores: el programa los
+  // afirma sin depender del texto de El Manual Moderno. Solo corren con APA.
+  'apa-et-al-escritura': 'normativa',
+  'apa-citas-numero-de-autores': 'normativa',
+  'apa-cita-larga-en-linea': 'normativa',
+  'apa-bloque-punto-final': 'normativa',
+  'apa-doi-formato': 'normativa',
+  'apa-autores-en-referencia': 'normativa',
+};
+
+/**
+ * Las prohibiciones de casa que bloquean, y por qué. Una regla de esta lista es
+ * una decisión del usuario y no una norma de la RAE ni una prueba de que un texto
+ * sea de IA: se puede discutir y se puede levantar, pero solo con una decisión
+ * escrita. `no-raya` es la primera (L19) y las otras cuatro son de L44.
+ *
+ * `numeros-en-espanol` y `mayusculas-de-titulo` no están: el usuario decidió que
+ * no bloquean ni corren, porque el contexto del pedido decide el formato.
+ */
+export const CASA: Record<string, string> = {
+  'no-raya': 'decisión del usuario L19',
+  'markdown-en-entrega': 'decisión del usuario L44',
+  'emojis-y-hashtags': 'decisión del usuario L44',
+  'espanol-peninsular': 'decisión del usuario L44',
+  'tratamiento-de-usted': 'decisión del usuario L44',
 };
 
 /**
@@ -55,14 +92,6 @@ export const ERRORES_DECLARADOS: Record<string, Motivo> = {
  * `error` la hace fallar, y un error nuevo que no está en ninguna lista también.
  */
 export const ERRORES_PENDIENTES: Record<string, string> = {
-  // Unidades que ya tienen su fila C.
-  'numeros-en-espanol': 'U8 (C31)',
-  'mayusculas-de-titulo': 'U8 (C31)',
-  'markdown-en-entrega': 'U8 (C31)',
-  // Sin fila C: decisión del usuario sobre si son de casa o normativa.
-  'emojis-y-hashtags': 'sin fila C',
-  'espanol-peninsular': 'sin fila C',
-  'tratamiento-de-usted': 'sin fila C',
   // Techos de tono que la prosa de cada tono declara con su propio número.
   'oracion-maxima': 'sin fila C (tono)',
   'parrafo-maximo': 'sin fila C (tono)',
@@ -111,6 +140,19 @@ export const PROVISIONALES: Record<string, string> = {
   'cierres-anunciados': 'C12',
   'consecutivos-cultos-por-registro': 'C14',
   'conectores-de-molde-seguidos': 'C15',
+  // U8: avisos del perfil APA. Dependen del texto de El Manual Moderno o de una
+  // decisión de quien escribe, y por eso no bloquean.
+  'apa-et-al-tipografia': 'R62',
+  'apa-conector-de-autores': 'R62',
+  'apa-sin-fecha': 'R62',
+  'apa-cita-sin-coma': 'R59',
+  'apa-correspondencia': 'R61',
+  'apa-desambiguacion': 'R59',
+  'apa-sigla-corporativa': 'R60',
+  'apa-localizador-ausente': 'R64',
+  'apa-bloque-de-cita': 'R63',
+  'apa-separador-decimal': 'R75',
+  'apa-cursiva-en-prosa': 'L49',
   // Ya eran warning y no tenían marca. Sus listas salen del catálogo y no de un
   // corpus humano, así que C1 las deja igual de provisionales.
   'lenguaje-promocional': 'C1',
@@ -134,10 +176,13 @@ export function violaciones(rules: readonly Rule[]): string[] {
     const r = porId.get(id);
     if (r === undefined) out.push(`${id}: está declarada como error y la regla no existe`);
     else if (r.severity !== 'error') out.push(`${id}: es una falta de tipo ${motivo} y dejó de bloquear`);
-    if (motivo === 'casa' && id !== 'no-raya') out.push(`${id}: la raya es la única excepción de casa`);
+    if (motivo === 'casa' && !(id in CASA)) out.push(`${id}: es de casa y no declara la decisión del usuario que la sostiene`);
     if (motivo === 'agregado' && r?.kind !== 'signal-cluster') {
       out.push(`${id}: solo un racimo de señales bloquea por agregado`);
     }
+  }
+  for (const id of Object.keys(CASA)) {
+    if (ERRORES_DECLARADOS[id] !== 'casa') out.push(`${id}: está en CASA y no está declarada como de casa`);
   }
   for (const id of Object.keys(ERRORES_PENDIENTES)) {
     const r = porId.get(id);
