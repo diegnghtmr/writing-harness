@@ -11,7 +11,7 @@ corpus y tonos medidos.
 |---|---|---|---|
 | `divulgacion` | explicar, informar | Explica algo a alguien ajeno al oficio. | `divulgacion-de-fundamentos-writing`, `divulgacion-para-actuar-writing`, `divulgacion-de-mecanismo-writing`, `divulgacion-de-actualidad-writing`, `divulgacion-por-lo-concreto-writing` |
 | `argumentacion` | argumentar | Defiende una idea frente a otra. | `argumentacion-con-adversario-writing`, `argumentacion-contra-doctrina-writing` |
-| `critica-y-ensayo` | interpretar | Interpreta una obra o una época. | `critica-de-personaje-writing`, `critica-de-epoca-writing` |
+| `critica-y-ensayo` | interpretar | Interpreta una obra, una época o un asunto: el ensayo sobre un tema. | `critica-de-personaje-writing`, `critica-de-epoca-writing` |
 | `instruccion` | instruir | Enseña un método paso a paso. | `instruccion-de-metodo-writing` |
 | `comunicacion-formal` | comunicar-formal | Cartas, correos, y leyes explicadas al público. | `comunicacion-formal-civica-writing`, `comunicacion-formal-impersonal-writing` |
 | `investigacion` | investigar | Informes, tesis y marcos teóricos. | `investigacion-con-evidencia-writing` |
@@ -26,7 +26,7 @@ corpus y tonos medidos.
 | `instruccion-de-metodo-writing` | Texto que le entrega al lector un método para que lo ejecute: guías, manuales de procedimiento, protocolos de estudio y de trabajo, rutinas, cursos. | Oración corta, imperativo sostenido, pasos numerados que terminan en una instrucción |
 | `divulgacion-para-actuar-writing` | Divulgación tecnológica y educativa que busca mover a alguien a actuar. | El mecanismo antes del juicio, cifra repartida, imperativo frecuente |
 | `divulgacion-de-mecanismo-writing` | Divulgación técnica de un mecanismo difícil para público general. | Reducción del problema a su versión mínima, entusiasmo repartido |
-| `divulgacion-de-fundamentos-writing` | Fundamentos de informática y computación antes que la receta práctica. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
+| `divulgacion-de-fundamentos-writing` | Fundamentos de cualquier campo antes que la receta práctica, o explicación de un concepto, una teoría, un proceso o una materia de estudio. La computación es donde se midió el tono, y la forma sirve para el campo que sea. | El nombre después del fenómeno, caso de ingeniería en vez de analogía |
 | `divulgacion-de-actualidad-writing` | Texto que parte de un acontecimiento concreto y reciente, que le pone fecha de caducidad: explicadores de noticias, análisis de coyuntura, boletines, hilos informativos. Que el hecho sea internacional o económico es de donde se midió, no lo que la forma exige. Si el asunto es atemporal, conceptual o académico, corresponde otro tono. | Entrada por el hecho, alternancia brusca de longitud, como mucho un apodo burlón por pieza |
 | `comunicacion-formal-civica-writing` | Texto que le explica a una comunidad algo que la afecta, con un autor que firma lo que afirma: control político, rendiciones de cuentas, denuncias documentadas, derecho explicado a quien no es jurista. El derecho y la gestión pública son el dominio del corpus, y la forma se sostiene con cualquier materia que alguien tenga que explicarle a la gente a la que le toca. | «Ustedes» para lo colectivo y «usted» para el caso individual, definición por negación, imperativo de mirar más cifra |
 | `critica-de-personaje-writing` | Análisis de un personaje de ficción a partir de un concepto que lo nombra. | Conceptual, segunda del plural, corrección de la lectura corriente en la apertura |
@@ -51,12 +51,29 @@ del propósito principal del pedido (obligatorio), del registro (opcional:
 tres valores: «si», «no» o «desconocido». Omitir un rasgo equivale a
 «desconocido», nunca a «no». El valor «desconocido» no suma puntos ni descarta
 una exigencia que pueda cubrirse con el propósito. El valor «no» descarta esa
-exigencia de forma explícita (salvo en el relato propio dentro de comunicación
-formal impersonal, donde «no» no impide enrutar por el propósito
-«comunicar-formal»). El propósito «otro» declara que el pedido queda fuera de
+exigencia de forma explícita. El propósito «interpretar» cubre también el
+ensayo sobre un asunto que no es una obra ni una época: sin rasgos de forma,
+queda como «tono por decidir» en `critica-y-ensayo`. El propósito «otro» declara que el pedido queda fuera de
 los propósitos de la tabla: nunca suma puntos ni satisface una cláusula de
 propósito, así que con «otro» solo se reclama una categoría si hay rasgos de
 forma explícitos en «si» (o un relato propio en registro formal).
+
+El rasgo `fundamentos` vale «si» cuando el pedido pide explicar, resumir o
+presentar un concepto, una teoría, un proceso o una materia de estudio, de
+cualquier campo. No se marca en noticias, biografías, descripciones de lugares o
+costumbres, guías de compra ni en textos con bibliografía o con datos propios
+del autor.
+
+Resumir un tema cuenta como propósito «explicar». Resumir un texto que el pedido
+trae pegado es «otro», sin rasgos de forma, y se hace en el modo corregir, sin
+tono. Acortar o retocar un texto propio del usuario, o un texto que no está a la
+vista, sigue siendo «otro».
+
+Queda fuera de catálogo, con propósito «otro» y sin rasgos de forma, el pedido
+que solo corrige, traduce o retoca un texto sin pedir otro tono; el que no pide
+un texto para que alguien lo lea, como código, archivos, diapositivas o
+configuración; y el que pide un género que no está en la lista, como poesía o
+cuento. Una presentación que explica un tema sí entra, con propósito «explicar».
 
 Paso 1, categoría: se puntúan las seis categorías de la tabla anterior. Un
 propósito coincidente (distinto de «otro») suma 4 puntos y 1 exigencia
@@ -79,10 +96,15 @@ categoría ganadora. Cada tono debe cumplir todas sus exigencias para ser
 elegible (de lo contrario recibe 0 puntos). Una exigencia cumplida con rasgo en
 «si» (o al menos un «si» en un grupo alternativo) suma 3 puntos y 1 exigencia
 cumplida. Una exigencia cumplida por propósito permitido (cuando el rasgo no
-vale «no», o incluso con «no» en comunicación formal impersonal) o por
+vale «no») o por
 propósito o registro obligatorio suma 2 puntos y 1 exigencia cumplida. Una vez
 elegible, cada rasgo, propósito o registro adicional de apoyo no contado suma
-1 punto sin sumar exigencias cumplidas. Si ningún tono de la categoría
+1 punto sin sumar exigencias cumplidas. Dos tonos piden más que el propósito:
+`divulgacion-por-lo-concreto-writing` exige el rasgo de divulgación en «si»
+(un propósito de explicar o informar no basta, y sin él la categoría queda en
+«tono por decidir») y `comunicacion-formal-impersonal-writing` exige el
+propósito «comunicar-formal» (el relato propio solo suma 1 punto y no la
+reclama por sí solo). Si ningún tono de la categoría
 ganadora resulta elegible, esa categoría se conserva y nunca se borra ni se
 elige un tono por descarte: el resultado queda como «tono por decidir», con la
 lista de tonos de esa categoría, y se pregunta al usuario qué tono dentro de
@@ -103,7 +125,9 @@ numerada siguiente:
 3. Si la tesis se sostiene contra otra doctrina, `argumentacion-contra-doctrina-writing`.
 4. Si es un diagnóstico de la época por oposición de conceptos,
    `critica-de-epoca-writing`.
-5. Si son fundamentos de computación antes que la receta, `divulgacion-de-fundamentos-writing`.
+5. Si son los fundamentos de cualquier campo antes que la receta, o la
+   explicación de un concepto, una teoría, un proceso o una materia de estudio,
+   `divulgacion-de-fundamentos-writing`.
 6. Si el lector recibe un método para ejecutarlo sobre sí mismo,
    `instruccion-de-metodo-writing`.
 7. Si explica un mecanismo para mover a alguien a actuar, `divulgacion-para-actuar-writing`.

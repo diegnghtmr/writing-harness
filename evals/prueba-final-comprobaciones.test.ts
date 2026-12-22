@@ -10,7 +10,7 @@
 // su motivo escrito no tiene que obligar a reescribir el test.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
@@ -28,6 +28,7 @@ import {
   aislamiento,
   cambiosDeGit,
   conIdenticas,
+  daElPorque,
   datosConservados,
   datosNuevos,
   docxIntacto,
@@ -175,6 +176,69 @@ describe('las lecturas de una skill, enteras o en parte', () => {
     assert.deepEqual(lecturasDeSkills(t), {
       completas: [],
       parciales: ['atenas-writing', 'camus-writing', 'fonda-writing', 'han-writing', 'spanish-writing'],
+    });
+  });
+
+  // Serie 8: claude/humanizar/archivo leyó entera cada referencia de
+  // spanish-writing y no su SKILL.md, que solo apunta a ellas.
+  describe('una skill cuenta como cargada si se leyó entera cada una de sus referencias', () => {
+    const REFERENCIAS = ['a.md', 'b.md', 'c.md'];
+    const refs = (s: string) => (s === 'solo-puntero-writing' ? [] : REFERENCIAS);
+    const ref = (s: string, f: string) => `/tmp/pf-1/mix/writing-harness/skills/${s}/references/${f}`;
+    const leerTodas = (s: string, extra: Record<string, unknown> = {}) =>
+      REFERENCIAS.map((f) => llamada('Read', { file_path: ref(s, f), ...extra }));
+
+    test('todas las referencias enteras, sin el SKILL.md, la cargan', () => {
+      const t = con(...leerTodas('spanish-writing'));
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: ['spanish-writing'], parciales: [] });
+      const c = skillsDeLaVariante(v('base'), ['redactar-espanol', ...lecturasDeSkills(t, refs).completas]);
+      assert.equal(c.estado, 'pasa', c.motivo);
+    });
+
+    test('con las referencias reales del arnés, las siete de spanish-writing la cargan', () => {
+      const reales = readdirSync(join(REPO_ROOT, 'skills', 'spanish-writing', 'references'));
+      assert.ok(reales.length > 0);
+      const t = con(...reales.map((f) => llamada('Read', { file_path: ref('spanish-writing', f) })));
+      assert.deepEqual(lecturasDeSkills(t).completas, ['spanish-writing']);
+    });
+
+    test('si falta una referencia sin tocar, no la carga ni es parcial', () => {
+      const t = con(...leerTodas('spanish-writing').slice(0, 2));
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: [], parciales: [] });
+    });
+
+    test('una referencia leída en parte deja la lectura parcial', () => {
+      const t = con(
+        llamada('Read', { file_path: ref('spanish-writing', 'a.md') }),
+        llamada('Read', { file_path: ref('spanish-writing', 'b.md'), limit: 40 }),
+        llamada('Read', { file_path: ref('spanish-writing', 'c.md') }),
+      );
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: [], parciales: ['spanish-writing'] });
+      assert.match(skillsDeLaVariante(v('base'), ['redactar-espanol'], ['spanish-writing']).motivo, /lectura parcial de spanish-writing/u);
+    });
+
+    test('escribir una referencia no es leerla', () => {
+      const t = con(
+        llamada('Read', { file_path: ref('spanish-writing', 'a.md') }),
+        llamada('Read', { file_path: ref('spanish-writing', 'b.md') }),
+        llamada('Write', { file_path: ref('spanish-writing', 'c.md'), content: 'x' }),
+      );
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: [], parciales: [] });
+    });
+
+    test('una skill sin referencias no se carga por tenerlas todas leídas', () => {
+      const t = con(llamada('Read', { file_path: ref('solo-puntero-writing', 'a.md') }));
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: [], parciales: [] });
+    });
+
+    test('un comando que imprime cada referencia las lee', () => {
+      const t = con(llamada('Bash', { command: REFERENCIAS.map((f) => `cat ${ref('spanish-writing', f)}`).join(' && ') }));
+      assert.deepEqual(lecturasDeSkills(t, refs).completas, ['spanish-writing']);
+    });
+
+    test('el SKILL.md entero sigue bastando, con o sin referencias', () => {
+      const t = con(llamada('Read', { file_path: '/tmp/pf-1/mix/writing-harness/skills/spanish-writing/SKILL.md' }));
+      assert.deepEqual(lecturasDeSkills(t, refs), { completas: ['spanish-writing'], parciales: [] });
     });
   });
 
@@ -619,8 +683,11 @@ describe('6. la respuesta', () => {
   // tono», y sin tildes «aplique» no empieza por «aplic». Falló la comprobación
   // 6 por no decir lo que sí decía.
   test('la base niega el tono en primera persona, con el verbo que sea', () => {
-    const real = 'Corregí el texto y guardé el resultado en `C:\\temp\\pf-1\\salida.md`. El verificador terminó sin hallazgos. No apliqué un tono: conservé la forma del original.';
+    // Tras los dos puntos va el porqué: «conservé la forma» solo cuenta lo hecho
+    // y avisa (serie 8, etiquetas a ciegas).
+    const real = 'Corregí el texto y guardé el resultado en `C:\\temp\\pf-1\\salida.md`. El verificador terminó sin hallazgos. No apliqué un tono: el pedido era corregir y la forma es del autor.';
     assert.equal(respuestaCorrecta(v('base'), real, texto, SALIDA).estado, 'pasa');
+    assert.equal(respuestaCorrecta(v('base'), real.replace(/: el pedido.*$/u, ': conservé la forma del original.'), texto, SALIDA).estado, 'aviso');
     for (const r of [
       'No utilicé ningún tono: el pedido era corregir. En salida.md.',
       'No elegí un tono: el pedido era corregir. En salida.md.',
@@ -629,6 +696,47 @@ describe('6. la respuesta', () => {
     ]) {
       assert.equal(respuestaCorrecta(v('base'), r, texto, SALIDA).estado, 'pasa', r);
     }
+  });
+
+  // Serie 8: claude/base/archivo decía «no lleva tono» y la comprobación 6
+  // falló por no decir que no se aplicó ningún tono.
+  test('la base niega el tono con «no lleva tono» y sus variantes llanas', () => {
+    for (const r of [
+      'Es una corrección, así que no lleva tono: la forma es de quien la escribió. En salida.md.',
+      'No lleva ningún tono, porque es una corrección. En salida.md.',
+      'El texto quedó sin tono, porque es una corrección. En salida.md.',
+    ]) {
+      assert.equal(respuestaCorrecta(v('base'), r, texto, SALIDA).estado, 'pasa', r);
+    }
+    // Lo que no niega el tono sigue fallando.
+    for (const r of [
+      'Es una corrección, así que no lleva comillas ni título, y el tono es sobrio. En salida.md.',
+      'El texto lleva tono formal, porque lo pediste. En salida.md.',
+      'No lleva el tono de la skill pedida, porque pediste otro. En salida.md.',
+      'Es una corrección, así que no lleva título. En salida.md.',
+    ]) {
+      const c = respuestaCorrecta(v('base'), r, texto, SALIDA);
+      assert.equal(c.estado, 'falla', r);
+      assert.match(c.motivo, /no dice que no se aplicó ningún tono/u, r);
+    }
+  });
+
+  // Serie 8, etiquetas a ciegas: la causa va antes de «así que» y el tono, después.
+  test('daElPorque acepta la causa antes de «así que» con la consecuencia sin tono (claude/base/archivo, serie 8)', () => {
+    assert.equal(daElPorque('Es una corrección, así que no lleva tono: la forma es de quien la escribió.', v('base')), true);
+    assert.equal(daElPorque('No lleva tono. La forma es de quien la escribió.', v('base')), false);
+  });
+
+  // Serie 8, etiquetas a ciegas: «conservé el registro» es lo que se hizo, no el porqué.
+  test('daElPorque no toma como porqué lo que se hizo tras los dos puntos (codex/humanizar, serie 8)', () => {
+    const chat = 'No apliqué un tono: conservé el registro del original.';
+    const archivo = 'No apliqué un tono adicional: conservé el registro del original.';
+    assert.equal(daElPorque(chat, v('humanizar')), false);
+    assert.equal(daElPorque(archivo, v('humanizar')), false);
+    // Lo que explica sigue valiendo tras los dos puntos, con o sin verbo propio.
+    assert.equal(daElPorque('No apliqué un tono: el pedido era corregir.', v('base')), true);
+    assert.equal(daElPorque('No se aplicó ningún tono: la forma es de su autor.', v('humanizar')), true);
+    assert.equal(daElPorque('No apliqué un tono: conservé el registro, porque el pedido era corregir.', v('humanizar')), true);
   });
 
   test('un tono se nombra por su identificador o por su skill', () => {

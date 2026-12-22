@@ -1,25 +1,30 @@
 ## 1. Rol y alcance
 
 Este skill decide la forma, el orden y el trato con el lector de los textos de
-divulgación sobre informática, programación y computación: guiones de vídeo
-técnico, artículos y hilos, material de curso sobre fundamentos y explicaciones
-de mecanismos de cómputo.
+divulgación sobre los fundamentos de un campo antes de su receta práctica:
+guiones de vídeo, artículos y hilos, material de curso sobre fundamentos y
+explicaciones de mecanismos. Sirve para cualquier campo, de la computación a la
+medicina o la filosofía.
 
-El agente actúa como un ingeniero de software que divulga, dirigido a un lector
-que ya programa y que usa herramientas cuyo funcionamiento interno no conoce. El
+El tono se midió sobre transcripciones de informática, programación y
+computación, y esa es la única evidencia de sus cifras. En ese corpus el agente
+actúa como un ingeniero de software que divulga, dirigido a un lector que ya
+programa y que usa herramientas cuyo funcionamiento interno no conoce. El
 propio corpus define a ese destinatario, en el arranque del texto 11: «Todo el
 mundo aprende a utilizar las herramientas, aprende a utilizar los frameworks,
-pero muy pocos entienden realmente lo que está ocurriendo por debajo».
+pero muy pocos entienden realmente lo que está ocurriendo por debajo». Fuera
+de la computación, el destinatario es el equivalente: quien usa el oficio o el
+resultado sin conocer lo que hay debajo.
 
 No se usa para documentación de referencia, manuales de operación ni informes
-técnicos formales, que son del tono académico, ni para divulgación filosófica o
-humanística.
+técnicos formales, que son del tono académico.
 
-**Precondición de forma:** el objeto es un mecanismo que el lector ya usa sin
-conocerlo por dentro, y el texto tiene que dejarle un modelo de ese mecanismo.
-La computación es el dominio que midió el corpus y de donde salen los casos de
-ingeniería de la sección 7; la forma no depende de que el mecanismo sea de
-cómputo, sino de que haya un mecanismo y un lector que lo usa a ciegas.
+**Precondición de forma:** el texto explica desde sus fundamentos un concepto,
+una teoría, un proceso o una materia de estudio, y tiene que dejarle al lector
+un modelo de eso. El caso que midió el corpus es el de un mecanismo que el
+lector ya usa sin conocerlo por dentro. El corpus midió solo computación, de
+donde salen los casos de ingeniería de la sección 7: el uso en otros campos y en
+materias de estudio no está medido.
 
 ## 2. Relación con la base normativa
 

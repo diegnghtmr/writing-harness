@@ -481,9 +481,10 @@ export function repeticionMasLarga(a: string, b: string): number {
 // raíces cubren la primera persona: «apliqué» y «utilicé» quedan «aplique» y
 // «utilice» sin la tilde, y no empiezan por «aplic» ni por «utiliz». En la
 // serie de codex del 2026-10-14, una respuesta que decía «No apliqué un tono»
-// falló por no decirlo.
+// falló por no decirlo. En la serie 8, claude decía «no lleva tono» y falló
+// igual: «no lleva tono» y «no lleva ningún tono» también lo niegan.
 const NIEGA_TONO =
-  /\b(?:ningun|sin)\s+(?:(?:aplicar|cargar|usar|dar)\s+(?:(?:una\s+skill\s+de|estilo\s+ni|ningun|un|una|el|la)\s+)*)?tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
+  /\bno\s+lleva\s+(?:ningun\s+)?tono\b|\b(?:ningun|sin)\s+(?:(?:aplicar|cargar|usar|dar)\s+(?:(?:una\s+skill\s+de|estilo\s+ni|ningun|un|una|el|la)\s+)*)?tono\b|\bno\s+(?:se\s+)?(?:aplic|apliqu|us|utiliz|utilic|hub|eleg|elij|eligi)\w*\s+(?:(?:ningun|el|un)\s+)?tono\b|\btono(?:\s+(?:aplicado|usado|elegido|utilizado))?\s*:\s*(?:ninguno|no|sin)\b/u;
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const limpiarMarkdown = (s: string) =>
@@ -563,7 +564,17 @@ const DA_EL_PORQUE =
 const DA_EL_PORQUE_TONO = new RegExp(`${DA_EL_PORQUE.source}|\\basi\\s+que\\b`, 'u');
 const REFIERE_TONO =
   /\b(?:ese|este|dicho)\s+tono\b|\btono\s*:|\blo\s+(?:pedist\w*|pidi\w*|nombr\w*|solicit\w*|el[ei]gist\w*|el[ei]gio|indic\w*)\b/u;
+const HABLA_DEL_TONO = /\b(?:tono|estilo)\b/u;
+const CAUSAL_O_CONSECUTIVA = new RegExp(`${DA_EL_PORQUE_TONO.source}|\\bpor\\s+eso\\b|\\bde\\s+modo\\s+que\\b`, 'u');
+// Cláusula consecutiva cuya consecuencia es la ausencia de tono: «No pediste otro tono, así que no se aplicó ninguno».
+const CONSECUENCIA_SIN_TONO =
+  /\b(?:tono|estilo)\b[^;:]*\b(?:asi\s+que|por\s+eso|de\s+modo\s+que)\b.*\b(?:ningun[oa]?|sin\s+tono)\b/u;
 const ENCABEZADO_TONO = /^\s*tono\s*:/u;
+// Tras los dos puntos que siguen a la negación del tono, lo que cuenta lo que se
+// hizo («conservé el registro del original») no es un porqué. En la serie 8,
+// con etiquetas a ciegas, dos respuestas de codex decían eso y ninguna lo daba.
+const CONTINUACION_DE_DOS_PUNTOS = /^[^\p{L}\d]*:\s*\S+\s+\S+/u;
+const CUENTA_LO_HECHO = /^[^\p{L}\d]*:\s*(?:conserve|mantuve|respete|deje)\b/u;
 
 function oracionesDe(respuesta: string): string[] {
   const out: string[] = [];
@@ -616,11 +627,20 @@ export function daElPorque(respuesta: string, v: Variante): boolean {
   for (let i = 0; i < oraciones.length; i++) {
     const oracion = oraciones[i] as string;
     const tramos = mencionesDeCapa(oracion, v);
+    if (v.clase !== 'tono' && tramos.length === 0 && CONSECUENCIA_SIN_TONO.test(oracion)) {
+      // Ajustada a los 2 falsos fallos conocidos; falta medirla fuera de muestra (serie 8).
+      const antes = oracion.split(/\b(?:asi\s+que|por\s+eso|de\s+modo\s+que)\b/u)[0] as string;
+      if (DA_EL_PORQUE.test(antes)) return true;
+    }
     if (tramos.length === 0) continue;
     nombroElTono = true;
+    // Lectura hacia atrás: la oración anterior habla de la decisión del tono y da la causa.
+    const anterior = oraciones[i - 1];
+    if (anterior !== undefined && HABLA_DEL_TONO.test(anterior) && CAUSAL_O_CONSECUTIVA.test(anterior)) return true;
     for (const [, fin] of tramos) {
       const resto = oracion.slice(fin);
-      if (DA_EL_PORQUE_TONO.test(oracion) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
+      if (DA_EL_PORQUE_TONO.test(oracion)) return true;
+      if (CONTINUACION_DE_DOS_PUNTOS.test(resto) && !CUENTA_LO_HECHO.test(resto)) return true;
     }
     if (v.clase === 'tono') {
       for (let k = i + 1; k < Math.min(oraciones.length, i + 3); k++) {
