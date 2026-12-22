@@ -252,3 +252,16 @@ test('T46: tras la preposición, un segundo autor o la cita secundaria dejan la 
   esperado(['El informe de Abril y García (2023) se publicó.', 'La cifra (como se citó en Abril, 2022) cambió.', 'La cifra (Pérez, 1990, citado en Abril, 2022) cambió.'], 0, 1);
   esperado(['El 15 de Abril, Pérez (2020) lo anunció.'], 1, 0);
 });
+
+test('T46: el año cierra también con punto o al final del texto', () => {
+  esperado(['Fuente: Soto y Abril, 2021.', 'Fuente: Soto y Abril, 2021', 'Fuente: Soto y Abril, 2021\n', 'Fuentes: Prado, 2020; Abril, 2021.', 'Según Abril (2020,2021), sube.'], 0, 1);
+});
+
+test('T46: ningún número de decimales forma un año', () => {
+  esperado(['La tasa del pasado Lunes, 1234,5678 pesos por dólar, se mantuvo.', 'La lectura del pasado Lunes (1234,56789 gramos) cambió.', 'Vinieron cada Lunes, 2020 personas en total.'], 1, 0);
+});
+
+test('T46: la cita secundaria es «citado en» y nada más', () => {
+  esperado(['El estudio (Citado en Abril, 2020) confirma el dato.'], 0, 1);
+  esperado(['El cambio se solicitó en Abril (2024).', 'Fue citado el Lunes (2024).'], 1, 0);
+});

@@ -534,7 +534,8 @@ Miran si detrás de la palabra hay un año.
 El error mira la palabra que sigue a una minúscula o a una coma; el aviso, además, la
 que va pegada a «(» o «;». Ninguna mira la que sigue a un punto, porque puede abrir
 oración: tampoco en «(cf. Abril, 2020)». Y «(Abril de 2020)» pasa, porque el aviso
-exige la coma. Son límites conocidos.
+exige la coma. Un número de cuatro cifras seguido de una palabra («2020 personas») o de
+decimales («1250,50 euros») no es un año. Son límites conocidos.
 
 El error tiene dos costos conocidos: marca aunque sea correcta la cita de dos autores
 que se apelliden ambos como un mes, un día o una estación, y la de «El dato de Abril
