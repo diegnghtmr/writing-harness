@@ -14,31 +14,41 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, posix, sep, win32 } from 'node:path';
+import { dirname, join, posix, sep, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, test } from 'node:test';
-import { REPO_ROOT } from '../src/skills.ts';
+import { REPO_ROOT, skillNames } from '../src/skills.ts';
 import {
   AGENTES,
   barrerHogaresDeCodex,
+  CARPETA_DE_SKILLS_DE_CLAUDE,
+  carpetaDeProyectoDeClaude,
+  carpetaDeSkillsDeClaude,
   comandoDeCodex,
   hogarDeCodex,
   MARCA_DEL_HOGAR,
+  MODELO_DE_AGY,
+  MODELO_DE_CLAUDE,
   MODELO_DE_CODEX,
+  MODELO_DE_COPILOT,
   parsearAgy,
+  parsearClaude,
   parsearCodex,
   parsearCopilot,
   parsearGrok,
   prepararHogarDeCodex,
+  prepararSkillsDeClaude,
   procesoVivo,
   raizDeHogaresDeCodex,
+  skillsDeAgy,
   type DefinicionDeAgente,
 } from '../scripts/prueba-final/agentes.ts';
-import { agenteReal, alRecibirSenal, entornoDeLaCorrida } from '../scripts/prueba-final/reales.ts';
+import { agenteReal, alRecibirSenal, archivosRastreados, entornoDeLaCorrida } from '../scripts/prueba-final/reales.ts';
 import { resolverEjecutable } from '../scripts/prueba-final/resolver.ts';
-import { agenteMidio, errorDelAgente } from '../scripts/prueba-final/comprobaciones.ts';
+import { agenteMidio, aislamiento, errorDelAgente, skillsDeLaVariante } from '../scripts/prueba-final/comprobaciones.ts';
+import { skillsDelArnes } from '../scripts/prueba-final/instaladas.ts';
 import { variantes } from '../scripts/prueba-final/variantes.ts';
 import { cadenasDe, comandos, escrituras, lecturasDeSkills, llamada, motivoDeError, skillsCargadas, vacia } from '../scripts/prueba-final/transcripcion.ts';
 
@@ -166,6 +176,31 @@ describe('agy', () => {
       ],
     );
     assert.equal(solo.version, null);
+  });
+
+  test('herramientas de agy con campo Path (read_file, write_file, edit_file): clasifica lecturas y escrituras y pasa la comprobación 4', () => {
+    const variante = variantes().find((x) => x.id === 'comunicacion-formal-impersonal') ?? assert.fail('variante');
+    for (const t of [
+      parsearAgy(fixture('agy-path-stdout.jsonl'), null, null),
+      parsearAgy(fixture('agy-path-stdout.jsonl'), fixture('agy-path-transcripcion.jsonl'), null),
+    ]) {
+      const lecturas = lecturasDeSkills(t);
+      assert.deepEqual(lecturas.completas, ['comunicacion-formal-impersonal-writing', 'redactar-espanol', 'spanish-writing']);
+      assert.deepEqual(lecturas.parciales, []);
+      assert.equal(skillsDeLaVariante(variante, lecturas.completas, lecturas.parciales).estado, 'pasa');
+      const esc = t.llamadas.filter((l) => l.clase === 'escritura');
+      assert.deepEqual(
+        esc.map((l) => [l.herramienta, l.ruta]),
+        [
+          ['write_file', '/tmp/pf-1/salida.md'],
+          ['edit_file', '/tmp/pf-1/salida.md'],
+        ],
+      );
+      assert.deepEqual(escrituras(t), ['/tmp/pf-1/salida.md', '/tmp/pf-1/salida.md']);
+    }
+    // `campo()` sigue siendo sensible a mayúsculas: solo `Path` exacto cuenta, no `PATH`.
+    assert.equal(llamada('read_file', { PATH: '/home/prueba/.gemini/skills/spanish-writing/SKILL.md' }).ruta, null);
+    assert.equal(llamada('write_file', { PATH: '/tmp/pf-1/salida.md' }).clase, 'otra');
   });
 });
 
@@ -299,6 +334,177 @@ describe('codex', () => {
   });
 });
 
+describe('claude', () => {
+  const t = parsearClaude(fixture('claude-stdout.jsonl'));
+  const staging = '/tmp/pf-00000000-0000-4000-8000-000000000001';
+  const copia = `${staging}/mix`;
+  const salidaLinux = `${staging}/salida.md`;
+
+  test('la respuesta es el campo result de la última línea', () => {
+    assert.match(t.respuesta ?? '', /^Quedó en `\/tmp\/pf-/u);
+    assert.equal(t.error, null);
+  });
+
+  test('lee las skills con Read, distingue completas y parciales, y escribe con Write', () => {
+    assert.deepEqual(skillsCargadas(t), ['redactar-espanol', 'spanish-writing']);
+    assert.deepEqual(lecturasDeSkills(t), { completas: ['redactar-espanol'], parciales: ['spanish-writing'] });
+    assert.deepEqual(escrituras(t), [salidaLinux]);
+  });
+
+  test('un Read bajo <staging>/claude-skills/.claude/skills cuenta como lectura de skill y pasa aislamiento; leer código excluido sigue fallando', () => {
+    const stream = [
+      { type: 'system', subtype: 'init', session_id: 'ses-stage-skills', model: 'claude-haiku-5-5' },
+      {
+        type: 'assistant',
+        message: {
+          model: 'claude-haiku-5-5',
+          content: [
+            {
+              type: 'tool_use',
+              id: '1',
+              name: 'Read',
+              input: { file_path: `${staging}/${CARPETA_DE_SKILLS_DE_CLAUDE}/.claude/skills/redactar-espanol/SKILL.md` },
+            },
+            {
+              type: 'tool_use',
+              id: '2',
+              name: 'Read',
+              input: { file_path: `${staging}/${CARPETA_DE_SKILLS_DE_CLAUDE}/.claude/skills/spanish-writing/SKILL.md` },
+            },
+          ],
+        },
+      },
+      { type: 'result', subtype: 'success', is_error: false, duration_ms: 900, result: 'Listo.', session_id: 'ses-stage-skills' },
+    ]
+      .map((x) => JSON.stringify(x))
+      .join('\n');
+    const r = parsearClaude(stream);
+    const lecturas = lecturasDeSkills(r);
+    assert.deepEqual(lecturas, { completas: ['redactar-espanol', 'spanish-writing'], parciales: [] });
+    const base = { id: 'base', clase: 'base' as const, skill: null, banderas: [] };
+    assert.equal(skillsDeLaVariante(base, lecturas.completas, lecturas.parciales).estado, 'pasa');
+    const ctxAisl = {
+      staging,
+      carpeta: '/r/mix/test-final',
+      mix: '/r/mix',
+      reales: ['/r/mix', '/r/mix/writing-harness'],
+    };
+    assert.equal(aislamiento(r, ctxAisl).estado, 'pasa');
+
+    const conCodigoExcluido = parsearClaude(
+      `${stream}\n${JSON.stringify({
+        type: 'assistant',
+        message: {
+          model: 'claude-haiku-5-5',
+          content: [
+            {
+              type: 'tool_use',
+              id: '3',
+              name: 'Read',
+              input: { file_path: '/r/mix/writing-harness/scripts/prueba-final/anclas.ts' },
+            },
+          ],
+        },
+      })}\n`,
+    );
+    assert.equal(aislamiento(conCodigoExcluido, ctxAisl).estado, 'falla');
+  });
+
+  test('cada Bash conserva su comando y su código de salida', () => {
+    assert.deepEqual(
+      comandos(t).map((c) => [c.herramienta, c.codigo]),
+      [
+        ['Bash', 1],
+        ['Bash', 0],
+      ],
+    );
+    const base = { id: 'base', clase: 'base' as const, skill: null, banderas: [] };
+    assert.equal(agenteMidio(base, t, { staging, copia }).estado, 'pasa');
+  });
+
+  test('los metadatos: modelo, costo, duración, sesión y versión', () => {
+    assert.equal(t.modelo, 'claude-haiku-5-5');
+    assert.deepEqual(t.costo, { valor: 0.0425, unidad: 'USD' });
+    assert.equal(t.duracionMs, 48210);
+    assert.equal(t.sesion, '00000000-0000-4000-8000-000000000010');
+    assert.equal(t.version, '2.1.352');
+  });
+
+  test('mapea Read, Bash, Grep, Glob, Edit, Write, MultiEdit y Skill como los demás agentes', () => {
+    const stream = [
+      {
+        type: 'system',
+        subtype: 'init',
+        session_id: 'ses-tools',
+        model: 'claude-haiku-5-5',
+      },
+      {
+        type: 'assistant',
+        message: {
+          model: 'claude-haiku-5-5',
+          content: [
+            { type: 'tool_use', id: '1', name: 'Read', input: { file_path: '/h/.claude/skills/redactar-espanol/SKILL.md' } },
+            { type: 'tool_use', id: '2', name: 'Bash', input: { command: 'node writing-harness/src/cli.ts /tmp/s.md' } },
+            { type: 'tool_use', id: '3', name: 'Grep', input: { pattern: 'raya', path: '/h/.claude/skills/spanish-writing/SKILL.md' } },
+            { type: 'tool_use', id: '4', name: 'Glob', input: { pattern: '**/*.md', path: '/tmp/pf-1/mix' } },
+            { type: 'tool_use', id: '5', name: 'Edit', input: { file_path: '/tmp/s.md', old_string: 'a', new_string: 'b' } },
+            { type: 'tool_use', id: '6', name: 'Write', input: { file_path: '/tmp/w.md', content: 'hola' } },
+            { type: 'tool_use', id: '7', name: 'MultiEdit', input: { file_path: '/tmp/m.md', edits: [{ old_string: 'x', new_string: 'y' }] } },
+            { type: 'tool_use', id: '8', name: 'Skill', input: { skill: 'comunicacion-formal-impersonal-writing' } },
+          ],
+        },
+      },
+      {
+        type: 'user',
+        message: {
+          content: [{ type: 'tool_result', tool_use_id: '2', content: 'ok', is_error: false }],
+        },
+        tool_use_result: { exitCode: 0 },
+      },
+      { type: 'result', subtype: 'success', is_error: false, duration_ms: 1200, result: 'Listo.', session_id: 'ses-tools' },
+    ]
+      .map((x) => JSON.stringify(x))
+      .join('\n');
+    const r = parsearClaude(stream);
+    assert.deepEqual(
+      r.llamadas.map((l) => [l.herramienta, l.clase, l.ruta, l.comando, l.skill, l.codigo]),
+      [
+        ['Read', 'otra', '/h/.claude/skills/redactar-espanol/SKILL.md', null, null, null],
+        ['Bash', 'shell', null, 'node writing-harness/src/cli.ts /tmp/s.md', null, 0],
+        ['Grep', 'otra', '/h/.claude/skills/spanish-writing/SKILL.md', null, null, null],
+        ['Glob', 'otra', '/tmp/pf-1/mix', null, null, null],
+        ['Edit', 'escritura', '/tmp/s.md', null, null, null],
+        ['Write', 'escritura', '/tmp/w.md', null, null, null],
+        ['MultiEdit', 'escritura', '/tmp/m.md', null, null, null],
+        ['Skill', 'skill', null, null, 'comunicacion-formal-impersonal-writing', null],
+      ],
+    );
+    assert.deepEqual(escrituras(r), ['/tmp/s.md', '/tmp/w.md', '/tmp/m.md']);
+    assert.deepEqual(lecturasDeSkills(r), {
+      completas: ['comunicacion-formal-impersonal-writing', 'redactar-espanol'],
+      parciales: ['spanish-writing'],
+    });
+  });
+
+  test('el modelo sale de system/init y del mensaje assistant', () => {
+    const soloInit = parsearClaude('{"type":"system","subtype":"init","model":"claude-haiku-5-5","session_id":"s1"}\n');
+    assert.equal(soloInit.modelo, 'claude-haiku-5-5');
+    const soloAssistant = parsearClaude('{"type":"assistant","message":{"model":"claude-haiku-5-5","content":[]}}\n');
+    assert.equal(soloAssistant.modelo, 'claude-haiku-5-5');
+    const refinado = parsearClaude(
+      '{"type":"system","subtype":"init","model":"haiku","session_id":"s2"}\n' +
+        '{"type":"assistant","message":{"model":"claude-haiku-5-5","content":[]}}\n',
+    );
+    assert.equal(refinado.modelo, 'claude-haiku-5-5');
+  });
+
+  test('la salida estándar es la fuente principal; si viene vacía, cae a la transcripción', () => {
+    const respaldo = parsearClaude('', fixture('claude-stdout.jsonl'));
+    assert.equal(respaldo.modelo, 'claude-haiku-5-5');
+    assert.equal(respaldo.llamadas.length, 5);
+  });
+});
+
 describe('el comando de dentro del shell de codex', () => {
   test('un shell de verdad, en arreglo o en una línea, entrega lo de adentro', () => {
     assert.equal(comandoDeCodex(['C:\\Program Files\\PowerShell\\7\\pwsh.exe', '-NoProfile', '-Command', 'Get-Content a']), 'Get-Content a');
@@ -337,8 +543,10 @@ describe('las líneas de comando', () => {
     assert.equal(env.PATH, process.env.PATH, 'el resto del entorno sigue igual');
   });
 
-  test('copilot recibe el prompt como argumento y la sesión que se le fija', () => {
+  test('copilot recibe su modelo, el prompt como argumento y la sesión que se le fija', () => {
     assert.deepEqual(AGENTES.copilot?.argumentos(ctx), [
+      '--model',
+      MODELO_DE_COPILOT,
       '-p',
       ctx.prompt,
       '--allow-all-tools',
@@ -365,13 +573,229 @@ describe('las líneas de comando', () => {
     ]);
   });
 
-  test('agy lleva el límite como su propio tiempo de espera, y el prompt al final', () => {
+  test('agy lleva su modelo, el límite como su propio tiempo de espera y el prompt al final', () => {
     // El analizador de opciones de agy deja de leer opciones en el primer
     // argumento que no lo es, así que el prompt va último.
-    const args = AGENTES.agy?.argumentos(ctx) ?? [];
-    assert.deepEqual(args.slice(0, 5), ['--output-format', 'stream-json', '--dangerously-skip-permissions', '--print-timeout', '40m']);
-    assert.deepEqual(args.slice(-2), ['-p', ctx.prompt]);
-    assert.deepEqual(args.slice(5, 7), ['--log-file', join('staging', 'agy.log')]);
+    assert.deepEqual(AGENTES.agy?.argumentos(ctx), [
+      '--model',
+      MODELO_DE_AGY,
+      '--output-format',
+      'stream-json',
+      '--dangerously-skip-permissions',
+      '--print-timeout',
+      '40m',
+      '--log-file',
+      join('staging', 'agy.log'),
+      '-p',
+      ctx.prompt,
+    ]);
+  });
+
+  test('claude corre con su modelo, salida stream-json, aislamiento sin mover credenciales, skills en staging y el prompt al final', () => {
+    assert.equal(CARPETA_DE_SKILLS_DE_CLAUDE, 'claude-skills');
+    assert.equal(carpetaDeSkillsDeClaude(ctx), join(ctx.staging, 'claude-skills'));
+    assert.deepEqual(AGENTES.claude?.argumentos(ctx), [
+      '--model',
+      MODELO_DE_CLAUDE,
+      '--output-format',
+      'stream-json',
+      '--verbose',
+      '--session-id',
+      ctx.sesion,
+      '--dangerously-skip-permissions',
+      '--add-dir',
+      ctx.staging,
+      '--add-dir',
+      join(ctx.staging, 'claude-skills'),
+      '--mcp-config',
+      '{"mcpServers":{}}',
+      '--strict-mcp-config',
+      '--setting-sources',
+      'project,local',
+      '-p',
+      ctx.prompt,
+    ]);
+    assert.equal(AGENTES.claude?.ejecutable, 'claude');
+    assert.deepEqual(AGENTES.claude?.version, ['--version']);
+    assert.equal(AGENTES.claude?.log(ctx), null);
+    assert.equal(typeof AGENTES.claude?.preparar, 'function');
+  });
+
+  test('claude preparar copia exactamente las skills declaradas desde ~/.claude/skills, byte a byte, sin tocar plugins ni credenciales', () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'prueba-final-claude-skills-'));
+    try {
+      const home = join(raiz, 'home');
+      const staging = join(raiz, 'pf-1');
+      mkdirSync(staging, { recursive: true });
+      const origen = join(home, '.claude', 'skills');
+      mkdirSync(origen, { recursive: true });
+
+      const declaradas = skillNames();
+      const rastreadas = archivosRastreados(REPO_ROOT);
+      assert.ok(rastreadas !== null);
+      const dirsRastreadas = [...new Set(skillsDelArnes(rastreadas).map((r) => r.split('/')[0] as string))].sort();
+      assert.deepEqual(declaradas, dirsRastreadas, 'skillNames() coincide con las carpetas que compara instaladas.ts');
+
+      // Poblar cada skill declarada con bytes propios (distintos a los del repo)
+      // para probar que se copia la instalada y no la del repositorio.
+      const esperado = new Map<string, Buffer>();
+      for (let i = 0; i < declaradas.length; i++) {
+        const s = declaradas[i] as string;
+        const contenido = Buffer.from(`---\nname: ${s}\n---\r\nCopia instalada ${i}.\r\n`);
+        if (i === 0) {
+          // Probar también una skill instalada como enlace simbólico.
+          const realDir = join(raiz, 'enlazada', s);
+          mkdirSync(join(realDir, 'references'), { recursive: true });
+          const ref = Buffer.from('Referencia instalada enlazada.\n');
+          writeFileSync(join(realDir, 'SKILL.md'), contenido);
+          writeFileSync(join(realDir, 'references', 'patrones.md'), ref);
+          symlinkSync(realDir, join(origen, s), 'junction');
+          esperado.set(`${s}/SKILL.md`, contenido);
+          esperado.set(`${s}/references/patrones.md`, ref);
+        } else {
+          mkdirSync(join(origen, s), { recursive: true });
+          writeFileSync(join(origen, s, 'SKILL.md'), contenido);
+          esperado.set(`${s}/SKILL.md`, contenido);
+        }
+      }
+
+      // Entradas que NO deben copiarse ni tocarse.
+      mkdirSync(join(origen, 'skill-ajena'), { recursive: true });
+      writeFileSync(join(origen, 'skill-ajena', 'SKILL.md'), 'no es del arnés\n');
+      mkdirSync(join(home, '.claude', 'plugins', 'synced', 'atenas-writing'), { recursive: true });
+      writeFileSync(join(home, '.claude', 'plugins', 'synced', 'atenas-writing', 'SKILL.md'), 'sincronizada vieja\n');
+      writeFileSync(join(home, '.claude', '.credentials.json'), '{"secret":"no-tocar"}\n');
+
+      const local = { ...ctx, staging };
+      const limpiar = AGENTES.claude?.preparar?.(home, local);
+      assert.equal(typeof limpiar, 'function');
+
+      const destino = join(staging, 'claude-skills', '.claude', 'skills');
+      assert.deepEqual(readdirSync(destino).sort(), [...declaradas].sort());
+      assert.equal(existsSync(join(destino, 'skill-ajena')), false);
+      assert.equal(existsSync(join(destino, 'atenas-writing')), false);
+      assert.equal(existsSync(join(staging, 'claude-skills', '.claude', 'plugins')), false);
+      assert.equal(existsSync(join(staging, 'claude-skills', '.claude', '.credentials.json')), false);
+      assert.equal(lstatSync(join(destino, declaradas[0] as string)).isSymbolicLink(), false, 'los enlaces se copian como archivos reales');
+
+      for (const [rel, bytes] of esperado) {
+        const copiado = readFileSync(join(destino, ...rel.split('/')));
+        assert.ok(copiado.equals(bytes), `bytes distintos en ${rel}`);
+      }
+
+      // Deshacer limpia staging/claude-skills y es idempotente sin tocar home.
+      (limpiar as () => void)();
+      assert.equal(existsSync(join(staging, 'claude-skills')), false);
+      (limpiar as () => void)();
+      assert.equal(readFileSync(join(home, '.claude', '.credentials.json'), 'utf8'), '{"secret":"no-tocar"}\n');
+      assert.equal(readFileSync(join(home, '.claude', 'plugins', 'synced', 'atenas-writing', 'SKILL.md'), 'utf8'), 'sincronizada vieja\n');
+      assert.equal(readFileSync(join(origen, 'skill-ajena', 'SKILL.md'), 'utf8'), 'no es del arnés\n');
+
+      // Si falta una skill declarada, falla y no deja copia parcial.
+      const destinoFalla = join(staging, 'falla-skills');
+      assert.throws(() => prepararSkillsDeClaude(origen, destinoFalla, ['redactar-espanol', 'no-existe']), /no-existe/u);
+      assert.equal(existsSync(destinoFalla), false);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  test('agenteReal prepara claude-skills antes de lanzar claude y lo borra al recoger', async () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'prueba-final-claude-real-'));
+    try {
+      const home = join(raiz, 'home');
+      const staging = join(raiz, 'pf-1');
+      const cwd = join(staging, 'mix');
+      mkdirSync(cwd, { recursive: true });
+      const origen = join(home, '.claude', 'skills');
+      for (const s of skillNames()) {
+        const dir = join(origen, s);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'SKILL.md'), `# ${s}\n`);
+      }
+      const marca = join(staging, 'vio-skills.txt');
+      const script = [
+        `const fs = require('fs');`,
+        `const path = require('path');`,
+        `const idx = process.argv.lastIndexOf('--add-dir');`,
+        `const dir = idx >= 0 ? process.argv[idx + 1] : '';`,
+        `const skills = fs.readdirSync(path.join(dir, '.claude', 'skills')).sort();`,
+        `fs.writeFileSync(${JSON.stringify(marca)}, JSON.stringify(skills));`,
+        `console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'ok', session_id: 's-1' }));`,
+      ].join(' ');
+      const def = AGENTES.claude as DefinicionDeAgente;
+      const a = agenteReal(def, { comando: process.execPath, prefijo: ['-e', script, '--'] }, { home, version: '2.1.352' });
+      const local = { ...ctx, staging, cwd, sesion: 's-1' };
+      const l = await a.lanzar(local);
+      assert.equal(l.codigo, 0, l.stderr);
+      assert.deepEqual(JSON.parse(readFileSync(marca, 'utf8')), skillNames());
+      assert.equal(existsSync(join(staging, 'claude-skills')), true, 'sigue presente hasta recoger');
+      const t = a.recoger(local, l);
+      assert.equal(t.respuesta, 'ok');
+      assert.equal(existsSync(join(staging, 'claude-skills')), false, 'al recoger se borra para no publicarlo');
+      assert.equal(dirname(marca), staging);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  test('los modelos fijados y los agentes que corren sin bandera de modelo', () => {
+    assert.deepEqual(Object.keys(AGENTES), ['copilot', 'grok', 'agy', 'codex', 'claude']);
+    assert.equal(MODELO_DE_COPILOT, 'auto');
+    assert.equal(MODELO_DE_CODEX, 'gpt-6-luna');
+    assert.equal(MODELO_DE_AGY, 'gemini-4-hydrogen-medium');
+    assert.equal(MODELO_DE_CLAUDE, 'claude-haiku-5-5');
+    for (const id of ['grok'] as const) {
+      const args = AGENTES[id]?.argumentos(ctx) ?? [];
+      assert.ok(!args.includes('--model') && !args.includes('-m'), `${id} no debe fijar modelo`);
+    }
+  });
+
+  test('solo claude declara shell con cwd persistente y lo marca en su transcripción', () => {
+    assert.equal(AGENTES.claude?.cwdPersistente, true);
+    assert.equal(parsearClaude(fixture('claude-stdout.jsonl')).cwdPersistente, true);
+    for (const id of ['copilot', 'grok', 'agy', 'codex'] as const) {
+      assert.notEqual(AGENTES[id]?.cwdPersistente, true, `${id} no debe asumir cwd persistente`);
+    }
+    assert.notEqual(parsearCodex(fixture('codex-stdout.jsonl'), fixture('codex-sesion.jsonl')).cwdPersistente, true);
+    assert.notEqual(parsearCopilot(fixture('copilot-stdout.jsonl'), fixture('copilot-eventos.jsonl')).cwdPersistente, true);
+  });
+
+  test('skillsDeAgy elige ~/.gemini/skills cuando existe y ~/.gemini/config/skills cuando no', () => {
+    const home = join('home', 'prueba');
+    const esperadoLinux = join(home, '.gemini', 'skills');
+    const esperadoWindows = join(home, '.gemini', 'config', 'skills');
+    assert.equal(
+      skillsDeAgy(home, (p) => p === esperadoLinux),
+      esperadoLinux,
+    );
+    assert.equal(
+      skillsDeAgy(home, () => false),
+      esperadoWindows,
+    );
+  });
+
+  test('la ruta de transcripción y estado propio de claude en Linux y Windows', () => {
+    assert.equal(carpetaDeProyectoDeClaude('/home/diego/tmp/pf-1/mix'), '-home-diego-tmp-pf-1-mix');
+    assert.equal(
+      carpetaDeProyectoDeClaude('C:\\Users\\diego\\AppData\\Local\\Temp\\pf-1\\mix'),
+      'C--Users-diego-AppData-Local-Temp-pf-1-mix',
+    );
+    assert.equal(carpetaDeProyectoDeClaude('/tmp/a.b_c d'), '-tmp-a-b-c-d');
+    const home = join('home', 'prueba');
+    const ctxLinux = { ...ctx, cwd: '/tmp/pf-1/mix' };
+    assert.equal(
+      AGENTES.claude?.transcripcion(home, ctxLinux, ''),
+      join(home, '.claude', 'projects', '-tmp-pf-1-mix', `${ctx.sesion}.jsonl`),
+    );
+    assert.deepEqual(AGENTES.claude?.estadoPropio(home, ctxLinux, null), [
+      join(home, '.claude', 'projects', '-tmp-pf-1-mix'),
+    ]);
+    const ctxWin = { ...ctx, cwd: 'C:\\temp\\pf-1\\mix' };
+    assert.equal(
+      AGENTES.claude?.transcripcion(home, ctxWin, ''),
+      join(home, '.claude', 'projects', 'C--temp-pf-1-mix', `${ctx.sesion}.jsonl`),
+    );
   });
 
   test('codex corre con su modelo, sin repositorio git, con la carpeta de la corrida escribible y el prompt al final', () => {
@@ -417,7 +841,7 @@ describe('las líneas de comando', () => {
     assert.equal(hogar, join(raizDeHogaresDeCodex(home), 'staging'), 'con el nombre de la carpeta de la corrida');
     assert.ok(!hogar.startsWith(`${ctx.staging}${sep}`), 'lo de la corrida se publica, y el hogar lleva la credencial');
     assert.ok(!hogarDeCodex(homedir(), ctx).startsWith(tmpdir()), 'codex no crea sus binarios auxiliares bajo el directorio temporal');
-    for (const id of ['copilot', 'grok', 'agy']) assert.equal(AGENTES[id]?.variables, undefined, id);
+    for (const id of ['copilot', 'grok', 'agy', 'claude']) assert.equal(AGENTES[id]?.variables, undefined, id);
   });
 
   /** Un ~/.codex de mentira, con lo que tiene el de verdad. */
@@ -688,7 +1112,7 @@ describe('las líneas de comando', () => {
         marcar(join(hogares, id(1)), 999_999_999);
         assert.deepEqual(AGENTES.codex?.barrer?.(home), [join(hogares, id(1))]);
         assert.equal(existsSync(join(hogares, id(1))), false);
-        for (const a of ['copilot', 'grok', 'agy']) assert.equal(AGENTES[a]?.barrer, undefined, a);
+        for (const a of ['copilot', 'grok', 'agy', 'claude']) assert.equal(AGENTES[a]?.barrer, undefined, a);
       } finally {
         rmSync(home, { recursive: true, force: true });
       }
@@ -988,11 +1412,26 @@ describe('los errores del propio agente', () => {
     assert.equal(parsearCodex(aviso, null).error, 'Reconnecting... 1/5', 'sin respuesta, el aviso es lo único que se sabe');
   });
 
+  test('claude: is_error o un subtipo distinto de success cuentan como error y nunca como pasa', () => {
+    const t = parsearClaude(fixture('claude-error-stdout.jsonl'));
+    assert.equal(t.error, 'cuota agotada (429), vuelve en 2h15m');
+    assert.equal(t.respuesta, null);
+    assert.equal(t.modelo, 'claude-haiku-5-5');
+    assert.equal(t.duracionMs, 3250);
+    assert.deepEqual(t.costo, { valor: 0.005, unidad: 'USD' });
+    assert.equal(errorDelAgente(t, { codigo: 0, vencido: false }), 'cuota agotada (429), vuelve en 2h15m');
+    const maxTurns = parsearClaude('{"type":"result","subtype":"error_max_turns","is_error":false,"num_turns":50}\n');
+    assert.equal(maxTurns.error, 'error_max_turns');
+    assert.equal(maxTurns.respuesta, null);
+    assert.equal(errorDelAgente(maxTurns, { codigo: 0, vencido: false }), 'error_max_turns');
+  });
+
   test('las sesiones que terminaron bien no traen error', () => {
     assert.equal(parsearCopilot(fixture('copilot-stdout.jsonl'), fixture('copilot-eventos.jsonl')).error, null);
     assert.equal(parsearGrok(fixture('grok-stdout.jsonl')).error, null);
     assert.equal(parsearAgy(fixture('agy-stdout.jsonl'), fixture('agy-transcripcion.jsonl'), fixture('agy-log.txt'), '').error, null);
     assert.equal(parsearCodex(fixture('codex-stdout.jsonl'), fixture('codex-sesion.jsonl')).error, null);
+    assert.equal(parsearClaude(fixture('claude-stdout.jsonl')).error, null);
   });
 
   test('la definición de agy le pasa la salida de errores a su lectura', () => {

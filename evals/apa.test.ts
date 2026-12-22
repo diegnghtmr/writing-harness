@@ -947,6 +947,85 @@ describe('U8 seguimiento', () => {
     assert.deepEqual(check(normal, APA), []);
   });
 
+  test('30. apellidos compuestos y partículas iniciales exactos («de la Fuente», «Vega y de la Cruz», «van der Berg»)', () => {
+    const limpios = [
+      'El dato (de la Fuente, 2017) cambió.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El dato (de la Fuente, 2017) cambió.\n\nReferencias\n\nDe la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El dato (De la Peña, 2017) cambió.\n\nReferencias\n\nde la Pena, A. (2017). *Estudio*. Editorial.',
+      'Según de la Fuente (2017), el dato cambió. De la Fuente (2017) añade detalles.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'El informe cita a de la Fuente (2017) en el anexo.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.',
+      'Según Vega y de la Cruz (2020), el dato cambió (Vega y de la Cruz, 2020).\n\nReferencias\n\nVega, A., y de la Cruz, B. (2020). *Estudio*. Editorial.',
+      'Según Vega y de la Cruz (2020), el dato cambió (Vega y de la Cruz, 2020).\n\nReferencias\n\nVega y de la Cruz, J. (2020). *Estudio*. Editorial.',
+      'Según de la Fuente y Vega (2020), el dato cambió (de la Fuente y Vega, 2020).\n\nReferencias\n\nde la Fuente, J., y Vega, A. (2020). *Estudio*. Editorial.',
+      'El dato (van der Berg, 2021) coincide con van der Berg (2021).\n\nReferencias\n\nvan der Berg, K. (2021). *Estudio*. Editorial.',
+    ];
+    for (const t of limpios) {
+      assert.deepEqual(check(t, APA).filter((f) => f.rule.startsWith('apa-')), [], t);
+    }
+
+    // PRESERVE: preposición común ante apellido simple, autor equivocado, año equivocado y prefijo narrativo.
+    assert.deepEqual(
+      de('Los datos de Pérez (2020) son claros.\n\nReferencias\n\nPérez, A. (2020). *Estudio*. Editorial.', 'apa-correspondencia'),
+      [],
+    );
+    assert.equal(
+      de('Los datos de Pérez (2020) son claros.\n\nReferencias\n\nLópez, A. (2020). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('El dato (de la Fuente, 2018) cambió.\n\nReferencias\n\nde la Fuente, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('Según de la Fuente (2017), el dato cambió.\n\nReferencias\n\nde la Fuente García, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+    assert.equal(
+      de('El informe cita a de la Fuente (2017) en el anexo.\n\nReferencias\n\nde la Fuente García, A. (2017). *Estudio*. Editorial.', 'apa-correspondencia').length,
+      2,
+    );
+  });
+
+  test('31. apellidos homónimos de calendario en citas y referencias APA no disparan mayusculas-de-calendario', () => {
+    const citas = [
+      'Según Abril (2020), el dato es claro.',
+      '(Abril, 2020)',
+      'El estudio (véase Abril, 2020) es claro.',
+      '(Pérez y Abril, 2019)',
+      'Abril et al. (2021) proponen un cambio.',
+      'En este punto, Abril et al. (2021) proponen un cambio.',
+      'Según Abril *et al.* (2021), el dato es claro.',
+      'De acuerdo con Mayo (2020), la tendencia continúa.',
+      'Como señala Domingo (s. f.), la regla es clara.',
+      'Pérez y Julio (2019) confirman el resultado.',
+      'Referencias\n\nAbril, B. (2020). *Título*. Editorial.',
+      'Referencias\nAbril, B. (2020). *Título*. Editorial.',
+      'Referencias\n\nPérez, A., y Abril, B. (2020). *Título*. Editorial.',
+    ];
+    for (const t of citas) {
+      assert.deepEqual(de(t, 'mayusculas-de-calendario'), [], t);
+    }
+    const fechas = [
+      '(en Abril, 2020)',
+      'En el mes de Abril (2023) nevó.',
+      'Lo publicaron el 15 de Abril (2020).',
+      'Durante Mayo, J. López viajó.',
+      'Se suspendió el Lunes (2020 personas).',
+      'en Abril',
+      'en Abril de 2020',
+      'Se planeó para Abril (2020).',
+      'A partir de Abril (2020) rige la norma.',
+      'Desde Enero (2020) hasta Marzo (2021) no llovió.',
+      'Durante Mayo y Junio (2020) llovió.',
+      'En el mes de\nAbril de 2020 nevó.',
+      'Según el informe de Abril (2020), no cambió.',
+    ];
+    for (const t of fechas) {
+      assert.ok(de(t, 'mayusculas-de-calendario').length >= 1, t);
+      assert.ok(de(t, 'mayusculas-de-calendario', {}).length >= 1, `base: ${t}`);
+    }
+  });
+
 });
 
 // ---------------------------------------------------------------------------

@@ -498,6 +498,27 @@ cumplir:
 Una exención nueva es una decisión del usuario. Se agrega con su motivo, con una
 muestra que antes marcaba y ahora no, y con otra que sigue marcando.
 
+**Límite conocido: negrita en varias líneas.** `markdown-en-entrega` no ve una
+negrita que cruza un salto de línea ni la escrita con doble guion bajo. Se intentó
+ampliar el patrón y bloqueó código y aritmética (`__init__.py`, `**/foo` en dos
+líneas, `x**2 * y**2`), que es peor que el defecto. Queda como límite documentado,
+y cualquier intento nuevo tiene que pasar `evals/u8-seguimiento.test.ts`.
+
+**Límite conocido: cursiva anidada.** Con el perfil, una cursiva dentro de una
+negrita se informa dos veces: el error de `markdown-en-entrega` por la negrita y el
+aviso `apa-cursiva-en-prosa` por la cursiva. Si el anidamiento cruza líneas puede
+escaparse o repetirse. Tampoco se corrige: arreglarlo exige leer Markdown con
+estado, y un patrón por línea no lo hace sin falsos positivos.
+
+**Un apellido que es mes, día o estación.** `mayusculas-de-calendario` no marca
+«Abril» cuando hay evidencia de cita (un año o «s. f.» que cierra el paréntesis de
+autor y año, «Según Abril (2020)» o una entrada «Abril, B.» dentro de
+«Referencias»), y sí lo marca tras una preposición o artículo de fecha («el 15 de
+Abril (2020)»). Es un cambio del patrón de la base y no una exención del perfil:
+una exención es solo para prohibiciones de casa y esta es una norma, además de que
+`levanta` se documenta y se cuenta en el README. Por eso vale igual sin
+`--pasada apa`.
+
 ### Las reglas que comparan dos textos
 
 `fidelidad-de-datos` y `parrafos-conservados` viven en `src/fidelidad.ts` y se
@@ -768,7 +789,15 @@ Una comprobación nueva o un umbral corregido se prueban primero con
 `--reevaluar` sobre la carpeta publicada, antes de gastar otra corrida.
 Recalcula cada veredicto con el código de hoy sin correr ningún agente. Lo que
 no se puede volver a medir, que es la huella del documento y el estado de los
-repositorios y de la copia, se conserva marcado. El resumen y cada veredicto
+repositorios y de la copia, se conserva marcado. La comprobación de aislamiento
+también se conserva marcada cuando el veredicto no registra las rutas reales del
+entorno en `metadatos.traza.rutas`, porque comparar la sesión contra las rutas
+de la máquina actual desde otro sistema operativo, otro usuario u otro checkout
+daría por limpia una corrida que miró los repositorios reales. Si un veredicto
+trae `metadatos.traza.rutas`, `--reevaluar` recalcula el aislamiento con esas
+rutas; registrarlas en corridas nuevas queda pendiente en
+`scripts/prueba-final/ejecutor.ts` para no marcar como desactualizadas las
+series publicadas por un cambio solo de metadatos. El resumen y cada veredicto
 anterior quedan en `historial/`, bajo la fecha de la reevaluación.
 
 Una serie completa son quince variantes por agente, y cada corrida tarda minutos
@@ -809,14 +838,22 @@ anota nada de esto, así que su celda queda marcada `[sin traza]`: no se sabe co
 qué se probó, y no se da por vigente.
 
 Cada agente lee su propia copia de las skills, no la del repositorio: Copilot y
-Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills` y Antigravity la de
-`~/.gemini/config/skills`, declaradas junto a cada agente en
-`scripts/prueba-final/agentes.ts`. Antes de correr, cada archivo de cada skill
-del arnés se compara byte a byte con la copia de cada agente elegido. Si algo
-falta, difiere o sobra, la serie no corre y el comando lista los archivos. La
-prueba no sincroniza esas copias, porque son del usuario; con `--simular`,
-informa la comparación sin fallar. Sin esta comprobación, una serie podía probar
-en silencio las skills de antes.
+Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills`, Antigravity la de
+`~/.gemini/skills` cuando existe (en Linux, donde suele ser un enlace simbólico
+a `~/.claude/skills`) o `~/.gemini/config/skills` si no existe (en Windows), y
+Claude Code la de `~/.claude/skills`, declaradas junto a cada agente en
+`scripts/prueba-final/agentes.ts`. En Claude Code se
+excluye la fuente `user` (`--setting-sources project,local`) porque activarla
+cargaría también los hooks del usuario y las skills sincronizadas viejas de la
+cuenta en `~/.claude/plugins/synced/`; como eso oculta `~/.claude/skills`,
+`preparar` copia solo las skills declaradas del arnés desde `~/.claude/skills`
+hacia `<staging>/claude-skills/.claude/skills/` y las expone con `--add-dir`,
+sin tocar `~/.claude/plugins` ni las credenciales. Antes de correr, cada archivo
+de cada skill del arnés se compara byte a byte con la copia de cada agente
+elegido. Si algo falta, difiere o sobra, la serie no corre y el comando lista
+los archivos. La prueba no sincroniza esas copias, porque son del usuario; con
+`--simular`, informa la comparación sin fallar. Sin esta comprobación, una serie
+podía probar en silencio las skills de antes.
 
 Cada corrida guarda sus memorias en un proyecto de Engram propio, cuyo nombre
 empieza con `prueba-final` y queda anotado en el veredicto. Con un proyecto
@@ -825,15 +862,17 @@ solos: `engram projects list` los muestra, y `engram delete project <nombre>`
 borra cada uno; con `--hard`, también sus sesiones.
 
 Lo que un agente arma antes de lanzar, como el `CODEX_HOME` de cada corrida de
-Codex, lleva la sesión del usuario y no puede quedar tirado. Lo deshace
+Codex o la copia temporal `<staging>/claude-skills` de Claude Code, lo deshace
 `agenteReal`, en `scripts/prueba-final/reales.ts`, y no cada agente: al recoger
 la corrida, al salir el proceso y al recibir Ctrl+C, SIGTERM o el cierre de la
 consola, después de matar las corridas que siguen vivas. Lo que ni eso alcanza,
-un proceso matado en seco, lo borra la serie siguiente antes de lanzar nada: los
-hogares de `~/.cache/prueba-final/codex/` llevan una marca con el proceso que
-los armó, y se borran solo los de un proceso que ya no corre. Fuera de esa
-carpeta, y fuera de las carpetas con el nombre de una corrida, el barrido no
-toca nada.
+un proceso matado en seco, lo borra la serie siguiente antes de lanzar nada en
+el caso de Codex, cuyo hogar lleva la sesión del usuario: los hogares de
+`~/.cache/prueba-final/codex/` llevan una marca con el proceso que los armó, y
+se borran solo los de un proceso que ya no corre. Fuera de esa carpeta, y fuera
+de las carpetas con el nombre de una corrida, el barrido no toca nada. La copia
+de skills de Claude vive dentro de `staging`, no lleva credenciales y desaparece
+al recoger la corrida o junto con `staging` al publicar.
 
 
 ## Línea base en CPU

@@ -71,7 +71,7 @@ actor histórico o una institución tratados como personaje la cumplen
 
 | Situación | Acción |
 | --- | --- |
-| No hay figura o no hay lectura corriente que corregir | Corresponde otro tono (sección 1) |
+| No hay figura o no hay lectura corriente que corregir | Corresponde otro tono; si este tono se pidió por su nombre, se aplica igual y la línea del tono declara qué condición falta (sección 1) |
 | Pedido sobre historia clásica o filosofía griega sin figura ni lectura corriente que corregir | Este no es el tono que corresponde (secciones 1 y 3) |
 | El concepto no cabe en una frase nominal breve | Todavía no hay análisis, hay resumen (sección 4.3) |
 | La obra existe en más de una versión | Se declara cuál se analiza, en una línea al principio (sección 7.1) |
@@ -114,7 +114,10 @@ precondición igual.
 
 Si no hay figura, o no hay lectura corriente que corregir, la forma se queda sin
 su primer movimiento y corresponde otro tono. Lo que descalifica es la falta de
-esas dos cosas, nunca el asunto del que trate el texto.
+esas dos cosas, nunca el asunto del que trate el texto. Si el usuario pidió
+este tono por su nombre, esta forma se aplica igual y la línea del tono declara
+qué condición no se cumple; la reescritura conserva el contenido sin inventar
+una figura ni una lectura que el original no traiga.
 
 
 ## 2. Relación con la base normativa

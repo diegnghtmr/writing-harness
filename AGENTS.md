@@ -684,10 +684,13 @@ No forma parte de `npm test`, y no puede formar parte: llama a servicios
 externos, gasta la cuota de cada uno y una serie completa tarda horas. Cada
 corrida tiene un límite de tiempo, y al vencer se corta el árbol entero de
 procesos del agente. Necesita los CLI de los agentes instalados y con la sesión
-iniciada: Copilot, Grok, Antigravity y Codex, este último con el modelo que fija
-`MODELO_DE_CODEX` en `scripts/prueba-final/agentes.ts` y sin subagentes, para
-que todo lo corra ese modelo. Si falta alguno de los elegidos, sale sin correr
-nada.
+iniciada: Copilot, Grok, Antigravity, Codex y Claude Code. Copilot corre con
+`MODELO_DE_COPILOT` (`auto`, elegido porque el valor guardado por defecto dejó
+de existir y el veredicto anota el modelo elegido en cada corrida), Antigravity
+con `MODELO_DE_AGY`, Codex con `MODELO_DE_CODEX` y sin subagentes, para que todo
+lo corra ese modelo, y Claude Code con `MODELO_DE_CLAUDE`, todos en
+`scripts/prueba-final/agentes.ts`; solo Grok corre sin bandera de modelo. Si
+falta alguno de los elegidos, sale sin correr nada.
 
 Cada corrida trabaja en una carpeta propia del directorio temporal, y los
 resultados se publican en la carpeta de la prueba recién al terminar la serie,
@@ -710,6 +713,26 @@ El estado de la sandbox es de cada corrida: compartido, quince corridas en
 paralelo lo escribían a la vez, los comandos colgaban minutos y tres corridas no
 entregaron nada. El registro de la sandbox de cada corrida queda en su carpeta,
 como `codex-sandbox.log`.
+
+Claude Code tampoco carga la configuración global del usuario: corre con
+`--setting-sources project,local` y con `--strict-mcp-config` junto a un
+`--mcp-config` vacío, que descarta los servidores MCP globales. Se excluye la
+fuente `user` porque habilitarla cargaría también los hooks del usuario y las
+skills sincronizadas viejas de la cuenta en `~/.claude/plugins/synced/`, además
+de `~/.claude/settings.json` y `~/.claude/CLAUDE.md`. Como excluir `user` oculta
+también `~/.claude/skills`, antes de lanzar cada corrida `preparar` copia solo
+las skills declaradas del arnés desde `~/.claude/skills` hacia
+`<staging>/claude-skills/.claude/skills/` y las expone con un segundo
+`--add-dir` junto al `--add-dir` sobre `<staging>` para la salida. Esa copia se
+borra al recoger la corrida y nunca toca `~/.claude/plugins`, las credenciales
+ni ningún otro archivo bajo `~/.claude`. No se cambia `CLAUDE_CONFIG_DIR` para
+no mover ni copiar credenciales: quedan compartidos con el usuario únicamente la
+autenticación en `~/.claude` y la carpeta `~/.claude/projects/` donde guarda
+cada transcripción (`<carpeta-codificada>/<sesion>.jsonl`). Además, su
+herramienta `Bash` conserva el directorio de trabajo entre llamadas
+consecutivas, por lo que `claude` declara `cwdPersistente: true` y la
+comprobación de medición arrastra el último `cd` efectivo solo para ese agente
+(nunca se asume para Codex, Copilot, Grok ni Antigravity).
 
 El agente tampoco trabaja en mix. Trabaja en una copia que se arma dentro de la
 carpeta de su corrida, con las instrucciones de mix y lo que git rastrea del

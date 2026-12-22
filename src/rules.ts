@@ -937,6 +937,34 @@ export const SENALES_DEL_RACIMO = [
   'paralelismos-negativos',
 ] as const;
 
+// Evidencia de cita que exime a un apellido homónimo de un mes, día o estación
+// (regla `mayusculas-de-calendario`). Ver el comentario de la regla.
+const CAL = String.raw`(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})`;
+const CAL_PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le)`;
+const CAL_APELLIDO = String.raw`(?:${CAL_PARTICULA}\s+)*\p{Lu}[\p{L}'’-]*`;
+const CAL_ET_AL = String.raw`(?:,?\s+(?:\*\*|__|\*|_)?et\s+al\.(?:\*\*|__|\*|_)?)`;
+const CAL_ANIO = String.raw`(?:\d{4}[a-z]?|s\.\s?f\.)`;
+const CAL_LOCALIZADOR = String.raw`(?:pp?\.|párrs?\.|secc?\.|cap\.|fig\.|diap\.|min\.|§|\d{1,2}:\d{2})[^();\n]*`;
+const CAL_COLA_ANIO = String.raw`${CAL_ANIO}(?:\s*,\s*(?:${CAL_ANIO}|${CAL_LOCALIZADOR}))*`;
+const CAL_MAS_AUTORES = String.raw`(?:(?:\s+|,\s*|\s+(?:y|e|&)\s+)${CAL_APELLIDO}){0,5}${CAL_ET_AL}?`;
+const CAL_PREFIJO_PAR = String.raw`(?:[Vv]éase|[Vv]er|[Cc]f\.|[Pp]\.\s?ej\.,?|[Pp]or\s+ejemplo,?|[Ee]\.\s?g\.,?|[Cc]omo\s+se\s+cit[óo]\s+en|[Cc]itado\s+en)\s+`;
+const CAL_PREPOSICION_FECHA = String.raw`(?<!\p{L})(?:[Ee]n|[Dd]e|[Dd]el|[Ee]l|[Ll]a|[Ll]as|[Ll]os|[Dd]urante|[Dd]esde|[Hh]asta|[Ee]ntre|[Pp]ara|[Hh]acia|[Tt]ras)\s+`;
+const CAL_AUTOR_PREVIO = String.raw`(?<!${CAL_PREPOSICION_FECHA})(?<!\p{Lu}[\p{L}'’-]*,\s*)(?<!\p{Lu}[\p{L}'’-]*\s+(?:y|e|&)\s+)(?:${CAL_APELLIDO}(?:,\s*|\s+(?:y|e|&)\s+)){1,5}`;
+const CAL_INTRO_NARRATIVA = String.raw`(?<!\p{L})(?:[Ss]egún|[Dd]e\s+acuerdo\s+con|(?:(?:[Tt]al|[Aa]sí)\s+)?[Cc]omo\s+(?:señala|indica|afirma|propone|sostiene|explica|demuestra|muestra|advierte|plantea|observa|dice|apunta|concluye|refiere|expone|argumenta|destaca|describe|reporta|sugiere|documenta|analiza|registra|comprueba|confirma|establece|defiende|resume|cita|anota|recoge|menciona|señaló|indicó|afirmó|propuso|sostuvo|explicó|demostró|mostró|advirtió|planteó|observó|dijo|apuntó|concluyó|refirió|expuso|argumentó|destacó|describió|reportó|sugirió|documentó|analizó|registró|comprobó|confirmó|estableció|defendió|resumió|citó|anotó|recogió|mencionó)(?:n|ron)?)\s+`;
+const CAL_EN_REFERENCIAS = String.raw`(?:^|\n)[ \t]{0,3}(?:#{1,6}[ \t]+)?(?:\*\*|\*|_)?(?:[Ll]ista de referencias|[Rr]eferencias)(?:\*\*|\*|_)?[ \t]*:?[ \t]*\r?\n(?:(?![ \t]{0,3}#{1,6}[ \t]+)[^\n]*\r?\n)*`;
+const CAL_PREFIJO_REF = String.raw`${CAL_EN_REFERENCIAS}[ \t]*(?:(?:[-*+][ \t]+|\d+\.[ \t]+)?|(?:[-*+][ \t]+|\d+\.[ \t]+)?\p{L}[^\n]*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*(?:,\s*(?:(?:y|e|&|\.{3}|\.\s\.\s\.|…)\s+)?|\s+(?:y|e|&)\s+))`;
+const CAL_ADELANTE_REF = String.raw`${CAL}(?:\s+(?:(?:${CAL_PARTICULA}|y|e)\s+)*\p{Lu}[\p{L}'’-]*)*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*[^\n()]*\(\s*${CAL_ANIO}(?:,[^)\n]*)?\)\.`;
+
+const PATRON_CALENDARIO = new RegExp(
+  String.raw`[\p{Ll},]\s+(?=${CAL})(?!` +
+    String.raw`(?=${CAL}${CAL_MAS_AUTORES},\s*${CAL_COLA_ANIO}\s*[;)])(?<=(?:\(|;\s*)(?:${CAL_PREFIJO_PAR})?(?:${CAL_APELLIDO}(?:,\s*|\s+(?:y|e|&)\s+)){0,5})|` +
+    String.raw`(?=${CAL}${CAL_MAS_AUTORES}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<=${CAL_INTRO_NARRATIVA}|${CAL_AUTOR_PREVIO})|` +
+    String.raw`(?=${CAL}(?:\s+${CAL_APELLIDO}){0,3}${CAL_ET_AL}\s*\(\s*${CAL_COLA_ANIO}\s*\))(?<!${CAL_PREPOSICION_FECHA})|` +
+    String.raw`(?=${CAL_ADELANTE_REF})(?<=${CAL_PREFIJO_REF})` +
+    String.raw`)${CAL}`,
+  'gu',
+);
+
 export const BASE_RULES: Rule[] = [
   {
     id: 'no-raya',
@@ -1407,9 +1435,14 @@ export const BASE_RULES: Rule[] = [
     kind: 'forbidden-pattern',
     severity: 'error',
     // Solo cuando va precedido de palabra o coma, para no marcar el inicio de
-    // oración, donde la mayúscula sí corresponde.
-    pattern:
-      /[\p{Ll},]\s+(?:Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre|Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|Primavera|Verano|Otoño|Invierno)(?!\p{L})/gu,
+    // oración, donde la mayúscula sí corresponde. Tampoco marca un apellido
+    // homónimo («Abril», «Mayo», «Domingo») cuando hay evidencia de cita: un año
+    // o «s. f.» que cierra un paréntesis de autor y año, que empieza en el apellido
+    // o en una lista previa de autores; «Según/de acuerdo con/como señala» más el
+    // nombre y «(2020)»; o una entrada «Apellido, I.» dentro de «Referencias». Un
+    // paréntesis con año sin más no basta, y la preposición o el artículo de fecha
+    // («en», «de», «el», «durante»...) delante lo anulan: «el 15 de Abril (2020)».
+    pattern: PATRON_CALENDARIO,
     message: 'Meses, días y estaciones van en minúscula en español.',
     fix: '«15 de enero de 2024», «el lunes pasado», «en invierno».',
     source: 'spanish-writing §7',

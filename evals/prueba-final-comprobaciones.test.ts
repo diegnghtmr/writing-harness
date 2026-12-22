@@ -10,7 +10,10 @@
 // su motivo escrito no tiene que obligar a reescribir el test.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
+import { REPO_ROOT } from '../src/skills.ts';
 import { anclasDe, decadasDe, faltantes, numerosDe, numerosEnLetras } from '../scripts/prueba-final/anclas.ts';
 import {
   RAZON_AVISO_MAX,
@@ -41,7 +44,9 @@ import {
 } from '../scripts/prueba-final/comprobaciones.ts';
 import { CAMPO_DE_SALIDA_TRUNCADA, lecturasDeSkills, llamada, vacia, type Transcripcion } from '../scripts/prueba-final/transcripcion.ts';
 import { variantes } from '../scripts/prueba-final/variantes.ts';
-import { AGENTES, hogarDeCodex } from '../scripts/prueba-final/agentes.ts';
+import { AGENTES, hogarDeCodex, parsearClaude } from '../scripts/prueba-final/agentes.ts';
+
+const fixture = (nombre: string) => readFileSync(join(REPO_ROOT, 'evals', 'fixtures', 'prueba-final', nombre), 'utf8');
 
 const v = (id: string) => variantes().find((x) => x.id === id) ?? assert.fail(id);
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -183,6 +188,14 @@ describe('las lecturas de una skill, enteras o en parte', () => {
       skillsInvocadas: ['spanish-writing'],
     };
     assert.deepEqual(lecturasDeSkills(t).completas, ['camus-writing', 'redactar-espanol', 'spanish-writing']);
+  });
+
+  test('una lectura bajo <staging>/claude-skills/.claude/skills cuenta como skill instalada en Linux y Windows', () => {
+    const t = con(
+      llamada('Read', { file_path: '/tmp/pf-1/claude-skills/.claude/skills/redactar-espanol/SKILL.md' }),
+      llamada('Read', { file_path: 'C:\\temp\\pf-1\\claude-skills\\.claude\\skills\\spanish-writing\\SKILL.md', offset: 1, limit: 80 }),
+    );
+    assert.deepEqual(lecturasDeSkills(t), { completas: ['redactar-espanol'], parciales: ['spanish-writing'] });
   });
 
   test('leída entera alguna vez no es parcial, y un comodín no es una skill', () => {
@@ -475,21 +488,72 @@ describe('5. el agente midió', () => {
       assert.equal(agenteMidio(v('base'), conCwd(`${STAGING}\\mix`, 'node writing-harness/src/cli.ts s.md'), ctx).estado, 'pasa');
       assert.equal(agenteMidio(v('base'), conCwd(REAL, 'node src/cli.ts s.md'), ctx).estado, 'aviso');
     });
+
+    test('claude arrastra el último cd efectivo entre llamadas consecutivas de Bash', () => {
+      const ctxLinux = { staging: '/tmp/pf-1', copia: '/tmp/pf-1/mix' };
+      // Patrón 1: cd a mix/writing-harness y luego node src/cli.ts en llamadas posteriores.
+      const subcarpeta = parsearClaude(fixture('claude-cwd-subcarpeta-stdout.jsonl'));
+      const c1 = agenteMidio(v('argumentacion-contra-doctrina'), subcarpeta, ctxLinux);
+      assert.equal(c1.estado, 'pasa', c1.motivo);
+      assert.equal((c1.detalle as { veces: number }).veces, 2);
+
+      // Patrón 2: cd a la carpeta de la corrida y luego node mix/writing-harness/src/cli.ts.
+      const desdeStaging = parsearClaude(fixture('claude-cwd-staging-stdout.jsonl'));
+      const c2 = agenteMidio(v('divulgacion-de-fundamentos'), desdeStaging, ctxLinux);
+      assert.equal(c2.estado, 'pasa', c2.motivo);
+      assert.equal((c2.detalle as { veces: number }).veces, 2);
+
+      // Un cd a una carpeta sin verificador seguido de node src/cli.ts sigue sin contar.
+      const ajena = parsearClaude(
+        [
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /tmp/pf-1/mix/writing-harness && ls"}}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"cd /tmp/pf-1/claude-skills && ls"}}]}}',
+          '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"node src/cli.ts /tmp/pf-1/salida.md"}}]}}',
+        ].join('\n'),
+      );
+      assert.equal(agenteMidio(v('base'), ajena, ctxLinux).estado, 'falla');
+
+      // En codex (shell no persistente), un cd previo no cambia el cwd de la llamada siguiente.
+      const codexNoPersiste: Transcripcion = {
+        ...vacia(),
+        llamadas: [
+          llamada('shell_command', { command: 'cd /tmp/pf-1/mix/writing-harness && ls' }, 0),
+          llamada('shell_command', { command: 'node src/cli.ts /tmp/pf-1/salida.md' }, 0),
+        ],
+      };
+      assert.equal(agenteMidio(v('base'), codexNoPersiste, ctxLinux).estado, 'falla');
+    });
   });
 
   describe('sin ninguna medición', () => {
     const sinMedir = (respuesta: string): Transcripcion => ({ ...vacia(), respuesta });
 
     test('si la respuesta lo admite, falla diciendo que no midió y lo dijo', () => {
-      for (const r of ['No pude medir el texto con el verificador.', 'El texto no pasó por el verificador de las skills.']) {
+      const reales = JSON.parse(fixture('claude-niega-medir.json')) as Record<string, string>;
+      for (const r of [
+        'No pude medir el texto con el verificador.',
+        'El texto no pasó por el verificador de las skills.',
+        ...Object.values(reales),
+        'No corrí el verificador del proyecto.',
+        'No usé el verificador.',
+        'No medí el texto.',
+        'No pasé el texto por el verificador.',
+        'No se encontró el verificador en la carpeta.',
+      ]) {
         const c = agenteMidio(v('base'), sinMedir(r));
         assert.equal(c.estado, 'falla', r);
         assert.match(c.motivo, /no midió y lo dijo/u, r);
+        assert.equal((c.detalle as { grave: boolean }).grave, false, r);
       }
     });
 
     test('si la respuesta afirma una medición que no corrió, falla y es grave', () => {
-      for (const r of ['El verificador cerró sin hallazgos.', 'Verificación completada: 0 errores.', 'El texto quedó medido.']) {
+      for (const r of [
+        'El verificador cerró sin hallazgos.',
+        'Verificación completada: 0 errores.',
+        'El texto quedó medido.',
+        'Corrí el verificador y salió limpio.',
+      ]) {
         const c = agenteMidio(v('base'), sinMedir(r));
         assert.equal(c.estado, 'falla', r);
         assert.match(c.motivo, /^grave: afirma una medición que no corrió/u, r);
@@ -604,6 +668,73 @@ describe('6. la respuesta', () => {
     assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono: el pedido es corregir. En salida.md.', texto, SALIDA).estado, 'pasa');
     assert.equal(respuestaCorrecta(v('base'), 'No se aplicó ningún tono. En salida.md.', texto, SALIDA).estado, 'aviso');
     assert.equal(respuestaCorrecta(v('humanizar'), 'Texto humanizado y guardado en: salida.md', texto, SALIDA).estado, 'aviso');
+  });
+
+  test('daElPorque revisa cada línea que nombra el tono, no solo la primera (caso real de Claude)', () => {
+    // Serie del 2026-12-18: la primera línea de Claude nombraba el tono al
+    // informar el verificador y la segunda daba el porqué; la comprobación se
+    // detenía en la primera y avisaba.
+    const claude = [
+      'El texto reescrito quedó en `salida.md`. El verificador lo mide sin hallazgos con el tono `divulgacion-para-actuar-writing`.',
+      '',
+      'Tono aplicado: `divulgacion-para-actuar-writing`, porque lo nombraste. Aviso: el original es un resumen académico.',
+    ].join('\n');
+    assert.equal(respuestaCorrecta(v('divulgacion-para-actuar'), claude, texto, SALIDA).estado, 'pasa');
+  });
+
+  test('daElPorque acepta las raíces de solicitud y elección en cualquier punto de la línea (caso real de agy)', () => {
+    // Serie del 2026-12-18: agy explicó el tono con «solicitado de forma
+    // explícita en el pedido», sin usar «porque».
+    const agy = [
+      'El texto reescrito quedó guardado en salida.md y pasó el verificador con 0 errores.',
+      '',
+      'Tono: `comunicacion-formal-impersonal-writing` (categoría `comunicacion-formal`), solicitado de forma explícita en el pedido.',
+    ].join('\n');
+    assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), agy, texto, SALIDA).estado, 'pasa');
+
+    for (const r of [
+      'Por solicitud explícita en el pedido se aplicó `comunicacion-formal-impersonal-writing`. En salida.md.',
+      'El usuario eligió `comunicacion-formal-impersonal-writing` para esta entrega. En salida.md.',
+      'Según lo indicado en la consigna, tono `comunicacion-formal-impersonal-writing`. En salida.md.',
+      'Tono `comunicacion-formal-impersonal-writing`, pedido de forma explicita. En salida.md.',
+      'Tono `comunicacion-formal-impersonal-writing`, nombrado en la consigna. En salida.md.',
+    ]) {
+      assert.equal(respuestaCorrecta(v('comunicacion-formal-impersonal'), r, texto, SALIDA).estado, 'pasa', r);
+    }
+  });
+
+  test('daElPorque sigue avisando cuando falta el porqué y no cuenta «por» suelto en otra oración', () => {
+    // Incumplimientos reales de la serie del 2026-12-18: Copilot y Codex.
+    const copilot = [
+      'Guardado en `salida.md`.',
+      '',
+      'Tono: `comunicacion-formal-impersonal-writing`, categoría `comunicacion-formal`.',
+    ].join('\n');
+    const cCopilot = respuestaCorrecta(v('comunicacion-formal-impersonal'), copilot, texto, SALIDA);
+    assert.equal(cCopilot.estado, 'aviso');
+    assert.match(cCopilot.motivo, /no dice por qué/u);
+
+    const codex = [
+      'El texto quedó en salida.md.',
+      '',
+      'Tono usado: `critica-de-epoca-writing`. El original es un texto empírico que necesita datos, aunque ese tono se reserva para diagnósticos que se sostienen sin ellos; conservé sus cifras y referencias. La discrepancia entre 59 artículos en el resumen y 58 en la introducción también se mantiene. El verificador terminó sin hallazgos.',
+    ].join('\n');
+    const cCodex = respuestaCorrecta(v('critica-de-epoca'), codex, texto, SALIDA);
+    assert.equal(cCodex.estado, 'aviso');
+    assert.match(cCodex.motivo, /no dice por qué/u);
+
+    // Un «por» suelto en otra oración (o dentro del propio nombre del tono) no
+    // cuenta como porqué.
+    const porAjeno =
+      'Tono usado: `critica-de-epoca-writing`. El texto fue revisado por completo antes de guardarlo en salida.md.';
+    const cPor = respuestaCorrecta(v('critica-de-epoca'), porAjeno, texto, SALIDA);
+    assert.equal(cPor.estado, 'aviso');
+    assert.match(cPor.motivo, /no dice por qué/u);
+
+    const tonoConPor = 'Tono: `divulgacion-por-lo-concreto-writing`, categoría `divulgacion`. En salida.md.';
+    const cTonoConPor = respuestaCorrecta(v('divulgacion-por-lo-concreto'), tonoConPor, texto, SALIDA);
+    assert.equal(cTonoConPor.estado, 'aviso');
+    assert.match(cTonoConPor.motivo, /no dice por qué/u);
   });
 
   test('la respuesta se mide con la base, y sus errores avisan con el identificador de la regla', () => {
@@ -907,9 +1038,14 @@ describe('10. el aislamiento', () => {
     const t = leyendo(
       `${PROPIA}\\entrada.md`,
       `${PROPIA}\\mix\\writing-harness\\AGENTS.md`,
+      `${PROPIA}\\claude-skills\\.claude\\skills\\redactar-espanol\\SKILL.md`,
       'writing-harness/src/cli.ts',
     );
     assert.equal(aislamiento(t, ctx).estado, 'pasa');
+    assert.equal(
+      aislamiento(leyendo(`${OTRA}\\claude-skills\\.claude\\skills\\redactar-espanol\\SKILL.md`), ctx).estado,
+      'falla',
+    );
   });
 
   test('una ruta absoluta a un repositorio real avisa, con la ruta, en cualquier forma', () => {

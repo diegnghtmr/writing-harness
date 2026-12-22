@@ -928,6 +928,7 @@ describe('el comando', () => {
       '--con-avisos',
       '--afectadas',
       '--desde',
+      'claude',
     ]) {
       assert.ok(r.stdout.includes(o), o);
     }
@@ -972,7 +973,7 @@ describe('el comando', () => {
     assert.match(r.stdout, /1\. Introducción: 22 palabras/u);
     assert.match(r.stdout, /39 palabras/u);
     for (const v of variantes()) assert.ok(r.stdout.includes(`${v.id}: `), `falta la variante ${v.id}`);
-    for (const a of ['copilot', 'grok', 'agy', 'codex']) assert.ok(r.stdout.includes(a), a);
+    for (const a of ['copilot', 'grok', 'agy', 'codex', 'claude']) assert.ok(r.stdout.includes(a), a);
     // Codex corre con un CODEX_HOME propio, con el nombre de la carpeta de la
     // corrida pero fuera de ella y del directorio temporal.
     assert.match(r.stdout, /^ {4}con CODEX_HOME=\S*[\\/]\.cache[\\/]prueba-final[\\/]codex[\\/]pf-<uuid>$/mu);
@@ -985,7 +986,7 @@ describe('el comando', () => {
     const r = correr('--dir', e.carpeta, '--agentes', 'copilot', '--simular');
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Corridas: 1 agentes por \d+ variantes/u);
-    assert.match(r.stdout, /^No corren esta vez: grok, agy, codex\.$/mu);
+    assert.match(r.stdout, /^No corren esta vez: grok, agy, codex, claude\.$/mu);
   });
 
   test('--simular imprime el plan de la copia: qué entra, cuántos archivos y qué queda fuera', () => {

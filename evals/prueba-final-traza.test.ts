@@ -205,8 +205,11 @@ function veredicto(agente: string, variante: string, t: Traza | undefined, serie
 }
 
 describe('la traza de la serie', () => {
-  test('la de la serie más antigua de la raíz, sin las instaladas, que son de cada agente', () => {
-    const vieja = traza({ arnes: { commit: 'b'.repeat(40), sucio: true, sucios: { 'x.md': 'h' } } });
+  test('la de la serie más antigua de la raíz, sin las instaladas ni las rutas, que son de cada agente o máquina', () => {
+    const vieja = traza({
+      arnes: { commit: 'b'.repeat(40), sucio: true, sucios: { 'x.md': 'h' } },
+      rutas: { carpeta: '/tmp/mix/test-final', mix: '/tmp/mix', reales: ['/tmp/mix'] },
+    });
     const s = trazaDeLaSerie([veredicto('grok', 'base', traza(), '2026-10-07T00:00:00.000Z'), veredicto('copilot', 'base', vieja, '2026-10-06T00:00:00.000Z')]);
     assert.deepEqual(s, { arnes: vieja.arnes, mix: vieja.mix, docx: vieja.docx });
   });

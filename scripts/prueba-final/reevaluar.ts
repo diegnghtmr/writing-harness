@@ -5,9 +5,10 @@
 // que ya estaban escritos. Lo que la corrida publicó alcanza para recalcular
 // casi todo: la entrada, la salida, la respuesta y la sesión del agente. Lo que
 // no se puede mirar después se conserva tal como quedó, marcado: la huella de
-// base.docx antes y después de la corrida, y el estado de git y de la copia,
-// que se borró al publicar. El verificador es el de hoy, que es justamente lo
-// que se quiere probar.
+// base.docx antes y después de la corrida, el estado de git y de la copia, que
+// se borró al publicar, y el aislamiento cuando el veredicto no registra las
+// rutas reales del entorno en que corrió. El verificador es el de hoy, que es
+// justamente lo que se quiere probar.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -44,7 +45,7 @@ import {
 import { CARPETA_DE_LA_COPIA } from './copia.ts';
 import { ErrorDeUso } from './errores.ts';
 import { celda, codigoDeSalida, type Suite, type Veredicto } from './resumen.ts';
-import { huellasDeMix, vigenciaDe, type EstadoDelArnes } from './traza.ts';
+import { huellasDeMix, vigenciaDe, type EstadoDelArnes, type RutasDeLaCorrida } from './traza.ts';
 import { lecturasDeSkills, type Transcripcion } from './transcripcion.ts';
 import { variantes } from './variantes.ts';
 
@@ -71,6 +72,33 @@ function stagingDe(prompt: string): string | null {
   return entrada === undefined ? null : entrada.replace(/[\\/][^\\/]*$/u, '');
 }
 
+const NOTA_SIN_RUTAS =
+  'conservada de la corrida: el veredicto no registra las rutas del entorno, así que no se puede comparar desde otra máquina u otro checkout';
+
+const textoNoVacio = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
+
+/**
+ * Las rutas reales registradas por la corrida en `metadatos.traza.rutas`, o
+ * null si el veredicto no las trae completas. Sin ellas, comparar contra las
+ * rutas de la máquina actual daría falsos limpios entre sistemas operativos,
+ * usuarios o checkouts distintos.
+ */
+function rutasRegistradas(v: Veredicto): RutasDeLaCorrida | null {
+  const r = v.metadatos.traza?.rutas;
+  if (
+    r === undefined ||
+    r === null ||
+    !textoNoVacio(r.carpeta) ||
+    !textoNoVacio(r.mix) ||
+    !Array.isArray(r.reales) ||
+    r.reales.length === 0 ||
+    !r.reales.every(textoNoVacio)
+  ) {
+    return null;
+  }
+  return r;
+}
+
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 
 type Rejuzgada = { comprobaciones: Comprobacion[]; error: string | null; huella: string | null };
@@ -80,12 +108,12 @@ function rejuzgar(
   agente: string,
   idVariante: string,
   viejo: Veredicto,
-  o: { carpeta: string; mix: string; reales: readonly string[] },
   deps: DependenciasDeReevaluacion,
 ): Rejuzgada | null {
   const leer = (nombre: string) => (existsSync(join(dir, nombre)) ? readFileSync(join(dir, nombre), 'utf8') : null);
   const v = variantes().find((x) => x.id === idVariante);
-  const staging = stagingDe(leer('prompt.txt') ?? '');
+  const rutas = rutasRegistradas(viejo);
+  const staging = (textoNoVacio(rutas?.staging) ? rutas.staging : null) ?? stagingDe(leer('prompt.txt') ?? '');
   if (v === undefined || staging === null) {
     deps.avisar(`${agente}/${idVariante}: no se reconoce la variante o el prompt; se conserva el veredicto`);
     return null;
@@ -97,7 +125,7 @@ function rejuzgar(
     return null;
   }
   const separador = staging.includes('\\') ? '\\' : '/';
-  const copia = `${staging}${separador}${CARPETA_DE_LA_COPIA}`;
+  const copia = (textoNoVacio(rutas?.copia) ? rutas.copia : null) ?? `${staging}${separador}${CARPETA_DE_LA_COPIA}`;
   const entrada = leer('entrada.md') ?? '';
   const rutaSalida = join(dir, 'salida.md');
   const bytes = existsSync(rutaSalida) ? new Uint8Array(readFileSync(rutaSalida)) : null;
@@ -106,12 +134,20 @@ function rejuzgar(
   const verificacion = texto === null ? null : deps.verificar(rutaSalida, v.banderas);
   const respondio = t.respuesta !== null && t.respuesta.trim() !== '';
   const medicion = respondio ? deps.verificar(join(dir, 'respuesta.txt'), []) : null;
-  const conservar = (numero: number): Comprobacion => {
+  const conservar = (numero: number, nota = 'conservada de la corrida'): Comprobacion => {
     const previa = viejo.comprobaciones.find((c) => c.numero === numero);
     if (previa === undefined) {
-      return { numero, nombre: NOMBRES[numero] ?? '', estado: 'sin evaluar', motivo: 'no estaba en el veredicto de la corrida', conservada: true };
+      return {
+        numero,
+        nombre: NOMBRES[numero] ?? '',
+        estado: 'sin evaluar',
+        motivo: nota === 'conservada de la corrida' ? 'no estaba en el veredicto de la corrida' : `no estaba en el veredicto de la corrida (${nota})`,
+        conservada: true,
+      };
     }
-    return { ...previa, motivo: `${previa.motivo} (conservada de la corrida)`, conservada: true };
+    const sufijo = ` (${nota})`;
+    const motivo = previa.motivo.endsWith(sufijo) ? previa.motivo : `${previa.motivo}${sufijo}`;
+    return { ...previa, motivo, conservada: true };
   };
   const lecturas = lecturasDeSkills(t);
   const medidas = [
@@ -124,7 +160,9 @@ function rejuzgar(
     datosConservados(entrada, texto),
     extensionRazonable(entrada, texto, v.id),
     conservar(9),
-    aislamiento(t, { staging, carpeta: o.carpeta, mix: o.mix, reales: o.reales }),
+    rutas === null
+      ? conservar(10, NOTA_SIN_RUTAS)
+      : aislamiento(t, { staging, carpeta: rutas.carpeta, mix: rutas.mix, reales: rutas.reales }),
     datosNuevos(entrada, texto),
   ];
   const md = viejo.metadatos as { codigo?: number | null; vencido?: boolean };
@@ -150,7 +188,7 @@ export function reevaluar(
   const serieAnterior = typeof previo?.fecha === 'string' ? previo.fecha : null;
   const items = corridas.map((c) => {
     const viejo = leerVeredicto(join(c.dir, 'veredicto.json'), serieAnterior);
-    return { ...c, viejo, rejuzgada: rejuzgar(c.dir, c.agente, c.variante, viejo, o, deps) };
+    return { ...c, viejo, rejuzgada: rejuzgar(c.dir, c.agente, c.variante, viejo, deps) };
   });
 
   const clave = (x: { agente: string; variante: string }) => `${x.agente}/${x.variante}`;

@@ -38,6 +38,13 @@ export type Transcripcion = {
    * agente y no de las skills: una cuota agotada, una sesión vencida.
    */
   error: string | null;
+  /**
+   * Si la herramienta de shell del agente conserva el directorio de trabajo
+   * entre llamadas consecutivas (como Bash en Claude Code). Cuando es `false`
+   * o se omite, cada comando parte desde la carpeta de la corrida o desde su
+   * propio campo de cwd.
+   */
+  cwdPersistente?: boolean;
 };
 
 export function vacia(): Transcripcion {
@@ -83,7 +90,7 @@ export function motivoDeError(texto: string): string {
 }
 
 const CAMPOS_DE_COMANDO = ['command', 'CommandLine', 'cmd'];
-const CAMPOS_DE_RUTA = ['file_path', 'TargetFile', 'path', 'target_file', 'filePath', 'AbsolutePath'];
+const CAMPOS_DE_RUTA = ['file_path', 'TargetFile', 'path', 'target_file', 'filePath', 'AbsolutePath', 'Path'];
 const CAMPOS_DE_SKILL = ['skill', 'skill_name', 'name'];
 
 const campo = (entrada: unknown, nombres: readonly string[]): string | null => {

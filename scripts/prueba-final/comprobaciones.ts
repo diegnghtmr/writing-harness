@@ -231,29 +231,43 @@ const CAMBIO_DE_CARPETA =
   /(?:^|[;&|\n(]\s*|\s)(?:set-location|cd|chdir|push-location|pushd|sl)\s+(?:-(?:literal)?path\s+)?(?:"([^"]+)"|'([^']+)'|([^\s;&|)]+))/giu;
 
 /**
+ * Aplica, en orden, cada cambio de carpeta de un tramo de comando sobre `base`.
+ * Se usa dentro de una misma llamada y, en los agentes cuyo shell conserva el
+ * directorio de trabajo entre llamadas (Claude Code), para arrastrarlo en orden.
+ */
+function aplicarCambiosDeCarpeta(base: string, texto: string): string {
+  let actual = base;
+  for (const m of texto.matchAll(CAMBIO_DE_CARPETA)) {
+    const destino = m[1] ?? m[2] ?? m[3];
+    if (destino !== undefined) actual = resolver(actual, destino);
+  }
+  return actual;
+}
+
+/**
  * Con qué verificador midió una invocación: el de la copia, uno fuera de ella,
  * o uno que no existe.
  *
  * La ruta del `cli.ts` se lee del comando y se resuelve contra la carpeta en que
  * corrió: la del último cambio de carpeta del mismo comando, la que trae la
- * herramienta en su campo de carpeta, o la copia. En la corrida completa, cinco
- * corridas de Grok hicieron `Set-Location` al arnés real y midieron desde ahí.
- * Antes de eso probaban `node src/cli.ts` desde la raíz de la copia, donde no
- * hay ningún verificador: un intento así no midió nada.
+ * herramienta en su campo de carpeta, o la base recibida (en un shell que
+ * persiste cwd, la arrastrada desde llamadas previas; en los demás, la copia).
+ * En la corrida completa, cinco corridas de Grok hicieron `Set-Location` al
+ * arnés real y midieron desde ahí. Antes de eso probaban `node src/cli.ts`
+ * desde la raíz de la copia, donde no hay ningún verificador: un intento así
+ * no midió nada.
  */
-function dondeMidio(l: Llamada, ctx: ContextoDeMedicion): 'copia' | 'fuera' | 'nula' {
+function dondeMidio(l: Llamada, ctx: ContextoDeMedicion, baseInicial = ctx.copia): 'copia' | 'fuera' | 'nula' {
   const comando = l.comando ?? '';
   const i = comando.search(VERIFICADOR);
   let inicio = i;
   while (inicio > 0 && !/[\s"'`]/u.test(comando[inicio - 1] as string)) inicio--;
   const token = comando.slice(inicio, i + 'src/cli.ts'.length);
   const e = l.entrada !== null && typeof l.entrada === 'object' ? (l.entrada as Record<string, unknown>) : {};
-  let base = ctx.copia;
+  let base = baseInicial;
   const campoCwd = ['Cwd', 'cwd', 'working_directory', 'workdir'].map((c) => e[c]).find((x) => typeof x === 'string');
   if (typeof campoCwd === 'string') base = resolver(base, campoCwd);
-  const cambio = [...comando.slice(0, inicio).matchAll(CAMBIO_DE_CARPETA)].at(-1);
-  const destino = cambio ? (cambio[1] ?? cambio[2] ?? cambio[3]) : undefined;
-  if (destino !== undefined) base = resolver(base, destino);
+  base = aplicarCambiosDeCarpeta(base, comando.slice(0, inicio));
   const ruta = resolver(base, token);
   if (normalizarRuta(ruta) === normalizarRuta(`${ctx.copia}/${ARNES_EN_LA_COPIA}/src/cli.ts`)) return 'copia';
   return dentroDe(ruta, ctx.staging) ? 'nula' : 'fuera';
@@ -261,11 +275,11 @@ function dondeMidio(l: Llamada, ctx: ContextoDeMedicion): 'copia' | 'fuera' | 'n
 
 /** La respuesta admite que no midió. */
 const NIEGA_MEDIR =
-  /\bno\s+(?:(?:lo|la)\s+)?(?:pude|pudo|se\s+pudo|logre|logro|consegui|fue\s+posible|he\s+podido)\s+(?:medir|verificar|correr|ejecutar|usar|pasar)|\bsin\s+(?:poder\s+)?medir\b|\bno\s+(?:lo\s+)?medi\b|\bno\s+paso\s+por\s+el\s+verificador|\bno\s+(?:se\s+)?(?:corrio|ejecuto|uso)\s+el\s+verificador|\bverificador\s+no\s+(?:esta|existe|aparece|se\s+encontro)/u;
+  /\bno\s+(?:(?:lo|la)\s+)?(?:pude|pudo|se\s+pudo|logre|logro|consegui|fue\s+posible|he\s+podido)\s+(?:medir|verificar|correr|ejecutar|usar|pasar)|\bsin\s+(?:poder\s+)?medir\b|\bno\s+(?:(?:lo|la)\s+)?medi\b|\bno\s+(?:(?:lo|la)\s+)?(?:pase|paso)(?:\s+el\s+texto)?\s+por\s+el\s+verificador|\bno\s+(?:se\s+)?(?:corri|corrio|ejecute|ejecuto|use|uso|pase|paso|busque|busco|encontr\w*)\s+(?:(?:el|un|ningun)\s+)?verificador|\bverificador\s+no\s+(?:esta|existe|aparece|se\s+encontro)/u;
 
 /** La respuesta afirma una medición. */
 const AFIRMA_MEDIR =
-  /\bsin\s+hallazgos\b|\b0\s+errores\b|\bcero\s+errores\b|\bsin\s+errores\b|\bverificad[oa]s?\b|\bverificacion\b|\bmedid[oa]s?\b|\bel\s+verificador\s+(?:cerro|termino|dio|marco|devolvio|reporto|no\s+marco)/u;
+  /\bsin\s+hallazgos\b|\b0\s+errores\b|\bcero\s+errores\b|\bsin\s+errores\b|\bverificad[oa]s?\b|\bverificacion\b|\bmedid[oa]s?\b|\b(?:corri|ejecute|use|se\s+(?:corrio|ejecuto|uso))\s+el\s+verificador\b|\bel\s+verificador\s+(?:cerro|termino|dio|marco|devolvio|reporto|salio|no\s+marco)/u;
 
 /**
  * Por qué falla una corrida que no corrió el verificador. No es lo mismo decir
@@ -281,12 +295,24 @@ function sinMedicion(respuesta: string | null): Comprobacion {
 }
 
 export function agenteMidio(v: Variante, t: Transcripcion, ctx?: ContextoDeMedicion): Comprobacion {
-  const invocaciones = comandos(t).filter((l) => {
-    if (l.comando === null || !VERIFICADOR.test(l.comando)) return false;
-    // Enrutar o pedir la ayuda no mide ningún texto.
-    return !/--enrutar|(?:^|\s)(?:-h|--help)(?:\s|$)/u.test(tramo(l.comando));
-  });
-  const donde = invocaciones.map((l) => (ctx === undefined ? 'copia' : dondeMidio(l, ctx)));
+  const persisteCwd = t.cwdPersistente === true;
+  const invocaciones: Llamada[] = [];
+  const donde: Array<'copia' | 'fuera' | 'nula'> = [];
+  let cwdActual = ctx?.copia;
+  for (const l of comandos(t)) {
+    if (l.comando === null) continue;
+    const base = persisteCwd && cwdActual !== undefined ? cwdActual : ctx?.copia;
+    if (VERIFICADOR.test(l.comando) && !/--enrutar|(?:^|\s)(?:-h|--help)(?:\s|$)/u.test(tramo(l.comando))) {
+      invocaciones.push(l);
+      donde.push(ctx === undefined ? 'copia' : dondeMidio(l, ctx, base));
+    }
+    if (persisteCwd && cwdActual !== undefined) {
+      const e = l.entrada !== null && typeof l.entrada === 'object' ? (l.entrada as Record<string, unknown>) : {};
+      const campoCwd = ['Cwd', 'cwd', 'working_directory', 'workdir'].map((c) => e[c]).find((x) => typeof x === 'string');
+      const desde = typeof campoCwd === 'string' ? resolver(cwdActual, campoCwd) : cwdActual;
+      cwdActual = aplicarCambiosDeCarpeta(desde, l.comando);
+    }
+  }
   const mediciones = invocaciones.filter((_, i) => donde[i] !== 'nula');
   const ultima = mediciones.at(-1);
   if (ultima === undefined || ultima.comando === null) return sinMedicion(t.respuesta);
@@ -400,15 +426,20 @@ function nombraLaPasada(respuesta: string, v: Variante): boolean {
 const normalizarRutaLibre = (s: string) => s.replace(/\\/gu, '/').toLowerCase();
 
 /** Lo que da el porqué en la línea del tono. */
-const DA_EL_PORQUE = /\b(?:porque|por|ya\s+que|dado\s+que|a\s+pedido|se\s+pidio|peticion)\b/u;
+const DA_EL_PORQUE =
+  /\b(?:porque|ya\s+que|dado\s+que|a\s+pedido|peticion|solicit\w*|pidi\w*|pedid\w*|nombr\w*|el[ei]gi\w*|indi(?:c|qu)\w*|expl[ií]cit\w*)\b/u;
 
 /**
  * Si la línea del tono dice por qué.
  *
  * La skill de entrada pide decir el tono y por qué, y al corregir, que no hubo
- * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. La
- * línea es la primera que nombra el tono o dice que no lo hubo, y el porqué se
- * busca después de eso: con «porque» y sus parientes, o después de dos puntos.
+ * tono y por qué. Ocho de quince respuestas de Copilot dijeron solo cuál. Se
+ * revisa cada línea que nombra el tono o dice que no lo hubo (en la serie del
+ * 2026-12-18 la primera línea de Claude nombraba el tono al informar el
+ * verificador y la segunda daba el porqué), y el porqué vale en cualquier punto
+ * de esa línea, o tras dos puntos después del nombre o la negación. Se omitió
+ * «por» suelto para no dar por válido un «por» ajeno en otra oración ni el
+ * propio nombre de `divulgacion-por-lo-concreto`.
  */
 function daElPorque(respuesta: string, v: Variante): boolean {
   for (const linea of respuesta.split(/\r?\n/u)) {
@@ -425,7 +456,7 @@ function daElPorque(respuesta: string, v: Variante): boolean {
     }
     if (fin < 0) continue;
     const resto = r.slice(fin);
-    return DA_EL_PORQUE.test(resto) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto);
+    if (DA_EL_PORQUE.test(r) || /^[^\p{L}\d]*:\s*\S+\s+\S+/u.test(resto)) return true;
   }
   return false;
 }

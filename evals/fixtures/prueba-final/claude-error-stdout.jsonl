@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","session_id":"00000000-0000-4000-8000-000000000011","model":"claude-haiku-5-5","claude_code_version":"2.1.352","cwd":"/tmp/pf-00000000-0000-4000-8000-000000000001/mix"}
+{"type":"assistant","message":{"id":"msg_0","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"tool_use","id":"toolu_1","name":"Read","input":{"file_path":"/tmp/pf-00000000-0000-4000-8000-000000000001/entrada.md"}}]},"session_id":"00000000-0000-4000-8000-000000000011"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"Resumen","is_error":false}]},"session_id":"00000000-0000-4000-8000-000000000011"}
+{"type":"result","subtype":"error_during_execution","is_error":true,"duration_ms":3250,"num_turns":1,"result":"Rate limit exceeded (429), resets in 2h15m","total_cost_usd":0.005,"session_id":"00000000-0000-4000-8000-000000000011"}

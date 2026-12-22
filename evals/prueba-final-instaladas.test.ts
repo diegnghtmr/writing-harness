@@ -1,8 +1,9 @@
 // Antes de correr, las skills instaladas tienen que ser las del repositorio.
 //
 // Cada agente lee su propia copia de las skills, no la del repositorio:
-// Copilot la de `~/.agents/skills`, Grok la de `~/.grok/skills` y Antigravity
-// la de `~/.gemini/config/skills`. Una serie corrida con una copia vieja prueba
+// Copilot y Codex la de `~/.agents/skills`, Grok la de `~/.grok/skills`,
+// Antigravity la de `~/.gemini/skills` cuando existe o `~/.gemini/config/skills`
+// si no, y Claude Code la de `~/.claude/skills`. Una serie corrida con una copia vieja prueba
 // las skills de antes y publica el resultado como si fuera de las de ahora, y
 // nada en el veredicto lo delata. Por eso, antes de lanzar un agente, cada
 // archivo de cada skill del arnés se compara byte a byte con la copia de cada
@@ -121,13 +122,27 @@ describe('la comparación con las skills instaladas', () => {
 });
 
 describe('dónde lee cada agente sus skills', () => {
-  test('copilot, grok, agy y codex, cada uno en su directorio', () => {
+  test('copilot, grok, agy, codex y claude, cada uno en su directorio', () => {
     const home = join('home', 'prueba');
     assert.equal(AGENTES.copilot?.skills(home), join(home, '.agents', 'skills'));
     assert.equal(AGENTES.grok?.skills(home), join(home, '.grok', 'skills'));
     assert.equal(AGENTES.agy?.skills(home), join(home, '.gemini', 'config', 'skills'));
     // Codex lee las skills del usuario del mismo directorio que Copilot.
     assert.equal(AGENTES.codex?.skills(home), join(home, '.agents', 'skills'));
+    assert.equal(AGENTES.claude?.skills(home), join(home, '.claude', 'skills'));
+  });
+
+  test('agy prefiere ~/.gemini/skills cuando existe (Linux) y cae a ~/.gemini/config/skills si no (Windows)', () => {
+    const homeConSkills = join(raiz, `agy-linux-${++n}`);
+    const target = join(homeConSkills, '.claude', 'skills');
+    mkdirSync(target, { recursive: true });
+    mkdirSync(join(homeConSkills, '.gemini'), { recursive: true });
+    symlinkSync(target, join(homeConSkills, '.gemini', 'skills'), 'junction');
+    assert.equal(AGENTES.agy?.skills(homeConSkills), join(homeConSkills, '.gemini', 'skills'));
+
+    const homeSinSkills = join(raiz, `agy-win-${++n}`);
+    mkdirSync(join(homeSinSkills, '.gemini', 'config', 'skills'), { recursive: true });
+    assert.equal(AGENTES.agy?.skills(homeSinSkills), join(homeSinSkills, '.gemini', 'config', 'skills'));
   });
 });
 
@@ -166,7 +181,7 @@ describe('el comando, antes de correr', () => {
     });
     assert.ok(git !== null, 'git no está en el PATH');
     const carpetaDeGit = dirname(git.comando);
-    for (const agente of ['copilot', 'grok', 'agy', 'codex']) {
+    for (const agente of ['copilot', 'grok', 'agy', 'codex', 'claude']) {
       assert.ok(!readdirSync(carpetaDeGit).some((f) => f.toLowerCase().startsWith(`${agente}.`) || f === agente), `${agente} está junto a git`);
     }
     const env: NodeJS.ProcessEnv = {};
@@ -190,7 +205,9 @@ describe('el comando, antes de correr', () => {
     const e = sinInstalar();
     const r = correr(e.home, '--dir', e.carpeta, '--simular');
     assert.equal(r.status, 0, r.stderr);
-    for (const agente of ['copilot', 'grok', 'agy']) assert.match(r.stdout, new RegExp(`^ {2}${agente}: .*faltan \\d+`, 'mu'), agente);
+    for (const agente of ['copilot', 'grok', 'agy', 'codex', 'claude']) {
+      assert.match(r.stdout, new RegExp(`^ {2}${agente}: .*faltan \\d+`, 'mu'), agente);
+    }
     assert.deepEqual(readdirSync(e.carpeta), ['base.docx']);
   });
 });
