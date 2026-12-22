@@ -520,9 +520,11 @@ una exención es solo para prohibiciones de casa y esta es una norma, además de
 `levanta` se documenta y se cuenta en el README. Por eso vale igual sin
 `--pasada apa`.
 Dos palabras de calendario seguidas («Marzo y Abril (2020)») se leen siempre como
-fechas, igual que un nombre con coma antes del mes («Bogotá, Abril, 2020»). El
-costo conocido es una cita de dos autores que se apelliden ambos como un mes o un
-día: se marca aunque sea correcta.
+fechas, igual que una fiesta y un mes («Semana Santa y Agosto») y, dentro del
+paréntesis, un nombre con coma antes del mes («(Bogotá, Abril, 2020)»). El costo
+conocido es una cita de dos autores que se apelliden ambos como un mes, un día o
+una estación: se marca aunque sea correcta. Al revés, tras una coma de la prosa no
+se sabe si es autor o mes («Bogotá, Abril (2020)»), y ahí no se marca.
 
 ### Las reglas que comparan dos textos
 

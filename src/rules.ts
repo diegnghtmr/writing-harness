@@ -956,10 +956,13 @@ const CAL_PREFIJO_REF = String.raw`${CAL_EN_REFERENCIAS}[ \t]*(?:(?:[-*+][ \t]+|
 const CAL_ADELANTE_REF = String.raw`${CAL}(?:\s+(?:(?:${CAL_PARTICULA}|y|e)\s+)*\p{Lu}[\p{L}'’-]*)*,\s*\p{Lu}\.(?:[\s-]*\p{Lu}\.)*[^\n()]*\(\s*${CAL_ANIO}(?:,[^)\n]*)?\)\.`;
 
 // Lo que parece una lista de autores y es una fecha: dos palabras de calendario
-// seguidas («Marzo y Abril») o un nombre con coma antes del mes y el año
-// («Bogotá, Abril, 2020»), que APA no admite como lista porque le falta la «y».
+// seguidas («Marzo y Abril»), una fiesta y un mes («Semana Santa y Agosto») o,
+// dentro del paréntesis, un nombre con coma antes del mes y el año («Bogotá,
+// Abril, 2020»), que APA no admite como lista porque le falta la «y». Fuera del
+// paréntesis esa coma puede ser de la prosa («Sobre Colombia, Abril (2020) midió»).
+const CAL_FIESTA = String.raw`(?:Semana\s+Santa|Navidad|Año\s+Nuevo)`;
 const CAL_SEP = String.raw`(?:\s*,\s*(?:(?:y|e|&)\s+)?|\s+(?:y|e|&)\s+)`;
-const CAL_ES_FECHA = String.raw`(?<=(?<!\p{L})${CAL}${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*[,(]\s*${CAL_ANIO})`;
+const CAL_ES_FECHA = String.raw`(?<=(?<!\p{L})(?:${CAL}|${CAL_FIESTA})${CAL_SEP})|(?=${CAL}${CAL_SEP}${CAL})|(?<=${CAL_APELLIDO},\s+)(?=${CAL}\s*,\s*${CAL_ANIO})`;
 
 const PATRON_CALENDARIO = new RegExp(
   String.raw`[\p{Ll},]\s+(?=${CAL})(?!(?!${CAL_ES_FECHA})(?:` +

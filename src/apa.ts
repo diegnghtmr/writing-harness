@@ -25,7 +25,7 @@ type Protegido = (i: number) => boolean;
 // Piezas de patrón
 
 const APELLIDO = String.raw`\p{Lu}[\p{L}'’-]*`;
-const PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le)`;
+const PARTICULA = String.raw`(?:de|del|la|las|los|van|von|der|den|da|do|di|le|dos|das|du|della|ten)`;
 const NOMBRE = String.raw`${APELLIDO}(?:\s+(?:${PARTICULA}\s+)*${APELLIDO})*`;
 /** Un nombre tras un separador de autores: puede abrir con partículas («y de la Cruz»). */
 const NOMBRE_TRAS_SEP = String.raw`(?:${PARTICULA}\s+)*${NOMBRE}`;

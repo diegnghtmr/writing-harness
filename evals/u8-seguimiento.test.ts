@@ -39,8 +39,13 @@ test('T45 U8.4: una lista de meses o días es una fecha, no una lista de autores
   }
 });
 
-test('T45 U8.4: un lugar y un mes separados por coma no son dos autores', () => {
-  for (const s of ['El encuentro (Bogotá, Abril, 2020) fue breve.', 'Bogotá, Abril (2020) fue lluvioso.']) {
+test('T45 U8.4: dentro del paréntesis, un lugar o una fiesta y un mes no son dos autores', () => {
+  for (const s of [
+    'El encuentro (Bogotá, Abril, 2020) fue breve.',
+    'El hotel abrió en dos períodos (Semana Santa y Agosto, 2024).',
+    'Las tarifas subieron (Navidad y Enero, 2023).',
+    'Hubo dos cierres (Año Nuevo y Abril, 2023).',
+  ]) {
     assert.deepEqual(deCalendario(s), [1, 1], s);
   }
 });
@@ -52,6 +57,9 @@ test('T45 U8.4: la cita con un apellido de calendario sigue sin marcarse', () =>
     '(Pérez, Abril y López, 2020)',
     '(por ejemplo, Abril, 2020)',
     'Pérez y Abril (2020) lo midieron.',
+    // Tras una coma de la prosa no se sabe si es autor o mes: no se bloquea.
+    'En su estudio sobre Colombia, Abril (2020) midió la pobreza.',
+    'Como Pérez, Abril (2020) halló diferencias.',
   ]) {
     assert.deepEqual(deCalendario(s), [0, 0], s);
   }
@@ -67,4 +75,13 @@ test('T45 U8.3: un apellido simple no equivale a uno compuesto', () => {
   assert.equal(avisos('García Márquez', simple), 2);
   assert.equal(avisos('García', simple), 0);
   assert.equal(avisos('García Márquez', compuesto), 0);
+});
+
+test('T45 U8.3: el apellido con partícula coincide con su propia referencia', () => {
+  for (const nombre of ['dos Santos', 'das Neves', 'du Pont', 'della Porta', 'ten Have']) {
+    for (const cita of [`Según ${nombre} (2020), la tasa cayó.`, `La tasa cayó (${nombre}, 2020).`]) {
+      const s = [cita, 'Referencias', `${nombre}, A. (2020). *Estudio*. Editorial.`].join('\n\n');
+      assert.deepEqual(medir(s).filter((f) => f.rule === 'apa-correspondencia'), [], cita);
+    }
+  }
 });
